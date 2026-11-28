@@ -34,6 +34,11 @@ VERSIONS = {  # earlier champions: id -> (name, challenger file stem)
     "v6": ("v6: v5 without SPY", "c177_nospy_c171_single_c040_tra"),
     "v7": ("v7: v6 + 15-day hold, -50% stop, 35-day options", "c178_exits_c177_nospy_c171_sing"),
     "v8": ("v8: v7 with calls 2% out of the money", "c208_slightly_otm_calls_for_hig"),
+    # new forecasters with v8's trading rules (Nov 2026)
+    "v8_mlp": ("v8 with a small neural network (MLP) instead of LightGBM", "c300_v8_mlp"),
+    "v8_catboost": ("v8 with CatBoost instead of LightGBM", "c301_v8_catboost"),
+    "v8_ensemble": ("v8 with the average of LightGBM, the MLP and the TFT", "c302_v8_ensemble"),
+    "v8_ens2": ("v8 with the average of LightGBM and the MLP", "c303_v8_ens2"),
 }
 BASE = "v7"   # brakes and switches are built on this version
 BRAKES = {  # id -> (name, strategy overrides on top of v7)

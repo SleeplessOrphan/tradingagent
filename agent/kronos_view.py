@@ -70,16 +70,49 @@ def forecast(prices: dict[str, pd.DataFrame], horizon: int, samples: int = SAMPL
     by_len: dict[int, list[int]] = {}
     for k, frame in enumerate(dfs):           # the model batches series of equal length together
         by_len.setdefault(len(frame), []).append(k)
-    ends = [None] * len(dfs)
+    rets = [None] * len(dfs)
     for ks in by_len.values():
-        preds = predictor.predict_batch([dfs[k] for k in ks], [xs[k] for k in ks], [ys[k] for k in ks],
-                                        pred_len=horizon, T=1.0, top_p=0.9, sample_count=1, verbose=False)
-        for k, p in zip(ks, preds):
-            ends[k] = float(p["close"].iloc[-1])
+        r = _path_returns(predictor, [dfs[k] for k in ks], [xs[k] for k in ks], [ys[k] for k in ks], horizon)
+        for k, v in zip(ks, r):
+            rets[k] = v
     for j, (sym, day, last) in enumerate(meta):
-        e = np.array(ends[j * samples:(j + 1) * samples], dtype=float)
-        out[sym] = {"date": day, "p_up": round(float((e > last).mean()), 4),
-                    "exp_return": round(float((e / last - 1).mean()), 5), "last_close": round(last, 4)}
+        e = np.array(rets[j * samples:(j + 1) * samples], dtype=float)
+        out[sym] = {"date": day, "p_up": round(float((e > 0).mean()), 4),
+                    "exp_return": round(float(e.mean()), 5), "last_close": round(last, 4)}
+    return out
+
+
+def _path_returns(predictor, dfs, xs, ys, horizon: int) -> list[float]:
+    """Each sampled path's close after `horizon` days relative to the model's OWN reading of the last close.
+
+    The model works in coarse tokens, so its reconstruction of the last real close can be a little off;
+    measuring the move from that reconstruction (not from the real close) keeps that rounding error out
+    of the forecast. Same normalisation as KronosPredictor.predict_batch."""
+    import torch
+
+    from .vendor.kronos.kronos import auto_regressive_inference, calc_time_stamps
+
+    cols = predictor.price_cols + [predictor.vol_col, predictor.amt_vol]
+    X, XS, YS, means, stds = [], [], [], [], []
+    for df, x_ts, y_ts in zip(dfs, xs, ys):
+        df = df.copy()
+        df[predictor.amt_vol] = df[predictor.vol_col] * df[predictor.price_cols].mean(axis=1)
+        x = df[cols].values.astype(np.float32)
+        m, sd = x.mean(axis=0), x.std(axis=0)
+        X.append(np.clip((x - m) / (sd + 1e-5), -predictor.clip, predictor.clip))
+        XS.append(calc_time_stamps(x_ts).values.astype(np.float32))
+        YS.append(calc_time_stamps(y_ts).values.astype(np.float32))
+        means.append(m)
+        stds.append(sd)
+    t = lambda a: torch.from_numpy(np.stack(a).astype(np.float32)).to(predictor.device)  # noqa: E731
+    with torch.no_grad():
+        z = auto_regressive_inference(predictor.tokenizer, predictor.model, t(X), t(XS), t(YS), predictor.max_context,
+                                      horizon, predictor.clip, 1.0, 0, 0.9, 1, False)
+    ci = predictor.price_cols.index("close")
+    out = []
+    for k in range(len(dfs)):
+        closes = z[k, :, ci] * (stds[k][ci] + 1e-5) + means[k][ci]
+        out.append(float(closes[-1] / closes[-horizon - 1] - 1))
     return out
 
 

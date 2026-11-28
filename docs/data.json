@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-28T15:59:24+00:00",
+ "generated_at": "2026-11-28T16:06:39+00:00",
  "live_model": null,
  "champion": {
   "key": "c040_trailing_volatility_percen",
@@ -56,10 +56,46 @@
    "rank": 1
   },
   {
+   "key": "c085_conservative_otm_credit_sp",
+   "model": "c085_conservative_otm_credit_sp",
+   "origin": "idea google, code anthropic",
+   "evaluated": "2026-11-28T16:06:37+00:00",
+   "data_through": "2026-11-27",
+   "locked_score": -0.076766,
+   "locked_return": -0.045717492941022786,
+   "locked_drawdown": -0.06209745436961023,
+   "locked_sharpe": -2.060656362321191,
+   "locked_win_rate": 0.525,
+   "locked_trades": 40,
+   "locked_accuracy": 0.45289256198347105,
+   "full_return": 0.13197352549834807,
+   "full_drawdown": -0.06209745436961023,
+   "full_sharpe": 0.9471390668993028,
+   "prelock_score": 0.15619,
+   "wf_score": 0.005209,
+   "dev_score": 0.021604,
+   "window_scores": [
+    0.044719,
+    0.043986,
+    -0.010053,
+    0.029748,
+    -0.000381,
+    -0.076766
+   ],
+   "full_trades": 291,
+   "full_win_rate": 0.6769759450171822,
+   "strategy": "credit, 4% wide, +3.5% offset, 30 DTE, hold 10d, take 50%, stop 75%, enter at 0.46/0.54, risk 1.5%",
+   "attempt_id": "2026-11-28-085",
+   "outcome": "rejected_by_adversary",
+   "title": "Conservative OTM credit spreads with halved sizing",
+   "status": "Rejected by adversary",
+   "rank": 2
+  },
+  {
    "key": "c040_trailing_volatility_percen",
    "model": "c040_trailing_volatility_percen",
    "origin": "idea google, code anthropic",
-   "evaluated": "2026-11-28T15:59:23+00:00",
+   "evaluated": "2026-11-28T16:06:37+00:00",
    "data_through": "2026-11-27",
    "locked_score": -0.008064,
    "locked_return": 0.008642128685699912,
@@ -88,7 +124,43 @@
    "attempt_id": "2026-11-28-040",
    "outcome": "promoted",
    "status": "champion",
-   "rank": 2
+   "rank": 3
+  },
+  {
+   "key": "c087_inverse_realized_volatilit",
+   "model": "c087_inverse_realized_volatilit",
+   "origin": "idea google, code anthropic",
+   "evaluated": "2026-11-28T16:06:37+00:00",
+   "data_through": "2026-11-27",
+   "locked_score": -0.086565,
+   "locked_return": -0.04587422721185608,
+   "locked_drawdown": -0.08138204746766764,
+   "locked_sharpe": -0.8527250775306855,
+   "locked_win_rate": 0.38095238095238093,
+   "locked_trades": 63,
+   "locked_accuracy": 0.45289256198347105,
+   "full_return": 0.0886306957500691,
+   "full_drawdown": -0.18531529948851921,
+   "full_sharpe": 0.2795737226745719,
+   "prelock_score": 0.048314,
+   "wf_score": -0.031922,
+   "dev_score": -0.020994,
+   "window_scores": [
+    -0.031313,
+    0.056703,
+    -0.067108,
+    -0.013185,
+    -0.050066,
+    -0.086565
+   ],
+   "full_trades": 473,
+   "full_win_rate": 0.4799154334038055,
+   "strategy": "debit, 5% wide, 21 DTE, hold 5d, risk 2.5% scaled",
+   "attempt_id": "2026-11-28-087",
+   "outcome": "not_selected",
+   "title": "Inverse realized volatility position sizing",
+   "status": "Built, not picked this cycle",
+   "rank": 4
   },
   {
    "key": "c082_dynamic_50_percent_max_pro",
@@ -124,7 +196,43 @@
    "outcome": "not_selected",
    "title": "Dynamic 50 percent max profit early exit",
    "status": "Built, not picked this cycle",
-   "rank": 3
+   "rank": 5
+  },
+  {
+   "key": "c086_itm_debit_spreads_for_lowe",
+   "model": "c086_itm_debit_spreads_for_lowe",
+   "origin": "idea google, code anthropic",
+   "evaluated": "2026-11-28T16:06:37+00:00",
+   "data_through": "2026-11-27",
+   "locked_score": -0.168164,
+   "locked_return": -0.10391035055345321,
+   "locked_drawdown": -0.12850705606369983,
+   "locked_sharpe": -2.014436016237438,
+   "locked_win_rate": 0.4069767441860465,
+   "locked_trades": 86,
+   "locked_accuracy": 0.45289256198347105,
+   "full_return": -0.15780778878419077,
+   "full_drawdown": -0.2565606790365219,
+   "full_sharpe": -0.4263139293096443,
+   "prelock_score": -0.184426,
+   "wf_score": -0.080779,
+   "dev_score": -0.063302,
+   "window_scores": [
+    -0.00053,
+    0.001149,
+    -0.16782,
+    -0.032981,
+    -0.11633,
+    -0.168164
+   ],
+   "full_trades": 573,
+   "full_win_rate": 0.5287958115183246,
+   "strategy": "debit, 3% wide, -2.5% offset, 25 DTE, hold 6d, take 50%, stop 40%, enter at 0.44/0.56, risk 2%",
+   "attempt_id": "2026-11-28-086",
+   "outcome": "not_selected",
+   "title": "ITM debit spreads for lower theta drag",
+   "status": "Built, not picked this cycle",
+   "rank": 6
   },
   {
    "key": "c084_conviction_based_tiered_po",
@@ -160,7 +268,7 @@
    "outcome": "not_selected",
    "title": "Conviction based tiered position sizing",
    "status": "Built, not picked this cycle",
-   "rank": 4
+   "rank": 7
   },
   {
    "key": "c022_elasticnet_regularisation",
@@ -189,7 +297,7 @@
    "outcome": "not_selected",
    "title": "ElasticNet regularisation with sparsity on champion LogReg",
    "status": "Built, not picked this cycle",
-   "rank": 5
+   "rank": 8
   },
   {
    "key": "c055_seed_bagged_ensemble_on_ch",
@@ -218,7 +326,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Seed-bagged ensemble on champion LightGBM",
    "status": "Rejected by adversary",
-   "rank": 6
+   "rank": 9
   },
   {
    "key": "c026_platt_calibrated_lightgbm",
@@ -247,7 +355,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Platt calibrated LightGBM using cross validation",
    "status": "Rejected by adversary",
-   "rank": 7
+   "rank": 10
   },
   {
    "key": "c074_out_of_fold_platt_scaling",
@@ -276,7 +384,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Out-of-fold Platt scaling on champion model",
    "status": "Rejected by adversary",
-   "rank": 8
+   "rank": 11
   },
   {
    "key": "c016_sparse_l1_logistic_regress",
@@ -305,7 +413,7 @@
    "outcome": "not_selected",
    "title": "Sparse L1 Logistic Regression with conservative penalty",
    "status": "Built, not picked this cycle",
-   "rank": 9
+   "rank": 12
   },
   {
    "key": "c013_l1_sparse_regularisation_f",
@@ -334,7 +442,7 @@
    "outcome": "not_selected",
    "title": "L1 sparse regularisation for Logistic Regression",
    "status": "Built, not picked this cycle",
-   "rank": 10
+   "rank": 13
   },
   {
    "key": "c008_logit_temperature_scaling",
@@ -363,7 +471,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Logit temperature scaling on champion logistic regression",
    "status": "Rejected by adversary",
-   "rank": 11
+   "rank": 14
   },
   {
    "key": "c028_strong_l2_regularized_logi",
@@ -392,7 +500,7 @@
    "outcome": "not_selected",
    "title": "Strong L2 regularized Logistic Regression",
    "status": "Built, not picked this cycle",
-   "rank": 12
+   "rank": 15
   },
   {
    "key": "c019_l1_sparse_regularized_logi",
@@ -421,7 +529,7 @@
    "outcome": "not_selected",
    "title": "L1 sparse regularized logistic regression",
    "status": "Built, not picked this cycle",
-   "rank": 13
+   "rank": 16
   },
   {
    "key": "c054_higher_min_child_samples_o",
@@ -450,7 +558,7 @@
    "outcome": "not_selected",
    "title": "Higher min child samples on champion LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 14
+   "rank": 17
   },
   {
    "key": "c020_mutual_confirmation_ensemb",
@@ -479,7 +587,7 @@
    "outcome": "not_selected",
    "title": "Mutual confirmation ensemble of LightGBM and LogReg",
    "status": "Built, not picked this cycle",
-   "rank": 15
+   "rank": 18
   },
   {
    "key": "c023_volatility_threshold_filte",
@@ -508,7 +616,7 @@
    "outcome": "not_selected",
    "title": "Volatility threshold filter using trailing normalized ATR",
    "status": "Built, not picked this cycle",
-   "rank": 16
+   "rank": 19
   },
   {
    "key": "logreg",
@@ -536,7 +644,7 @@
    "attempt_id": null,
    "outcome": null,
    "status": "former champion",
-   "rank": 17
+   "rank": 20
   },
   {
    "key": "c024_trend_alignment_filter_on",
@@ -565,7 +673,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Trend alignment filter on champion LogReg",
    "status": "Rejected by adversary",
-   "rank": 18
+   "rank": 21
   },
   {
    "key": "c060_continuous_power_shrinkage",
@@ -594,7 +702,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Continuous power shrinkage of forecast probabilities",
    "status": "Rejected by adversary",
-   "rank": 19
+   "rank": 22
   },
   {
    "key": "c052_margin_buffer_filter_on_ch",
@@ -623,7 +731,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Margin buffer filter on champion LightGBM",
    "status": "Rejected by adversary",
-   "rank": 20
+   "rank": 23
   },
   {
    "key": "c002_stronger_l2_regularisation_and",
@@ -652,7 +760,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Stronger L2 regularisation and recency weighting in logreg",
    "status": "Rejected by adversary",
-   "rank": 21
+   "rank": 24
   },
   {
    "key": "c048_colsample_and_subsample_re",
@@ -681,7 +789,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Colsample and subsample regularised champion LightGBM",
    "status": "Rejected by adversary",
-   "rank": 22
+   "rank": 25
   },
   {
    "key": "c065_downside_semi_volatility_s",
@@ -710,7 +818,7 @@
    "outcome": "not_selected",
    "title": "Downside semi-volatility stand aside on champion",
    "status": "Built, not picked this cycle",
-   "rank": 23
+   "rank": 26
   },
   {
    "key": "c045_confidence_deadband_shrink",
@@ -739,7 +847,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Confidence deadband shrinkage on champion model",
    "status": "Rejected by adversary",
-   "rank": 24
+   "rank": 27
   },
   {
    "key": "c058_market_wide_volatility_reg",
@@ -768,7 +876,7 @@
    "outcome": "not_selected",
    "title": "Market-wide volatility regime stand aside on champion",
    "status": "Built, not picked this cycle",
-   "rank": 25
+   "rank": 28
   },
   {
    "key": "c030_conservative_shallow_light",
@@ -797,7 +905,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Conservative shallow LightGBM with high leaf minimum",
    "status": "Rejected by adversary",
-   "rank": 26
+   "rank": 29
   },
   {
    "key": "c039_deadband_confidence_gating",
@@ -826,7 +934,7 @@
    "outcome": "not_selected",
    "title": "Deadband confidence gating on shallow LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 27
+   "rank": 30
   },
   {
    "key": "c059_shallow_trees_and_higher_m",
@@ -855,7 +963,7 @@
    "outcome": "not_selected",
    "title": "Shallow trees and higher min child samples",
    "status": "Built, not picked this cycle",
-   "rank": 28
+   "rank": 31
   },
   {
    "key": "c064_gentle_linear_probability",
@@ -884,7 +992,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Gentle linear probability shrinkage on champion model",
    "status": "Rejected by adversary",
-   "rank": 29
+   "rank": 32
   },
   {
    "key": "c001_equal_weight_probability_blend",
@@ -913,7 +1021,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Equal-weight probability blend with shrinkage toward 0.5",
    "status": "Rejected by adversary",
-   "rank": 30
+   "rank": 33
   },
   {
    "key": "c037_high_volatility_regime_sta",
@@ -942,7 +1050,7 @@
    "outcome": "not_selected",
    "title": "High volatility regime stand aside on LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 31
+   "rank": 34
   },
   {
    "key": "c029_equal_weighted_logreg_and",
@@ -971,7 +1079,7 @@
    "outcome": "not_selected",
    "title": "Equal weighted LogReg and LightGBM ensemble",
    "status": "Built, not picked this cycle",
-   "rank": 32
+   "rank": 35
   },
   {
    "key": "c027_lagged_rsi_exhaustion_filt",
@@ -1000,7 +1108,7 @@
    "outcome": "not_selected",
    "title": "Lagged RSI exhaustion filter on LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 33
+   "rank": 36
   },
   {
    "key": "c038_dual_gbdt_consensus_agreem",
@@ -1029,7 +1137,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Dual GBDT consensus agreement ensemble",
    "status": "Rejected by adversary",
-   "rank": 34
+   "rank": 37
   },
   {
    "key": "c033_histgradientboosting_with",
@@ -1058,7 +1166,7 @@
    "outcome": "not_selected",
    "title": "HistGradientBoosting with heavy leaf regularisation",
    "status": "Built, not picked this cycle",
-   "rank": 35
+   "rank": 38
   },
   {
    "key": "c031_linear_confidence_shrinkag",
@@ -1087,7 +1195,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Linear confidence shrinkage on LightGBM forecasts",
    "status": "Rejected by adversary",
-   "rank": 36
+   "rank": 39
   },
   {
    "key": "c036_moderate_temperature_proba",
@@ -1116,7 +1224,7 @@
    "outcome": "not_selected",
    "title": "Moderate temperature probability scaling on LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 37
+   "rank": 40
   },
   {
    "key": "c018_conservative_shallow_light",
@@ -1145,7 +1253,7 @@
    "outcome": "not_selected",
    "title": "Conservative shallow LightGBM with heavy L2 penalty",
    "status": "Built, not picked this cycle",
-   "rank": 38
+   "rank": 41
   },
   {
    "key": "c034_histgradientboosting_with",
@@ -1174,7 +1282,7 @@
    "outcome": "rejected_by_adversary",
    "title": "HistGradientBoosting with high min samples leaf",
    "status": "Rejected by adversary",
-   "rank": 39
+   "rank": 42
   },
   {
    "key": "c070_trend_strength_adx_filter",
@@ -1203,7 +1311,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Trend strength ADX filter on champion model",
    "status": "Rejected by adversary",
-   "rank": 40
+   "rank": 43
   },
   {
    "key": "c041_linear_probability_shrinka",
@@ -1232,7 +1340,7 @@
    "outcome": "not_selected",
    "title": "Linear probability shrinkage toward neutral on LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 41
+   "rank": 44
   },
   {
    "key": "c012_conservative_lightgbm_with",
@@ -1261,7 +1369,7 @@
    "outcome": "not_selected",
    "title": "Conservative LightGBM with heavy leaf regularisation",
    "status": "Built, not picked this cycle",
-   "rank": 42
+   "rank": 45
   },
   {
    "key": "c035_long_term_sma_trend_alignm",
@@ -1290,7 +1398,7 @@
    "outcome": "not_selected",
    "title": "Long term SMA trend alignment trade filter",
    "status": "Built, not picked this cycle",
-   "rank": 43
+   "rank": 46
   },
   {
    "key": "c046_two_sided_trailing_volatil",
@@ -1319,7 +1427,7 @@
    "outcome": "not_selected",
    "title": "Two-sided trailing volatility band stand aside",
    "status": "Built, not picked this cycle",
-   "rank": 44
+   "rank": 47
   },
   {
    "key": "c068_low_atr_chop_stand_aside_o",
@@ -1348,7 +1456,7 @@
    "outcome": "not_selected",
    "title": "Low ATR chop stand-aside on champion",
    "status": "Built, not picked this cycle",
-   "rank": 45
+   "rank": 48
   },
   {
    "key": "c081_tightened_volatility_perce",
@@ -1377,7 +1485,7 @@
    "outcome": "not_selected",
    "title": "Tightened volatility percentile sweet spot filter",
    "status": "Built, not picked this cycle",
-   "rank": 46
+   "rank": 49
   },
   {
    "key": "c021_strictly_lagged_realized_v",
@@ -1406,7 +1514,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Strictly lagged realized volatility stand-aside filter",
    "status": "Rejected by adversary",
-   "rank": 47
+   "rank": 50
   },
   {
    "key": "c066_three_day_exhaustion_stand",
@@ -1435,7 +1543,7 @@
    "outcome": "not_selected",
    "title": "Three day exhaustion stand aside on champion",
    "status": "Built, not picked this cycle",
-   "rank": 48
+   "rank": 51
   },
   {
    "key": "c047_rsi_exhaustion_filter_on_c",
@@ -1464,7 +1572,7 @@
    "outcome": "not_selected",
    "title": "RSI exhaustion filter on champion model",
    "status": "Built, not picked this cycle",
-   "rank": 49
+   "rank": 52
   },
   {
    "key": "c043_trend_alignment_filter_on",
@@ -1493,7 +1601,7 @@
    "outcome": "not_selected",
    "title": "Trend alignment filter on champion model",
    "status": "Built, not picked this cycle",
-   "rank": 50
+   "rank": 53
   },
   {
    "key": "c006_lightgbm_and_tft_direction",
@@ -1522,7 +1630,7 @@
    "outcome": "not_selected",
    "title": "LightGBM and TFT directional agreement filter",
    "status": "Built, not picked this cycle",
-   "rank": 51
+   "rank": 54
   },
   {
    "key": "c056_min_split_gain_regularised",
@@ -1551,7 +1659,7 @@
    "outcome": "not_selected",
    "title": "Min split gain regularised champion LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 52
+   "rank": 55
   },
   {
    "key": "c003_lightgbm_with_high_volatil",
@@ -1580,7 +1688,7 @@
    "outcome": "rejected_by_adversary",
    "title": "LightGBM with high volatility regime filter",
    "status": "Rejected by adversary",
-   "rank": 53
+   "rank": 56
   },
   {
    "key": "c079_feature_fraction_and_l2_re",
@@ -1609,7 +1717,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Feature fraction and L2 regularisation on champion",
    "status": "Rejected by adversary",
-   "rank": 54
+   "rank": 57
   },
   {
    "key": "c014_trailing_realized_volatili",
@@ -1638,7 +1746,7 @@
    "outcome": "not_selected",
    "title": "Trailing realized volatility regime stand-aside filter",
    "status": "Built, not picked this cycle",
-   "rank": 55
+   "rank": 58
   },
   {
    "key": "c010_trend_aligned_directional",
@@ -1667,7 +1775,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Trend-aligned directional filter on LightGBM predictions",
    "status": "Rejected by adversary",
-   "rank": 56
+   "rank": 59
   },
   {
    "key": "c042_heavily_regularized_shallo",
@@ -1696,7 +1804,7 @@
    "outcome": "not_selected",
    "title": "Heavily regularized shallow LightGBM with feature subsampling",
    "status": "Built, not picked this cycle",
-   "rank": 57
+   "rank": 60
   },
   {
    "key": "c007_trend_filter_using_rolling",
@@ -1725,7 +1833,7 @@
    "outcome": "not_selected",
    "title": "Trend filter using rolling 50 SMA on LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 58
+   "rank": 61
   },
   {
    "key": "c080_sma50_trend_alignment_filt",
@@ -1754,7 +1862,7 @@
    "outcome": "not_selected",
    "title": "SMA50 trend alignment filter on champion",
    "status": "Built, not picked this cycle",
-   "rank": 59
+   "rank": 62
   },
   {
    "key": "c050_logit_temperature_scaling",
@@ -1783,7 +1891,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Logit temperature scaling on champion LightGBM",
    "status": "Rejected by adversary",
-   "rank": 60
+   "rank": 63
   },
   {
    "key": "c005_lightgbm_probability_shrin",
@@ -1812,7 +1920,7 @@
    "outcome": "rejected_by_adversary",
    "title": "LightGBM probability shrinkage toward 0.5",
    "status": "Rejected by adversary",
-   "rank": 61
+   "rank": 64
   },
   {
    "key": "c025_shallow_constrained_lightg",
@@ -1841,7 +1949,7 @@
    "outcome": "not_selected",
    "title": "Shallow constrained LightGBM with heavy L2 regularisation",
    "status": "Built, not picked this cycle",
-   "rank": 62
+   "rank": 65
   },
   {
    "key": "c077_extremely_randomized_trees",
@@ -1870,7 +1978,7 @@
    "outcome": "not_selected",
    "title": "Extremely randomized trees in champion LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 63
+   "rank": 66
   },
   {
    "key": "c053_low_volume_liquidity_stand",
@@ -1899,7 +2007,7 @@
    "outcome": "not_selected",
    "title": "Low volume liquidity stand aside on champion",
    "status": "Built, not picked this cycle",
-   "rank": 64
+   "rank": 67
   },
   {
    "key": "c044_histgradientboosting_with",
@@ -1928,7 +2036,7 @@
    "outcome": "not_selected",
    "title": "HistGradientBoosting with trailing volatility stand aside",
    "status": "Built, not picked this cycle",
-   "rank": 65
+   "rank": 68
   },
   {
    "key": "c015_trailing_conviction_persis",
@@ -1957,7 +2065,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Trailing conviction persistence smoothing filter",
    "status": "Rejected by adversary",
-   "rank": 66
+   "rank": 69
   },
   {
    "key": "c009_stand_aside_during_high_at",
@@ -1986,7 +2094,7 @@
    "outcome": "not_selected",
    "title": "Stand aside during high ATR volatility regimes",
    "status": "Built, not picked this cycle",
-   "rank": 67
+   "rank": 70
   },
   {
    "key": "c067_short_term_volatility_spik",
@@ -2015,7 +2123,7 @@
    "outcome": "not_selected",
    "title": "Short-term volatility spike filter on champion",
    "status": "Built, not picked this cycle",
-   "rank": 68
+   "rank": 71
   },
   {
    "key": "c049_short_term_atr_shock_stand",
@@ -2044,7 +2152,7 @@
    "outcome": "not_selected",
    "title": "Short term ATR shock stand aside filter",
    "status": "Built, not picked this cycle",
-   "rank": 69
+   "rank": 72
   },
   {
    "key": "c069_smooth_deadband_probabilit",
@@ -2073,7 +2181,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Smooth deadband probability dampening on champion",
    "status": "Rejected by adversary",
-   "rank": 70
+   "rank": 73
   },
   {
    "key": "c017_shallow_random_forest_with",
@@ -2102,7 +2210,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Shallow Random Forest with high leaf minimum",
    "status": "Rejected by adversary",
-   "rank": 71
+   "rank": 74
   },
   {
    "key": "c051_trend_agreement_stand_asid",
@@ -2131,7 +2239,7 @@
    "outcome": "not_selected",
    "title": "Trend agreement stand aside on champion LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 72
+   "rank": 75
   },
   {
    "key": "c011_strict_consensus_filter_be",
@@ -2160,7 +2268,7 @@
    "outcome": "not_selected",
    "title": "Strict consensus filter between LightGBM and LogReg",
    "status": "Built, not picked this cycle",
-   "rank": 73
+   "rank": 76
   },
   {
    "key": "c075_monotonic_trend_constraint",
@@ -2189,7 +2297,7 @@
    "outcome": "not_selected",
    "title": "Monotonic trend constraints on champion LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 74
+   "rank": 77
   },
   {
    "key": "c076_cross_sectional_5d_return",
@@ -2218,7 +2326,7 @@
    "outcome": "not_selected",
    "title": "Cross-sectional 5d return relative to market",
    "status": "Built, not picked this cycle",
-   "rank": 75
+   "rank": 78
   },
   {
    "key": "c061_universe_breadth_regime_fi",
@@ -2247,7 +2355,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Universe breadth regime filter on champion LightGBM",
    "status": "Rejected by adversary",
-   "rank": 76
+   "rank": 79
   },
   {
    "key": "c071_return_magnitude_weighted",
@@ -2276,7 +2384,7 @@
    "outcome": "not_selected",
    "title": "Return magnitude weighted champion LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 77
+   "rank": 80
   },
   {
    "key": "c072_constrained_tree_depth_reg",
@@ -2305,7 +2413,7 @@
    "outcome": "not_selected",
    "title": "Constrained tree depth regularised champion LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 78
+   "rank": 81
   },
   {
    "key": "c073_consecutive_directional_co",
@@ -2334,7 +2442,7 @@
    "outcome": "not_selected",
    "title": "Consecutive directional confirmation stand aside filter",
    "status": "Built, not picked this cycle",
-   "rank": 79
+   "rank": 82
   },
   {
    "key": "c078_blend_champion_lightgbm_wi",
@@ -2363,7 +2471,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Blend champion LightGBM with regularized LogReg",
    "status": "Rejected by adversary",
-   "rank": 80
+   "rank": 83
   },
   {
    "key": "c004_trend_aligned_trade_filter",
@@ -2392,7 +2500,7 @@
    "outcome": "not_selected",
    "title": "Trend-aligned trade filter on LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 81
+   "rank": 84
   },
   {
    "key": "lightgbm",
@@ -2420,7 +2528,7 @@
    "attempt_id": null,
    "outcome": null,
    "status": "base model",
-   "rank": 82
+   "rank": 85
   },
   {
    "key": "c057_abnormal_volume_surge_stan",
@@ -2449,7 +2557,7 @@
    "outcome": "not_selected",
    "title": "Abnormal volume surge stand aside on champion",
    "status": "Built, not picked this cycle",
-   "rank": 83
+   "rank": 86
   },
   {
    "key": "c062_overextended_run_stand_asi",
@@ -2478,7 +2586,7 @@
    "outcome": "not_selected",
    "title": "Overextended run stand aside on champion LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 84
+   "rank": 87
   },
   {
    "key": "c032_adx_low_trend_regime_stand",
@@ -2507,7 +2615,7 @@
    "outcome": "not_selected",
    "title": "ADX low trend regime stand aside filter",
    "status": "Built, not picked this cycle",
-   "rank": 85
+   "rank": 88
   },
   {
    "key": "c063_conservative_leaf_regulari",
@@ -2536,7 +2644,7 @@
    "outcome": "not_selected",
    "title": "Conservative leaf regularization on champion LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 86
+   "rank": 89
   },
   {
    "key": "tft",
@@ -2564,7 +2672,7 @@
    "attempt_id": null,
    "outcome": null,
    "status": "base model",
-   "rank": 87
+   "rank": 90
   }
  ],
  "champion_history": [
@@ -2652,6 +2760,72 @@
   }
  ],
  "attempts": [
+  {
+   "id": "2026-11-28-087",
+   "started_at": "2026-11-28T16:00:31+00:00",
+   "title": "Inverse realized volatility position sizing",
+   "change_type": "sizing",
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "not_selected",
+   "outcome_label": "Built, not picked this cycle",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "another idea this cycle scored higher on the dev windows",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.003687,
+   "coder_rounds": 1
+  },
+  {
+   "id": "2026-11-28-086",
+   "started_at": "2026-11-28T16:00:31+00:00",
+   "title": "ITM debit spreads for lower theta drag",
+   "change_type": "strategy",
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "not_selected",
+   "outcome_label": "Built, not picked this cycle",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "another idea this cycle scored higher on the dev windows",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.002057,
+   "coder_rounds": 1
+  },
+  {
+   "id": "2026-11-28-085",
+   "started_at": "2026-11-28T16:00:31+00:00",
+   "title": "Conservative OTM credit spreads with halved sizing",
+   "change_type": "strategy",
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "rejected_by_adversary",
+   "outcome_label": "Rejected by adversary",
+   "tier": "cheap",
+   "windows_won": 4,
+   "windows": 6,
+   "reason": "No material look-ahead or protected-file change is evident, and the stated strategy settings remain within the risk ceilings. Reject because the challenger materially fails the holdout requirement, with a result consistent with overfitting to development-window behavior.",
+   "delta": 0.005417,
+   "margin": 0.002,
+   "adversary": "No material look-ahead or protected-file change is evident, and the stated strategy settings remain within the risk ceilings. Reject because the challenger materially fails the holdout requirement, with a result consistent with overfitting to development-window behavior.",
+   "cost_usd": 0.020428,
+   "coder_rounds": 1
+  },
   {
    "id": "2026-11-28-084",
    "started_at": "2026-11-28T15:54:03+00:00",
@@ -4503,8 +4677,8 @@
  ],
  "stats": {
   "funnel": {
-   "proposed": 84,
-   "built": 84,
+   "proposed": 87,
+   "built": 87,
    "approved": 1,
    "passed_gate": 2,
    "promoted": 1
@@ -4512,24 +4686,24 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 84,
-     "calls": 30,
-     "cost_usd": 1.2655,
-     "tokens": 358374,
-     "ideas": 84,
+     "attempts": 87,
+     "calls": 31,
+     "cost_usd": 1.2817,
+     "tokens": 367424,
+     "ideas": 87,
      "passed_gate": 2,
      "promoted": 1
     }
    },
    "coder": {
     "anthropic": {
-     "attempts": 84,
-     "calls": 87,
-     "cost_usd": 0.4337,
-     "tokens": 796978,
-     "builds": 84,
-     "built_ok": 84,
-     "first_try": 81,
+     "attempts": 87,
+     "calls": 90,
+     "cost_usd": 0.4416,
+     "tokens": 821422,
+     "builds": 87,
+     "built_ok": 87,
+     "first_try": 84,
      "static_fail": 0,
      "lookahead": 0,
      "promoted": 1
@@ -4537,20 +4711,20 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 84,
-     "calls": 30,
-     "cost_usd": 0.1233,
-     "tokens": 113115,
-     "reviews": 30,
-     "rejected": 29,
+     "attempts": 87,
+     "calls": 31,
+     "cost_usd": 0.1253,
+     "tokens": 118101,
+     "reviews": 31,
+     "rejected": 30,
      "vetoed_gate_pass": 1,
      "approved_failed_gate": 0
     }
    }
   },
   "outcomes": {
-   "rejected_by_adversary": 29,
-   "not_selected": 54,
+   "rejected_by_adversary": 30,
+   "not_selected": 56,
    "promoted": 1
   }
  },
@@ -13638,7 +13812,7 @@
   "2026-06-01",
   "2026-11-27"
  ],
- "locked_period_uses": 30,
+ "locked_period_uses": 31,
  "live": {
   "equity": [],
   "trades": 0
@@ -13674,99 +13848,99 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 1.822546,
+   "total_usd": 1.848718,
    "by_vendor": {
     "google": {
-     "usd": 1.265534,
-     "calls": 30,
-     "input_tokens": 245538,
-     "output_tokens": 112836
+     "usd": 1.281732,
+     "calls": 31,
+     "input_tokens": 251451,
+     "output_tokens": 115973
     },
     "anthropic": {
-     "usd": 0.433691,
-     "calls": 87,
-     "input_tokens": 213249,
-     "output_tokens": 583729
+     "usd": 0.441643,
+     "calls": 90,
+     "input_tokens": 223925,
+     "output_tokens": 597497
     },
     "openai": {
-     "usd": 0.123321,
-     "calls": 30,
-     "input_tokens": 75813,
-     "output_tokens": 37302
+     "usd": 0.125343,
+     "calls": 31,
+     "input_tokens": 79518,
+     "output_tokens": 38583
     }
    },
    "by_role": {
     "planner": {
-     "usd": 1.265534,
-     "calls": 30,
-     "input_tokens": 245538,
-     "output_tokens": 112836
+     "usd": 1.281732,
+     "calls": 31,
+     "input_tokens": 251451,
+     "output_tokens": 115973
     },
     "coder": {
-     "usd": 0.433691,
-     "calls": 87,
-     "input_tokens": 213249,
-     "output_tokens": 583729
+     "usd": 0.441643,
+     "calls": 90,
+     "input_tokens": 223925,
+     "output_tokens": 597497
     },
     "adversary": {
-     "usd": 0.123321,
-     "calls": 30,
-     "input_tokens": 75813,
-     "output_tokens": 37302
+     "usd": 0.125343,
+     "calls": 31,
+     "input_tokens": 79518,
+     "output_tokens": 38583
     }
    },
    "by_day": {
-    "2026-11-28": 1.552772
+    "2026-11-28": 1.578944
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 1.822546,
+  "total_usd": 1.848718,
   "total_cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 1.822546,
+    "total_usd": 1.848718,
     "by_vendor": {
      "google": {
-      "usd": 1.265534,
-      "calls": 30,
-      "input_tokens": 245538,
-      "output_tokens": 112836
+      "usd": 1.281732,
+      "calls": 31,
+      "input_tokens": 251451,
+      "output_tokens": 115973
      },
      "anthropic": {
-      "usd": 0.433691,
-      "calls": 87,
-      "input_tokens": 213249,
-      "output_tokens": 583729
+      "usd": 0.441643,
+      "calls": 90,
+      "input_tokens": 223925,
+      "output_tokens": 597497
      },
      "openai": {
-      "usd": 0.123321,
-      "calls": 30,
-      "input_tokens": 75813,
-      "output_tokens": 37302
+      "usd": 0.125343,
+      "calls": 31,
+      "input_tokens": 79518,
+      "output_tokens": 38583
      }
     },
     "by_role": {
      "planner": {
-      "usd": 1.265534,
-      "calls": 30,
-      "input_tokens": 245538,
-      "output_tokens": 112836
+      "usd": 1.281732,
+      "calls": 31,
+      "input_tokens": 251451,
+      "output_tokens": 115973
      },
      "coder": {
-      "usd": 0.433691,
-      "calls": 87,
-      "input_tokens": 213249,
-      "output_tokens": 583729
+      "usd": 0.441643,
+      "calls": 90,
+      "input_tokens": 223925,
+      "output_tokens": 597497
      },
      "adversary": {
-      "usd": 0.123321,
-      "calls": 30,
-      "input_tokens": 75813,
-      "output_tokens": 37302
+      "usd": 0.125343,
+      "calls": 31,
+      "input_tokens": 79518,
+      "output_tokens": 38583
      }
     },
     "by_day": {
-     "2026-11-28": 1.552772
+     "2026-11-28": 1.578944
     }
    }
   }

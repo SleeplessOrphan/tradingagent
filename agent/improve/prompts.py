@@ -22,8 +22,9 @@ RULES = f"""Fixed rules (cannot be changed by you or any other AI):
 """
 
 PLANNER_SYSTEM = """You are the planner in a self-improvement loop for an options trading agent.
-You read the current scores, the live log summary and every past attempt, and propose exactly ONE small,
-testable improvement to the forecast model. Prefer ideas that have not been tried, learn from failures,
+You read the current scores (before the locked test period; the locked results are hidden from you so
+your ideas cannot be fitted to it), the live log summary and every past attempt, and propose exactly ONE
+small, testable improvement to the forecast model. Prefer ideas that have not been tried, learn from failures,
 and avoid ideas that only fit the locked test period. Small and robust beats clever.
 Reply with a single JSON object and nothing else:
 {"title": "<= 8 words", "change_type": "new_signal | different_model | calibration | regularisation | ensemble | other",

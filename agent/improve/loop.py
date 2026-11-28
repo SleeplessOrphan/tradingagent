@@ -82,25 +82,40 @@ def live_summary(log_dir: Path = LOG_DIR) -> dict:
     return out
 
 
+def _feedback(a: dict) -> dict:
+    """What the planner may learn from a past attempt, with every locked-period number removed."""
+    g, adv, m = a.get("gate") or {}, a.get("adversary") or {}, a.get("metrics") or {}
+    out = {"n": a.get("number"), "title": (a.get("plan") or {}).get("title"),
+           "change_type": (a.get("plan") or {}).get("change_type"), "outcome": a.get("outcome")}
+    if g:
+        out["gate_checks_failed"] = [k for k, ok in (g.get("checks") or {}).items() if not ok]
+        out["prelock_score_vs_champion"] = round((g.get("challenger_prelock_score") or 0)
+                                                 - (g.get("champion_prelock_score") or 0), 4)
+    if adv:
+        out["adversary"] = {"verdict": adv.get("verdict"), "lookahead_risk": adv.get("lookahead_risk"),
+                            "overfitting_risk": adv.get("overfitting_risk")}
+    if a.get("outcome") in ("build_failed", "check_failed", "lookahead_detected", "error", "planner_failed"):
+        out["reason"] = a.get("reason")
+    if m.get("challenger"):
+        out["prelock"] = m["challenger"].get("prelock")
+    return out
+
+
 def planner_context(paths: Paths, champ_key: str) -> dict:
+    """Everything the planner sees. Deliberately NO locked-period numbers: ideas chosen by looking at
+    the locked period would quietly fit it. The planner works from pre-lock results and live trading."""
     champ_file = SCORE_DIR / "champion.json"
     champ = json.loads(champ_file.read_text()) if champ_file.exists() else {}
     comp_file = SCORE_DIR / "comparison.json"
     comp = json.loads(comp_file.read_text()) if comp_file.exists() else {}
     attempts = read_attempts(paths)
     return {
-        "champion": {"model_key": champ_key, "version": champ.get("champion"),
-                     "locked": champ.get("locked"), "prelock": champ.get("prelock")},
-        "base_models": {k: {"locked": r.get("locked"), "full": r.get("full")}
-                        for k, r in (comp.get("results") or {}).items()},
-        "past_attempts": [
-            {"n": a.get("number"), "title": (a.get("plan") or {}).get("title"),
-             "change_type": (a.get("plan") or {}).get("change_type"),
-             "outcome": a.get("outcome"), "reason": a.get("reason"),
-             "locked_delta": (a.get("gate") or {}).get("delta")}
-            for a in attempts[-25:]
-        ],
-        "locked_period_uses": sum(1 for a in attempts if a.get("gate")),
+        "note": "Locked-period results are hidden from you on purpose. Metrics below are for the period "
+                "BEFORE the locked test period (prelock) unless stated otherwise.",
+        "champion": {"model_key": champ_key, "version": champ.get("champion"), "prelock": champ.get("prelock")},
+        "base_models": {k: {"prelock": r.get("prelock")} for k, r in (comp.get("results") or {}).items()},
+        "past_attempts": [_feedback(a) for a in attempts[-25:]],
+        "challengers_judged_since_last_promotion": judged_since_promotion(attempts),
         "live": live_summary(),
     }
 

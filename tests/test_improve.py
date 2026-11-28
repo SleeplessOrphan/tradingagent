@@ -224,3 +224,11 @@ def test_live_model_switches_at_most_once_a_day(monkeypatch, tmp_path):
     champ[0] = "tft"
     assert models.live_key(d1, tmp_path) == "lightgbm"   # second change waits
     assert models.live_key(d2, tmp_path) == "tft"        # picked up the next day
+
+
+def test_planner_never_sees_locked_period_numbers(sandbox, prices, monkeypatch):
+    real_gate = scoring.gate
+    monkeypatch.setattr(loop.scoring, "gate", lambda *a: {**real_gate(*a), "passed": False})
+    loop.run_attempt(FakeLLM(), sandbox, years=1.0, prices=prices)
+    ctx = json.dumps(loop.planner_context(sandbox, "logreg"))
+    assert '"locked' not in ctx and "delta" not in ctx and "gate_checks_failed" in ctx

@@ -1,4 +1,55 @@
 {
+ "analysis": {
+  "headline": "V8 (Slightly OTM calls for higher convexity payoff) turned $100,000 into $179,718 (+80%) between 22 Nov 2023 and 27 Nov 2026 in the simulation. That is ahead of simply holding the S&P 500 (+66%) and well ahead of cash (+13%). Its worst dip was 13%, against 19% for the S&P, so it had a calmer ride.",
+  "sections": {
+   "Half-year by half-year": [
+    "It beat the S&P in 4 of 6 half-years.",
+    "Nov 2023 to May 2024: +4% vs S&P +16% (16 trades)",
+    "May 2024 to Nov 2024: +24% vs S&P +13% (19 trades)",
+    "Nov 2024 to May 2025: +3% vs S&P \u22121% (13 trades)",
+    "May 2025 to Nov 2025: +4% vs S&P +15% (14 trades)",
+    "Nov 2025 to May 2026: +20% vs S&P +12% (19 trades)",
+    "Jun 2026 to Nov 2026: +8% vs S&P \u22123% (11 trades)"
+   ],
+   "How it trades": [
+    "92 trades in 3 years, about 2.6 a month. 37 won (40%).",
+    "An average win made $4,118; an average loss cost $1,321, so one win pays for about 3.1 losses.",
+    "Money was in a trade on 73% of days. The longest idle spell was 40 trading days, from 29 Apr 2026.",
+    "Its best month was Apr 2026 (+24%). Most of that came from QQQ calls, MSFT calls, NVDA calls closed that month."
+   ],
+   "Biggest winners": [
+    "AAPL call bought 20 Jan 2026, sold 10 Feb 2026: $13,412 (held for the full period)",
+    "AAPL call bought 26 Jun 2026, sold 20 Jul 2026: $11,863 (held for the full period)",
+    "QQQ call bought 30 Mar 2026, sold 21 Apr 2026: $11,605 (held for the full period)"
+   ],
+   "Biggest losers": [
+    "QQQ call bought 3 Nov 2026, sold 20 Nov 2026: \u2212$2,396 (stopped out at \u221250%)",
+    "AAPL call bought 8 Jan 2026, sold 20 Jan 2026: \u2212$1,881 (stopped out at \u221250%)",
+    "QQQ call bought 23 Sep 2026, sold 13 Oct 2026: \u2212$1,851 (stopped out at \u221250%)"
+   ],
+   "Strengths": [
+    "Smaller worst dip than the S&P (13% vs 19%).",
+    "Wins are much bigger than losses: the \u221250% stop caps the damage and winners run for the full hold.",
+    "It does best when energy stocks were leading the market: it beat the S&P in 88% of those 8 months."
+   ],
+   "Weaknesses": [
+    "Most trades lose (60%); results depend on a few big winners, so there can be long flat or slightly falling stretches between them.",
+    "It lags most when share of big stocks above their 50-day average was high: it beat the S&P in only 22% of those 9 months (playbook measured on v7, the newest version it has data for). V6: v5 without SPY did best in those months."
+   ],
+   "Today's market, from the playbook": [
+    "9 of 10 of today's readings point to months when it usually beat the S&P.",
+    "Share of big stocks above their 50-day average is low: beat the S&P 64% of 14 similar months.",
+    "S&P 500 versus its 200-day average is low: beat the S&P 50% of 12 similar months.",
+    "Market fear (VIX) is high: beat the S&P 50% of 12 similar months.",
+    "Change in market fear over the last month is high: beat the S&P 58% of 12 similar months."
+   ],
+   "What is being tried next": [
+    "The improvement loop's latest ideas: High-water profit target at 200% gain (lost to another idea); Fast-recovering volatility stand-aside filter (lost to another idea); Exclude QQQ to trade only single tech stocks (lost to another idea); Slightly OTM calls for higher convexity payoff (became the champion); Confidence-scaled sizing around two percent base risk (lost to another idea).",
+    "Closest research near-miss: v7 with 5% per trade, the contest maximum (no brake) (+175%, worst dip 26%), held back by a bigger dip."
+   ]
+  },
+  "note": "Written automatically from the simulation and the playbook each time the page is rebuilt. Simulated results with estimated option prices; the live accounts are the real test."
+ },
  "summary": {
   "upcoming": [
    {
@@ -70528,7 +70579,7 @@
   "live_days": 1,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-28T21:50:08+00:00",
+ "generated_at": "2026-11-28T21:53:39+00:00",
  "live_model": "c208_slightly_otm_calls_for_hig",
  "champion": {
   "key": "c208_slightly_otm_calls_for_hig",

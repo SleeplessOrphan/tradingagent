@@ -63,7 +63,13 @@ tr.is-champion td { font-weight: 600; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
 .chart { position: relative; }
-.chart svg { display: block; width: 100%; height: auto; }
+.chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.analysis { margin-top: 14px; }
+.analysis .lead { font-size: 15px; line-height: 1.5; margin: 0 0 10px; }
+.analysis .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 20px; }
+.analysis h3 { font-size: 14px; margin: 8px 0 4px; }
+.analysis ul { margin: 0; padding-left: 18px; }
+.analysis li { font-size: 13.5px; line-height: 1.45; margin: 2px 0; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--text-2); margin: 4px 0 8px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
@@ -117,9 +123,11 @@ details.help dd { margin: 0; }
   <section>
     <h2>Money over time</h2>
     <p class="sub" id="chart-sub"></p>
-    <p class="small">Tap a name to show or hide its line.</p>
-    <div class="toggles" id="eq-legend"></div>
     <div class="chart" id="eq-chart"></div>
+    <p class="small">Each line is named at its right-hand end. Tap the chart for the values on any day, or tap a name below to show or hide its line.</p>
+    <div class="toggles" id="eq-legend"></div>
+    <details class="help" id="eq-more-box"><summary id="eq-more-sum">More lines to compare</summary><div class="toggles" id="eq-more"></div></details>
+    <div class="analysis" id="analysis"></div>
     <details class="help"><summary>How to read this chart</summary>
       <p>Each line starts at $100,000 on the left and shows what that money would have been worth on each day, if it had
         followed that approach the whole time. Above the dotted $100,000 line means a profit; below means a loss. A steep
@@ -413,6 +421,13 @@ function lineChart(el, series, opts = {}) {
   const all = series.flatMap(s => s.points);
   if (!all.length) { el.innerHTML = `<p class="empty">${opts.empty || "No data yet."}</p>`; return; }
   const W = Math.max(320, el.clientWidth || 800), H = opts.height || 280, m = {l: 64, r: 12, t: 10, b: 28};
+  const narrow = W < 560;
+  if (narrow) m.l = 52;
+  const labelOf = s => { const t = (narrow && s.tiny) || s.short || s.name || ""; const max = narrow ? 13 : 22; return t.length > max ? t.slice(0, max - 1) + "…" : t; };
+  if (opts.endLabels !== false && series.length) {
+    const longest = Math.max(...series.filter(s => s.points.length).map(s => labelOf(s).length));
+    m.r = Math.min(narrow ? 96 : 150, 10 + longest * (narrow ? 5.6 : 6.4));
+  }
   const dates = [...new Set(all.map(p => p[0]))].sort();
   const t = d => new Date(d + "T00:00:00Z").getTime();
   const x0 = t(dates[0]), x1 = t(dates[dates.length - 1]) || x0 + 1;
@@ -434,9 +449,10 @@ function lineChart(el, series, opts = {}) {
   for (let i = 0; i <= 4; i++) {
     const v = lo + (hi - lo) * i / 4, y = Y(v);
     g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="${css("--grid")}"/>`;
-    g += `<text x="${m.l - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="${css("--text-2")}">${(opts.yFmt || money)(v)}</text>`;
+    const yl = opts.yFmt ? opts.yFmt(v) : (narrow && Math.abs(v) >= 10000 ? "$" + Math.round(v / 1000) + "k" : money(v));
+    g += `<text x="${m.l - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="${css("--text-2")}">${yl}</text>`;
   }
-  const ticks = Math.min(6, dates.length);
+  const ticks = Math.min(narrow ? 3 : 6, dates.length);
   for (let i = 0; i < ticks; i++) {
     const d = dates[Math.round(i * (dates.length - 1) / Math.max(1, ticks - 1))];
     g += `<text x="${X(d)}" y="${H - 8}" text-anchor="${i === 0 ? "start" : i === ticks - 1 ? "end" : "middle"}" font-size="11" fill="${css("--text-2")}">${d.slice(0, 7)}</text>`;
@@ -447,13 +463,30 @@ function lineChart(el, series, opts = {}) {
     const d = s.points.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
     g += `<path d="${d}" fill="none" stroke="${css(s.color)}" stroke-width="${s.bold ? 2.5 : 1.75}" ${s.dash ? 'stroke-dasharray="5 4"' : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
   }
+  if (opts.endLabels !== false) {   // name each line at its right-hand end, nudged apart so they never overlap
+    const fs = narrow ? 10 : 11, gap = fs + 2;
+    const labs = series.filter(s => s.points.length).map(s => {
+      const p = s.points[s.points.length - 1];
+      return {s, x: X(p[0]), y: Y(p[1]), want: Y(p[1])};
+    }).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < labs.length; i++) labs[i].y = Math.max(labs[i].y, labs[i - 1].y + gap);
+    const bottom = H - m.b - 2;
+    if (labs.length && labs[labs.length - 1].y > bottom) {
+      labs[labs.length - 1].y = bottom;
+      for (let i = labs.length - 2; i >= 0; i--) labs[i].y = Math.min(labs[i].y, labs[i + 1].y - gap);
+    }
+    for (const l of labs) {
+      if (Math.abs(l.y - l.want) > 3) g += `<line x1="${l.x + 1}" y1="${l.want}" x2="${l.x + 5}" y2="${l.y}" stroke="${css(l.s.color)}" stroke-width="1"/>`;
+      g += `<text x="${l.x + 6}" y="${l.y + fs / 2 - 1}" font-size="${fs}" font-weight="${l.s.bold ? 700 : 500}" fill="${css(l.s.color)}">${esc(labelOf(l.s))}</text>`;
+    }
+  }
   g += `<line id="xh" y1="${m.t}" y2="${H - m.b}" stroke="${css("--text-3")}" visibility="hidden"/>`;
   svg.innerHTML = g;
   el.appendChild(svg);
   const tip = document.createElement("div"); tip.className = "tip"; el.appendChild(tip);
   const maps = series.map(s => new Map(s.points));
   const xh = svg.querySelector("#xh");
-  svg.addEventListener("mousemove", ev => {
+  const move = ev => {
     const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
     let best = dates[0], bd = Infinity;
     for (const d of dates) { const dd = Math.abs(X(d) - px); if (dd < bd) { bd = dd; best = d; } }
@@ -464,8 +497,10 @@ function lineChart(el, series, opts = {}) {
     const left = (ev.clientX - r.left) + 14;
     tip.style.left = Math.min(left, r.width - tip.offsetWidth - 4) + "px";
     tip.style.top = Math.max(0, ev.clientY - r.top - 20) + "px";
-  });
-  svg.addEventListener("mouseleave", () => { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); });
+  };
+  svg.addEventListener("pointermove", move);
+  svg.addEventListener("pointerdown", move);   // a tap on a phone shows the values for that day
+  svg.addEventListener("pointerleave", ev => { if (ev.pointerType === "mouse") { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); } });
 }
 
 // ---------------------------------------------------------------- page
@@ -612,8 +647,8 @@ function renderSkim() {
   const cols = ["--s1", "--s7", "--s4", "--s5", "--s6"];
   const mine = rows.filter(r => r.size === size && !r.error).sort((a, b) => a.rate - b.rate);
   const label = r => r.rate ? `Skim ${Math.round(r.rate * 100)}% of each month's profit` : "Program alone (no skim)";
-  const all = mine.map((r, i) => ({id: String(r.rate), name: label(r), color: cols[i % cols.length], points: r.curve || [], bold: !r.rate}));
-  if ((K.spy || {}).curve) all.push({id: "spy", name: "S&P 500 alone", color: "--s2", points: K.spy.curve, dash: true});
+  const all = mine.map((r, i) => ({id: String(r.rate), name: label(r), short: r.rate ? `Skim ${Math.round(r.rate * 100)}%` : "No skim", color: cols[i % cols.length], points: r.curve || [], bold: !r.rate}));
+  if ((K.spy || {}).curve) all.push({id: "spy", name: "S&P 500 alone", short: "S&P 500", color: "--s2", points: K.spy.curve, dash: true});
   const isOn = s => !off[s.id];
   const lg = document.getElementById("skim-legend");
   lg.innerHTML = all.map(s => `<button type="button" data-id="${s.id}" aria-pressed="${isOn(s)}"><i style="background:var(${s.color})"></i>${esc(s.name)}</button>`).join("");
@@ -796,21 +831,25 @@ function renderCharts() {
   const scolor = {debit: "--s5", credit: "--s7", single: "--s4"};
   const VC = ["--s6", "--s8", "--s4", "--s5", "--s7", "--s6", "--s8"];
   const all = [
-    {id: "champion", name: "This program (current version)", color: "--s1", points: C.champion || [], bold: true, on: true},
-    {id: "spy", name: "S&P 500 (SPY), bought and held", color: "--s2", points: C.spy || [], on: true},
-    {id: "cash", name: "Cash at " + pct((S.benchmarks || {}).cash_rate, 0) + " a year", color: "--s3", points: C.cash || [], dash: true, on: true},
-    ...(S.versions || []).map((v, i) => ({id: "ver_" + v.id, name: v.name, color: VC[i % VC.length], points: v.curve || [], dash: !!v.dash, on: false})),
+    {id: "champion", name: "This program (current version)", short: "This program" + (D.champion && D.champion.version ? " (" + D.champion.version + ")" : ""), tiny: "Program" + (D.champion && D.champion.version ? " " + D.champion.version : ""), color: "--s1", points: C.champion || [], bold: true, on: true},
+    {id: "spy", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: C.spy || [], on: true},
+    {id: "cash", name: "Cash at " + pct((S.benchmarks || {}).cash_rate, 0) + " a year", short: "Cash", color: "--s3", points: C.cash || [], dash: true, on: true},
+    ...(S.versions || []).map((v, i) => ({id: "ver_" + v.id, name: v.name, short: /^v\d+:/.test(v.name || "") ? v.name.split(":")[0] : v.name, color: VC[i % VC.length], points: v.curve || [], dash: !!v.dash, on: false})),
     ...(S.structures || []).filter(r => !r.own).map(r => ({id: "st_" + r.structure, name: "Current version as " + snames[r.structure].toLowerCase(), color: scolor[r.structure], points: r.curve || [], dash: true, on: false})),
-    {id: "first", name: "First version, before the AIs", color: "--neutral", points: C.starting_model || [], dash: true, on: false},
+    {id: "first", name: "First version, before the AIs", short: "First version", color: "--neutral", points: C.starting_model || [], dash: true, on: false},
   ].filter(s => s.points.length);
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem("eq-toggles") || "{}"); } catch (e) { saved = {}; }
   const isOn = s => saved[s.id] ?? s.on;
   const series = all.filter(isOn);
-  const leg = document.getElementById("eq-legend");
-  leg.innerHTML = all.map(s =>
-    `<button type="button" data-id="${esc(s.id)}" aria-pressed="${isOn(s)}"><i style="background:var(${s.color})"></i>${esc(s.name)}</button>`).join("");
-  leg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+  const leg = document.getElementById("eq-legend"), more = document.getElementById("eq-more");
+  const btn = s => `<button type="button" data-id="${esc(s.id)}" aria-pressed="${isOn(s)}"><i style="background:var(${s.color})"></i>${esc(s.name)}</button>`;
+  const main = ["champion", "spy", "cash"];
+  const extra = all.filter(s => !main.includes(s.id));
+  leg.innerHTML = all.filter(s => main.includes(s.id) || (isOn(s) && !s.on)).map(btn).join("");   // switched-on extras stay in view
+  more.innerHTML = extra.map(btn).join("");
+  document.getElementById("eq-more-sum").textContent = `More lines to compare (${extra.length}: earlier versions, bet sizes, brakes, switching rules, add-ons)`;
+  document.querySelectorAll("#eq-legend button, #eq-more button").forEach(b => b.addEventListener("click", () => {
     const s = all.find(x => x.id === b.dataset.id);
     saved[s.id] = !isOn(s);
     try { localStorage.setItem("eq-toggles", JSON.stringify(saved)); } catch (e) {}
@@ -825,13 +864,13 @@ function renderCharts() {
     baseline: 100000, height: 320, label: "Value of $100,000 over time", empty: "No simulation saved yet."});
   const live = (D.live || {}).equity || [];
   const live2 = ((D.account2 || {}).account2 || {}).equity || [];
-  const ls = [{name: "Account 1: current version", color: "--s1", points: live, bold: true},
-              {name: "Account 2: current version + AI check", color: "--s7", points: live2},
-              {name: "Account 3: current version + AI debate", color: "--s4", points: ((D.account2 || {}).account3 || {}).equity || []},
+  const ls = [{name: "Account 1: current version", short: "Account 1", color: "--s1", points: live, bold: true},
+              {name: "Account 2: current version + AI check", short: "Account 2 (AI check)", color: "--s7", points: live2},
+              {name: "Account 3: current version + AI debate", short: "Account 3 (AI debate)", color: "--s4", points: ((D.account2 || {}).account3 || {}).equity || []},
               ...((D.shadow || {}).tracks || []).filter(t => (t.curve || []).length).map((t, i) => ({
-                name: "Shadow (simulated fills): " + t.name, color: ["--s6", "--s8"][i % 2], dash: true,
+                name: "Shadow (simulated fills): " + t.name, short: "Shadow: " + t.name, color: ["--s6", "--s8"][i % 2], dash: true,
                 points: (t.curve || []).map(([d, v]) => [d, live.length ? v / 100000 * live[0][1] : v])})),
-              {name: "S&P 500 (SPY), same starting money", color: "--s2", points: ((D.account2 || {}).spy || {}).equity || []}].filter(s => s.points.length);
+              {name: "S&P 500 (SPY), same starting money", short: "S&P 500", color: "--s2", points: ((D.account2 || {}).spy || {}).equity || []}].filter(s => s.points.length);
   document.getElementById("live-legend").innerHTML = ls.length > 1 ? ls.map(s => `<span><i style="background:var(${s.color})"></i>${esc(s.name)}</span>`).join("") : "";
   lineChart(document.getElementById("live-chart"), ls,
     {label: "Live paper account value", baseline: live.length ? live[0][1] : null, empty: "The program has not traded live yet."});
@@ -848,6 +887,15 @@ function renderCharts() {
     "The real practice account's value, one point per trading day. It appears here once the daily trading run has started.";
 }
 renderCharts();
+(function analysis() {
+  const A = D.analysis || {}, el = document.getElementById("analysis");
+  if (!A.headline) { el.innerHTML = ""; return; }
+  const secs = Object.entries(A.sections || {});
+  el.innerHTML = `<h3 style="font-size:15px;margin:4px 0 6px">What the current version does well and badly</h3>` +
+    `<p class="lead">${esc(A.headline)}</p><div class="grid">` +
+    secs.map(([h, items]) => `<div><h3>${esc(h)}</h3><ul>${items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div>`).join("") +
+    `</div>` + (A.note ? `<p class="small">${esc(A.note)}</p>` : "");
+})();
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderCharts, 150); });
 
 (function liveCheck() {

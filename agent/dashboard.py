@@ -511,7 +511,13 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "live_days": len(by_day),
         "live_first_equity": float(sorted(by_day.items())[0][1]) if by_day else None,
     }
+    try:
+        from .analysis import build as analyse
+        analysis = analyse(score_dir, attempts, title)
+    except Exception as e:  # the page must still build
+        analysis = {"headline": f"(analysis unavailable: {e})", "sections": {}}
     return {
+        "analysis": analysis,
         "summary": summary,
         "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "live_model": _read_json(STATE_DIR / "live_model.json", {}).get("model_key"),

@@ -76669,7 +76669,7 @@
   "live_days": 1,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-28T22:14:10+00:00",
+ "generated_at": "2026-11-28T22:14:25+00:00",
  "live_model": "c208_slightly_otm_calls_for_hig",
  "champion": {
   "key": "c208_slightly_otm_calls_for_hig",
@@ -84137,6 +84137,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-28-225",
+   "started_at": "2026-11-28T22:13:09+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "planner_failed",
+   "outcome_label": "No usable idea",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "planner reply had no usable idea",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.044234,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-28-224",
    "started_at": "2026-11-28T22:05:15+00:00",
    "title": "High-watermark profit take at 150 percent",
@@ -89076,10 +89098,10 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 202,
-     "calls": 78,
-     "cost_usd": 3.0697,
-     "tokens": 1550853,
+     "attempts": 203,
+     "calls": 79,
+     "cost_usd": 3.1139,
+     "tokens": 1577848,
      "ideas": 189,
      "passed_gate": 5,
      "promoted": 2
@@ -89096,7 +89118,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 202,
+     "attempts": 203,
      "calls": 198,
      "cost_usd": 0.8725,
      "tokens": 2055945,
@@ -89122,7 +89144,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 202,
+     "attempts": 203,
      "calls": 65,
      "cost_usd": 0.1939,
      "tokens": 295704,
@@ -89147,7 +89169,7 @@
    "rejected_by_adversary": 54,
    "not_selected": 125,
    "promoted": 6,
-   "planner_failed": 13,
+   "planner_failed": 14,
    "failed_gate": 26
   }
  },
@@ -101812,6 +101834,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-11-28T2213",
+   "started_at": "2026-11-28T22:13:09+00:00",
+   "tier": "cheap",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-11-28-225",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "planner_failed",
+     "why": "The planner's reply was unreadable, so there was nothing to build.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "cheap",
+     "cost_usd": 0.044234
+    }
+   ],
+   "cost_usd": 0.0442,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-11-28T2205",
    "started_at": "2026-11-28T22:05:15+00:00",
    "tier": "cheap",
@@ -104217,124 +104263,6 @@
    ],
    "cost_usd": 0.044,
    "headline": "No change of champion. 1 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-11-28T1835",
-   "started_at": "2026-11-28T18:35:50+00:00",
-   "tier": "cheap",
-   "champion_key": "c040_trailing_volatility_percen",
-   "champion": {
-    "return": 0.1830881223948797,
-    "worst_dip": -0.12145241455450373,
-    "trades": 180,
-    "win_rate": 0.5388888888888889,
-    "score": -0.000208,
-    "dev_score": 0.001363,
-    "dev_return": 0.172951
-   },
-   "ideas": [
-    {
-     "id": "2026-11-28-151",
-     "title": "Drawdown dampened debit spreads with profit harvesting",
-     "change_type": "sizing",
-     "hypothesis": "The champion generates positive returns in 4 of 5 dev windows but suffers 5-10% drawdowns that decimate contest scores. Past attempt 127 showed that capping concurrent positions to 4-5 and taking profits at 60% drastically cuts drawdown from 10.4% to under 4% in dev windows 1, 3, and 4. Lowering per-trade risk to 2% and setting a disciplined 50% stop loss will protect against market reversal drag.",
-     "built": "3 working version(s); the best one enters at 60% up / 60% down confidence, strikes 3% apart, options ~32 days to expiry, holds up to 8 days, takes profit at 60%, stops out at 50% of max loss, bets more when more confident, max 4 open, max 2 new a day.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: The code shows no concrete look-ahead, and no protected files changed. Reject for material overfitting risk: the strategy settings are explicitly guided by results in selected development windows and produce very sparse activity. It would also have failed the score test: its average score across the six test periods was not higher than the champion's by enough.",
-     "numbers": {
-      "return": -0.011789046213683929,
-      "worst_dip": -0.024123086286415796,
-      "trades": 25,
-      "win_rate": 0.44,
-      "score": -0.006641,
-      "dev_score": -0.006943,
-      "dev_return": -0.008447
-     },
-     "strategy_changes": {
-      "up_threshold": 0.6,
-      "down_threshold": 0.4,
-      "spread_width_pct": 0.03,
-      "target_dte": 32,
-      "min_dte": 25,
-      "max_dte": 38,
-      "hold_days": 8,
-      "profit_take_pct": 0.6,
-      "stop_loss_pct": 0.5,
-      "size_by_confidence": true,
-      "max_open_positions": 4,
-      "max_new_trades_per_day": 2
-     },
-     "tier": "cheap",
-     "cost_usd": 0.043735
-    },
-    {
-     "id": "2026-11-28-152",
-     "title": "Mildly ITM debit spreads for higher delta",
-     "change_type": "strategy",
-     "hypothesis": "With directional accuracy around 55%, ATM and OTM debit spreads suffer from theta drag when underlying movement is slow. Shifting the long strike slightly in-the-money (-0.8% offset) raises the delta to ~0.58 and reduces extrinsic premium decay. Paired with a modest 50% profit-take and 8-day holding cap, this improves win conversion on correct directional calls while containing losses.",
-     "built": "3 working version(s); the best one enters at 55% up / 55% down confidence, first strike -0.5% from the price, strikes 3% apart, options ~30 days to expiry, holds up to 8 days, takes profit at 50%, stops out at 55% of max loss, bets more when more confident, max 3 new a day.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.013419964836691056,
-      "worst_dip": -0.12402373744236816,
-      "trades": 416,
-      "win_rate": 0.4951923076923077,
-      "score": -0.024709,
-      "dev_score": -0.018923,
-      "dev_return": 0.037367
-     },
-     "strategy_changes": {
-      "up_threshold": 0.55,
-      "down_threshold": 0.45,
-      "strike_offset_pct": -0.005,
-      "spread_width_pct": 0.03,
-      "target_dte": 30,
-      "min_dte": 24,
-      "max_dte": 36,
-      "hold_days": 8,
-      "profit_take_pct": 0.5,
-      "stop_loss_pct": 0.55,
-      "size_by_confidence": true,
-      "max_new_trades_per_day": 3
-     },
-     "tier": "cheap",
-     "cost_usd": 0.002719
-    },
-    {
-     "id": "2026-11-28-153",
-     "title": "Volatility regime dynamic thresholding on champion forecast",
-     "change_type": "trade_filter",
-     "hypothesis": "Windows 3 and 5 experienced sharp market volatility spikes where weak directional signals resulted in consecutive spread losses. By dynamically raising entry thresholds during elevated trailing 20-day realized volatility regimes, the agent stays on the sidelines during chaotic whipsaws while freely trading high-conviction trends during stable periods.",
-     "built": "3 working version(s); the best one enters at 54% up / 54% down confidence, strikes 3.5% apart, options ~32 days to expiry, holds up to 9 days, takes profit at 65%, stops out at 50% of max loss, max 2 new a day.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.03444357447573698,
-      "worst_dip": -0.25755815830148376,
-      "trades": 435,
-      "win_rate": 0.46436781609195404,
-      "score": -0.056803,
-      "dev_score": -0.026199,
-      "dev_return": 0.182616
-     },
-     "strategy_changes": {
-      "up_threshold": 0.54,
-      "down_threshold": 0.46,
-      "spread_width_pct": 0.035,
-      "target_dte": 32,
-      "min_dte": 25,
-      "hold_days": 9,
-      "profit_take_pct": 0.65,
-      "stop_loss_pct": 0.5,
-      "max_new_trades_per_day": 2
-     },
-     "tier": "cheap",
-     "cost_usd": 0.006277
-    }
-   ],
-   "cost_usd": 0.0527,
-   "headline": "No change of champion. 2 of 3 ideas made money over 3 years."
   }
  ],
  "promising": [
@@ -109039,102 +108967,7 @@
   "tracks": [],
   "note": "starts on 2026-11-30; nothing to show until two trading days have passed"
  },
- "scorecard": {
-  "generated_at": "2026-11-28T22:13:43+00:00",
-  "start": "2026-11-30",
-  "accounts": [
-   {
-    "name": "Account 1 (v8)",
-    "health": {
-     "status": "waiting"
-    },
-    "orders": {
-     "status": "waiting",
-     "entries_sent": 0,
-     "filled": 0,
-     "partly_filled": 0,
-     "not_filled": 0,
-     "closes_sent": 0,
-     "closed": 0,
-     "blocked_by_limits": 0
-    },
-    "signals": {
-     "status": "waiting",
-     "matched": 0
-    },
-    "entries": {
-     "status": "waiting",
-     "live": 0,
-     "simulated": 0
-    },
-    "forecasts": {
-     "status": "waiting",
-     "checked": 0,
-     "verdict": "No scored forecasts yet."
-    }
-   },
-   {
-    "name": "Account 2 (v8 + AI check)",
-    "health": {
-     "status": "waiting"
-    },
-    "orders": {
-     "status": "waiting",
-     "entries_sent": 0,
-     "filled": 0,
-     "partly_filled": 0,
-     "not_filled": 0,
-     "closes_sent": 0,
-     "closed": 0,
-     "blocked_by_limits": 0
-    },
-    "signals": {
-     "status": "waiting",
-     "matched": 0
-    },
-    "entries": {
-     "status": "waiting",
-     "live": 0,
-     "simulated": 0
-    },
-    "forecasts": {
-     "status": "waiting",
-     "checked": 0,
-     "verdict": "No scored forecasts yet."
-    }
-   },
-   {
-    "name": "Account 3 (v8 + AI debate)",
-    "health": {
-     "status": "waiting"
-    },
-    "orders": {
-     "status": "waiting",
-     "entries_sent": 0,
-     "filled": 0,
-     "partly_filled": 0,
-     "not_filled": 0,
-     "closes_sent": 0,
-     "closed": 0,
-     "blocked_by_limits": 0
-    },
-    "signals": {
-     "status": "waiting",
-     "matched": 0
-    },
-    "entries": {
-     "status": "waiting",
-     "live": 0,
-     "simulated": 0
-    },
-    "forecasts": {
-     "status": "waiting",
-     "checked": 0,
-     "verdict": "Needs 5 trading days per forecast."
-    }
-   }
-  ]
- },
+ "scorecard": {},
  "skim": {
   "generated_at": "2026-11-28T21:39:22+00:00",
   "base": "v7",
@@ -152436,13 +152269,13 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 4.13612,
+   "total_usd": 4.180354,
    "by_vendor": {
     "google": {
-     "usd": 3.069664,
-     "calls": 78,
-     "input_tokens": 1134760,
-     "output_tokens": 416093
+     "usd": 3.113898,
+     "calls": 79,
+     "input_tokens": 1153759,
+     "output_tokens": 424089
     },
     "anthropic": {
      "usd": 0.872507,
@@ -152459,10 +152292,10 @@
    },
    "by_role": {
     "planner": {
-     "usd": 3.069664,
-     "calls": 78,
-     "input_tokens": 1134760,
-     "output_tokens": 416093
+     "usd": 3.113898,
+     "calls": 79,
+     "input_tokens": 1153759,
+     "output_tokens": 424089
     },
     "coder": {
      "usd": 0.872507,
@@ -152478,21 +152311,21 @@
     }
    },
    "by_day": {
-    "2026-11-28": 3.866346
+    "2026-11-28": 3.91058
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 4.13612,
+  "total_usd": 4.180354,
   "total_cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 4.13612,
+    "total_usd": 4.180354,
     "by_vendor": {
      "google": {
-      "usd": 3.069664,
-      "calls": 78,
-      "input_tokens": 1134760,
-      "output_tokens": 416093
+      "usd": 3.113898,
+      "calls": 79,
+      "input_tokens": 1153759,
+      "output_tokens": 424089
      },
      "anthropic": {
       "usd": 0.872507,
@@ -152509,10 +152342,10 @@
     },
     "by_role": {
      "planner": {
-      "usd": 3.069664,
-      "calls": 78,
-      "input_tokens": 1134760,
-      "output_tokens": 416093
+      "usd": 3.113898,
+      "calls": 79,
+      "input_tokens": 1153759,
+      "output_tokens": 424089
      },
      "coder": {
       "usd": 0.872507,
@@ -152528,7 +152361,7 @@
      }
     },
     "by_day": {
-     "2026-11-28": 3.866346
+     "2026-11-28": 3.91058
     }
    }
   }

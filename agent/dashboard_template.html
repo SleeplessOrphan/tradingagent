@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trading Agent Scoreboard</title>
 <style>
@@ -651,7 +652,7 @@ function renderFive() {
   const F = D.five || {}, V = F.versions || [];
   if (!V.length) { document.getElementById("five-note").textContent = "Not run yet."; return; }
   const cols = ["--s1", "--s4", "--s5", "--s6", "--s7", "--s8"];
-  const short = v => /^v\d+:/.test(v.name || "") ? v.name.split(":")[0] : (v.id === "earn_075" ? "+ earnings tickets" : v.id === "trend_cut60" ? "Breadth rule" : v.id);
+  const short = v => /^v\d+:/.test(v.name || "") ? v.name.split(":")[0] : (v.id === "earn_075" ? "v7 + earnings tickets" : v.id === "trend_cut60" ? "v7 + breadth rule" : v.id);
   const order = ["v8", "v7", "v6", "v5", "earn_075", "trend_cut60"];
   const vs = [...V].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
   const series = vs.map((v, i) => ({name: v.name, short: short(v), color: cols[i % cols.length], points: v.curve || [], bold: i === 0, dash: i > 0 && !/^v\d+$/.test(v.id)}));
@@ -659,7 +660,7 @@ function renderFive() {
   lineChart(document.getElementById("five-chart"), series, {baseline: 100000, height: 300, label: "Value of $100,000 over 5 years"});
   const R = {}; (F.results || []).forEach(r => R[r.id] = r);
   const dip = c => { let pk = 0, d = 0; for (const [, v] of c) { pk = Math.max(pk, v); d = Math.min(d, v / pk - 1); } return d; };
-  const rows = vs.map(v => ({name: v.name, ret: (R[v.id] || {}).return, dip: (R[v.id] || {}).worst_dip, trades: (R[v.id] || {}).trades}));
+  const rows = vs.map(v => ({name: (v.name || "").replace("Current version", "v7"), ret: (R[v.id] || {}).return, dip: (R[v.id] || {}).worst_dip, trades: (R[v.id] || {}).trades}));
   if ((F.spy || []).length) rows.push({name: "S&P 500 (SPY), bought and held", ret: F.spy[F.spy.length - 1][1] / F.spy[0][1] - 1, dip: dip(F.spy), trades: null});
   table(document.getElementById("five"), [
     {label: "Approach", f: r => esc(r.name), wrap: true},

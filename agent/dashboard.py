@@ -409,6 +409,11 @@ ADDON_LINES = {"earn_075": "v8 + earnings lottery tickets (0.75% each)",
                "trend_cut60": "v8 + breadth 60% rule (short holds in broad rallies)"}
 
 
+def _on_base(name, base):
+    """Research lines are built on a fixed version; say which, instead of "Current version"."""
+    return (name or "").replace("Current version", base)
+
+
 def _addon_name(key, name):
     return ADDON_LINES.get(key, name)
 
@@ -497,7 +502,8 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
     summary = {
         "upcoming": coming,
         "structures": struct_rows,
-        "versions": [{"id": v.get("id"), "name": v.get("name"), "curve": v.get("curve"), "dash": v.get("dash")}
+        "versions": [{"id": v.get("id"), "name": _on_base(v.get("name"), _read_json(score_dir / "regimes.json", {}).get("base", "v7")),
+                      "curve": v.get("curve"), "dash": v.get("dash")}
                      for v in _read_json(score_dir / "versions.json", {}).get("versions", []) if v.get("curve")],
         # add-ons rebuilt on the current champion (regimes --base v8 --tag addons), shown as their own lines
         "addons": [{"id": v.get("id"), "name": _addon_name(v.get("id"), v.get("name")), "curve": v.get("curve")}

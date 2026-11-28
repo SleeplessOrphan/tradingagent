@@ -231,6 +231,146 @@ class IndexCalls(Overlay):
         return [(Forecast(self.symbol, d, 0.99), self.params)]
 
 
+class _Rows(Overlay):
+    """Keeps yesterday's feature row per (date, symbol), so adjust() can look at the stock itself."""
+
+    def observe(self, i, day, forecasts, rows) -> None:
+        super().observe(i, day, forecasts, rows)
+        self.rows = {(fc.date, fc.symbol): row for fc, (_, row) in zip(forecasts, rows.iterrows())}
+
+    def row(self, fc):
+        return getattr(self, "rows", {}).get((fc.date, fc.symbol))
+
+
+class TrendCheck(_Rows):
+    """Only buy a call when the stock itself is rising: its price is above its own 50-day average
+    (puts the other way round). Without it the champion bought calls on Apple four times as it slid in early
+    2024 and five times around New Year 2026, and each was stopped out."""
+
+    def __init__(self, margin: float = 0.0):
+        self.margin, self.skipped = margin, 0
+
+    def adjust(self, i, day, fc):
+        r = self.row(fc)
+        g = None if r is None else r.get("gap_sma50")
+        if g is None or pd.isna(g) or abs(fc.p_up - 0.5) < 1e-9:
+            return fc
+        if (fc.p_up > 0.5 and g < -self.margin) or (fc.p_up < 0.5 and g > self.margin):
+            self.skipped += 1
+            return None
+        return fc
+
+
+class StopStreak(Overlay):
+    """After `n` stop-losses in a row on the same stock, leave that stock alone for `days` trading days.
+    A single stop does not pause it (the dip-buy straight after a stop often wins); a streak does."""
+
+    def __init__(self, n: int = 2, days: int = 10):
+        self.n, self.days, self.streak, self.paused_at, self.skipped = n, days, {}, {}, 0
+
+    def on_close(self, t, i) -> None:
+        if getattr(t, "style", "") == "extra":
+            return
+        if t.reason == "stop loss":
+            self.streak[t.symbol] = self.streak.get(t.symbol, 0) + 1
+            if self.streak[t.symbol] >= self.n:
+                self.paused_at[t.symbol], self.streak[t.symbol] = i, 0
+        else:
+            self.streak[t.symbol] = 0
+
+    def adjust(self, i, day, fc):
+        j = self.paused_at.get(fc.symbol)
+        if j is not None and i - j < self.days:
+            self.skipped += 1
+            return None
+        return fc
+
+
+class SelfCheck(_Rows):
+    """Skip a stock while the champion's own recent up-or-down calls on it are mostly wrong: under `min_right`
+    of its last `window` calls whose outcome is already known. From late 2025 to March 2026 its calls on Apple
+    and Microsoft were right only about a third of the time."""
+
+    def __init__(self, window: int = 20, min_right: float = 0.45, min_known: int = 10):
+        self.window, self.min_right, self.min_known = window, min_right, min_known
+        self.pending, self.known, self.skipped = [], {}, 0
+
+    def observe(self, i, day, forecasts, rows) -> None:
+        super().observe(i, day, forecasts, rows)
+        still = []
+        for d, sym, right in self.pending:
+            if d <= day:
+                self.known.setdefault(sym, []).append(right)
+            else:
+                still.append((d, sym, right))
+        self.pending = still
+        for fc, (_, row) in zip(forecasts, rows.iterrows()):
+            y, ld = row.get("y"), row.get("label_date")
+            if abs(fc.p_up - 0.5) < 1e-9 or y is None or pd.isna(y) or ld is None or pd.isna(ld):
+                continue
+            self.pending.append((pd.Timestamp(ld), fc.symbol, int((fc.p_up >= 0.5) == bool(y))))
+
+    def adjust(self, i, day, fc):
+        last = self.known.get(fc.symbol, [])[-self.window:]
+        if len(last) >= self.min_known and np.mean(last) < self.min_right:
+            self.skipped += 1
+            return None
+        return fc
+
+
+class IdleIndexCall(IndexCalls):
+    """Like IndexCalls, but only when none of the champion's own trades is open: puts money to work in
+    calm, broad rallies the champion sits out (all of June 2025, late Oct to late Nov 2025)."""
+
+    def extra(self, i, day, forecasts) -> list:
+        if any(getattr(t, "style", "") != "extra" for t in getattr(self, "open_trades", [])):
+            return []
+        return super().extra(i, day, forecasts)
+
+
+class Chain(Overlay):
+    """Several overlays at once: each one's adjust() in turn, and all their extra trades."""
+
+    def __init__(self, *parts):
+        self.parts = parts
+
+    def setup(self, strategy, data) -> None:
+        super().setup(strategy, data)
+        for o in self.parts:
+            o.setup(strategy, data)
+
+    def observe(self, i, day, forecasts, rows) -> None:
+        for o in self.parts:
+            o.observe(i, day, forecasts, rows)
+
+    def on_close(self, t, i) -> None:
+        for o in self.parts:
+            if hasattr(o, "on_close"):
+                o.on_close(t, i)
+
+    def adjust(self, i, day, fc):
+        for o in self.parts:
+            fc = o.adjust(i, day, fc)
+            if fc is None:
+                return None
+        return fc
+
+    def extra(self, i, day, forecasts) -> list:
+        out = []
+        for o in self.parts:
+            o.open_trades = getattr(self, "open_trades", [])
+            out += o.extra(i, day, forecasts)
+        return out
+
+    @property
+    def skipped(self):
+        return sum(getattr(o, "skipped", 0) for o in self.parts)
+
+    @property
+    def tickets(self):
+        return sum(getattr(o, "tickets", 0) for o in self.parts)
+
+
 OVERLAYS: dict[str, tuple] = {
     "worst_skip60": ("Skip trades a small model expects the current version to get wrong (over 60% likely)",
                      lambda: WorstSelf(skip_above=0.6)),
@@ -251,6 +391,21 @@ OVERLAYS: dict[str, tuple] = {
                      lambda: IndexCalls("QQQ", breadth_min=0.7, vix_max=18.0)),
     "index_qqq_cool": ("QQQ call in broad calm rallies + no re-buying for 10 days after a stop",
                        lambda: IndexCalls("QQQ", inner=StopCooldown(10))),
+    # fixes for the weak stretches (Jan-Apr 2024, Jun 2025-Mar 2026)
+    "trend50": ("Only buy a call when the stock is above its own 50-day average", lambda: TrendCheck()),
+    "trend50_2": ("Only buy a call unless the stock is more than 2% below its 50-day average", lambda: TrendCheck(0.02)),
+    "streak2": ("Leave a stock alone for 10 trading days after 2 stop-losses in a row on it", lambda: StopStreak(2, 10)),
+    "streak2_5": ("Leave a stock alone for 5 trading days after 2 stop-losses in a row on it", lambda: StopStreak(2, 5)),
+    "selfcheck": ("Skip a stock while under 45% of the last 20 up-or-down calls on it were right", lambda: SelfCheck()),
+    "selfcheck40": ("Skip a stock while under 40% of the last 20 up-or-down calls on it were right", lambda: SelfCheck(min_right=0.40)),
+    "idle_spy": ("An S&P (SPY) call (2%) in broad, calm rallies, only when nothing else is open", lambda: IdleIndexCall("SPY")),
+    "idle_qqq": ("A QQQ call (2%) in broad, calm rallies, only when nothing else is open", lambda: IdleIndexCall("QQQ")),
+    "fix_trend_streak": ("Trend check + pause after 2 stops in a row", lambda: Chain(TrendCheck(), StopStreak(2, 10))),
+    "fix_trend_idle": ("Trend check + S&P call when idle in calm rallies", lambda: Chain(TrendCheck(), IdleIndexCall("SPY"))),
+    "fix_all": ("Trend check + pause after 2 stops + self-check + S&P call when idle",
+                lambda: Chain(TrendCheck(), StopStreak(2, 10), SelfCheck(), IdleIndexCall("SPY"))),
+    "fix_qqq70_trend": ("QQQ call in very broad calm rallies + trend check",
+                        lambda: Chain(TrendCheck(), IndexCalls("QQQ", breadth_min=0.7, vix_max=18.0))),
 }
 
 

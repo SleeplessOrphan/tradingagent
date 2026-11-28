@@ -1,0 +1,65 @@
+"""The add-ons aimed at the weak stretches: trend check, stop streak, self-check, S&P call when idle."""
+from types import SimpleNamespace as NS
+
+import pandas as pd
+
+from agent.model import Forecast
+from agent.overlays import Chain, IdleIndexCall, SelfCheck, StopStreak, TrendCheck
+
+D0, D1 = pd.Timestamp("2025-01-02"), pd.Timestamp("2025-01-03")
+
+
+def rows(**cols):
+    return pd.DataFrame([cols])
+
+
+def test_trend_check_skips_calls_below_the_50_day_average():
+    o = TrendCheck()
+    fc = Forecast("AAPL", D0, 0.6)
+    o.observe(0, D0, [fc], rows(gap_sma50=-0.01))
+    assert o.adjust(1, D1, fc) is None and o.skipped == 1
+    o.observe(1, D0, [fc], rows(gap_sma50=0.01))
+    assert o.adjust(2, D1, fc) is fc
+
+
+def test_stop_streak_pauses_only_after_two_stops_in_a_row():
+    o = StopStreak(2, 10)
+    fc = Forecast("MSFT", D0, 0.6)
+    o.on_close(NS(symbol="MSFT", reason="stop loss", style=""), 5)
+    assert o.adjust(6, D1, fc) is fc
+    o.on_close(NS(symbol="MSFT", reason="stop loss", style=""), 7)
+    assert o.adjust(8, D1, fc) is None
+    assert o.adjust(17, D1, fc) is fc
+    o.on_close(NS(symbol="MSFT", reason="stop loss", style=""), 20)
+    o.on_close(NS(symbol="MSFT", reason="holding period over", style=""), 21)
+    o.on_close(NS(symbol="MSFT", reason="stop loss", style=""), 22)
+    assert o.adjust(23, D1, fc) is fc
+
+
+def test_self_check_skips_a_stock_with_mostly_wrong_recent_calls():
+    o = SelfCheck(window=20, min_right=0.45, min_known=10)
+    for k in range(12):
+        d = D0 + pd.Timedelta(days=k)
+        o.observe(k, d, [Forecast("AAPL", d, 0.6)], rows(y=0.0, label_date=d + pd.Timedelta(days=1)))
+    later = D0 + pd.Timedelta(days=30)
+    o.observe(40, later, [], pd.DataFrame(columns=["y", "label_date"]))
+    assert o.adjust(41, later, Forecast("AAPL", later, 0.6)) is None
+    assert o.adjust(41, later, Forecast("MSFT", later, 0.6)) is not None
+
+
+def test_idle_index_call_only_when_nothing_of_ours_is_open():
+    o = IdleIndexCall("SPY")
+    from agent.strategy import StrategyParams
+    o.setup(StrategyParams(), pd.DataFrame({"date": [D0], "mk_breadth": [0.8], "mk_vix": [15.0]}))
+    o.open_trades = [NS(style="")]
+    assert o.extra(0, D1, [Forecast("AAPL", D0, 0.55)]) == []
+    o.open_trades = [NS(style="extra")]
+    out = o.extra(1, D1, [Forecast("AAPL", D0, 0.55)])
+    assert len(out) == 1 and out[0][0].symbol == "SPY"
+
+
+def test_chain_passes_open_trades_and_stops_at_first_skip():
+    c = Chain(TrendCheck(), StopStreak())
+    fc = Forecast("AAPL", D0, 0.6)
+    c.observe(0, D0, [fc], rows(gap_sma50=-0.05))
+    assert c.adjust(1, D1, fc) is None and c.skipped == 1

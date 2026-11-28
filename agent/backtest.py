@@ -244,6 +244,7 @@ def run_backtest(
         opened_today = 0
         entries = [(fc, None) for fc in sorted(pending, key=lambda f: -abs(f.p_up - 0.5))]
         if overlay is not None:
+            overlay.open_trades = open_trades          # lets an overlay see what is open (e.g. "only when idle")
             extra = overlay.extra(i, day, pending)
             entries = [] if overlay.only_extra else [(f, None) for f in (overlay.adjust(i, day, fc) for fc, _ in entries) if f]
             entries += extra

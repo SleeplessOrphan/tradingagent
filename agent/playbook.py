@@ -50,7 +50,8 @@ WORDS = {
 }
 MIN_MONTHS = 4
 # One representative per kind of style, so "best" means something (near-duplicates would split the wins)
-STYLES = ["v5", "v6", "v7", "risk25", "risk5", "trend_cut60", "rule_vix", "brake_soft", "worst_skip55"]
+STYLES = ["v5", "v6", "v7", "trend_cut60", "rule_vix", "brake_soft", "worst_skip55", "earn_075"]
+# (bet sizes are left out: a bigger bet "wins" every rising month, which says nothing about style)
 
 
 def indicators(prices: dict[str, pd.DataFrame], market: pd.DataFrame | None = None) -> pd.DataFrame:

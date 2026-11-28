@@ -428,6 +428,58 @@
   "dev_return": 0.399492
  },
  {
+  "key": "c207_exclude_qqq_to_trade_only_v1",
+  "attempt_id": "2026-11-28-207",
+  "title": "Exclude QQQ to trade only single tech stocks",
+  "change_type": "trade_filter",
+  "hypothesis": "Directly builds on v6 which was promoted for cutting SPY options after they lost $10,800. The symbol_groups research confirms index funds (SPY, QQQ) had the worst dev return (-0.134) under this model, whereas single tech stocks (AAPL, MSFT, NVDA) drive virtually all champion profits. Removing QQQ removes index theta drag and concentrates capital on high-momentum single stocks without adding risk.",
+  "outcome": "not_selected",
+  "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c207_exclude_qqq_to_trade_only_v1.py",
+  "return": 0.4598354558716877,
+  "worst_dip": -0.1066439471441728,
+  "trades": 62,
+  "win_rate": 0.46774193548387094,
+  "score": 0.054369,
+  "dev_score": 0.054309,
+  "dev_return": 0.377224
+ },
+ {
+  "key": "c207_exclude_qqq_to_trade_only_v2",
+  "attempt_id": "2026-11-28-207",
+  "title": "Exclude QQQ to trade only single tech stocks",
+  "change_type": "trade_filter",
+  "hypothesis": "Directly builds on v6 which was promoted for cutting SPY options after they lost $10,800. The symbol_groups research confirms index funds (SPY, QQQ) had the worst dev return (-0.134) under this model, whereas single tech stocks (AAPL, MSFT, NVDA) drive virtually all champion profits. Removing QQQ removes index theta drag and concentrates capital on high-momentum single stocks without adding risk.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c207_exclude_qqq_to_trade_only_v2.py",
+  "return": 0.4598354558716877,
+  "worst_dip": -0.1066439471441728,
+  "trades": 62,
+  "win_rate": 0.46774193548387094,
+  "score": 0.054369,
+  "dev_score": 0.054309,
+  "dev_return": 0.377224
+ },
+ {
   "key": "c185_nostop_c178_exits_c177_nos_v1",
   "attempt_id": "2026-11-28-185",
   "title": "v7 with no stop (15-day hold, 35-day options)",
@@ -638,6 +690,34 @@
   "score": 0.038398,
   "dev_score": 0.049418,
   "dev_return": 0.335112
+ },
+ {
+  "key": "c209_confidence_scaled_sizing_a_v3",
+  "attempt_id": "2026-11-28-209",
+  "title": "Confidence-scaled sizing around two percent base risk",
+  "change_type": "sizing",
+  "hypothesis": "Attempts 187, 199, and 201 proved that larger sizing yields dev scores between 0.072 and 0.081, but failed because flat 2.25%-2.5% sizing slightly exceeded the 9.19% max drawdown ceiling in window 5. Sizing dynamically by forecast confidence around a 2.0% baseline (1.6% on borderline signals up to 2.3% on high conviction) captures larger profits on top setups without inflating drawdown.",
+  "outcome": "not_selected",
+  "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.035,
+   "size_by_confidence": true
+  },
+  "strategy_text": "trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 3.5% per trade, bets more when more confident",
+  "code": "scores/attempts/code/c209_confidence_scaled_sizing_a_v3.py",
+  "return": 0.3677142511279585,
+  "worst_dip": -0.07679991865003677,
+  "trades": 86,
+  "win_rate": 0.45348837209302323,
+  "score": 0.043277,
+  "dev_score": 0.047569,
+  "dev_return": 0.327134
  },
  {
   "key": "c198_ratchet_stop_to_breakeven_v1",
@@ -989,6 +1069,34 @@
   "dev_return": 0.287822
  },
  {
+  "key": "c209_confidence_scaled_sizing_a_v2",
+  "attempt_id": "2026-11-28-209",
+  "title": "Confidence-scaled sizing around two percent base risk",
+  "change_type": "sizing",
+  "hypothesis": "Attempts 187, 199, and 201 proved that larger sizing yields dev scores between 0.072 and 0.081, but failed because flat 2.25%-2.5% sizing slightly exceeded the 9.19% max drawdown ceiling in window 5. Sizing dynamically by forecast confidence around a 2.0% baseline (1.6% on borderline signals up to 2.3% on high conviction) captures larger profits on top setups without inflating drawdown.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.028,
+   "size_by_confidence": true
+  },
+  "strategy_text": "trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.8% per trade, bets more when more confident",
+  "code": "scores/attempts/code/c209_confidence_scaled_sizing_a_v2.py",
+  "return": 0.2711966522338296,
+  "worst_dip": -0.06068203503818825,
+  "trades": 72,
+  "win_rate": 0.4722222222222222,
+  "score": 0.032667,
+  "dev_score": 0.033484,
+  "dev_return": 0.231399
+ },
+ {
   "key": "c202_high_water_profit_target_a_v3",
   "attempt_id": "2026-11-28-202",
   "title": "High-water profit target at 200% gain",
@@ -1035,6 +1143,34 @@
   "score": 0.017891,
   "dev_score": 0.032638,
   "dev_return": 0.274454
+ },
+ {
+  "key": "c207_exclude_qqq_to_trade_only_v3",
+  "attempt_id": "2026-11-28-207",
+  "title": "Exclude QQQ to trade only single tech stocks",
+  "change_type": "trade_filter",
+  "hypothesis": "Directly builds on v6 which was promoted for cutting SPY options after they lost $10,800. The symbol_groups research confirms index funds (SPY, QQQ) had the worst dev return (-0.134) under this model, whereas single tech stocks (AAPL, MSFT, NVDA) drive virtually all champion profits. Removing QQQ removes index theta drag and concentrates capital on high-momentum single stocks without adding risk.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "size_by_confidence": true,
+   "max_open_positions": 3
+  },
+  "strategy_text": "trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, bets more when more confident, max 3 open",
+  "code": "scores/attempts/code/c207_exclude_qqq_to_trade_only_v3.py",
+  "return": 0.21500720465037348,
+  "worst_dip": -0.04532916976677248,
+  "trades": 42,
+  "win_rate": 0.5,
+  "score": 0.027981,
+  "dev_score": 0.032037,
+  "dev_return": 0.203604
  },
  {
   "key": "c203_fast_recovering_volatility_v2",
@@ -1154,6 +1290,33 @@
   "score": 0.028343,
   "dev_score": 0.03016,
   "dev_return": 0.238152
+ },
+ {
+  "key": "c209_confidence_scaled_sizing_a_v1",
+  "attempt_id": "2026-11-28-209",
+  "title": "Confidence-scaled sizing around two percent base risk",
+  "change_type": "sizing",
+  "hypothesis": "Attempts 187, 199, and 201 proved that larger sizing yields dev scores between 0.072 and 0.081, but failed because flat 2.25%-2.5% sizing slightly exceeded the 9.19% max drawdown ceiling in window 5. Sizing dynamically by forecast confidence around a 2.0% baseline (1.6% on borderline signals up to 2.3% on high conviction) captures larger profits on top setups without inflating drawdown.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "size_by_confidence": true
+  },
+  "strategy_text": "trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, bets more when more confident",
+  "code": "scores/attempts/code/c209_confidence_scaled_sizing_a_v1.py",
+  "return": 0.20859347684234142,
+  "worst_dip": -0.04898613538873686,
+  "trades": 50,
+  "win_rate": 0.5,
+  "score": 0.026357,
+  "dev_score": 0.030081,
+  "dev_return": 0.19719
  },
  {
   "key": "c198_ratchet_stop_to_breakeven_v3",

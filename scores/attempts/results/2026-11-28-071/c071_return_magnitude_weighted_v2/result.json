@@ -1,0 +1,188 @@
+{
+  "key": "c071_return_magnitude_weighted_v2",
+  "champion_key": "c040_trailing_volatility_percen",
+  "checks": {
+    "determinism": {
+      "passed": true,
+      "detail": null
+    },
+    "lookahead": {
+      "passed": true,
+      "detail": null
+    }
+  },
+  "champion": {
+    "model": "vol_standaside_mid/v1",
+    "model_key": "c040_trailing_volatility_percen",
+    "symbols": [
+      "SPY",
+      "QQQ",
+      "AAPL",
+      "MSFT",
+      "NVDA"
+    ],
+    "train_symbols": [
+      "AAPL",
+      "AMD",
+      "AMZN",
+      "AVGO",
+      "COST",
+      "DIA",
+      "GOOGL",
+      "IWM",
+      "JPM",
+      "META",
+      "MSFT",
+      "NFLX",
+      "NVDA",
+      "ORCL",
+      "QQQ",
+      "SPY",
+      "TSLA",
+      "XLE",
+      "XLF",
+      "XLI",
+      "XLK",
+      "XLV",
+      "XLY"
+    ],
+    "period": [
+      "2023-11-22",
+      "2026-11-27"
+    ],
+    "locked_test_period": [
+      "2026-06-01",
+      "2026-11-27"
+    ],
+    "full": {
+      "forecasts": 3755,
+      "accuracy": 0.574167776298269,
+      "accuracy_on_trades": 0.6312849162011173,
+      "total_return": 0.1830881223948797,
+      "cagr": 0.05764283454481567,
+      "max_drawdown": -0.12145241455450373,
+      "sharpe": 0.6139002171719765,
+      "trades": 180,
+      "win_rate": 0.5388888888888889,
+      "avg_trade_pnl": 101.71562355271094
+    },
+    "locked": {
+      "forecasts": 605,
+      "accuracy": 0.47603305785123967,
+      "accuracy_on_trades": 0.46153846153846156,
+      "total_return": 0.007274762743714858,
+      "cagr": 0.01460244766040697,
+      "max_drawdown": -0.033413181186124796,
+      "sharpe": 0.29862752496384043,
+      "trades": 14,
+      "win_rate": 0.5,
+      "avg_trade_pnl": 80.8352250532743
+    },
+    "prelock": {
+      "forecasts": 3150,
+      "accuracy": 0.593015873015873,
+      "accuracy_on_trades": 0.6445783132530121,
+      "total_return": 0.17295132609272423,
+      "cagr": 0.06588903910644994,
+      "max_drawdown": -0.12145241455450373,
+      "sharpe": 0.6542045482226059,
+      "trades": 166,
+      "win_rate": 0.5421686746987951,
+      "avg_trade_pnl": 103.47662101651885
+    },
+    "locked_thirds": [
+      0.018564,
+      -0.000152,
+      -0.010934
+    ],
+    "score": 0.122362,
+    "locked_score": -0.009432
+  },
+  "challenger": {
+    "model": "mag_weighted_lgbm_b/v1",
+    "model_key": "c071_return_magnitude_weighted_v2",
+    "symbols": [
+      "SPY",
+      "QQQ",
+      "AAPL",
+      "MSFT",
+      "NVDA"
+    ],
+    "train_symbols": [
+      "AAPL",
+      "AMD",
+      "AMZN",
+      "AVGO",
+      "COST",
+      "DIA",
+      "GOOGL",
+      "IWM",
+      "JPM",
+      "META",
+      "MSFT",
+      "NFLX",
+      "NVDA",
+      "ORCL",
+      "QQQ",
+      "SPY",
+      "TSLA",
+      "XLE",
+      "XLF",
+      "XLI",
+      "XLK",
+      "XLV",
+      "XLY"
+    ],
+    "period": [
+      "2023-11-22",
+      "2026-11-27"
+    ],
+    "locked_test_period": [
+      "2026-06-01",
+      "2026-11-27"
+    ],
+    "full": {
+      "forecasts": 3755,
+      "accuracy": 0.5472703062583223,
+      "accuracy_on_trades": 0.5610278372591007,
+      "total_return": 0.03901705623157925,
+      "cagr": 0.012840111308980218,
+      "max_drawdown": -0.2903659468758476,
+      "sharpe": 0.16009947080103729,
+      "trades": 468,
+      "win_rate": 0.4594017094017094,
+      "avg_trade_pnl": 8.336977827260293
+    },
+    "locked": {
+      "forecasts": 605,
+      "accuracy": 0.456198347107438,
+      "accuracy_on_trades": 0.4603174603174603,
+      "total_return": -0.08232647924342007,
+      "cagr": -0.15787530930222282,
+      "max_drawdown": -0.11553270508438918,
+      "sharpe": -1.1622457747560095,
+      "trades": 65,
+      "win_rate": 0.3384615384615385,
+      "avg_trade_pnl": -142.41127057220936
+    },
+    "prelock": {
+      "forecasts": 3150,
+      "accuracy": 0.5647619047619048,
+      "accuracy_on_trades": 0.5767326732673267,
+      "total_return": 0.13276451730881678,
+      "cagr": 0.051128604331577066,
+      "max_drawdown": -0.2903659468758476,
+      "sharpe": 0.36531277928235717,
+      "trades": 403,
+      "win_rate": 0.47890818858560796,
+      "avg_trade_pnl": 32.651211440077994
+    },
+    "locked_thirds": [
+      -0.046937,
+      0.019543,
+      -0.05559
+    ],
+    "score": -0.106166,
+    "locked_score": -0.140093
+  }
+}

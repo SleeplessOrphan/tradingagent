@@ -81236,7 +81236,7 @@
   "live_days": 1,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-28T22:45:13+00:00",
+ "generated_at": "2026-11-28T22:45:57+00:00",
  "live_model": "c208_slightly_otm_calls_for_hig",
  "champion": {
   "key": "c208_slightly_otm_calls_for_hig",
@@ -89028,6 +89028,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-28-239",
+   "started_at": "2026-11-28T22:44:48+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "planner_failed",
+   "outcome_label": "No usable idea",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "planner reply had no usable idea",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.045248,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-28-238",
    "started_at": "2026-11-28T22:37:15+00:00",
    "title": "Calibrated 45 percent stop with 14-day hold",
@@ -94275,10 +94297,10 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 216,
-     "calls": 86,
-     "cost_usd": 3.4091,
-     "tokens": 1763080,
+     "attempts": 217,
+     "calls": 87,
+     "cost_usd": 3.4544,
+     "tokens": 1791438,
      "ideas": 198,
      "passed_gate": 5,
      "promoted": 2
@@ -94295,7 +94317,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 216,
+     "attempts": 217,
      "calls": 210,
      "cost_usd": 0.9087,
      "tokens": 2186458,
@@ -94321,7 +94343,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 216,
+     "attempts": 217,
      "calls": 68,
      "cost_usd": 0.2005,
      "tokens": 312693,
@@ -94346,7 +94368,7 @@
    "rejected_by_adversary": 54,
    "not_selected": 131,
    "promoted": 6,
-   "planner_failed": 18,
+   "planner_failed": 19,
    "failed_gate": 29
   }
  },
@@ -107011,6 +107033,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-11-28T2244",
+   "started_at": "2026-11-28T22:44:48+00:00",
+   "tier": "cheap",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-11-28-239",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "planner_failed",
+     "why": "The planner's reply was unreadable, so there was nothing to build.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "cheap",
+     "cost_usd": 0.045248
+    }
+   ],
+   "cost_usd": 0.0452,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-11-28T2237",
    "started_at": "2026-11-28T22:37:15+00:00",
    "tier": "cheap",
@@ -108966,172 +109012,6 @@
    ],
    "cost_usd": 0,
    "headline": "New champion: No SPY + let winners run, cut losers (hold up to 15 days, stop at -50%)."
-  },
-  {
-   "cycle": "manual-2026-11-28T2013",
-   "started_at": "2026-11-28T20:13:31+00:00",
-   "tier": "none (no AI)",
-   "champion_key": null,
-   "champion": {
-    "return": 0.293921984010973,
-    "worst_dip": -0.144825352987493,
-    "trades": 180,
-    "win_rate": 0.4888888888888889,
-    "score": 0.027938,
-    "dev_score": 0.033156,
-    "dev_return": 0.276754
-   },
-   "ideas": [
-    {
-     "id": "2026-11-28-172",
-     "title": "Let winners run, cut losers (hold up to 15 days, stop at -50%)",
-     "change_type": "strategy",
-     "hypothesis": "Requested by Kirsten: the 10 best trades made more than the whole profit while every trade was closed after 5 days; hold winners longer on 25-50 day options and cut a loser once it has lost half its premium, judged by the normal gate.",
-     "built": "1 working version(s); the best one trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.42227722896487707,
-      "worst_dip": -0.113934140367007,
-      "trades": 111,
-      "win_rate": 0.4144144144144144,
-      "score": 0.045686,
-      "dev_score": 0.049867,
-      "dev_return": 0.372215
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5
-     },
-     "tier": "none (no AI)",
-     "cost_usd": 0.0
-    },
-    {
-     "id": "2026-11-28-173",
-     "title": "Put more money to work (4% per trade, up to 8 open)",
-     "change_type": "strategy",
-     "hypothesis": "Requested by Kirsten: only ~2% at risk per trade and at most 5 open, so most money sat idle; the contest allows 5% per trade and 25% in total, judged by the normal gate.",
-     "built": "1 working version(s); the best one trades single options, risks 4% per trade, max 8 open.",
-     "outcome": "failed_gate",
-     "why": "Failed the final test: its worst dip was more than 3 points bigger than the champion's.",
-     "numbers": {
-      "return": 0.6094271920701424,
-      "worst_dip": -0.30577419087354096,
-      "trades": 180,
-      "win_rate": 0.4888888888888889,
-      "score": 0.054747,
-      "dev_score": 0.062643,
-      "dev_return": 0.545468
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "risk_per_trade_pct": 0.04,
-      "max_open_positions": 8
-     },
-     "tier": "none (no AI)",
-     "cost_usd": 0.0
-    },
-    {
-     "id": "2026-11-28-174",
-     "title": "Looser volatility filter (stand aside only above the 90th percentile)",
-     "change_type": "strategy",
-     "hypothesis": "Requested by Kirsten: after the April 2025 crash the filter sat out a third of days and missed the rebound, judged by the normal gate.",
-     "built": "1 working version(s); the best one trades single options.",
-     "outcome": "failed_gate",
-     "why": "Failed the final test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); its worst dip was more than 3 points bigger than the champion's.",
-     "numbers": {
-      "return": 0.14839738048819173,
-      "worst_dip": -0.20291201751840515,
-      "trades": 211,
-      "win_rate": 0.4549763033175355,
-      "score": 0.00356,
-      "dev_score": 0.001702,
-      "dev_return": 0.120314
-     },
-     "strategy_changes": {
-      "structure": "single"
-     },
-     "tier": "none (no AI)",
-     "cost_usd": 0.0
-    },
-    {
-     "id": "2026-11-28-175",
-     "title": "Retrain weekly instead of monthly",
-     "change_type": "strategy",
-     "hypothesis": "Requested by Kirsten: accuracy fell from ~62% to 45-54% after mid 2025; refitting every 5 trading days adapts faster, judged by the normal gate.",
-     "built": "1 working version(s); the best one trades single options.",
-     "outcome": "failed_gate",
-     "why": "Failed the final test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in the most recent six months.",
-     "numbers": {
-      "return": 0.2221330318715269,
-      "worst_dip": -0.16963749498116398,
-      "trades": 189,
-      "win_rate": 0.455026455026455,
-      "score": 0.017891,
-      "dev_score": 0.032638,
-      "dev_return": 0.274454
-     },
-     "strategy_changes": {
-      "structure": "single"
-     },
-     "tier": "none (no AI)",
-     "cost_usd": 0.0
-    },
-    {
-     "id": "2026-11-28-176",
-     "title": "Centre the forecasts so it can also bet on falls (puts)",
-     "change_type": "strategy",
-     "hypothesis": "Requested by Kirsten: it never predicted below 47% up, so all 180 trades were calls; subtracting the training base rate centres P(up) at 50% and thresholds of 53%/47% allow puts, judged by the normal gate.",
-     "built": "1 working version(s); the best one trades single options, enters at 53% up / 53% down confidence.",
-     "outcome": "failed_gate",
-     "why": "Failed the final test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in the most recent six months; its worst dip was more than 3 points bigger than the champion's.",
-     "numbers": {
-      "return": -0.17822594854682972,
-      "worst_dip": -0.21645694267866167,
-      "trades": 174,
-      "win_rate": 0.3850574712643678,
-      "score": -0.054196,
-      "dev_score": -0.053749,
-      "dev_return": -0.145329
-     },
-     "strategy_changes": {
-      "up_threshold": 0.53,
-      "down_threshold": 0.47,
-      "structure": "single"
-     },
-     "tier": "none (no AI)",
-     "cost_usd": 0.0
-    },
-    {
-     "id": "2026-11-28-177",
-     "title": "Stop trading SPY options (they lost $10,800)",
-     "change_type": "strategy",
-     "hypothesis": "Requested by Kirsten: SPY single options lost money overall while the stocks made it; SPY moves too little for bought options to beat their cost, judged by the normal gate.",
-     "built": "1 working version(s); the best one trades single options.",
-     "outcome": "promoted",
-     "why": "It passed every test and took over as the new champion.",
-     "numbers": {
-      "return": 0.42899753084505043,
-      "worst_dip": -0.10033145736712001,
-      "trades": 141,
-      "win_rate": 0.5319148936170213,
-      "score": 0.048389,
-      "dev_score": 0.056755,
-      "dev_return": 0.405191
-     },
-     "strategy_changes": {
-      "structure": "single"
-     },
-     "tier": "none (no AI)",
-     "cost_usd": 0.0
-    }
-   ],
-   "cost_usd": 0,
-   "headline": "New champion: Stop trading SPY options (they lost $10,800)."
   }
  ],
  "promising": [
@@ -229753,13 +229633,13 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 4.518386,
+   "total_usd": 4.563634,
    "by_vendor": {
     "google": {
-     "usd": 3.409144,
-     "calls": 86,
-     "input_tokens": 1286884,
-     "output_tokens": 476196
+     "usd": 3.454392,
+     "calls": 87,
+     "input_tokens": 1307249,
+     "output_tokens": 484189
     },
     "anthropic": {
      "usd": 0.908717,
@@ -229776,10 +229656,10 @@
    },
    "by_role": {
     "planner": {
-     "usd": 3.409144,
-     "calls": 86,
-     "input_tokens": 1286884,
-     "output_tokens": 476196
+     "usd": 3.454392,
+     "calls": 87,
+     "input_tokens": 1307249,
+     "output_tokens": 484189
     },
     "coder": {
      "usd": 0.908717,
@@ -229795,21 +229675,21 @@
     }
    },
    "by_day": {
-    "2026-11-28": 4.248612
+    "2026-11-28": 4.29386
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 4.518386,
+  "total_usd": 4.563634,
   "total_cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 4.518386,
+    "total_usd": 4.563634,
     "by_vendor": {
      "google": {
-      "usd": 3.409144,
-      "calls": 86,
-      "input_tokens": 1286884,
-      "output_tokens": 476196
+      "usd": 3.454392,
+      "calls": 87,
+      "input_tokens": 1307249,
+      "output_tokens": 484189
      },
      "anthropic": {
       "usd": 0.908717,
@@ -229826,10 +229706,10 @@
     },
     "by_role": {
      "planner": {
-      "usd": 3.409144,
-      "calls": 86,
-      "input_tokens": 1286884,
-      "output_tokens": 476196
+      "usd": 3.454392,
+      "calls": 87,
+      "input_tokens": 1307249,
+      "output_tokens": 484189
      },
      "coder": {
       "usd": 0.908717,
@@ -229845,7 +229725,7 @@
      }
     },
     "by_day": {
-     "2026-11-28": 4.248612
+     "2026-11-28": 4.29386
     }
    }
   }

@@ -1,5 +1,75 @@
 [
  {
+  "key": "c173_bigger_c171_single_c040_tr_v1",
+  "attempt_id": "2026-11-28-173",
+  "title": "Put more money to work (4% per trade, up to 8 open)",
+  "change_type": "strategy",
+  "hypothesis": "Requested by Kirsten: only ~2% at risk per trade and at most 5 open, so most money sat idle; the contest allows 5% per trade and 25% in total, judged by the normal gate.",
+  "outcome": "failed_gate",
+  "why": "Failed the final test: its worst dip was more than 3 points bigger than the champion's.",
+  "strategy_changes": {
+   "structure": "single",
+   "risk_per_trade_pct": 0.04,
+   "max_open_positions": 8
+  },
+  "strategy_text": "trades single options, risks 4% per trade, max 8 open",
+  "code": "scores/attempts/code/c173_bigger_c171_single_c040_tr_v1.py",
+  "return": 0.6094271920701424,
+  "worst_dip": -0.30577419087354096,
+  "trades": 180,
+  "win_rate": 0.4888888888888889,
+  "score": 0.054747,
+  "dev_score": 0.062643,
+  "dev_return": 0.545468
+ },
+ {
+  "key": "c172_exits_c171_single_c040_tra_v1",
+  "attempt_id": "2026-11-28-172",
+  "title": "Let winners run, cut losers (hold up to 15 days, stop at -50%)",
+  "change_type": "strategy",
+  "hypothesis": "Requested by Kirsten: the 10 best trades made more than the whole profit while every trade was closed after 5 days; hold winners longer on 25-50 day options and cut a loser once it has lost half its premium, judged by the normal gate.",
+  "outcome": "not_selected",
+  "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c172_exits_c171_single_c040_tra_v1.py",
+  "return": 0.42227722896487707,
+  "worst_dip": -0.113934140367007,
+  "trades": 111,
+  "win_rate": 0.4144144144144144,
+  "score": 0.045686,
+  "dev_score": 0.049867,
+  "dev_return": 0.372215
+ },
+ {
+  "key": "c175_retrain_c171_single_c040_t_v1",
+  "attempt_id": "2026-11-28-175",
+  "title": "Retrain weekly instead of monthly",
+  "change_type": "strategy",
+  "hypothesis": "Requested by Kirsten: accuracy fell from ~62% to 45-54% after mid 2025; refitting every 5 trading days adapts faster, judged by the normal gate.",
+  "outcome": "failed_gate",
+  "why": "Failed the final test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in the most recent six months.",
+  "strategy_changes": {
+   "structure": "single"
+  },
+  "strategy_text": "trades single options",
+  "code": "scores/attempts/code/c175_retrain_c171_single_c040_t_v1.py",
+  "return": 0.2221330318715269,
+  "worst_dip": -0.16963749498116398,
+  "trades": 189,
+  "win_rate": 0.455026455026455,
+  "score": 0.017891,
+  "dev_score": 0.032638,
+  "dev_return": 0.274454
+ },
+ {
   "key": "c083_otm_credit_spreads_for_pos_v2",
   "attempt_id": "2026-11-28-083",
   "title": "OTM credit spreads for positive theta decay",
@@ -922,6 +992,27 @@
   "score": -0.010183,
   "dev_score": 0.001762,
   "dev_return": 0.072445
+ },
+ {
+  "key": "c174_volfilter_c171_single_c040_v1",
+  "attempt_id": "2026-11-28-174",
+  "title": "Looser volatility filter (stand aside only above the 90th percentile)",
+  "change_type": "strategy",
+  "hypothesis": "Requested by Kirsten: after the April 2025 crash the filter sat out a third of days and missed the rebound, judged by the normal gate.",
+  "outcome": "failed_gate",
+  "why": "Failed the final test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); its worst dip was more than 3 points bigger than the champion's.",
+  "strategy_changes": {
+   "structure": "single"
+  },
+  "strategy_text": "trades single options",
+  "code": "scores/attempts/code/c174_volfilter_c171_single_c040_v1.py",
+  "return": 0.14839738048819173,
+  "worst_dip": -0.20291201751840515,
+  "trades": 211,
+  "win_rate": 0.4549763033175355,
+  "score": 0.00356,
+  "dev_score": 0.001702,
+  "dev_return": 0.120314
  },
  {
   "key": "c166_calibrated_otm_credit_spre_v3",

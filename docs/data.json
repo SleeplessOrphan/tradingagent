@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-28T16:35:52+00:00",
+ "generated_at": "2026-11-28T16:37:54+00:00",
  "live_model": null,
  "champion": {
   "key": "c040_trailing_volatility_percen",
@@ -3193,6 +3193,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-28-101",
+   "started_at": "2026-11-28T16:36:41+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "planner_failed",
+   "outcome_label": "No usable idea",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "planner reply had no usable idea",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.040609,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-28-100",
    "started_at": "2026-11-28T16:30:35+00:00",
    "title": "Narrow strike width with conviction filtering",
@@ -5404,10 +5426,10 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 100,
-     "calls": 36,
-     "cost_usd": 1.4351,
-     "tokens": 451031,
+     "attempts": 101,
+     "calls": 37,
+     "cost_usd": 1.4757,
+     "tokens": 473192,
      "ideas": 99,
      "passed_gate": 3,
      "promoted": 1
@@ -5415,7 +5437,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 100,
+     "attempts": 101,
      "calls": 103,
      "cost_usd": 0.4873,
      "tokens": 950062,
@@ -5429,7 +5451,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 100,
+     "attempts": 101,
      "calls": 35,
      "cost_usd": 0.1323,
      "tokens": 136843,
@@ -5444,7 +5466,7 @@
    "rejected_by_adversary": 34,
    "not_selected": 64,
    "promoted": 1,
-   "planner_failed": 1
+   "planner_failed": 2
   }
  },
  "curves": {
@@ -14567,13 +14589,13 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 2.054712,
+   "total_usd": 2.095321,
    "by_vendor": {
     "google": {
-     "usd": 1.435106,
-     "calls": 36,
-     "input_tokens": 304835,
-     "output_tokens": 146196
+     "usd": 1.475715,
+     "calls": 37,
+     "input_tokens": 319000,
+     "output_tokens": 154192
     },
     "anthropic": {
      "usd": 0.487327,
@@ -14590,10 +14612,10 @@
    },
    "by_role": {
     "planner": {
-     "usd": 1.435106,
-     "calls": 36,
-     "input_tokens": 304835,
-     "output_tokens": 146196
+     "usd": 1.475715,
+     "calls": 37,
+     "input_tokens": 319000,
+     "output_tokens": 154192
     },
     "coder": {
      "usd": 0.487327,
@@ -14609,21 +14631,21 @@
     }
    },
    "by_day": {
-    "2026-11-28": 1.784938
+    "2026-11-28": 1.825547
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 2.054712,
+  "total_usd": 2.095321,
   "total_cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 2.054712,
+    "total_usd": 2.095321,
     "by_vendor": {
      "google": {
-      "usd": 1.435106,
-      "calls": 36,
-      "input_tokens": 304835,
-      "output_tokens": 146196
+      "usd": 1.475715,
+      "calls": 37,
+      "input_tokens": 319000,
+      "output_tokens": 154192
      },
      "anthropic": {
       "usd": 0.487327,
@@ -14640,10 +14662,10 @@
     },
     "by_role": {
      "planner": {
-      "usd": 1.435106,
-      "calls": 36,
-      "input_tokens": 304835,
-      "output_tokens": 146196
+      "usd": 1.475715,
+      "calls": 37,
+      "input_tokens": 319000,
+      "output_tokens": 154192
      },
      "coder": {
       "usd": 0.487327,
@@ -14659,7 +14681,7 @@
      }
     },
     "by_day": {
-     "2026-11-28": 1.784938
+     "2026-11-28": 1.825547
     }
    }
   }

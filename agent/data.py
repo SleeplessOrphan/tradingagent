@@ -57,6 +57,27 @@ def load_prices(
     raise RuntimeError(f"could not load prices: {last_err}")
 
 
+def completed_bars(prices: dict[str, pd.DataFrame], now: datetime | None = None) -> dict[str, pd.DataFrame]:
+    """Drop today's bar while the US session is still running.
+
+    During market hours Alpaca and Yahoo already return a bar for today built from the trading so far
+    (15 minutes of it at the morning run). The backtest forecasts from YESTERDAY's full close and trades
+    at today's open, so live runs must do the same or the model sees different numbers from the ones it
+    was tested on. After 16:15 New York time today's bar counts as complete."""
+    import zoneinfo
+
+    ny = (now or datetime.now(timezone.utc)).astimezone(zoneinfo.ZoneInfo("America/New_York"))
+    if (ny.hour, ny.minute) >= (16, 15):
+        return prices
+    today = pd.Timestamp(ny.date())
+    out = {}
+    for sym, df in prices.items():
+        idx = pd.DatetimeIndex(df.index)
+        idx = idx.tz_convert("America/New_York").tz_localize(None) if idx.tz is not None else idx
+        out[sym] = df[idx.normalize() < today]
+    return out
+
+
 def _alpaca_keys() -> tuple[str, str] | None:
     k, s = os.getenv("ALPACA_API_KEY"), os.getenv("ALPACA_SECRET_KEY")
     return (k, s) if k and s else None

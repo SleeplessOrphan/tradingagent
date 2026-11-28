@@ -53,11 +53,17 @@ class Spread:
     @property
     def max_loss(self) -> float:
         """Worst case in dollars for the whole position."""
-        per = self.entry_debit if self.structure == "debit" else max(self.width - self.entry_debit, 0.0)
-        return per * 100 * self.qty
+        from .strategy import max_loss_per_share
+        return max_loss_per_share(self.structure, self.entry_debit, self.width) * 100 * self.qty
 
     def trading_days_held(self, today: date) -> int:
-        return int(np.busday_count(date.fromisoformat(self.opened_on), today))
+        """Trading days since opening (weekends and NYSE holidays skipped), as the backtest counts them."""
+        try:
+            from .events import holidays
+            hol = holidays()
+        except Exception:
+            hol = []
+        return int(np.busday_count(date.fromisoformat(self.opened_on), today, holidays=hol))
 
 
 def load(path: Path | None = None) -> list[Spread]:

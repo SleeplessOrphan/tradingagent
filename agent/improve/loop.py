@@ -39,7 +39,7 @@ from .history import (Paths, add_spend, append_attempt, budget_status, month_spe
                       read_champions,
                       record_champion)
 from .history import current_tier
-from .llm import LLM, FakeLLM, LLMError, worst_case_cost
+from .llm import LLM, FakeLLM, LLMError, charged_cost, worst_case_cost
 from .settings import IDEAS_PER_CYCLE, TIER_NAMES, VARIANTS_PER_IDEA, assignments
 
 
@@ -489,7 +489,17 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
         if b["spent_total"] + worst > IMPROVE.total_ai_budget_usd or b["spent_month"] + worst > IMPROVE.monthly_ai_budget_usd:
             raise BudgetExceeded(f"next {role} call could cost up to ${worst:.2f}, which would go over the "
                                  f"${IMPROVE.total_ai_budget_usd:g} budget (spent ${b['spent_total']:.2f})")
-        reply = llm.ask(roles[role], system, prompt)
+        try:
+            reply = llm.ask(roles[role], system, prompt)
+        except Exception as exc:   # still billed (refusal, cut off at max_tokens): count it before giving up
+            billed = charged_cost(exc)
+            if billed is not None:
+                add_spend(billed.vendor, role, billed.cost_usd, billed.input_tokens, billed.output_tokens, paths)
+                current["rec"]["calls"].append({"role": role, "vendor": billed.vendor, "model": billed.model,
+                                                "input_tokens": billed.input_tokens,
+                                                "output_tokens": billed.output_tokens,
+                                                "cost_usd": billed.cost_usd, "failed": str(exc)[:200]})
+            raise
         add_spend(reply.vendor, role, reply.cost_usd, reply.input_tokens, reply.output_tokens, paths)
         current["rec"]["calls"].append({"role": role, "vendor": reply.vendor, "model": reply.model,
                                         "input_tokens": reply.input_tokens, "output_tokens": reply.output_tokens,

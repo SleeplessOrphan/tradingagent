@@ -30,7 +30,13 @@ MODEL, TOKENIZER = "NeoQuasar/Kronos-small", "NeoQuasar/Kronos-Tokenizer-base"
 LOOKBACK, SAMPLES, MAX_CONTEXT = 400, 30, 512
 LOG = LOG_DIR / "kronos.csv"
 SCORE = SCORE_DIR / "kronos.json"
-COLS = ["run_at", "date", "symbol", "horizon", "p_up", "exp_return", "last_close", "samples", "model"]
+COLS = ["run_at", "date", "symbol", "horizon", "p_up", "exp_return", "last_close", "samples", "model",
+        "recon_error", "typical_move", "sane"]
+# Sanity limits before the judges are shown a Kronos view. The first live test gave AAPL 0% up / -11% and
+# NVDA 100% up / +13% over 5 days with all 30 paths agreeing: about ten times a normal week, so not a
+# believable view. A view is shown only if the average move is within MAX_MOVE_X typical horizon moves
+# and the model's reading of the last close is within MAX_RECON of the real close.
+MAX_MOVE_X, MAX_RECON = 2.0, 0.03
 
 
 def _predictor():
@@ -63,7 +69,8 @@ def forecast(prices: dict[str, pd.DataFrame], horizon: int, samples: int = SAMPL
             dfs.append(d.reset_index(drop=True))
             xs.append(pd.Series(idx))
             ys.append(pd.Series(future))
-        meta.append((sym, str(idx[-1].date()), float(d["close"].iloc[-1])))
+        daily = d["close"].pct_change().iloc[-60:].std()
+        meta.append((sym, str(idx[-1].date()), float(d["close"].iloc[-1]), float(daily * np.sqrt(horizon))))
     out: dict[str, dict] = {}
     if not dfs:
         return out
@@ -75,14 +82,24 @@ def forecast(prices: dict[str, pd.DataFrame], horizon: int, samples: int = SAMPL
         r = _path_returns(predictor, [dfs[k] for k in ks], [xs[k] for k in ks], [ys[k] for k in ks], horizon)
         for k, v in zip(ks, r):
             rets[k] = v
-    for j, (sym, day, last) in enumerate(meta):
-        e = np.array(rets[j * samples:(j + 1) * samples], dtype=float)
+    for j, (sym, day, last, typical) in enumerate(meta):
+        chunk = rets[j * samples:(j + 1) * samples]
+        e = np.array([r[0] for r in chunk], dtype=float)
+        recon = float(np.mean([r[1] for r in chunk])) / last - 1 if last else float("nan")
         out[sym] = {"date": day, "p_up": round(float((e > 0).mean()), 4),
-                    "exp_return": round(float(e.mean()), 5), "last_close": round(last, 4)}
+                    "exp_return": round(float(e.mean()), 5), "last_close": round(last, 4),
+                    "recon_error": round(recon, 5), "typical_move": round(typical, 5),
+                    "sane": is_sane(float(e.mean()), recon, typical)}
     return out
 
 
-def _path_returns(predictor, dfs, xs, ys, horizon: int) -> list[float]:
+def is_sane(exp_return: float, recon_error: float, typical_move: float) -> bool:
+    if not np.isfinite(exp_return) or not np.isfinite(recon_error) or not typical_move or not np.isfinite(typical_move):
+        return False
+    return abs(exp_return) <= MAX_MOVE_X * typical_move and abs(recon_error) <= MAX_RECON
+
+
+def _path_returns(predictor, dfs, xs, ys, horizon: int) -> list[tuple[float, float]]:
     """Each sampled path's close after `horizon` days relative to the model's OWN reading of the last close.
 
     The model works in coarse tokens, so its reconstruction of the last real close can be a little off;
@@ -112,7 +129,7 @@ def _path_returns(predictor, dfs, xs, ys, horizon: int) -> list[float]:
     out = []
     for k in range(len(dfs)):
         closes = z[k, :, ci] * (stds[k][ci] + 1e-5) + means[k][ci]
-        out.append(float(closes[-1] / closes[-horizon - 1] - 1))
+        out.append((float(closes[-1] / closes[-horizon - 1] - 1), float(closes[-horizon - 1])))
     return out
 
 
@@ -120,7 +137,13 @@ def log_rows(view: dict[str, dict], horizon: int, samples: int = SAMPLES, path: 
     from .log import now_iso
 
     path.parent.mkdir(parents=True, exist_ok=True)
-    have = {(r["date"], r["symbol"]) for r in read(path)}
+    old = read(path)
+    have = {(r["date"], r["symbol"]) for r in old}
+    if old and list(old[0].keys()) != COLS:   # older file without the sanity columns: rewrite its header
+        with path.open("w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=COLS, extrasaction="ignore")
+            w.writeheader()
+            w.writerows(old)
     new = not path.exists() or path.stat().st_size == 0
     with path.open("a", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=COLS)
@@ -145,6 +168,8 @@ def today_view(symbol: str, path: Path = LOG) -> dict | None:
     if not rows:
         return None
     r = rows[-1]
+    if str(r.get("sane", "")).lower() != "true":
+        return None   # not believable (or logged before the sanity check): keep it out of the briefings
     view = {"chance_up": float(r["p_up"]), "expected_return": float(r["exp_return"]), "as_of_close": r["date"],
             "horizon_trading_days": int(r["horizon"]), "paths_sampled": int(r["samples"]), "model": r["model"]}
     try:
@@ -206,11 +231,16 @@ def main(argv: list[str] | None = None) -> int:
 
     horizon = live_strategy().horizon_days
     prices = load_prices(tuple(WATCHLIST), years=2.0, source=a.source)
+    if a.source != "synthetic":
+        from .data import completed_bars
+        prices = completed_bars(prices)   # never feed it today's unfinished bar
     t0 = time.time()
     view = forecast(prices, horizon, a.samples)
     log_rows(view, horizon, a.samples)
     for s, v in view.items():
-        print(f"Kronos {s}: {v['p_up']:.0%} chance up over {horizon} days (avg {v['exp_return']:+.2%}) from {v['date']}")
+        print(f"Kronos {s}: {v['p_up']:.0%} chance up over {horizon} days (avg {v['exp_return']:+.2%}) from {v['date']}"
+              f"; model's last close off by {v['recon_error']:+.2%}, typical move {v['typical_move']:.2%}"
+              f" -> {'shown to the judges' if v['sane'] else 'NOT believable, hidden from the judges'}")
     print(f"Kronos took {time.time() - t0:.0f}s")
     sc = score(prices)
     print(f"Kronos live record: {sc['kronos_right']} right on {sc['checked']} checked; champion {sc['champion_right']} on {sc['same_days']}")

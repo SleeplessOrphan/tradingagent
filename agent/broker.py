@@ -39,6 +39,18 @@ class Account:
     buying_power: float
 
 
+MAX_QUOTE_SPREAD = 0.30   # ignore a quote whose bid-ask gap is wider than 30% of its mid
+
+
+def quote_ok(q) -> bool:
+    """A quote good enough to judge a stop or profit-take on: a real bid and a not-too-wide market.
+    The free feed can show a 0 bid or a stale, wide quote, and its mid would trigger a false stop."""
+    if not q or not q.ask_price or not q.bid_price or q.bid_price <= 0:
+        return False
+    mid = (q.bid_price + q.ask_price) / 2
+    return mid > 0 and (q.ask_price - q.bid_price) / mid <= MAX_QUOTE_SPREAD
+
+
 class AlpacaBroker:
     def __init__(self, key: str | None = None, secret: str | None = None):
         from alpaca.data.historical.option import OptionHistoricalDataClient
@@ -67,6 +79,25 @@ class AlpacaBroker:
         return {p.symbol for p in self.trading.get_all_positions()
                 if str(getattr(p.asset_class, "value", p.asset_class)) == "us_option"}
 
+    def option_positions(self) -> dict[str, tuple[int, float]]:
+        """{option symbol: (signed qty, average entry price per share)} for every option held."""
+        out = {}
+        for p in self.trading.get_all_positions():
+            if str(getattr(p.asset_class, "value", p.asset_class)) == "us_option":
+                q = int(float(p.qty))
+                side = str(getattr(p.side, "value", p.side or "")).lower()
+                if side == "short" and q > 0:
+                    q = -q
+                out[p.symbol] = (q, abs(float(p.avg_entry_price or 0)))
+        return out
+
+    def order_filled_qty(self, order_id: str) -> int:
+        o = self.trading.get_order_by_id(order_id)
+        try:
+            return int(float(o.filled_qty or 0))
+        except (TypeError, ValueError):
+            return 0
+
     def order_status(self, order_id: str) -> str:
         o = self.trading.get_order_by_id(order_id)
         return str(getattr(o.status, "value", o.status))
@@ -83,7 +114,7 @@ class AlpacaBroker:
         from alpaca.data.historical import StockHistoricalDataClient
         from alpaca.data.requests import StockLatestTradeRequest
 
-        client = StockHistoricalDataClient(os.environ["ALPACA_API_KEY"], os.environ["ALPACA_SECRET_KEY"])
+        client = StockHistoricalDataClient(self._key, self._secret)   # this account's own keys
         t = client.get_stock_latest_trade(StockLatestTradeRequest(symbol_or_symbols=symbol, feed=DataFeed.IEX))
         return float(t[symbol].price)
 
@@ -179,9 +210,9 @@ class AlpacaBroker:
         quotes = self.options.get_option_latest_quote(OptionLatestQuoteRequest(symbol_or_symbols=syms))
         ql = quotes.get(long_symbol)
         if not short_symbol:  # single option
-            return float((ql.bid_price + ql.ask_price) / 2) if ql and ql.ask_price else None
+            return float((ql.bid_price + ql.ask_price) / 2) if quote_ok(ql) else None
         qs = quotes.get(short_symbol)
-        if not ql or not qs or not ql.ask_price or not qs.ask_price:
+        if not quote_ok(ql) or not quote_ok(qs):
             return None
         v = (ql.bid_price + ql.ask_price) / 2 - (qs.bid_price + qs.ask_price) / 2
         return float(v if structure == "debit" else -v)

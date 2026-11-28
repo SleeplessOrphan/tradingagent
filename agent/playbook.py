@@ -189,6 +189,24 @@ def for_judge(path: Path = OUT) -> dict | None:
             "matching_entries": [{k: e.get(k) for k in keep} for e in p.get("today_entries", [])]}
 
 
+def current_base(versions: dict[str, dict]) -> str:
+    """The tested version that is the current champion, so the playbook follows promotions.
+    A new champion that has not been through the versions run yet falls back to the newest one there."""
+    try:
+        from .models import champion_key
+        from .regimes import BASE, VERSIONS
+        key = champion_key()
+        for vid, (_, stem) in VERSIONS.items():
+            if stem == key and vid in versions:
+                return vid
+        for vid, v in versions.items():
+            if v.get("file") == key or v.get("model_key") == key:
+                return vid
+        return BASE if BASE in versions else next(iter(versions))
+    except Exception:
+        return "v7"
+
+
 def run(source: str = "auto") -> dict:
     from .data import load_prices
     from .events import prefetch_earnings
@@ -199,7 +217,7 @@ def run(source: str = "auto") -> dict:
     prices = load_prices(tuple(TRAIN_UNIVERSE), years=4.5, source=source)
     if source != "synthetic":
         prefetch_earnings(["SPY"])   # also refreshes the VIX / yield / dollar cache
-    p = build(prices, versions, spy_curve)
+    p = build(prices, versions, spy_curve, base=current_base(versions))
     OUT.write_text(json.dumps(p, indent=1, default=str))
     MD.write_text(markdown(p))
     return p

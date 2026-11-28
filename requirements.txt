@@ -1,20 +1,22 @@
+# Versions pinned to the ones the workflows ran with on 2026-11-28, so a new release can't change
+# a trading run untested. Update them on purpose (and run the tests) rather than automatically.
 # CPU-only PyTorch (much smaller and faster to install on GitHub Actions than the CUDA build)
 --extra-index-url https://download.pytorch.org/whl/cpu
-alpaca-py>=0.45
-yfinance>=0.2.50
-pandas>=2.2
-numpy>=1.26
-scipy>=1.11
-scikit-learn>=1.4
-lightgbm>=4.3
-torch>=2.3
+alpaca-py==0.45.0
+yfinance==1.8.0
+pandas==3.1.1
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+lightgbm==4.7.0
+torch==2.15.0
 # Phase 2 self-improvement loop (one SDK per AI vendor)
-anthropic>=2.14
-openai>=3.60
-google-genai>=3.6
-pytest>=8
+anthropic==2.14.0
+openai==3.60.0
+google-genai==3.6.1
+pytest==9.2.0
 # Kronos price-pattern model (second opinion for the account 2 AI judge; agent/kronos_view.py)
-einops>=0.8
-huggingface_hub>=0.33
-safetensors>=0.4
-tqdm>=4.66
+einops==0.8.2
+huggingface_hub==2.5.0
+safetensors==0.8.0
+tqdm==4.70.1

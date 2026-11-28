@@ -172,6 +172,9 @@ def review(fc, idea, quote, spot: float, prices: dict | None = None, broker=None
         log.append("judgements", row)
         return mult, v["reason"]
     except Exception as e:  # no trade on any failure
+        billed = getattr(e, "charged", None)   # a refused or cut-off reply is still billed
+        if billed is not None:
+            row.update(cost_usd=billed.cost_usd, input_tokens=billed.input_tokens, output_tokens=billed.output_tokens)
         row.update(decision="error", multiplier=0.0, reason=f"{type(e).__name__}: {e}"[:300])
         log.append("judgements", row)
         return 0.0, f"AI check failed ({type(e).__name__}), so no trade"

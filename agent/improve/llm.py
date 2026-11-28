@@ -12,7 +12,12 @@ from .settings import API_KEY_ENV, MAX_OUTPUT_TOKENS, RoleAssignment, price_for
 
 
 class LLMError(RuntimeError):
-    pass
+    """A failed call. `charged` is set when the vendor still billed for it (a refusal or a reply cut off at
+    max_tokens), so the caller records that cost before giving up."""
+
+    def __init__(self, msg: str, charged: "Reply | None" = None):
+        super().__init__(msg)
+        self.charged = charged
 
 
 @dataclass
@@ -58,12 +63,13 @@ def _anthropic(a: RoleAssignment, system: str, prompt: str, max_tokens: int) -> 
         raise LLMError(f"anthropic {e.status_code}: {e.message}") from e
     except anthropic.APIConnectionError as e:
         raise LLMError(f"anthropic connection error: {e}") from e
-    if msg.stop_reason == "refusal":
-        raise LLMError("anthropic declined the request")
     text = "".join(b.text for b in msg.content if b.type == "text")
+    reply = Reply(text, "anthropic", a.model, msg.usage.input_tokens, msg.usage.output_tokens)
+    if msg.stop_reason == "refusal":
+        raise LLMError("anthropic declined the request", charged=reply)
     if msg.stop_reason == "max_tokens":
-        raise LLMError("anthropic reply hit max_tokens")
-    return Reply(text, "anthropic", a.model, msg.usage.input_tokens, msg.usage.output_tokens)
+        raise LLMError("anthropic reply hit max_tokens", charged=reply)
+    return reply
 
 
 def _openai(a: RoleAssignment, system: str, prompt: str, max_tokens: int) -> Reply:
@@ -102,6 +108,11 @@ def _google(a: RoleAssignment, system: str, prompt: str, max_tokens: int) -> Rep
 
 
 CALLERS = {"anthropic": _anthropic, "openai": _openai, "google": _google}
+
+
+def charged_cost(exc: BaseException) -> "Reply | None":
+    """The billed reply behind a failed call, if any."""
+    return getattr(exc, "charged", None)
 
 
 def worst_case_cost(a: RoleAssignment, system: str, prompt: str) -> float:

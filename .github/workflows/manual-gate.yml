@@ -18,7 +18,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: structures
+  group: improve            # same group as Improve: only one of them can promote (and write champion.json) at a time
   cancel-in-progress: false
 
 jobs:

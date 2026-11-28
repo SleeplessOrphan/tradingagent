@@ -730,6 +730,7 @@ renderSkim();
     "Kronos is a free, open-source model trained on price charts from many markets. Each morning it imagines many possible " +
     "price paths for each symbol, and the AI check on account 2 sees its view next to the current version's forecast. " +
     "It is only measured live (its training data overlaps the simulation years, so a simulation would be unfair). " +
+    "A view far bigger than the stock's normal moves is kept away from the AI checks until Kronos gives believable numbers. " +
     (n ? `So far Kronos called the direction right ${pct(K.kronos_right, 0)} of the time on ${n} finished forecasts` +
          (K.same_days ? `; on the same ${K.same_days} days and symbols, Kronos ${pct(K.kronos_right_same_days, 0)} vs the current version ${pct(K.champion_right, 0)}, agreeing ${pct(K.agree, 0)} of the time.` : ".")
        : "Its record appears once its first forecasts have played out (about a week).");
@@ -737,6 +738,7 @@ renderSkim();
     {label: "Day", f: r => esc(r.date)}, {label: "Symbol", f: r => esc(r.symbol)},
     {label: "Kronos: chance up", f: r => pct(+r.p_up, 0), num: true},
     {label: "Average path", f: r => sgnPct(+r.exp_return, 1), num: true},
+    {label: "Shown to the AI checks?", f: r => String(r.sane).toLowerCase() === "true" ? "Yes" : "No: not believable", wrap: true},
   ], rows, {empty: "No Kronos forecasts yet: the first comes with the next morning trade run.", noun: "forecasts", limit: 5});
 })();
 

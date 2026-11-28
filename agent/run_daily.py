@@ -10,12 +10,13 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import re
 import traceback
-from datetime import date
+from datetime import date, datetime, timezone
 
 from . import log, portfolio
 from .config import LIVE_TRAIN_YEARS, LOG_DIR, RISK, STATE_DIR, STRATEGY, TRAIN_UNIVERSE, WATCHLIST
-from .data import load_prices
+from .data import completed_bars, load_prices
 from .model import build_dataset
 from .models import get_model, live_key, load_or_train
 from .portfolio import Spread
@@ -32,6 +33,18 @@ RUNNER_UP: dict | None = None
 JUDGE = False
 DEBATE = False   # account 3: three AIs vote on each trade (agent/debate.py)
 PRICES: dict = {}     # the latest daily bars, for the judge's briefing
+SAVE_AS_WE_GO = False  # set by main() for real runs: write positions.json after every order, not only at the end
+# The most an AI review can scale a bet by (judge 1.5x; debate 1.25x), for the size check made before paying for it
+AI_MAX_MULT = 1.5
+
+
+def persist(spreads) -> None:
+    """Save the positions file now, so a crash later in the run cannot make the bot forget an order."""
+    if SAVE_AS_WE_GO:
+        try:
+            portfolio.save(spreads)
+        except Exception as exc:
+            log.event(f"could not save positions: {exc!r}", "error")
 
 
 def model_key() -> str:
@@ -62,32 +75,103 @@ def why_no_idea(fc, params) -> str:
 DONE_FAILED = {"canceled", "cancelled", "expired", "rejected", "done_for_day", "suspended"}
 
 
+def _filled_qty(broker, order_id: str) -> int:
+    try:
+        return int(broker.order_filled_qty(order_id)) if hasattr(broker, "order_filled_qty") else 0
+    except Exception:
+        return 0
+
+
+def _held_positions(broker) -> dict[str, tuple[int, float]]:
+    """{option symbol: (signed qty, avg price)}; falls back to symbols only for simple brokers."""
+    if hasattr(broker, "option_positions"):
+        return broker.option_positions()
+    return {sym: (0, 0.0) for sym in broker.option_position_symbols()}
+
+
+OCC = re.compile(r"^([A-Z.]{1,6})(\d{6})([CP])(\d{8})$")
+
+
+def adopt_untracked(held: dict, spreads: list[Spread], today: date) -> list[Spread]:
+    """Option positions at Alpaca that the positions file does not know about (a crash before a save,
+    a partial fill, an order placed by hand) become tracked single options again, so the hold limit, the
+    stop and the risk limits all apply to them. Short legs cannot be closed safely on their own, so they
+    are only reported."""
+    known = {x for s in portfolio.active(spreads) for x in (s.long_symbol, s.short_symbol) if x}
+    new = []
+    for sym, (qty, avg) in held.items():
+        if sym in known or not qty:
+            continue
+        m = OCC.match(sym)
+        if qty < 0 or not m:
+            log.event(f"untracked option position {sym} (qty {qty}) at Alpaca: not adopted, check it by hand", "warn")
+            continue
+        root, ymd, cp, k = m.groups()
+        strike = int(k) / 1000
+        s = Spread(root, "call" if cp == "C" else "put", sym, "", strike, strike,
+                   f"20{ymd[:2]}-{ymd[2:4]}-{ymd[4:]}", int(qty), float(avg or 0), today.isoformat(),
+                   status="open", structure="single", model_key="adopted")
+        s.close_reason = ""
+        new.append(s)
+        log.event(f"picked up untracked option position {sym} x{qty} from Alpaca", "warn")
+        log.append("trades", {**_row(s), "action": "adopted", "price": s.entry_debit,
+                              "reason": "held at Alpaca but missing from the positions file"})
+    spreads.extend(new)
+    return new
+
+
 def reconcile(broker, spreads: list[Spread], today: date) -> None:
-    held = broker.option_position_symbols()
+    held = _held_positions(broker)
     for s in spreads:
-        if s.status == "pending" and s.order_id:
-            st = broker.order_status(s.order_id)
-            if st == "filled":
-                s.status = "open"
+        try:
+            _reconcile_one(broker, s, held, today)
+        except Exception as exc:   # one bad lookup must not stop the others
+            log.event(f"could not check {s.symbol} ({s.id}): {exc!r}", "warn")
+    adopt_untracked(held, spreads, today)
+
+
+def _reconcile_one(broker, s: Spread, held: dict, today: date) -> None:
+    if s.status == "pending" and s.order_id:
+        st = broker.order_status(s.order_id)
+        if st == "filled":
+            s.status = "open"
+            fill = broker.order_fill_price(s.order_id)
+            if fill:
+                s.entry_debit = fill
+            log.append("trades", {**_row(s), "action": "filled", "price": s.entry_debit, "status": st})
+        elif st in DONE_FAILED:
+            got = _filled_qty(broker, s.order_id)
+            if got > 0:   # partly filled, the rest expired or was cancelled: keep what we got
+                s.status, s.qty = "open", got
                 fill = broker.order_fill_price(s.order_id)
                 if fill:
                     s.entry_debit = fill
-                log.append("trades", {**_row(s), "action": "filled", "price": s.entry_debit, "status": st})
-            elif st in DONE_FAILED:
+                log.append("trades", {**_row(s), "action": "partly filled", "price": s.entry_debit, "status": st})
+            else:
                 s.status = "cancelled"
                 log.append("trades", {**_row(s), "action": "not filled", "status": st})
-        elif s.status == "closing" and s.close_order_id:
-            st = broker.order_status(s.close_order_id)
-            if st == "filled":
-                s.status, s.closed_on = "closed", today.isoformat()
-                log.append("trades", {**_row(s), "action": "closed", "status": st,
-                                      "price": broker.order_fill_price(s.close_order_id),
-                                      "reason": s.close_reason})
-            elif st in DONE_FAILED:
-                s.status = "open"  # try again
-        elif s.status == "open" and s.long_symbol not in held:
-            s.status, s.closed_on, s.close_reason = "closed", today.isoformat(), "legs no longer held"
-            log.append("trades", {**_row(s), "action": "gone", "reason": s.close_reason})
+    elif s.status == "closing" and s.close_order_id:
+        st = broker.order_status(s.close_order_id)
+        if st == "filled":
+            s.status, s.closed_on = "closed", today.isoformat()
+            log.append("trades", {**_row(s), "action": "closed", "status": st,
+                                  "price": broker.order_fill_price(s.close_order_id),
+                                  "reason": s.close_reason})
+        elif st in DONE_FAILED:
+            got = _filled_qty(broker, s.close_order_id)
+            if 0 < got < s.qty:   # partly closed: only the rest is still held
+                s.qty -= got
+                log.append("trades", {**_row(s), "action": "partly closed", "status": st,
+                                      "price": broker.order_fill_price(s.close_order_id)})
+            s.status = "open"  # try again next check
+    elif s.status == "open" and s.long_symbol not in held:
+        s.status, s.closed_on, s.close_reason = "closed", today.isoformat(), "legs no longer held"
+        log.append("trades", {**_row(s), "action": "gone", "reason": s.close_reason})
+    if s.status == "open" and s.long_symbol in held:
+        q = abs(held[s.long_symbol][0])
+        if 0 < q < s.qty:   # Alpaca holds fewer than we think (e.g. a partial close): close only what is held
+            log.event(f"{s.long_symbol}: Alpaca holds {q}, file said {s.qty}; using {q}", "warn")
+            s.qty = q
 
 
 def live_strategy():
@@ -101,34 +185,47 @@ def live_strategy():
 
 def manage_exits(broker, spreads: list[Spread], today: date, dry_run: bool, params=None) -> None:
     params = params or live_strategy()
-    for s in spreads:
+    for s in list(spreads):
         if s.status != "open":
             continue
-        reason = must_close(s.days_to_expiry(today), s.trading_days_held(today), s.hold_days or params.hold_days, RISK)
-        credit_stop = s.credit_stop_multiple if s.structure == "credit" else None
-        if not reason and (s.profit_take_pct or s.stop_loss_pct or credit_stop) and hasattr(broker, "spread_value"):
-            try:
-                v = broker.spread_value(s.long_symbol, s.short_symbol, s.structure)
-            except Exception as exc:
-                v = None
-                log.event(f"no quote for {s.symbol} spread: {exc!r}", "warn")
-            if v is not None:
-                reason = exit_reason(s.structure, s.entry_debit, v, s.width, s.profit_take_pct, s.stop_loss_pct,
-                                     credit_stop)
-        if not reason:
-            continue
-        if dry_run:
-            log.event(f"[dry-run] would close {s.symbol} {s.kind} spread: {reason}")
-            continue
-        s.close_order_id = broker.close_spread(s.long_symbol, s.short_symbol, s.qty, f"close-{s.id}-{today}")
-        s.status, s.close_reason = "closing", reason
-        log.append("trades", {**_row(s), "action": "close", "order_id": s.close_order_id,
-                              "status": "submitted", "reason": reason})
+        try:
+            _exit_one(broker, s, today, dry_run, params)
+        except Exception as exc:   # one failed close must not stop the other exits
+            log.event(f"could not close {s.symbol} ({s.id}): {exc!r}", "error")
+        persist(spreads)
+
+
+def _exit_one(broker, s: Spread, today: date, dry_run: bool, params) -> None:
+    reason = must_close(s.days_to_expiry(today), s.trading_days_held(today), s.hold_days or params.hold_days, RISK)
+    credit_stop = s.credit_stop_multiple if s.structure == "credit" else None
+    if not reason and (s.profit_take_pct or s.stop_loss_pct or credit_stop) and hasattr(broker, "spread_value"):
+        try:
+            v = broker.spread_value(s.long_symbol, s.short_symbol, s.structure)
+        except Exception as exc:
+            v = None
+            log.event(f"no quote for {s.symbol} spread: {exc!r}", "warn")
+        if v is not None:
+            reason = exit_reason(s.structure, s.entry_debit, v, s.width, s.profit_take_pct, s.stop_loss_pct,
+                                 credit_stop)
+    if not reason:
+        return
+    if dry_run:
+        log.event(f"[dry-run] would close {s.symbol} {s.kind} spread: {reason}")
+        return
+    # a fresh id on every attempt: Alpaca refuses a repeated client order id, so a retry after a
+    # cancelled or rejected close the same day would otherwise fail every hour
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
+    s.close_order_id = broker.close_spread(s.long_symbol, s.short_symbol, s.qty, f"close-{s.id}-{stamp}")
+    s.status, s.close_reason = "closing", reason
+    log.append("trades", {**_row(s), "action": "close", "order_id": s.close_order_id,
+                          "status": "submitted", "reason": reason})
 
 
 def forecasts(source: str):
     universe = tuple(dict.fromkeys(WATCHLIST + TRAIN_UNIVERSE))
     prices = load_prices(universe, years=LIVE_TRAIN_YEARS, source=source)
+    if source != "synthetic":
+        prices = completed_bars(prices)   # forecast from yesterday's full close, as in the backtest
     if source != "synthetic":
         from .events import prefetch_earnings
         prefetch_earnings(list(prices))
@@ -186,78 +283,95 @@ def open_new(broker, spreads, acct, source: str, dry_run: bool, today: date) -> 
         for fc in fcs:
             skip(fc, f"the account is down {params.daily_loss_stop_pct:.0%} today (the strategy's daily stop)", "account")
         return
-    opened = 0
+    state = {"opened": 0}
     for fc in sorted(fcs, key=lambda f: -f.confidence):
-        spot = broker.latest_price(fc.symbol) if broker else closes[fc.symbol]
-        idea = decide(fc, spot, params)
-        if idea is None:
-            skip(fc, why_no_idea(fc, params), "signal")
-            continue
-        if opened >= params.max_new_trades_per_day:
-            skip(fc, f"already opened the most new trades allowed in a day ({params.max_new_trades_per_day})", "limit")
-            continue
-        act = portfolio.active(spreads)
-        holding = any(s.symbol == fc.symbol for s in act)
-        if broker is None:
-            log.event(f"[dry-run, no broker] idea: {idea.structure} {idea.kind} spread on {idea.symbol} "
-                      f"(p_up={fc.p_up:.3f}, buy ~{idea.long_strike_target:.2f}, sell ~{idea.short_strike_target:.2f})")
-            continue
-        q = broker.find_spread(idea, spot, params)
-        if q is None:
-            log.event(f"no usable option chain for {fc.symbol}", "warn")
-            skip(fc, "no suitable options found (strikes or expiry dates not available, or no prices)", "options")
-            continue
-        width = abs(q.short_strike - q.long_strike)
-        limit = q.limit_price()
-        if idea.structure == "single":
-            bad = limit <= 0 or limit > params.max_premium_pct * spot
-        elif idea.structure == "debit":
-            bad = limit <= 0 or limit > params.max_debit_to_width * width
+        try:
+            _open_one(broker, spreads, acct, fc, closes, params, key, dry_run, today, state)
+        except Exception as exc:   # one symbol's failure (chain, quote, order) skips only that symbol
+            log.event(f"{fc.symbol}: skipped after an error: {exc!r}", "error")
+            skip(fc, f"error: {exc!r}"[:300], "error")
+        persist(spreads)
+
+
+def _open_one(broker, spreads, acct, fc, closes, params, key, dry_run, today, state) -> None:
+    opened = state["opened"]
+    spot = broker.latest_price(fc.symbol) if broker else closes[fc.symbol]
+    idea = decide(fc, spot, params)
+    if idea is None:
+        skip(fc, why_no_idea(fc, params), "signal")
+        return
+    if opened >= params.max_new_trades_per_day:
+        skip(fc, f"already opened the most new trades allowed in a day ({params.max_new_trades_per_day})", "limit")
+        return
+    act = portfolio.active(spreads)
+    holding = any(s.symbol == fc.symbol for s in act)
+    if broker is None:
+        log.event(f"[dry-run, no broker] idea: {idea.structure} {idea.kind} spread on {idea.symbol} "
+                  f"(p_up={fc.p_up:.3f}, buy ~{idea.long_strike_target:.2f}, sell ~{idea.short_strike_target:.2f})")
+        return
+    q = broker.find_spread(idea, spot, params)
+    if q is None:
+        log.event(f"no usable option chain for {fc.symbol}", "warn")
+        skip(fc, "no suitable options found (strikes or expiry dates not available, or no prices)", "options")
+        return
+    width = abs(q.short_strike - q.long_strike)
+    limit = q.limit_price()
+    if idea.structure == "single":
+        bad = limit <= 0 or limit > params.max_premium_pct * spot
+    elif idea.structure == "debit":
+        bad = limit <= 0 or limit > params.max_debit_to_width * width
+    else:
+        bad = limit <= 0 or limit < params.min_credit_to_width * width or limit >= width
+    if bad:
+        log.event(f"skip {fc.symbol}: {idea.structure} {limit} vs width {width}")
+        what = {"single": f"the option cost {limit:.2f}, more than {params.max_premium_pct:.0%} of the share price",
+                "debit": f"the spread cost {limit:.2f}, too much for its {width:g} width",
+                "credit": f"the spread paid only {limit:.2f} for its {width:g} width"}[idea.structure]
+        skip(fc, f"price not worth it: {what}", "price")
+        return
+    risk_pct = risk_fraction(fc.p_up, params, *peak_and_bounce(_equity_history(), acct.equity))
+    if JUDGE or DEBATE:
+        if holding or len(act) >= min(params.max_open_positions, RISK.max_open_positions):
+            skip(fc, "risk limits: already holding this symbol or the maximum number of positions", "risk")
+            return   # no point paying for an AI check on a trade the limits would block
+        pre = check_trade(acct.equity, acct.last_equity, len(act), max_loss_per_share(idea.structure, limit, width),
+                          holding, params=params, risk_pct=risk_pct * AI_MAX_MULT,
+                          open_risk=sum(s.max_loss for s in act))
+        if not pre.allowed:   # too small (or too much risk) even at the largest size the AI could give
+            skip(fc, f"risk limits: {pre.reason}", "risk")
+            return
+        if DEBATE:
+            from .debate import review
         else:
-            bad = limit <= 0 or limit < params.min_credit_to_width * width or limit >= width
-        if bad:
-            log.event(f"skip {fc.symbol}: {idea.structure} {limit} vs width {width}")
-            what = {"single": f"the option cost {limit:.2f}, more than {params.max_premium_pct:.0%} of the share price",
-                    "debit": f"the spread cost {limit:.2f}, too much for its {width:g} width",
-                    "credit": f"the spread paid only {limit:.2f} for its {width:g} width"}[idea.structure]
-            skip(fc, f"price not worth it: {what}", "price")
-            continue
-        risk_pct = risk_fraction(fc.p_up, params, *peak_and_bounce(_equity_history(), acct.equity))
-        if JUDGE or DEBATE:
-            if holding or len(act) >= min(params.max_open_positions, RISK.max_open_positions):
-                skip(fc, "risk limits: already holding this symbol or the maximum number of positions", "risk")
-                continue   # no point paying for an AI check on a trade the limits would block
-            if DEBATE:
-                from .debate import review
-            else:
-                from .judge import review
-            mult, why = review(fc, idea, q, spot, PRICES, broker, params)
-            if mult <= 0:
-                skip(fc, f"{'AI debate' if DEBATE else 'AI judge'}: {why}"[:400], "judge")
-                continue
-            risk_pct *= mult
-        gate = check_trade(acct.equity, acct.last_equity, len(act), max_loss_per_share(idea.structure, limit, width),
-                           holding, params=params, risk_pct=risk_pct,
-                           open_risk=sum(s.max_loss for s in act))
-        if not gate.allowed:
-            log.append("trades", {"action": "blocked", "symbol": fc.symbol, "kind": idea.kind,
-                                  "structure": idea.structure, "price": limit, "reason": gate.reason})
-            skip(fc, f"risk limits: {gate.reason}", "risk")
-            continue
-        s = Spread(fc.symbol, idea.kind, q.long_symbol, q.short_symbol, q.long_strike, q.short_strike,
-                   q.expiry.isoformat(), gate.qty, limit, today.isoformat(), structure=idea.structure,
-                   hold_days=params.hold_days, profit_take_pct=params.profit_take_pct,
-                   stop_loss_pct=params.stop_loss_pct, model_key=key,
-                   credit_stop_multiple=params.credit_stop_multiple if idea.structure == "credit" else None)
-        if dry_run:
-            log.event(f"[dry-run] would open {gate.qty}x {s.symbol} {s.structure} {s.kind} spread "
-                      f"buy {s.long_strike} / sell {s.short_strike} exp {s.expiry} @ {limit}")
-            continue
-        s.order_id = broker.open_spread(q, gate.qty, limit, f"open-{s.id}")
-        spreads.append(s)
-        opened += 1
-        log.append("trades", {**_row(s), "action": "open", "price": limit, "status": "submitted",
-                              "reason": f"p_up={fc.p_up:.3f}"})
+            from .judge import review
+        mult, why = review(fc, idea, q, spot, PRICES, broker, params)
+        if mult <= 0:
+            skip(fc, f"{'AI debate' if DEBATE else 'AI judge'}: {why}"[:400], "judge")
+            return
+        risk_pct *= mult
+    gate = check_trade(acct.equity, acct.last_equity, len(act), max_loss_per_share(idea.structure, limit, width),
+                       holding, params=params, risk_pct=risk_pct,
+                       open_risk=sum(s.max_loss for s in act))
+    if not gate.allowed:
+        log.append("trades", {"action": "blocked", "symbol": fc.symbol, "kind": idea.kind,
+                              "structure": idea.structure, "price": limit, "reason": gate.reason})
+        skip(fc, f"risk limits: {gate.reason}", "risk")
+        return
+    s = Spread(fc.symbol, idea.kind, q.long_symbol, q.short_symbol, q.long_strike, q.short_strike,
+               q.expiry.isoformat(), gate.qty, limit, today.isoformat(), structure=idea.structure,
+               hold_days=params.hold_days, profit_take_pct=params.profit_take_pct,
+               stop_loss_pct=params.stop_loss_pct, model_key=key,
+               credit_stop_multiple=params.credit_stop_multiple if idea.structure == "credit" else None)
+    if dry_run:
+        log.event(f"[dry-run] would open {gate.qty}x {s.symbol} {s.structure} {s.kind} spread "
+                  f"buy {s.long_strike} / sell {s.short_strike} exp {s.expiry} @ {limit}")
+        return
+    s.order_id = broker.open_spread(q, gate.qty, limit, f"open-{s.id}")
+    spreads.append(s)
+    persist(spreads)
+    state["opened"] = opened + 1
+    log.append("trades", {**_row(s), "action": "open", "price": limit, "status": "submitted",
+                          "reason": f"p_up={fc.p_up:.3f}"})
 
 
 def _row(s: Spread) -> dict:
@@ -277,7 +391,8 @@ def main(argv: list[str] | None = None) -> int:
                          "state/account2); 3 = champion + AI debate club (ALPACA_API_KEY_3, logs/account3, state/account3)")
     args = ap.parse_args(argv)
     today = date.today()
-    global JUDGE, DEBATE
+    global JUDGE, DEBATE, SAVE_AS_WE_GO
+    spreads = None
 
     try:
         suffix = "" if args.account == 1 else f"_{args.account}"
@@ -310,9 +425,11 @@ def main(argv: list[str] | None = None) -> int:
                 log.event("market closed, nothing to do")
                 return 0
 
+        SAVE_AS_WE_GO = not args.dry_run
         spreads = portfolio.load()
         if broker:
             reconcile(broker, spreads, today)
+            persist(spreads)
             acct = broker.account()
             manage_exits(broker, spreads, today, args.dry_run)
         else:
@@ -345,7 +462,11 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as exc:
         log.event(f"run failed: {exc!r}", "error")
         traceback.print_exc()
+        if spreads is not None:
+            persist(spreads)   # keep whatever was opened or closed before the failure
         return 1
+    finally:
+        SAVE_AS_WE_GO = False
 
 
 if __name__ == "__main__":

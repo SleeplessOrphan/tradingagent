@@ -7,7 +7,10 @@ set -u
 MSG="$1"; shift
 git config user.name "trading-agent-bot"
 git config user.email "github-actions[bot]@users.noreply.github.com"
-git add "$@"
+# one path at a time, skipping any that do not exist: a single missing path makes "git add a b c" add nothing
+for p in "$@"; do
+  if [ -e "$p" ] || git ls-files --error-unmatch -- "$p" >/dev/null 2>&1; then git add -A -- "$p"; else echo "skip missing $p"; fi
+done
 git diff --cached --quiet || git commit -q -m "$MSG"
 for i in 1 2 3 4 5; do
   if ! git pull -q --rebase; then

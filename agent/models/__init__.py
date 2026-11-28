@@ -52,7 +52,18 @@ def champion_key() -> str:
 
         if is_promoted(key):
             return key
+        _warn_fallback(f"champion {key!r} in scores/champion.json has no model file or index entry; "
+                       f"trading the default {DEFAULT_MODEL!r} instead")
+    else:
+        _warn_fallback(f"scores/champion.json is missing; trading the default {DEFAULT_MODEL!r}")
     return DEFAULT_MODEL
+
+
+def _warn_fallback(msg: str) -> None:
+    """Loud, not silent: a missing champion file would otherwise quietly trade the old default model."""
+    import sys
+
+    print(f"::warning::{msg}", file=sys.stderr)   # shows as a warning on the GitHub Actions run
 
 
 def live_key(today=None, state_dir=None) -> str:

@@ -29,7 +29,7 @@ def test_kronos_forecast_log_and_score(tmp_path, monkeypatch):
     rows = kv.read(log)
     old = str(pd.Timestamp(prices["QQQ"].index[-11]).date())
     log.write_text("")
-    kv.log_rows({"QQQ": {**view["QQQ"], "date": old}}, 5, 4, path=log)
+    kv.log_rows({"QQQ": {**view["QQQ"], "date": old, "sane": True}}, 5, 4, path=log)
     champ = tmp_path / "forecasts.csv"
     champ.write_text(f"run_at,date,symbol,p_up\nx,{old},QQQ,0.6\n")
     monkeypatch.setattr(kv, "SCORE", tmp_path / "kronos.json")
@@ -38,3 +38,19 @@ def test_kronos_forecast_log_and_score(tmp_path, monkeypatch):
     v = kv.today_view("QQQ", path=log)
     assert v["horizon_trading_days"] == 5 and v["live_record"]["forecasts_checked"] == 1
     assert rows
+
+
+def test_unbelievable_kronos_views_are_hidden_from_the_judges(tmp_path):
+    assert kv.is_sane(0.01, 0.005, 0.03)
+    assert not kv.is_sane(-0.11, 0.0, 0.03)       # AAPL -11% in a week with a typical move of 3%
+    assert not kv.is_sane(0.01, 0.08, 0.03)       # model's reading of the last close 8% off
+    log = tmp_path / "kronos.csv"
+    # an old file without the sanity columns: rows are kept, the header is upgraded, and the old row is hidden
+    log.write_text("run_at,date,symbol,horizon,p_up,exp_return,last_close,samples,model\n"
+                   "x,2026-11-27,AAPL,5,0.0,-0.11,230,30,Kronos-small\n")
+    assert kv.today_view("AAPL", path=log) is None
+    kv.log_rows({"NVDA": {"date": "2026-11-27", "p_up": 0.6, "exp_return": 0.01, "last_close": 180,
+                          "recon_error": 0.002, "typical_move": 0.05, "sane": True}}, 5, 30, path=log)
+    rows = kv.read(log)
+    assert list(rows[0]) == kv.COLS and len(rows) == 2
+    assert kv.today_view("NVDA", path=log)["chance_up"] == 0.6

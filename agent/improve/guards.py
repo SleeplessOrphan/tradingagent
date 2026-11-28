@@ -60,6 +60,7 @@ def static_check(code: str) -> list[str]:
             problems.append(f"attribute not allowed: .{node.attr}")
         elif isinstance(node, (ast.Global, ast.Nonlocal)):
             problems.append("global/nonlocal not allowed")
+    problems += _shared_state_problems(tree)
     cls = [n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "Challenger"]
     if not cls:
         problems.append("no top-level class named Challenger")
@@ -78,6 +79,52 @@ def static_check(code: str) -> list[str]:
                 continue  # module-level constants are fine
             problems.append(f"top-level statement not allowed (line {n.lineno}); put logic inside the class")
     return sorted(set(problems))
+
+
+MUTATING_METHODS = {"append", "extend", "insert", "remove", "pop", "clear", "update", "setdefault", "popitem",
+                    "sort", "reverse", "add", "discard", "__setitem__", "__setattr__", "__delitem__"}
+
+
+def _root(node) -> str | None:
+    while isinstance(node, (ast.Attribute, ast.Subscript)):
+        node = node.value
+    return node.id if isinstance(node, ast.Name) else None
+
+
+def _shared_state_problems(tree: ast.AST) -> list[str]:
+    """Challenger code runs in the same process as the shared agent.* modules (and numpy, pandas...).
+    Writing to anything it imported (`am.FEATURES = ...`, `strategy.STRATEGY.hold_days = 3`,
+    `FEATURES.append(...)`) could change the settings its own evaluation is scored with, so it is refused."""
+    imported, from_agent = set(), set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for n in node.names:
+                name = n.asname or n.name.split(".")[0]
+                imported.add(name)
+                if n.name.startswith("agent"):
+                    from_agent.add(name)
+        elif isinstance(node, ast.ImportFrom):
+            for n in node.names:
+                name = n.asname or n.name
+                imported.add(name)
+                if (node.module or "").startswith("agent"):
+                    from_agent.add(name)
+    problems = []
+    for node in ast.walk(tree):
+        targets = []
+        if isinstance(node, (ast.Assign, ast.Delete)):
+            targets = node.targets
+        elif isinstance(node, (ast.AugAssign, ast.AnnAssign)):
+            targets = [node.target]
+        for t in targets:
+            for el in (t.elts if isinstance(t, (ast.Tuple, ast.List)) else [t]):
+                if isinstance(el, (ast.Attribute, ast.Subscript)) and _root(el) in imported:
+                    problems.append(f"changing a shared module's settings is not allowed ({_root(el)}..., line {node.lineno})")
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in MUTATING_METHODS \
+                and _root(node.func.value) in from_agent:
+            problems.append(f"changing a shared agent setting is not allowed (.{node.func.attr} on "
+                            f"{_root(node.func.value)}, line {node.lineno})")
+    return problems
 
 
 def _strategy_problems(cls: ast.ClassDef) -> list[str]:

@@ -15,6 +15,10 @@ on:
         description: "dry run (no orders)"
         type: boolean
         default: false
+      force:
+        description: "run even when the market is closed (dry runs only, for a weekend test of the option-chain and quote lookups)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -46,6 +50,7 @@ jobs:
           fi
           FLAGS=""
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then FLAGS="--dry-run"; fi
+          if [ "${{ github.event.inputs.force }}" = "true" ] && [ "$FLAGS" = "--dry-run" ]; then FLAGS="$FLAGS --force"; fi
           python -m agent.run_daily --mode "$MODE" $FLAGS
       # Kronos (open-source price-pattern model, MIT): a second opinion for the account 2 judge, live only.
       # Morning trade run only; its failure never blocks trading. Model files are cached between runs.
@@ -82,6 +87,7 @@ jobs:
           fi
           FLAGS=""
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then FLAGS="--dry-run"; fi
+          if [ "${{ github.event.inputs.force }}" = "true" ] && [ "$FLAGS" = "--dry-run" ]; then FLAGS="$FLAGS --force"; fi
           python -m agent.run_daily --account 2 --mode "$MODE" $FLAGS
       # Third free paper account: three cheap AIs vote on each trade (agent/debate.py). Skipped until ALPACA_*_3 exist.
       - name: Run account 3 (champion + AI debate club)
@@ -102,6 +108,7 @@ jobs:
           fi
           FLAGS=""
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then FLAGS="--dry-run"; fi
+          if [ "${{ github.event.inputs.force }}" = "true" ] && [ "$FLAGS" = "--dry-run" ]; then FLAGS="$FLAGS --force"; fi
           python -m agent.run_daily --account 3 --mode "$MODE" $FLAGS
       - name: Nightly calibration check
         if: always() && (github.event.schedule == '30 19 * * 1-5' || github.event_name == 'workflow_dispatch')

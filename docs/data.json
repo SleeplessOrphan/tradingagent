@@ -70525,11 +70525,11 @@
   },
   "live": null,
   "live_dip_pct": null,
-  "live_days": 0,
-  "live_first_equity": null
+  "live_days": 1,
+  "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-28T21:50:02+00:00",
- "live_model": "c178_exits_c177_nospy_c171_sing",
+ "generated_at": "2026-11-28T21:50:08+00:00",
+ "live_model": "c208_slightly_otm_calls_for_hig",
  "champion": {
   "key": "c208_slightly_otm_calls_for_hig",
   "version": "v8",
@@ -94579,44 +94579,77 @@
  ],
  "locked_period_uses": 84,
  "live": {
-  "equity": [],
+  "equity": [
+   [
+    "2026-11-28",
+    100000.0
+   ]
+  ],
   "trades": 0
  },
  "account2": {
   "account1": {
-   "equity": [],
+   "equity": [
+    [
+     "2026-11-28",
+     100000.0
+    ]
+   ],
    "profit": null,
    "return": null,
-   "worst_dip": null,
+   "worst_dip": 0.0,
    "closed": 0,
    "win_rate": null,
    "opened": 0
   },
   "account2": {
-   "equity": [],
+   "equity": [
+    [
+     "2026-11-28",
+     100000.0
+    ]
+   ],
    "profit": null,
    "return": null,
-   "worst_dip": null,
+   "worst_dip": 0.0,
    "closed": 0,
    "win_rate": null,
    "opened": 0
   },
   "account3": {
-   "equity": [],
+   "equity": [
+    [
+     "2026-11-28",
+     100000.0
+    ]
+   ],
    "profit": null,
    "return": null,
-   "worst_dip": null,
+   "worst_dip": 0.0,
    "closed": 0,
    "win_rate": null,
    "opened": 0
   },
   "spy": {
-   "equity": [],
+   "equity": [
+    [
+     "2026-11-28",
+     100000.0
+    ]
+   ],
    "profit": null,
    "return": null,
-   "worst_dip": null
+   "worst_dip": 0.0
   },
-  "days": [],
+  "days": [
+   {
+    "date": "2026-11-28",
+    "a1": 100000.0,
+    "a2": 100000.0,
+    "a3": 100000.0,
+    "spy": 100000.0
+   }
+  ],
   "judgements": [],
   "judge_calls": 0,
   "judge_cost": 0,
@@ -94644,7 +94677,10 @@
     "exp_return": "0.13451",
     "last_close": "150.6",
     "samples": "30",
-    "model": "Kronos-small"
+    "model": "Kronos-small",
+    "recon_error": "",
+    "typical_move": "",
+    "sane": ""
    },
    {
     "run_at": "2026-11-28T21:10:19+00:00",
@@ -94655,7 +94691,10 @@
     "exp_return": "0.05454",
     "last_close": "492.66",
     "samples": "30",
-    "model": "Kronos-small"
+    "model": "Kronos-small",
+    "recon_error": "",
+    "typical_move": "",
+    "sane": ""
    },
    {
     "run_at": "2026-11-28T21:10:19+00:00",
@@ -94666,7 +94705,10 @@
     "exp_return": "-0.11129",
     "last_close": "358.57",
     "samples": "30",
-    "model": "Kronos-small"
+    "model": "Kronos-small",
+    "recon_error": "",
+    "typical_move": "",
+    "sane": ""
    },
    {
     "run_at": "2026-11-28T21:10:19+00:00",
@@ -94677,7 +94719,10 @@
     "exp_return": "-0.01495",
     "last_close": "650.805",
     "samples": "30",
-    "model": "Kronos-small"
+    "model": "Kronos-small",
+    "recon_error": "",
+    "typical_move": "",
+    "sane": ""
    },
    {
     "run_at": "2026-11-28T21:10:19+00:00",
@@ -94688,12 +94733,15 @@
     "exp_return": "0.00814",
     "last_close": "728.86",
     "samples": "30",
-    "model": "Kronos-small"
+    "model": "Kronos-small",
+    "recon_error": "",
+    "typical_move": "",
+    "sane": ""
    }
   ]
  },
  "calibration": {
-  "generated_at": "2026-11-28T21:23:00+00:00",
+  "generated_at": "2026-11-28T21:50:00+00:00",
   "backtest": {
    "n": 2078,
    "claimed": 0.5611,
@@ -94728,9 +94776,172 @@
    ],
    "no_view": 1677,
    "verdict": "On average it says it is 56% sure and is right 57% of the time: about as often as it claims. (2078 forecasts)"
+  },
+  "live": {
+   "n": 0,
+   "bands": [],
+   "waiting": 5,
+   "verdict": "No scored forecasts yet."
+  },
+  "live_account2": {
+   "n": 0,
+   "bands": [],
+   "waiting": 5,
+   "verdict": "No scored forecasts yet."
   }
  },
- "skips": [],
+ "skips": [
+  {
+   "run_at": "2026-11-28T21:49:59+00:00",
+   "date": "2026-11-27",
+   "symbol": "QQQ",
+   "p_up": "0.5",
+   "model_key": "c208_slightly_otm_calls_for_hig",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-11-28T21:49:59+00:00",
+   "date": "2026-11-27",
+   "symbol": "MSFT",
+   "p_up": "0.5",
+   "model_key": "c208_slightly_otm_calls_for_hig",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-11-28T21:49:59+00:00",
+   "date": "2026-11-27",
+   "symbol": "NVDA",
+   "p_up": "0.5",
+   "model_key": "c208_slightly_otm_calls_for_hig",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-11-28T21:49:59+00:00",
+   "date": "2026-11-27",
+   "symbol": "SPY",
+   "p_up": "0.5",
+   "model_key": "c208_slightly_otm_calls_for_hig",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-11-28T21:49:58+00:00",
+   "date": "2026-11-27",
+   "symbol": "AAPL",
+   "p_up": "0.5565",
+   "model_key": "c208_slightly_otm_calls_for_hig",
+   "stage": "signal",
+   "reason": "not sure enough: 56% chance of up, needs at least 58% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-11-28T21:49:54+00:00",
+   "date": "2026-11-27",
+   "symbol": "SPY",
+   "p_up": "0.5",
+   "model_key": "c208_slightly_otm_calls_for_hig",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "2"
+  },
+  {
+   "run_at": "2026-11-28T21:49:53+00:00",
+   "date": "2026-11-27",
+   "symbol": "QQQ",
+   "p_up": "0.5",
+   "model_key": "c208_slightly_otm_calls_for_hig",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "2"
+  },
+  {
+   "run_at": "2026-11-28T21:49:53+00:00",
+   "date": "2026-11-27",
+   "symbol": "MSFT",
+   "p_up": "0.5",
+   "model_key": "c208_slightly_otm_calls_for_hig",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "2"
+  },
+  {
+   "run_at": "2026-11-28T21:49:53+00:00",
+   "date": "2026-11-27",
+   "symbol": "NVDA",
+   "p_up": "0.5",
+   "model_key": "c208_slightly_otm_calls_for_hig",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "2"
+  },
+  {
+   "run_at": "2026-11-28T21:49:52+00:00",
+   "date": "2026-11-27",
+   "symbol": "AAPL",
+   "p_up": "0.5565",
+   "model_key": "c208_slightly_otm_calls_for_hig",
+   "stage": "signal",
+   "reason": "not sure enough: 56% chance of up, needs at least 58% or at most 42%",
+   "account": "2"
+  },
+  {
+   "run_at": "2026-11-28T21:48:10+00:00",
+   "date": "2026-11-27",
+   "symbol": "QQQ",
+   "p_up": "0.5",
+   "model_key": "c208_slightly_otm_calls_for_hig",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-11-28T21:48:10+00:00",
+   "date": "2026-11-27",
+   "symbol": "MSFT",
+   "p_up": "0.5",
+   "model_key": "c208_slightly_otm_calls_for_hig",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-11-28T21:48:10+00:00",
+   "date": "2026-11-27",
+   "symbol": "NVDA",
+   "p_up": "0.5",
+   "model_key": "c208_slightly_otm_calls_for_hig",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-11-28T21:48:10+00:00",
+   "date": "2026-11-27",
+   "symbol": "SPY",
+   "p_up": "0.5",
+   "model_key": "c208_slightly_otm_calls_for_hig",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-11-28T21:48:09+00:00",
+   "date": "2026-11-27",
+   "symbol": "AAPL",
+   "p_up": "0.5565",
+   "model_key": "c208_slightly_otm_calls_for_hig",
+   "stage": "signal",
+   "reason": "not sure enough: 56% chance of up, needs at least 58% or at most 42%",
+   "account": "1"
+  }
+ ],
  "live_check": {
   "champion": "c208_slightly_otm_calls_for_hig",
   "thresholds": [
@@ -94738,18 +94949,32 @@
    0.58
   ],
   "backtest_available": true,
-  "live_forecasts": 0,
+  "live_forecasts": 5,
   "live_trade_rows": 0,
-  "live_balance_rows": 0,
-  "notes": [
-   "no live paper trading logged yet"
-  ],
+  "live_balance_rows": 1,
+  "live_forecasts_by_champion": 5,
+  "forecasts": {
+   "matched": 5,
+   "mean_abs_diff": 0.001,
+   "same_direction": 1.0,
+   "same_signal": 1.0,
+   "live_signals": 0,
+   "backtest_signals": 0
+  },
+  "notes": [],
   "summary": {
-   "forecasts": null,
+   "forecasts": {
+    "matched": 5,
+    "mean_abs_diff": 0.001,
+    "same_direction": 1.0,
+    "same_signal": 1.0,
+    "live_signals": 0,
+    "backtest_signals": 0
+   },
    "entries": null,
    "returns": null
   },
-  "status": "waiting for data"
+  "status": "ok"
  },
  "cycle_reports": [
   {
@@ -102010,7 +102235,7 @@
   "regated_at": "2026-11-28T21:20:03+00:00"
  },
  "shadow": {
-  "generated_at": "2026-11-28T21:23:13+00:00",
+  "generated_at": "2026-11-28T21:50:04+00:00",
   "start": "2026-11-30",
   "days": 0,
   "tracks": [],
@@ -126507,7 +126732,7 @@
   }
  },
  "playbook": {
-  "generated_at": "2026-11-28T21:23:15+00:00",
+  "generated_at": "2026-11-28T21:50:07+00:00",
   "base": "v7",
   "as_of": "2026-11-27",
   "months": 36,

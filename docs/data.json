@@ -81236,8 +81236,8 @@
   "live_days": 1,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-28T23:54:34+00:00",
- "live_model": "c208_slightly_otm_calls_for_hig",
+ "generated_at": "2026-11-28T23:55:45+00:00",
+ "live_model": "c258_scale_risk_per_trade_to_2",
  "champion": {
   "key": "c258_scale_risk_per_trade_to_2",
   "version": "v9",
@@ -108102,7 +108102,7 @@
   ]
  },
  "calibration": {
-  "generated_at": "2026-11-28T21:55:28+00:00",
+  "generated_at": "2026-11-28T23:55:36+00:00",
   "backtest": {
    "n": 2078,
    "claimed": 0.5611,
@@ -108141,7 +108141,7 @@
   "live": {
    "n": 0,
    "bands": [],
-   "waiting": 5,
+   "waiting": 10,
    "verdict": "No scored forecasts yet."
   },
   "live_account2": {
@@ -108152,6 +108152,106 @@
   }
  },
  "skips": [
+  {
+   "run_at": "2026-11-28T23:55:32+00:00",
+   "date": "2026-11-27",
+   "symbol": "SPY",
+   "p_up": "0.5",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-11-28T23:55:31+00:00",
+   "date": "2026-11-27",
+   "symbol": "AAPL",
+   "p_up": "0.5565",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 56% chance of up, needs at least 58% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-11-28T23:55:31+00:00",
+   "date": "2026-11-27",
+   "symbol": "QQQ",
+   "p_up": "0.5",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-11-28T23:55:31+00:00",
+   "date": "2026-11-27",
+   "symbol": "MSFT",
+   "p_up": "0.5",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-11-28T23:55:31+00:00",
+   "date": "2026-11-27",
+   "symbol": "NVDA",
+   "p_up": "0.5",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-11-28T23:53:43+00:00",
+   "date": "2026-11-27",
+   "symbol": "AAPL",
+   "p_up": "0.5565",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 56% chance of up, needs at least 58% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-11-28T23:53:43+00:00",
+   "date": "2026-11-27",
+   "symbol": "QQQ",
+   "p_up": "0.5",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-11-28T23:53:43+00:00",
+   "date": "2026-11-27",
+   "symbol": "MSFT",
+   "p_up": "0.5",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-11-28T23:53:43+00:00",
+   "date": "2026-11-27",
+   "symbol": "NVDA",
+   "p_up": "0.5",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-11-28T23:53:43+00:00",
+   "date": "2026-11-27",
+   "symbol": "SPY",
+   "p_up": "0.5",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "1"
+  },
   {
    "run_at": "2026-11-28T21:55:23+00:00",
    "date": "2026-11-27",
@@ -108460,19 +108560,32 @@
    0.58
   ],
   "backtest_available": true,
-  "live_forecasts": 10,
+  "live_forecasts": 15,
   "live_trade_rows": 0,
-  "live_balance_rows": 2,
-  "live_forecasts_by_champion": 0,
-  "notes": [
-   "live forecasts and the backtest do not share any dates yet"
-  ],
+  "live_balance_rows": 3,
+  "live_forecasts_by_champion": 5,
+  "forecasts": {
+   "matched": 5,
+   "mean_abs_diff": 0.001,
+   "same_direction": 1.0,
+   "same_signal": 1.0,
+   "live_signals": 0,
+   "backtest_signals": 0
+  },
+  "notes": [],
   "summary": {
-   "forecasts": null,
+   "forecasts": {
+    "matched": 5,
+    "mean_abs_diff": 0.001,
+    "same_direction": 1.0,
+    "same_signal": 1.0,
+    "live_signals": 0,
+    "backtest_signals": 0
+   },
    "entries": null,
    "returns": null
   },
-  "status": "waiting for data"
+  "status": "ok"
  },
  "cycle_reports": [
   {
@@ -115009,13 +115122,108 @@
   "regated_at": "2026-11-28T21:20:03+00:00"
  },
  "shadow": {
-  "generated_at": "2026-11-28T21:55:32+00:00",
+  "generated_at": "2026-11-28T23:55:39+00:00",
   "start": "2026-11-30",
   "days": 0,
   "tracks": [],
   "note": "starts on 2026-11-30; nothing to show until two trading days have passed"
  },
- "scorecard": {},
+ "scorecard": {
+  "generated_at": "2026-11-28T23:55:40+00:00",
+  "start": "2026-11-30",
+  "accounts": [
+   {
+    "name": "Account 1 (v8)",
+    "health": {
+     "status": "waiting"
+    },
+    "orders": {
+     "status": "waiting",
+     "entries_sent": 0,
+     "filled": 0,
+     "partly_filled": 0,
+     "not_filled": 0,
+     "closes_sent": 0,
+     "closed": 0,
+     "blocked_by_limits": 0
+    },
+    "signals": {
+     "status": "waiting",
+     "matched": 0
+    },
+    "entries": {
+     "status": "waiting",
+     "live": 0,
+     "simulated": 0
+    },
+    "forecasts": {
+     "status": "waiting",
+     "checked": 0,
+     "verdict": "No scored forecasts yet."
+    }
+   },
+   {
+    "name": "Account 2 (v8 + AI check)",
+    "health": {
+     "status": "waiting"
+    },
+    "orders": {
+     "status": "waiting",
+     "entries_sent": 0,
+     "filled": 0,
+     "partly_filled": 0,
+     "not_filled": 0,
+     "closes_sent": 0,
+     "closed": 0,
+     "blocked_by_limits": 0
+    },
+    "signals": {
+     "status": "waiting",
+     "matched": 0
+    },
+    "entries": {
+     "status": "waiting",
+     "live": 0,
+     "simulated": 0
+    },
+    "forecasts": {
+     "status": "waiting",
+     "checked": 0,
+     "verdict": "No scored forecasts yet."
+    }
+   },
+   {
+    "name": "Account 3 (v8 + AI debate)",
+    "health": {
+     "status": "waiting"
+    },
+    "orders": {
+     "status": "waiting",
+     "entries_sent": 0,
+     "filled": 0,
+     "partly_filled": 0,
+     "not_filled": 0,
+     "closes_sent": 0,
+     "closed": 0,
+     "blocked_by_limits": 0
+    },
+    "signals": {
+     "status": "waiting",
+     "matched": 0
+    },
+    "entries": {
+     "status": "waiting",
+     "live": 0,
+     "simulated": 0
+    },
+    "forecasts": {
+     "status": "waiting",
+     "checked": 0,
+     "verdict": "Needs 5 trading days per forecast."
+    }
+   }
+  ]
+ },
  "study": {
   "train": [
    {
@@ -230253,7 +230461,7 @@
   ]
  },
  "playbook": {
-  "generated_at": "2026-11-28T21:55:35+00:00",
+  "generated_at": "2026-11-28T23:55:42+00:00",
   "base": "v7",
   "as_of": "2026-11-27",
   "months": 36,

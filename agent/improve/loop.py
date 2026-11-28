@@ -450,6 +450,32 @@ def build_idea(attempt: dict, ask, champ_key: str, champ_file, prices_file: Path
     return {"attempt": attempt, "code": code, "evaluation": ev, "prelock_score": v["prelock_score"]}
 
 
+def confirm_longer(rec: dict, paths: Paths, champ_key: str, champ_file, tmp: Path, source: str,
+                   years: float | None) -> dict | None:
+    """Second gate on the longer history (IMPROVE.confirm_years, 5 years including 2022), run only for a
+    challenger that already passed on the usual 3 years. No AI calls. None = not run (quick test runs)."""
+    if years or not IMPROVE.confirm_years or IMPROVE.confirm_years <= BACKTEST.years:
+        return None
+    from ..data import load_prices
+
+    universe = tuple(dict.fromkeys(WATCHLIST + TRAIN_UNIVERSE))
+    prices = load_prices(universe, years=IMPROVE.confirm_years + BACKTEST.warmup_years, source=source)
+    pf = tmp / "prices_long.pkl"
+    pf.write_bytes(pickle.dumps(prices))
+    vkey = rec["best_variant"]
+    ev = run_evaluation(paths.code_dir / f"{vkey}.py", vkey, champ_key, pf,
+                        paths.results_dir / rec["id"] / f"{vkey}_{IMPROVE.confirm_years:g}y", IMPROVE.confirm_years,
+                        champ_file)
+    if ev.get("error") or ev.get("failed_check"):
+        g = {"passed": False, "checks": {"long_history_ran": False}, "delta": 0.0,
+             "error": (ev.get("error") or ev.get("failed_check") or "")[:300]}
+    else:
+        g = scoring.gate(ev["challenger"], ev["champion"], IMPROVE.gate_margin, IMPROVE.min_windows_won,
+                         IMPROVE.holdout_tolerance, IMPROVE.drawdown_tolerance, IMPROVE.window_tolerance)
+    rec["gate_long"] = {**g, "years": IMPROVE.confirm_years}
+    return g
+
+
 def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | None = None,
               prices: dict | None = None) -> list[dict]:
     """One cycle: up to IDEAS_PER_CYCLE ideas x VARIANTS_PER_IDEA variants. Only the single best candidate
@@ -582,6 +608,12 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
         elif not gate["passed"]:
             failed = [k for k, ok in gate["checks"].items() if not ok]
             rec.update(outcome="failed_gate", reason=f"failed: {', '.join(failed)} (delta {gate['delta']:+.4f})")
+        elif (g5 := confirm_longer(rec, paths, champ_key, champ_file, tmp, source, years)) is not None \
+                and not g5["passed"]:
+            failed = [k for k, ok in g5["checks"].items() if not ok]
+            rec.update(outcome="failed_gate",
+                       reason=f"passed on {BACKTEST.years:g} years but failed on {IMPROVE.confirm_years:g} years: "
+                              f"{', '.join(failed)} (delta {g5['delta']:+.4f})")
         else:  # the bar rises now; the traded model follows (models.live_key)
             key = rec["challenger_key"]
             evaluation["challenger"]["model_key"] = key

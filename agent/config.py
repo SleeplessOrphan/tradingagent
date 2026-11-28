@@ -104,6 +104,8 @@ class ImproveLimits:
     holdout_tolerance: float = 0.01        # and be no more than this much worse on the holdout window
     drawdown_tolerance: float = 0.05       # and have a full-period max drawdown at most 5 points bigger (Kirsten, 2026-11-28)
     window_tolerance: float = 0.03         # and score no more than this much below the champion in ANY window
+    confirm_years: float = 5.0          # a challenger that passes on 3 years must ALSO pass the same gate on 5
+                                         # years (includes 2022), so it cannot win only on the recent past
                                            # (no backsliding: build on what works, do not trade one stretch for another)
     monthly_ai_budget_usd: float = 25.0    # hard monthly AI spending cap for the loop
     total_ai_budget_usd: float = 25.0      # all-time cap: cycles run back to back until it is used, then STOP

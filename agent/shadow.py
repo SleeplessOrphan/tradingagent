@@ -24,7 +24,7 @@ import pandas as pd
 from .config import ROOT, SCORE_DIR, TRAIN_UNIVERSE, WATCHLIST
 
 START = "2026-11-30"          # first trading day of the forward test
-TRACKS = ["v8", "trend_cut60", "index_qqq_70"]  # ids from agent/regimes.py, built on BASE
+TRACKS = ["v8", "index_qqq_70", "risk3", "risk5", "trend_cut60", "v7"]  # ids from agent/regimes.py, built on BASE
 BASE = "v8"                   # the version the add-ons are built on (the current champion)
 OUT = SCORE_DIR / "shadow.json"
 
@@ -61,7 +61,8 @@ def run(source: str = "auto", start: str = START, tracks=TRACKS, out: Path = OUT
                                    cwd=ROOT, env=_subprocess_env(), capture_output=True, text=True, timeout=3600)
                 r = json.loads(o.read_text()) if o.exists() else {"error": (p.stderr or "no output")[-500:]}
                 f = r.get("full") or {}
-                result["tracks"].append({"id": key, "name": job["name"], "error": r.get("error"),
+                name = job["name"].replace("v7 with", f"{BASE} with") if job.get("kind") == "brake" else job["name"]
+                result["tracks"].append({"id": key, "name": name, "error": r.get("error"),
                                          "curve": r.get("curve"), "return": f.get("total_return"),
                                          "worst_dip": f.get("max_drawdown"), "trades": f.get("trades")})
     out.parent.mkdir(parents=True, exist_ok=True)

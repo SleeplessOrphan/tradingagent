@@ -239,6 +239,8 @@ details.help dd { margin: 0; }
     <p class="sub" id="live-sub"></p>
     <div class="legend" id="live-legend"></div>
     <div class="chart" id="live-chart"></div>
+    <div class="scroll" id="live-table-box"></div>
+    <p class="small" id="live-table-note"></p>
     <p class="small" id="acct2-note"></p>
   </section>
 
@@ -896,18 +898,40 @@ function renderCharts() {
     (S.backtest_invested ? ` Flat stretches of the blue line are days with no trade open: ${S.backtest_invested.idle_days} of ${S.backtest_invested.days} days (${pct(1 - S.backtest_invested.share, 0)}).` : "") : "";
   lineChart(document.getElementById("eq-chart"), series, {shade: D.locked_test_period, shadeLabel: "last 6 months",
     baseline: 100000, height: 320, label: "Value of $100,000 over time", empty: "No simulation saved yet."});
-  const live = (D.live || {}).equity || [];
-  const live2 = ((D.account2 || {}).account2 || {}).equity || [];
-  const ls = [{name: "Account 1: current version", short: "Account 1", color: "--s1", points: live, bold: true},
-              {name: "Account 2: current version + AI check", short: "Account 2 (AI check)", color: "--s7", points: live2},
-              {name: "Account 3: current version + AI debate", short: "Account 3 (AI debate)", color: "--s4", points: ((D.account2 || {}).account3 || {}).equity || []},
-              ...((D.shadow || {}).tracks || []).filter(t => (t.curve || []).length).map((t, i) => ({
-                name: "Shadow (simulated fills): " + t.name, short: "Shadow: " + t.name, color: ["--s6", "--s8"][i % 2], dash: true,
-                points: (t.curve || []).map(([d, v]) => [d, live.length ? v / 100000 * live[0][1] : v])})),
-              {name: "S&P 500 (SPY), same starting money", short: "S&P 500", color: "--s2", points: ((D.account2 || {}).spy || {}).equity || []}].filter(s => s.points.length);
-  document.getElementById("live-legend").innerHTML = ls.length > 1 ? ls.map(s => `<span><i style="background:var(${s.color})"></i>${esc(s.name)}</span>`).join("") : "";
+  const SH = D.shadow || {}, start = SH.start || "";
+  const since = pts => (pts || []).filter(p => !start || p[0] >= start);
+  const live = since((D.live || {}).equity || []);
+  const live2 = since(((D.account2 || {}).account2 || {}).equity || []);
+  const live3 = since(((D.account2 || {}).account3 || {}).equity || []);
+  const base0 = live.length ? live[0][1] : 100000;
+  const shadowCols = ["--s6", "--s8", "--s5", "--s3", "--neutral", "--s7"];
+  const tracks = (SH.tracks || []).filter(t => (t.curve || []).length);
+  const scaled = t => since(t.curve).map(([d, v]) => [d, v / 100000 * base0]);
+  const cash = live.map(([d]) => [d, base0 * Math.pow(1 + ((S.benchmarks || {}).cash_rate || 0.04), (new Date(d) - new Date(live[0][0])) / 31557600000)]);
+  const ls = [{id: "a1", name: "Account 1: current version", short: "Account 1", color: "--s1", points: live, bold: true, sim: "v8"},
+              {id: "a2", name: "Account 2: current version + AI check", short: "Account 2 (AI check)", color: "--s7", points: live2, sim: "v8"},
+              {id: "a3", name: "Account 3: current version + AI debate", short: "Account 3 (AI debate)", color: "--s4", points: live3, sim: "v8"},
+              ...tracks.map((t, i) => ({id: "sh_" + t.id, name: "Simulated on live prices: " + t.name, short: ({v8: "Sim: v8 alone", v7: "Sim: v7", index_qqq_70: "Sim: v8 + QQQ call", risk3: "Sim: v8 at 3%", risk5: "Sim: v8 at 5%", trend_cut60: "Sim: breadth 60%"})[t.id] || "Sim: " + t.id, tiny: ({v8: "Sim v8", v7: "Sim v7", index_qqq_70: "Sim +QQQ", risk3: "Sim 3%", risk5: "Sim 5%", trend_cut60: "Sim breadth"})[t.id], color: shadowCols[i % shadowCols.length], dash: true, points: scaled(t)})),
+              {id: "spy", name: "S&P 500 (SPY), same starting money", short: "S&P 500", color: "--s2", points: since(((D.account2 || {}).spy || {}).equity || [])},
+              {id: "cash", name: "Cash at " + pct((S.benchmarks || {}).cash_rate, 0) + " a year", short: "Cash", color: "--s3", dash: true, points: cash}].filter(s => s.points.length);
+  document.getElementById("live-legend").innerHTML = "";
   lineChart(document.getElementById("live-chart"), ls,
-    {label: "Live paper account value", baseline: live.length ? live[0][1] : null, empty: "The program has not traded live yet."});
+    {label: "Practice week: accounts, simulations and the S&P", baseline: live.length ? base0 : null,
+     empty: start ? `The practice week starts on ${start}. Lines appear after the first trading days.` : "The program has not traded live yet."});
+  const ret = pts => pts.length > 1 ? pts[pts.length - 1][1] / pts[0][1] - 1 : null;
+  const ddip = pts => { let pk = 0, d = 0; for (const [, v] of pts) { pk = Math.max(pk, v); d = Math.min(d, v / pk - 1); } return pts.length ? d : null; };
+  const simV8 = ls.find(x => x.id === "sh_v8");
+  const rows = ls.map(x => ({name: x.name, ret: ret(x.points), dip: ddip(x.points),
+    gap: x.sim && simV8 && ret(x.points) != null && ret(simV8.points) != null ? ret(x.points) - ret(simV8.points) : null}));
+  document.getElementById("live-table-box").innerHTML = `<table id="live-table"></table>`;
+  table(document.getElementById("live-table"), [
+    {label: "Line", f: r => esc(r.name), wrap: true},
+    {label: "Since " + (start || "start"), f: r => r.ret == null ? "–" : sgnPct(r.ret, 2), num: true, sort: "ret", color: true},
+    {label: "Worst dip", f: r => r.dip == null ? "–" : pct(r.dip, 1), num: true},
+    {label: "Real vs simulation", f: r => r.gap == null ? "" : `<span class="${cls(r.gap)}">${sgnPct(r.gap, 2)}</span>`, num: true},
+  ], rows, {empty: "Nothing yet.", noun: "lines", limit: 12});
+  document.getElementById("live-table-note").textContent = "The accounts trade for real on Alpaca's practice money. The dashed \"Sim\" lines replay the same days with simulated option prices; " +
+    "\"Sim: v8 alone\" is exactly what the simulation says account 1 should have done, so \"Real vs simulation\" shows how far real fills and prices differ from the backtest.";
   const ST = S.structures || [], names = {debit: "Debit spread", credit: "Credit spread", single: "Single option"};
   const scol = {debit: "--s1", credit: "--s7", single: "--s4"};
   const ss = ST.map(r => ({name: names[r.structure] + (r.own ? " (what it uses now)" : ""), color: scol[r.structure], points: r.curve || [], bold: r.own}));

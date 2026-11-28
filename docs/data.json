@@ -81236,7 +81236,7 @@
   "live_days": 1,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-28T23:01:40+00:00",
+ "generated_at": "2026-11-28T23:03:54+00:00",
  "live_model": "c208_slightly_otm_calls_for_hig",
  "champion": {
   "key": "c208_slightly_otm_calls_for_hig",
@@ -89136,6 +89136,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-28-247",
+   "started_at": "2026-11-28T23:02:43+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "planner_failed",
+   "outcome_label": "No usable idea",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "planner reply had no usable idea",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.043876,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-28-246",
    "started_at": "2026-11-28T23:00:30+00:00",
    "title": null,
@@ -94559,10 +94581,10 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 224,
-     "calls": 92,
-     "cost_usd": 3.6698,
-     "tokens": 1928669,
+     "attempts": 225,
+     "calls": 93,
+     "cost_usd": 3.7136,
+     "tokens": 1955199,
      "ideas": 201,
      "passed_gate": 5,
      "promoted": 2
@@ -94579,7 +94601,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 224,
+     "attempts": 225,
      "calls": 214,
      "cost_usd": 0.9209,
      "tokens": 2230125,
@@ -94605,7 +94627,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 224,
+     "attempts": 225,
      "calls": 69,
      "cost_usd": 0.2037,
      "tokens": 319292,
@@ -94630,7 +94652,7 @@
    "rejected_by_adversary": 54,
    "not_selected": 133,
    "promoted": 6,
-   "planner_failed": 23,
+   "planner_failed": 24,
    "failed_gate": 30
   }
  },
@@ -107295,6 +107317,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-11-28T2302",
+   "started_at": "2026-11-28T23:02:43+00:00",
+   "tier": "cheap",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-11-28-247",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "planner_failed",
+     "why": "The planner's reply was unreadable, so there was nothing to build.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "cheap",
+     "cost_usd": 0.043876
+    }
+   ],
+   "cost_usd": 0.0439,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-11-28T2300",
    "started_at": "2026-11-28T23:00:30+00:00",
    "tier": "cheap",
@@ -108815,110 +108861,6 @@
     }
    ],
    "cost_usd": 0.0726,
-   "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-11-28T2057",
-   "started_at": "2026-11-28T20:57:10+00:00",
-   "tier": "cheap",
-   "champion_key": "c178_exits_c177_nospy_c171_sing",
-   "champion": {
-    "return": 0.5503411767538051,
-    "worst_dip": -0.09215715807742164,
-    "trades": 88,
-    "win_rate": 0.45454545454545453,
-    "score": 0.06348,
-    "dev_score": 0.065777,
-    "dev_return": 0.461413
-   },
-   "ideas": [
-    {
-     "id": "2026-11-28-195",
-     "title": "Trailing profit stop: lock gains, keep runners",
-     "change_type": "strategy",
-     "hypothesis": "Attempt 192 showed that a 100% hard profit cap boosted Window 1 (0.012 to 0.040) and Window 4 (0.050 to 0.092), but collapsed Window 5 because it cut off 200%+ runners. A trailing stop provides the ideal compromise: once an option reaches +60% profit, set a trailing stop 30% below the peak gain. This protects profits from fading into losses while letting massive multi-baggers continue running.",
-     "built": "3 working version(s); the best one trades single options, options ~35 days to expiry, holds up to 15 days, takes profit at 100%, stops out at 50% of max loss.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.38292375745205365,
-      "worst_dip": -0.10679938093445207,
-      "trades": 99,
-      "win_rate": 0.47474747474747475,
-      "score": 0.04338,
-      "dev_score": 0.05301,
-      "dev_return": 0.371518
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "profit_take_pct": 1.0,
-      "stop_loss_pct": 0.5
-     },
-     "tier": "cheap",
-     "cost_usd": 0.041339
-    },
-    {
-     "id": "2026-11-28-196",
-     "title": "Filter call entries by 50-day moving average",
-     "change_type": "trade_filter",
-     "hypothesis": "The human analysis notes that 100% of traded signals are calls. Buying single long calls on stocks below their 50-day moving average exposes positions to severe theta decay and downward drift during choppy regimes (driving the weaker performance in Windows 1 and 3). Requiring the underlying stock to be above its 50-day SMA ensures call options trade with medium-term trend support.",
-     "built": "3 working version(s); the best one trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.08484193102212978,
-      "worst_dip": -0.10598151754564444,
-      "trades": 61,
-      "win_rate": 0.4098360655737705,
-      "score": 0.000161,
-      "dev_score": 0.001343,
-      "dev_return": 0.084382
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5
-     },
-     "tier": "cheap",
-     "cost_usd": 0.003879
-    },
-    {
-     "id": "2026-11-28-197",
-     "title": "Add market-relative strength and RSI to LightGBM",
-     "change_type": "new_signal",
-     "hypothesis": "Human analysis revealed directional accuracy dropped from 59-64% to ~54% in later windows, largely because individual stock predictions lacked cross-sectional market context. Adding relative return vs SPY (5-day and 20-day) and 14-day RSI gives LightGBM the ability to identify true momentum leaders and avoid bull traps, sharpening directional edge without disrupting the execution layer.",
-     "built": "3 working version(s); the best one trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: I found no concrete look-ahead or protected-file change, and the settings shown do not establish material overfitting. Reject because the implemented model omits the proposed RSI feature. It would also have failed the score test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in the most recent six months; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
-     "numbers": {
-      "return": 0.4833259566087713,
-      "worst_dip": -0.09094708807198137,
-      "trades": 76,
-      "win_rate": 0.4342105263157895,
-      "score": 0.055642,
-      "dev_score": 0.064517,
-      "dev_return": 0.44875
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5
-     },
-     "tier": "cheap",
-     "cost_usd": 0.006489
-    }
-   ],
-   "cost_usd": 0.0517,
    "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
   }
  ],
@@ -229537,13 +229479,13 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 4.794356,
+   "total_usd": 4.838232,
    "by_vendor": {
     "google": {
-     "usd": 3.669761,
-     "calls": 92,
-     "input_tokens": 1406998,
-     "output_tokens": 521671
+     "usd": 3.713637,
+     "calls": 93,
+     "input_tokens": 1425535,
+     "output_tokens": 529664
     },
     "anthropic": {
      "usd": 0.920918,
@@ -229560,10 +229502,10 @@
    },
    "by_role": {
     "planner": {
-     "usd": 3.669761,
-     "calls": 92,
-     "input_tokens": 1406998,
-     "output_tokens": 521671
+     "usd": 3.713637,
+     "calls": 93,
+     "input_tokens": 1425535,
+     "output_tokens": 529664
     },
     "coder": {
      "usd": 0.920918,
@@ -229579,21 +229521,21 @@
     }
    },
    "by_day": {
-    "2026-11-28": 4.524582
+    "2026-11-28": 4.568458
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 4.794356,
+  "total_usd": 4.838232,
   "total_cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 4.794356,
+    "total_usd": 4.838232,
     "by_vendor": {
      "google": {
-      "usd": 3.669761,
-      "calls": 92,
-      "input_tokens": 1406998,
-      "output_tokens": 521671
+      "usd": 3.713637,
+      "calls": 93,
+      "input_tokens": 1425535,
+      "output_tokens": 529664
      },
      "anthropic": {
       "usd": 0.920918,
@@ -229610,10 +229552,10 @@
     },
     "by_role": {
      "planner": {
-      "usd": 3.669761,
-      "calls": 92,
-      "input_tokens": 1406998,
-      "output_tokens": 521671
+      "usd": 3.713637,
+      "calls": 93,
+      "input_tokens": 1425535,
+      "output_tokens": 529664
      },
      "coder": {
       "usd": 0.920918,
@@ -229629,7 +229571,7 @@
      }
     },
     "by_day": {
-     "2026-11-28": 4.524582
+     "2026-11-28": 4.568458
     }
    }
   }

@@ -81236,7 +81236,7 @@
   "live_days": 1,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-28T22:33:48+00:00",
+ "generated_at": "2026-11-28T22:36:02+00:00",
  "live_model": "c208_slightly_otm_calls_for_hig",
  "champion": {
   "key": "c208_slightly_otm_calls_for_hig",
@@ -88920,6 +88920,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-28-235",
+   "started_at": "2026-11-28T22:34:56+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "planner_failed",
+   "outcome_label": "No usable idea",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "planner reply had no usable idea",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.043861,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-28-234",
    "started_at": "2026-11-28T22:32:40+00:00",
    "title": null,
@@ -94079,10 +94101,10 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 212,
-     "calls": 84,
-     "cost_usd": 3.3226,
-     "tokens": 1710386,
+     "attempts": 213,
+     "calls": 85,
+     "cost_usd": 3.3665,
+     "tokens": 1736895,
      "ideas": 195,
      "passed_gate": 5,
      "promoted": 2
@@ -94099,7 +94121,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 212,
+     "attempts": 213,
      "calls": 206,
      "cost_usd": 0.8966,
      "tokens": 2142792,
@@ -94125,7 +94147,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 212,
+     "attempts": 213,
      "calls": 67,
      "cost_usd": 0.1979,
      "tokens": 306614,
@@ -94150,7 +94172,7 @@
    "rejected_by_adversary": 54,
    "not_selected": 129,
    "promoted": 6,
-   "planner_failed": 17,
+   "planner_failed": 18,
    "failed_gate": 28
   }
  },
@@ -106815,6 +106837,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-11-28T2234",
+   "started_at": "2026-11-28T22:34:56+00:00",
+   "tier": "cheap",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-11-28-235",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "planner_failed",
+     "why": "The planner's reply was unreadable, so there was nothing to build.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "cheap",
+     "cost_usd": 0.043861
+    }
+   ],
+   "cost_usd": 0.0439,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-11-28T2232",
    "started_at": "2026-11-28T22:32:40+00:00",
    "tier": "cheap",
@@ -108847,72 +108893,6 @@
    ],
    "cost_usd": 0,
    "headline": "New champion: Champion forecasts traded as single bought options."
-  },
-  {
-   "cycle": "manual-2026-11-28T1928",
-   "started_at": "2026-11-28T19:28:18+00:00",
-   "tier": "none (no AI)",
-   "champion_key": null,
-   "champion": {
-    "return": 0.1830881223948797,
-    "worst_dip": -0.12145241455450373,
-    "trades": 180,
-    "win_rate": 0.5388888888888889,
-    "score": -0.000208,
-    "dev_score": 0.001363,
-    "dev_return": 0.172951
-   },
-   "ideas": [
-    {
-     "id": "2026-11-28-169",
-     "title": "Champion forecasts traded as credit spreads (50% profit-take, 2x credit stop)",
-     "change_type": "strategy",
-     "hypothesis": "Requested by Kirsten: the champion's own forecasts, traded as credit instead of debit spreads, judged by the normal gate.",
-     "built": "1 working version(s); the best one trades credit spreads, takes profit at 50%.",
-     "outcome": "promoted",
-     "why": "It passed every test and took over as the new champion.",
-     "numbers": {
-      "return": 0.13313707065942526,
-      "worst_dip": -0.04097862600683022,
-      "trades": 155,
-      "win_rate": 0.7032258064516129,
-      "score": 0.011521,
-      "dev_score": 0.015923,
-      "dev_return": 0.136668
-     },
-     "strategy_changes": {
-      "structure": "credit",
-      "profit_take_pct": 0.5
-     },
-     "tier": "none (no AI)",
-     "cost_usd": 0.0
-    },
-    {
-     "id": "2026-11-28-170",
-     "title": "Champion forecasts traded as single bought options",
-     "change_type": "strategy",
-     "hypothesis": "Requested by Kirsten: the champion's own forecasts, traded as single instead of debit spreads, judged by the normal gate.",
-     "built": "1 working version(s); the best one trades single options.",
-     "outcome": "failed_gate",
-     "why": "Failed the final test: its worst dip was more than 1 point bigger than the champion's.",
-     "numbers": {
-      "return": 0.293921984010973,
-      "worst_dip": -0.144825352987493,
-      "trades": 180,
-      "win_rate": 0.4888888888888889,
-      "score": 0.009562,
-      "dev_score": 0.013424,
-      "dev_return": 0.276754
-     },
-     "strategy_changes": {
-      "structure": "single"
-     },
-     "tier": "none (no AI)",
-     "cost_usd": 0.0
-    }
-   ],
-   "cost_usd": 0,
-   "headline": "New champion: Champion forecasts traded as credit spreads (50% profit-take, 2x credit stop)."
   }
  ],
  "promising": [
@@ -229529,13 +229509,13 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 4.417117,
+   "total_usd": 4.460978,
    "by_vendor": {
     "google": {
-     "usd": 3.322637,
-     "calls": 84,
-     "input_tokens": 1249852,
-     "output_tokens": 460534
+     "usd": 3.366498,
+     "calls": 85,
+     "input_tokens": 1268368,
+     "output_tokens": 468527
     },
     "anthropic": {
      "usd": 0.896584,
@@ -229552,10 +229532,10 @@
    },
    "by_role": {
     "planner": {
-     "usd": 3.322637,
-     "calls": 84,
-     "input_tokens": 1249852,
-     "output_tokens": 460534
+     "usd": 3.366498,
+     "calls": 85,
+     "input_tokens": 1268368,
+     "output_tokens": 468527
     },
     "coder": {
      "usd": 0.896584,
@@ -229571,21 +229551,21 @@
     }
    },
    "by_day": {
-    "2026-11-28": 4.147343
+    "2026-11-28": 4.191204
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 4.417117,
+  "total_usd": 4.460978,
   "total_cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 4.417117,
+    "total_usd": 4.460978,
     "by_vendor": {
      "google": {
-      "usd": 3.322637,
-      "calls": 84,
-      "input_tokens": 1249852,
-      "output_tokens": 460534
+      "usd": 3.366498,
+      "calls": 85,
+      "input_tokens": 1268368,
+      "output_tokens": 468527
      },
      "anthropic": {
       "usd": 0.896584,
@@ -229602,10 +229582,10 @@
     },
     "by_role": {
      "planner": {
-      "usd": 3.322637,
-      "calls": 84,
-      "input_tokens": 1249852,
-      "output_tokens": 460534
+      "usd": 3.366498,
+      "calls": 85,
+      "input_tokens": 1268368,
+      "output_tokens": 468527
      },
      "coder": {
       "usd": 0.896584,
@@ -229621,7 +229601,7 @@
      }
     },
     "by_day": {
-     "2026-11-28": 4.147343
+     "2026-11-28": 4.191204
     }
    }
   }

@@ -178,6 +178,33 @@
   "dev_return": 0.376437
  },
  {
+  "key": "c192_add_100_profit_take_to_cha_v1",
+  "attempt_id": "2026-11-28-192",
+  "title": "Add 100% profit take to Champion v7",
+  "change_type": "strategy",
+  "hypothesis": "Champion v7 holds single calls up to 15 days with a -50% stop loss but no profit target. Strong underlying momentum frequently pushes single options up 100%+ in the first 3-7 days, only for subsequent theta decay and pullbacks to erase those gains before day 15. Adding profit_take_pct: 1.0 enforces a disciplined 2:1 reward-to-risk ratio against the 50% stop, locking in peak gains, freeing capital earlier, and suppressing drawdown spikes.",
+  "outcome": "failed_gate",
+  "why": "Failed the final test: its average score across the six test periods was not higher than the champion's by enough; it did clearly worse than the champion in the most recent six months; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "profit_take_pct": 1.0,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, options ~35 days to expiry, holds up to 15 days, takes profit at 100%, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c192_add_100_profit_take_to_cha_v1.py",
+  "return": 0.38292375745205365,
+  "worst_dip": -0.10679938093445207,
+  "trades": 99,
+  "win_rate": 0.47474747474747475,
+  "score": 0.04338,
+  "dev_score": 0.05301,
+  "dev_return": 0.371518
+ },
+ {
   "key": "c183_thr56_c178_exits_c177_nosp_v1",
   "attempt_id": "2026-11-28-183",
   "title": "Trade at 56% confidence instead of 58%",
@@ -206,6 +233,32 @@
   "dev_return": 0.448329
  },
  {
+  "key": "c193_extend_target_expiry_to_45_v1",
+  "attempt_id": "2026-11-28-193",
+  "title": "Extend target expiry to 45 DTE",
+  "change_type": "strategy",
+  "hypothesis": "In Champion v7 (35 DTE with 15-day hold), trades held past day 8 enter the steep sub-25 DTE theta acceleration cliff. As noted in the weak spots analysis, premium erosion and trading costs heavily tax overall performance. Shifting to 45 DTE (range 35-60) ensures that even full 15-day holds exit with 20-30 DTE remaining, dramatically curbing time decay on slower-moving winning calls and sideways periods.",
+  "outcome": "not_selected",
+  "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 45,
+   "min_dte": 35,
+   "max_dte": 60,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, options ~45 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c193_extend_target_expiry_to_45_v1.py",
+  "return": 0.33960095876195995,
+  "worst_dip": -0.0746426739364271,
+  "trades": 86,
+  "win_rate": 0.47674418604651164,
+  "score": 0.038928,
+  "dev_score": 0.050021,
+  "dev_return": 0.348704
+ },
+ {
   "key": "c172_exits_c171_single_c040_tra_v1",
   "attempt_id": "2026-11-28-172",
   "title": "Let winners run, cut losers (hold up to 15 days, stop at -50%)",
@@ -232,6 +285,59 @@
   "dev_return": 0.372215
  },
  {
+  "key": "c193_extend_target_expiry_to_45_v2",
+  "attempt_id": "2026-11-28-193",
+  "title": "Extend target expiry to 45 DTE",
+  "change_type": "strategy",
+  "hypothesis": "In Champion v7 (35 DTE with 15-day hold), trades held past day 8 enter the steep sub-25 DTE theta acceleration cliff. As noted in the weak spots analysis, premium erosion and trading costs heavily tax overall performance. Shifting to 45 DTE (range 35-60) ensures that even full 15-day holds exit with 20-30 DTE remaining, dramatically curbing time decay on slower-moving winning calls and sideways periods.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 45,
+   "min_dte": 35,
+   "max_dte": 60,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, options ~45 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c193_extend_target_expiry_to_45_v2.py",
+  "return": 0.32600935111196616,
+  "worst_dip": -0.06204442201235616,
+  "trades": 77,
+  "win_rate": 0.45454545454545453,
+  "score": 0.038398,
+  "dev_score": 0.049418,
+  "dev_return": 0.335112
+ },
+ {
+  "key": "c192_add_100_profit_take_to_cha_v2",
+  "attempt_id": "2026-11-28-192",
+  "title": "Add 100% profit take to Champion v7",
+  "change_type": "strategy",
+  "hypothesis": "Champion v7 holds single calls up to 15 days with a -50% stop loss but no profit target. Strong underlying momentum frequently pushes single options up 100%+ in the first 3-7 days, only for subsequent theta decay and pullbacks to erase those gains before day 15. Adding profit_take_pct: 1.0 enforces a disciplined 2:1 reward-to-risk ratio against the 50% stop, locking in peak gains, freeing capital earlier, and suppressing drawdown spikes.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "profit_take_pct": 1.0,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, options ~35 days to expiry, holds up to 15 days, takes profit at 100%, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c192_add_100_profit_take_to_cha_v2.py",
+  "return": 0.30170728178093675,
+  "worst_dip": -0.08858752216422994,
+  "trades": 88,
+  "win_rate": 0.4659090909090909,
+  "score": 0.033389,
+  "dev_score": 0.044329,
+  "dev_return": 0.311477
+ },
+ {
   "key": "c184_stop70_c178_exits_c177_nos_v1",
   "attempt_id": "2026-11-28-184",
   "title": "v7 with a looser stop (-70% instead of -50%)",
@@ -256,6 +362,34 @@
   "score": 0.038466,
   "dev_score": 0.04354,
   "dev_return": 0.330523
+ },
+ {
+  "key": "c194_trade_slightly_itm_calls_t_v3",
+  "attempt_id": "2026-11-28-194",
+  "title": "Trade slightly ITM calls to cut decay",
+  "change_type": "strategy",
+  "hypothesis": "Single ATM calls are pure extrinsic value and suffer extreme losses if the stock moves sideways or slowly upward. Selecting slightly in-the-money calls (~2% ITM, delta ~0.65) embeds substantial intrinsic value, cuts the percentage impact of theta decay, and provides higher directional sensitivity per trade. This directly addresses the 'lottery-ticket payoff' weak spot, smoothing returns and protecting capital during lower-accuracy stretches.",
+  "outcome": "not_selected",
+  "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": -0.03,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "max_premium_pct": 0.08
+  },
+  "strategy_text": "trades single options, first strike -3% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c194_trade_slightly_itm_calls_t_v3.py",
+  "return": 0.3364532660492794,
+  "worst_dip": -0.07757708802487295,
+  "trades": 70,
+  "win_rate": 0.5571428571428572,
+  "score": 0.039774,
+  "dev_score": 0.043218,
+  "dev_return": 0.300844
  },
  {
   "key": "c188_brake3_c178_exits_c177_nos_v1",
@@ -338,6 +472,33 @@
   "score": 0.039461,
   "dev_score": 0.038327,
   "dev_return": 0.293455
+ },
+ {
+  "key": "c194_trade_slightly_itm_calls_t_v1",
+  "attempt_id": "2026-11-28-194",
+  "title": "Trade slightly ITM calls to cut decay",
+  "change_type": "strategy",
+  "hypothesis": "Single ATM calls are pure extrinsic value and suffer extreme losses if the stock moves sideways or slowly upward. Selecting slightly in-the-money calls (~2% ITM, delta ~0.65) embeds substantial intrinsic value, cuts the percentage impact of theta decay, and provides higher directional sensitivity per trade. This directly addresses the 'lottery-ticket payoff' weak spot, smoothing returns and protecting capital during lower-accuracy stretches.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": -0.01,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, first strike -1% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c194_trade_slightly_itm_calls_t_v1.py",
+  "return": 0.27007273677983057,
+  "worst_dip": -0.08629771448098944,
+  "trades": 84,
+  "win_rate": 0.4642857142857143,
+  "score": 0.029138,
+  "dev_score": 0.036263,
+  "dev_return": 0.271276
  },
  {
   "key": "c175_retrain_c171_single_c040_t_v1",
@@ -426,6 +587,34 @@
   "dev_return": 0.2874
  },
  {
+  "key": "c194_trade_slightly_itm_calls_t_v2",
+  "attempt_id": "2026-11-28-194",
+  "title": "Trade slightly ITM calls to cut decay",
+  "change_type": "strategy",
+  "hypothesis": "Single ATM calls are pure extrinsic value and suffer extreme losses if the stock moves sideways or slowly upward. Selecting slightly in-the-money calls (~2% ITM, delta ~0.65) embeds substantial intrinsic value, cuts the percentage impact of theta decay, and provides higher directional sensitivity per trade. This directly addresses the 'lottery-ticket payoff' weak spot, smoothing returns and protecting capital during lower-accuracy stretches.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": -0.02,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "max_premium_pct": 0.06
+  },
+  "strategy_text": "trades single options, first strike -2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c194_trade_slightly_itm_calls_t_v2.py",
+  "return": 0.26976174963016253,
+  "worst_dip": -0.10362726808553846,
+  "trades": 81,
+  "win_rate": 0.49382716049382713,
+  "score": 0.028343,
+  "dev_score": 0.03016,
+  "dev_return": 0.238152
+ },
+ {
   "key": "c085_conservative_otm_credit_sp_v1",
   "attempt_id": "2026-11-28-085",
   "title": "Conservative OTM credit spreads with halved sizing",
@@ -457,6 +646,33 @@
   "score": 0.005209,
   "dev_score": 0.021604,
   "dev_return": 0.186204
+ },
+ {
+  "key": "c192_add_100_profit_take_to_cha_v3",
+  "attempt_id": "2026-11-28-192",
+  "title": "Add 100% profit take to Champion v7",
+  "change_type": "strategy",
+  "hypothesis": "Champion v7 holds single calls up to 15 days with a -50% stop loss but no profit target. Strong underlying momentum frequently pushes single options up 100%+ in the first 3-7 days, only for subsequent theta decay and pullbacks to erase those gains before day 15. Adding profit_take_pct: 1.0 enforces a disciplined 2:1 reward-to-risk ratio against the 50% stop, locking in peak gains, freeing capital earlier, and suppressing drawdown spikes.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "profit_take_pct": 1.0,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, options ~35 days to expiry, holds up to 15 days, takes profit at 100%, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c192_add_100_profit_take_to_cha_v3.py",
+  "return": 0.19018894325159286,
+  "worst_dip": -0.11830830398732317,
+  "trades": 112,
+  "win_rate": 0.41964285714285715,
+  "score": 0.014849,
+  "dev_score": 0.021544,
+  "dev_return": 0.195437
  },
  {
   "key": "c096_trend_aligned_otm_credit_s_v1",
@@ -524,6 +740,32 @@
   "score": 0.006388,
   "dev_score": 0.018548,
   "dev_return": 0.20538
+ },
+ {
+  "key": "c193_extend_target_expiry_to_45_v3",
+  "attempt_id": "2026-11-28-193",
+  "title": "Extend target expiry to 45 DTE",
+  "change_type": "strategy",
+  "hypothesis": "In Champion v7 (35 DTE with 15-day hold), trades held past day 8 enter the steep sub-25 DTE theta acceleration cliff. As noted in the weak spots analysis, premium erosion and trading costs heavily tax overall performance. Shifting to 45 DTE (range 35-60) ensures that even full 15-day holds exit with 20-30 DTE remaining, dramatically curbing time decay on slower-moving winning calls and sideways periods.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 50,
+   "min_dte": 40,
+   "max_dte": 60,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, options ~50 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c193_extend_target_expiry_to_45_v3.py",
+  "return": 0.19469369157078664,
+  "worst_dip": -0.09230718846110231,
+  "trades": 84,
+  "win_rate": 0.44047619047619047,
+  "score": 0.017198,
+  "dev_score": 0.01831,
+  "dev_return": 0.174295
  },
  {
   "key": "c096_trend_aligned_otm_credit_s_v2",

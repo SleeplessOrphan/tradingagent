@@ -117,6 +117,7 @@ details.help dd { margin: 0; }
     <h2 style="margin-top:14px">How the current version trades</h2>
     <p class="small" id="champ-name"></p>
     <ul id="strategy-text"></ul>
+    <p class="small" id="upcoming"></p>
   </section>
 
   <section>
@@ -144,6 +145,20 @@ details.help dd { margin: 0; }
       <p>The shaded band is the most recent six months. The AIs never see results from that stretch while they work, so it
         is the fairest test of whether a new version really is better.</p>
     </details>
+  </section>
+
+  <section>
+    <h2>Spreads or single options?</h2>
+    <p class="sub">The same forecasts traded three different ways over the same three years, so you can see which kind of
+      trade suits them. The AIs can switch the program to whichever works best.</p>
+    <ul class="small" style="margin:0 0 8px;padding-left:18px">
+      <li><b>Debit spread</b>: buy one option and sell a cheaper one. Costs a little up front; the most you can lose is what you paid, and the profit is capped.</li>
+      <li><b>Credit spread</b>: sell one option and buy a cheaper one as protection. You are paid up front and keep it if the price doesn't move against you; losses are capped.</li>
+      <li><b>Single option</b>: just buy one call (betting up) or put (betting down). The most you can lose is what you paid; the profit is not capped, but most single options lose value if the move is small or slow.</li>
+    </ul>
+    <div class="cards" id="struct-cards"></div>
+    <div class="legend" id="struct-legend" style="margin-top:12px"></div>
+    <div class="chart" id="struct-chart"></div>
   </section>
 
   <section>
@@ -357,6 +372,8 @@ document.getElementById("updated").textContent = "Updated " + (D.generated_at ||
     (D.champion && D.champion.version ? ` (version ${esc(D.champion.version.replace("v", ""))})` : "") +
     (D.live_model && D.champion && D.live_model !== D.champion.key ? `. The live account switches to it at the next trading run.` : ".");
   document.getElementById("strategy-text").innerHTML = (S.strategy_text || []).map(t => `<li>${esc(t)}</li>`).join("");
+  document.getElementById("upcoming").innerHTML = (S.upcoming || []).length ? "Scheduled events the models can see coming: " +
+    S.upcoming.map(e => `${esc(e.event)} ${esc(e.date)}`).join(" · ") + ". (Company earnings dates are used too, once announced.)" : "";
 
   const card = (label, p, note, main) => p ? `<div class="card${main ? " main" : ""}"><div class="label">${label}</div>
       <div class="big">${money(p.end)}</div>
@@ -387,6 +404,11 @@ document.getElementById("updated").textContent = "Updated " + (D.generated_at ||
     if (S.backtest_recent) v.push(`In the most recent six months, which the AIs never see, it ${S.backtest_recent.profit >= 0 ? "made" : "lost"} ` +
       `${money(Math.abs(S.backtest_recent.profit))} per $100,000` + (B.spy_recent ? ` (the market: ${B.spy_recent.profit >= 0 ? "+" : "−"}${money(Math.abs(B.spy_recent.profit))}).` : "."));
   }
+  const names = {debit: "Debit spread", credit: "Credit spread", single: "Single option"};
+  document.getElementById("struct-cards").innerHTML = (S.structures || []).map(r =>
+    card(names[r.structure] + (r.own ? " (what it uses now)" : ""), r.money,
+      `${r.trades ?? "–"} trades, ${pct(r.win_rate, 0)} won`, r.own)).join("") ||
+    `<p class="empty">The comparison appears after the next improvement run.</p>`;
   document.getElementById("verdict").innerHTML = v.join(" ") || "Numbers appear once the first simulation is saved.";
 })();
 
@@ -489,6 +511,12 @@ function renderCharts() {
   const live = (D.live || {}).equity || [];
   lineChart(document.getElementById("live-chart"), live.length ? [{name: "Paper account", color: "--s1", points: live, bold: true}] : [],
     {label: "Live paper account value", baseline: live.length ? live[0][1] : null, empty: "The program has not traded live yet."});
+  const ST = S.structures || [], names = {debit: "Debit spread", credit: "Credit spread", single: "Single option"};
+  const scol = {debit: "--s1", credit: "--s7", single: "--s4"};
+  const ss = ST.map(r => ({name: names[r.structure] + (r.own ? " (what it uses now)" : ""), color: scol[r.structure], points: r.curve || [], bold: r.own}));
+  document.getElementById("struct-legend").innerHTML = ss.map(s => `<span><i style="background:var(${s.color})"></i>${esc(s.name)}</span>`).join("");
+  lineChart(document.getElementById("struct-chart"), ss, {baseline: 100000, height: 240, label: "Value of $100,000 by trade type",
+    empty: "The comparison appears after the next improvement run."});
   const L = S.live;
   document.getElementById("live-sub").textContent = L ?
     `The real practice account: ${money(L.start)} on ${L.from}, ${money(L.end)} on ${L.to} (${L.profit >= 0 ? "+" : "−"}${money(Math.abs(L.profit))}). Worst dip so far ${money(-L.worst_dip)}.` :

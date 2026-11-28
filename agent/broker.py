@@ -26,7 +26,7 @@ class SpreadQuote:
 
     def limit_price(self, aggressiveness: float = 0.3) -> float:
         """Between mid and natural; always a positive per-share price."""
-        if self.structure == "debit":
+        if self.structure in ("debit", "single"):
             return min(round(self.mid + aggressiveness * (self.natural - self.mid), 2), round(self.natural, 2))
         return max(round(self.mid - aggressiveness * (self.mid - self.natural), 2), round(self.natural, 2))
 
@@ -123,6 +123,13 @@ class AlpacaBroker:
         chain = sorted((c for c in contracts if c.expiration_date == expiry), key=lambda c: float(c.strike_price))
         long_c = min(chain, key=lambda c: abs(float(c.strike_price) - idea.long_strike_target))
         lk = float(long_c.strike_price)
+        if idea.structure == "single":
+            q = self.options.get_option_latest_quote(
+                OptionLatestQuoteRequest(symbol_or_symbols=[long_c.symbol])).get(long_c.symbol)
+            if not q or not q.ask_price:
+                return None
+            return SpreadQuote(long_c.symbol, "", lk, lk, expiry, float((q.bid_price + q.ask_price) / 2),
+                               float(q.ask_price), "single")
         above = idea.short_strike_target > idea.long_strike_target
         side = [c for c in chain if (float(c.strike_price) > lk if above else float(c.strike_price) < lk)]
         if not side:
@@ -146,9 +153,12 @@ class AlpacaBroker:
         """Current mid value per share: what a debit spread is worth / what closing a credit spread costs."""
         from alpaca.data.requests import OptionLatestQuoteRequest
 
-        quotes = self.options.get_option_latest_quote(
-            OptionLatestQuoteRequest(symbol_or_symbols=[long_symbol, short_symbol]))
-        ql, qs = quotes.get(long_symbol), quotes.get(short_symbol)
+        syms = [long_symbol] + ([short_symbol] if short_symbol else [])
+        quotes = self.options.get_option_latest_quote(OptionLatestQuoteRequest(symbol_or_symbols=syms))
+        ql = quotes.get(long_symbol)
+        if not short_symbol:  # single option
+            return float((ql.bid_price + ql.ask_price) / 2) if ql and ql.ask_price else None
+        qs = quotes.get(short_symbol)
         if not ql or not qs or not ql.ask_price or not qs.ask_price:
             return None
         v = (ql.bid_price + ql.ask_price) / 2 - (qs.bid_price + qs.ask_price) / 2
@@ -159,6 +169,13 @@ class AlpacaBroker:
         """limit_price is a positive per-share price; Alpaca wants credits as negative mleg limits."""
         from alpaca.trading.enums import OrderClass, OrderSide, PositionIntent, TimeInForce
         from alpaca.trading.requests import LimitOrderRequest, OptionLegRequest
+
+        if q.structure == "single":  # one bought option: a plain limit order
+            order = self.trading.submit_order(LimitOrderRequest(
+                symbol=q.long_symbol, qty=qty, side=OrderSide.BUY, time_in_force=TimeInForce.DAY,
+                limit_price=round(limit_price, 2), client_order_id=client_id,
+                position_intent=PositionIntent.BUY_TO_OPEN))
+            return str(order.id)
 
         order = self.trading.submit_order(LimitOrderRequest(
             qty=qty,
@@ -179,6 +196,11 @@ class AlpacaBroker:
         from alpaca.trading.enums import OrderClass, OrderSide, PositionIntent, TimeInForce
         from alpaca.trading.requests import MarketOrderRequest, OptionLegRequest
 
+        if not short_symbol:  # single option
+            order = self.trading.submit_order(MarketOrderRequest(
+                symbol=long_symbol, qty=qty, side=OrderSide.SELL, time_in_force=TimeInForce.DAY,
+                client_order_id=client_id, position_intent=PositionIntent.SELL_TO_CLOSE))
+            return str(order.id)
         order = self.trading.submit_order(MarketOrderRequest(
             qty=qty,
             order_class=OrderClass.MLEG,

@@ -54,7 +54,8 @@ class StrategyParams:
     up_threshold: float = 0.58             # P(up) at or above this -> bullish spread
     down_threshold: float = 0.42           # P(up) at or below this -> bearish spread
     direction: str = "both"                # both | long_only | short_only
-    structure: str = "debit"               # debit: buy call/put vertical; credit: sell put/call vertical
+    structure: str = "debit"               # debit: buy call/put vertical; credit: sell put/call vertical;
+                                           # single: buy one call/put (no second leg; max loss = premium)
     strike_offset_pct: float = 0.0         # first strike vs spot, in the trade's favour (+ = further out of the money)
     spread_width_pct: float = 0.05         # distance between the two strikes, as a fraction of spot
     target_dte: int = 21                   # preferred days to expiry at entry
@@ -64,6 +65,7 @@ class StrategyParams:
     profit_take_pct: float | None = None   # close once this fraction of the max profit is made (None = off)
     stop_loss_pct: float | None = None     # close once this fraction of the max loss is lost (None = off)
     max_debit_to_width: float = 0.75       # debit: skip spreads that cost > 75% of their max value
+    max_premium_pct: float = 0.05          # single: skip options costing more than 5% of the share price
     min_credit_to_width: float = 0.20      # credit: skip spreads that pay < 20% of their width
     risk_per_trade_pct: float = 0.02       # equity at risk per spread (capped by RiskLimits)
     size_by_confidence: bool = False       # scale risk with |p_up - 0.5| (25%..100% of risk_per_trade_pct)

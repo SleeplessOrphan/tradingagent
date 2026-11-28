@@ -29,7 +29,7 @@ from .config import (BACKTEST, RISK, SCORE_DIR, STRATEGY, TRAIN_UNIVERSE, WATCHL
 from .data import load_prices
 from .model import Forecast, ForecastModel, build_dataset
 from .models import MODEL_KEYS, get_model
-from .pricing import vertical_price
+from .pricing import bs_price, vertical_price
 from .risk import check_trade, must_close
 from .strategy import decide, exit_reason, for_model, max_loss_per_share, risk_fraction, round_strikes
 
@@ -53,7 +53,7 @@ class SimTrade:
 
     @property
     def sign(self) -> int:
-        return 1 if self.structure == "debit" else -1
+        return -1 if self.structure == "credit" else 1
 
     @property
     def width(self) -> float:
@@ -75,7 +75,10 @@ def _iv(vol20: float, bt: BacktestParams) -> float:
 
 
 def _vertical(spot, buy_k, sell_k, structure, t_years, rate, vol, kind) -> float:
-    """Value per share of the vertical that a debit spread owns / a credit spread owes (>= 0)."""
+    """Value per share of the vertical that a debit spread owns / a credit spread owes (>= 0),
+    or of the one option a single-option trade owns."""
+    if structure == "single":
+        return bs_price(spot, buy_k, t_years, rate, vol, kind)
     a, b = (buy_k, sell_k) if structure == "debit" else (sell_k, buy_k)
     return min(vertical_price(spot, a, b, t_years, rate, vol, kind), abs(sell_k - buy_k))
 
@@ -195,7 +198,11 @@ def run_backtest(
             vol = vol_for(fc.symbol)
             mid = _vertical(spot, long_k, short_k, idea.structure, strategy.target_dte / 365.0,
                             bt.risk_free_rate, vol, idea.kind)
-            if idea.structure == "debit":
+            if idea.structure == "single":
+                price = mid * (1 + bt.slippage_pct)
+                if price <= 0.01 or price > strategy.max_premium_pct * spot:
+                    continue
+            elif idea.structure == "debit":
                 price = mid * (1 + bt.slippage_pct)
                 if price > strategy.max_debit_to_width * width:
                     continue
@@ -314,6 +321,9 @@ def main(argv: list[str] | None = None) -> dict:
     universe = tuple(dict.fromkeys(WATCHLIST + TRAIN_UNIVERSE))
     allp = load_prices(universe, years=bt.years + bt.warmup_years, source=args.source)
     trade = {s: allp[s] for s in WATCHLIST}
+    if args.source != "synthetic":
+        from .events import prefetch_earnings
+        prefetch_earnings(list(allp))
     extra = {s: df for s, df in allp.items() if s not in WATCHLIST}
 
     SCORE_DIR.mkdir(parents=True, exist_ok=True)

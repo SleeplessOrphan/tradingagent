@@ -4,6 +4,7 @@ on:
   schedule:
     # GitHub cron is UTC. 14:45 UTC = 9:45 ET in winter, 10:45 ET in summer.
     - cron: "45 14 * * 1-5"   # entries + exits after the open
+    - cron: "45 15-18 * * 1-5"  # intraday checks: take profits / cut losses on open positions
     - cron: "30 19 * * 1-5"   # exits only, before the close
   workflow_dispatch:
     inputs:
@@ -41,7 +42,7 @@ jobs:
         run: |
           MODE="${{ github.event.inputs.mode }}"
           if [ -z "$MODE" ]; then
-            if [ "${{ github.event.schedule }}" = "30 19 * * 1-5" ]; then MODE=manage; else MODE=trade; fi
+            if [ "${{ github.event.schedule }}" = "45 14 * * 1-5" ]; then MODE=trade; else MODE=manage; fi
           fi
           FLAGS=""
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then FLAGS="--dry-run"; fi

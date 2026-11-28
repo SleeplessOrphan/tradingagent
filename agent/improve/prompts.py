@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from ..config import BACKTEST, IMPROVE, RISK, ROOT, STRATEGY, StrategyParams
-from ..model import FEATURES, PRICE_COLUMNS
+from ..model import EVENT_FEATURES, FEATURES, PRICE_COLUMNS
 
 def _strategy_doc() -> str:
     from dataclasses import fields
@@ -30,9 +30,9 @@ def _strategy_doc() -> str:
 
 RULES = f"""Rules (enforced by code the loop cannot change):
 - You may change ANYTHING about how the agent forecasts and trades: the forecast model, its features,
-  and the whole trading strategy (spread type debit/credit, strike distance and width, expiry, holding
+  and the whole trading strategy (debit spread, credit spread or a single bought option; strike distance and width, expiry, holding
   period, profit-take and stop-loss exits, entry thresholds, long-only/short-only, position sizing,
-  number of trades). Every trade is an options vertical spread (contest rule).
+  number of trades). Every trade uses options (contest rule); options are never sold on their own.
 - Contest risk ceilings always apply on top of any strategy: at most {RISK.max_risk_per_trade_pct:.0%} of equity
   at risk per spread, {RISK.max_open_positions} open spreads, {RISK.max_total_risk_pct:.0%} of equity at risk in total,
   no new trades after a {RISK.daily_loss_stop_pct:.0%} daily loss, and spreads close {RISK.close_before_expiry_days} days before expiry.
@@ -48,7 +48,7 @@ PLANNER_SYSTEM = """You are the planner in a self-improvement loop for an option
 (score: P&L first, then low drawdown). You read the champion's walk-forward window scores (the holdout
 window is hidden from you), live paper-trading results, the live-vs-backtest check and every past attempt,
 and propose THREE clearly different, testable improvements. Anything may change: the forecast model,
-features, and the trading strategy (debit vs credit spreads, strike offset and width, days to expiry,
+features, and the trading strategy (debit spreads, credit spreads or single bought options, strike offset and width, days to expiry,
 holding period, profit-take / stop-loss exits, entry thresholds, direction, position sizing, trade count).
 Learn from failures: do not repeat ideas that already failed; build on what improved the dev windows.
 The models call direction only ~54-56% right and every spread pays slippage, so strategy changes that
@@ -100,8 +100,14 @@ def coder_interface() -> str:
 
 `data` is a long DataFrame, one row per (date, symbol), sorted by date then symbol, columns:
   date, symbol, y (1 if close `horizon_days` later is higher, NaN if unknown), label_date (date y becomes known),
-  the raw daily bar {PRICE_COLUMNS} and the features
+  the raw daily bar {PRICE_COLUMNS}, the features
   {FEATURES}
+  and known-in-advance calendar inputs (trading days until / since each event, capped at 30; usable as
+  "known future" inputs because the dates are scheduled ahead of time)
+  {EVENT_FEATURES}
+  (Fed rate decisions, CPI and jobs reports, monthly options expiry, market holidays, company earnings
+  (earnings countdown only within 20 trading days, as dates are announced a few weeks ahead; funds have none),
+  and ev_macro_in_week = how many Fed/CPI/jobs events fall within the forecast horizon).
 Every feature on a row uses only prices up to that row's close. The training data covers more symbols than
 are traded; only rows of traded symbols are passed for forecasts.
 
@@ -112,7 +118,10 @@ How they are used: if p_up >= up_threshold the trade is bullish, if p_up <= down
   debit  + bearish: buy put  at spot*(1-strike_offset_pct), sell put  spread_width_pct lower.
   credit + bullish: sell put at spot*(1-strike_offset_pct), buy put  spread_width_pct lower (keep the credit if price stays up).
   credit + bearish: sell call at spot*(1+strike_offset_pct), buy call spread_width_pct higher.
-Max loss = debit paid, or width minus credit. Size = risk_per_trade_pct of equity / max loss (x 0.25..1 of
+  single + bullish: buy one call at spot*(1+strike_offset_pct); single + bearish: buy one put at spot*(1-strike_offset_pct)
+                    (no second leg; skipped if it costs more than max_premium_pct of the share price;
+                    profit_take_pct is measured against the premium paid, e.g. 1.0 = take profit at +100%).
+Max loss = debit or premium paid, or width minus credit. Size = risk_per_trade_pct of equity / max loss (x 0.25..1 of
 |p_up-0.5|/0.2 if size_by_confidence). Exits: hold_days, profit_take_pct of max profit, stop_loss_pct of max loss,
 or 2 days before expiry. Option prices in the backtest: Black-Scholes with IV = 1.15 x 20-day realised vol,
 {BACKTEST.slippage_pct:.0%} slippage on entry and exit. Changing horizon_days changes the label y.
@@ -125,7 +134,9 @@ IMPORTANT: `data` passed to fit() contains rows AFTER as_of (the backtest passes
 `rows` passed to predict_proba/forecast are the rows for one date (or a few dates) to predict.
 
 Allowed imports: numpy, pandas, sklearn, lightgbm, torch, scipy, math, statistics, dataclasses, typing,
-functools, itertools, collections, and `from agent.model import FEATURES, PRICE_COLUMNS, Forecast`.
+functools, itertools, collections, `from agent.model import FEATURES, EVENT_FEATURES, PRICE_COLUMNS, Forecast`,
+and the built-in models to build on: `from agent.models.lgbm import LightGBMModel`, `from agent.models.tft import TFTModel`
+(TFTModel(lookback=30, extra_features=EVENT_FEATURES) uses the calendar inputs; it is slow, so use retrain_every = 63).
 Not allowed: file, network or process access, open/eval/exec/getattr/__import__, saving or loading files,
 top-level code other than imports, constants and the class.
 The model MUST be deterministic: fix every random seed (numpy, torch.manual_seed, random_state=...).

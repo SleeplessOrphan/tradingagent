@@ -1,5 +1,6 @@
 import json
 from dataclasses import replace
+import pandas as pd
 import pytest
 
 from agent import config, dashboard, scoring
@@ -329,3 +330,32 @@ def test_challenger_strategy_is_used_by_the_backtest(prices, tmp_path):
     tr = res["_trades"]
     assert set(tr["structure"]) == {"credit"} and (tr["kind"] == "put").any()
     assert "profit target" in set(tr["reason"]) or "holding period over" in set(tr["reason"])
+
+
+def test_event_features_are_calendar_facts_without_lookahead():
+    import numpy as np
+    from agent import events
+    from agent.model import EVENT_FEATURES
+    days = pd.bdate_range("2024-01-02", "2024-03-29")
+    f = events.add_event_features(pd.DataFrame(index=days), "AAPL", 5,
+                                  np.array(["2024-02-01", "2024-05-02"], dtype="datetime64[D]"))
+    assert list(f.columns) == EVENT_FEATURES
+    assert f.loc["2024-01-31", "ev_days_to_fomc"] == 0 and f.loc["2024-01-30", "ev_days_to_fomc"] == 1
+    assert f.loc["2024-02-13", "ev_days_to_cpi"] == 0
+    assert f.loc["2024-01-19", "ev_days_to_opex"] == 0          # third Friday of January
+    assert f.loc["2024-01-02", "ev_days_to_earnings"] == events.CAP   # > 20 trading days ahead: not announced yet
+    assert f.loc["2024-01-25", "ev_days_to_earnings"] == 5
+    assert f.loc["2024-02-05", "ev_days_since_earnings"] == 2
+    assert f.loc["2024-03-28", "ev_days_to_holiday"] == 1        # Good Friday 2024-03-29
+    assert "2020-03-15" not in json.loads(events.DATES_FILE.read_text())["fomc"]   # unscheduled: not known ahead
+
+
+def test_single_options_are_risk_capped(prices):
+    from agent.backtest import run_backtest
+    from agent.strategy import resolve
+    p, _ = resolve({"structure": "single", "risk_per_trade_pct": 0.02})
+    res = run_backtest(prices, strategy=p, bt=replace(config.BACKTEST, years=1.0), windows=3)
+    tr = res["_trades"]
+    assert len(tr) and set(tr["structure"]) == {"single"}
+    assert (tr["entry_price"] * 100 * tr["qty"] <= 0.02 * 130_000).all()    # premium at risk <= 2% of equity
+    assert (tr["pnl"] >= -tr["entry_price"] * 100 * tr["qty"] - 1e-6).all()  # can't lose more than the premium

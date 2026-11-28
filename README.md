@@ -110,6 +110,12 @@ Each cycle:
 6. **Gate** (`scoring.gate`): the challenger's average window score must beat the champion's by **0.002**, it must win at least **3 of the 6 windows**, be no more than 0.01 worse on the holdout, and have a max drawdown at most 1 point bigger.
 7. A winner is saved to `agent/models/challengers/<key>.py` and **immediately becomes the champion**. The model that **trades** follows the champion up to 4 times a day (`state/live_model.json`). Its latest backtest is kept in `scores/champion_backtest/` for the live check.
 
+**Trade types:** debit spreads, credit spreads or a single bought call/put (`structure` = `debit` | `credit` | `single`). Single options are sized on the premium, so the most a trade can lose stays within the per-trade limit; options are never sold on their own. After each cycle (and at most every 6 hours) the champion is also backtested with all three types side by side (`scores/champion_backtest/structures.json`, shown on the dashboard).
+
+**Known future inputs** (`agent/events.py`): days until / since Fed rate decisions, CPI and jobs reports (official schedules in `agent/event_dates.json`), monthly options expiry, market holidays and company earnings (free, via yfinance; counted only within 20 trading days of the report, as dates are announced a few weeks ahead). All are dates known in advance, so they don't leak the future. The TFT uses them as inputs and challengers can too. IPO dates have no free historical source, so they're not included.
+
+**Intraday checks:** besides the morning run, `trade.yml` checks open positions at 15:45, 16:45, 17:45 and 18:45 UTC and before the close, closing any that hit their profit target or stop loss.
+
 **AI models step up every 24 hours** (`TIERS` in `agent/improve/settings.py`): cheap (Gemini 3.8 Flash, Claude Haiku 5.5, GPT-6 Luna) → mid (Gemini 3.1 Pro, Claude Sonnet 5.5, GPT-6.2 Sol) → strong (Gemini 4 Argon, Claude Opus 5.5, GPT-6.2 Astra). From the second tier on, a tier also hands over early once it has spent its share of the money left, so every tier gets a turn. State is in `scores/escalation.json`.
 
 **Budget:** **$25 in total** (`total_ai_budget_usd`). Before every AI call the loop works out that call's worst-case cost (full output allowance at that model's price on that day) and only makes it if it still fits under $25, so the total can't go over. When the money is used the loop stops and doesn't restart.

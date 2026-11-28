@@ -347,7 +347,22 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
     else:
         cash_curve = []
     recent_of = lambda pts: [p for p in pts if lock and p[0] >= lock[0]]  # noqa: E731
+    structures = _read_json(score_dir / "champion_backtest" / "structures.json", {})
+    struct_rows = []
+    for st, r in (structures.get("results") or {}).items():
+        mp = _money_path(r.get("curve") or [])
+        if mp:
+            struct_rows.append({"structure": st, "own": st == structures.get("own_structure"), "money": mp,
+                                "score": r.get("wf_score"), "trades": (r.get("full") or {}).get("trades"),
+                                "win_rate": (r.get("full") or {}).get("win_rate"), "curve": r.get("curve")})
+    try:
+        from .events import upcoming
+        coming = upcoming()
+    except Exception:
+        coming = []
     summary = {
+        "upcoming": coming,
+        "structures": struct_rows,
         "benchmarks": {"spy": _money_path(spy_curve), "cash": _money_path(cash_curve),
                        "spy_recent": _money_path(recent_of(spy_curve)), "cash_recent": _money_path(recent_of(cash_curve)),
                        "cash_rate": BACKTEST.risk_free_rate},

@@ -137,7 +137,11 @@ class TFTModel:
 
     def __init__(self, lookback: int = 30, d: int = 32, heads: int = 4, dropout: float = 0.15,
                  epochs: int = 15, patience: int = 3, batch_size: int = 512, lr: float = 1e-3,
-                 max_train_seconds: float = 240.0, seed: int = 7):
+                 max_train_seconds: float = 240.0, seed: int = 7, extra_features=None):
+        from ..events import EVENT_FEATURES
+
+        # price features + known-future calendar inputs (days to Fed / CPI / jobs / expiry / holidays / earnings)
+        self.features = list(FEATURES) + list(EVENT_FEATURES if extra_features is None else extra_features)
         self.lookback, self.d, self.heads, self.dropout = lookback, d, heads, dropout
         self.epochs, self.patience, self.batch_size, self.lr = epochs, patience, batch_size, lr
         self.max_train_seconds, self.seed = max_train_seconds, seed
@@ -153,7 +157,7 @@ class TFTModel:
         """Per-ticker feature arrays sorted by date, plus date -> row position."""
         self._series = {}
         for sym, g in data.sort_values("date").groupby("symbol"):
-            arr = ((g[FEATURES].values - self.mean) / self.std).clip(-5, 5).astype(np.float32)
+            arr = ((g[self.features].values - self.mean) / self.std).clip(-5, 5).astype(np.float32)
             self._series[sym] = (arr, {d: i for i, d in enumerate(g["date"])})
 
     def _windows(self, rows: pd.DataFrame):
@@ -164,7 +168,7 @@ class TFTModel:
             i = pos.get(d)
             if arr is None or i is None or i < L - 1:
                 ok.append(False)
-                X.append(np.zeros((L, len(FEATURES)), np.float32))
+                X.append(np.zeros((L, len(self.features)), np.float32))
             else:
                 ok.append(True)
                 X.append(arr[i - L + 1: i + 1])
@@ -180,8 +184,8 @@ class TFTModel:
             train = train[train["label_date"] <= as_of]
         if train["y"].nunique() < 2 or len(train) < 1000:
             raise ValueError("not enough training data for TFT")
-        self.mean = train[FEATURES].values.mean(0)
-        self.std = train[FEATURES].values.std(0) + 1e-8
+        self.mean = train[self.features].values.mean(0)
+        self.std = train[self.features].values.std(0) + 1e-8
         self.symbols = {s: i + 1 for i, s in enumerate(sorted(data["symbol"].unique()))}  # 0 = unknown
         self._index_series(data)  # features only use past data, so windows never leak
         X, S, ok = self._windows(train)
@@ -191,7 +195,7 @@ class TFTModel:
         cut = np.quantile(dates.astype("int64"), 0.9)
         tr, va = dates.astype("int64") < cut, dates.astype("int64") >= cut
 
-        self.net = TFTNet(len(FEATURES), len(self.symbols) + 1, self.d, self.heads, self.dropout)
+        self.net = TFTNet(len(self.features), len(self.symbols) + 1, self.d, self.heads, self.dropout)
         opt = torch.optim.AdamW(self.net.parameters(), lr=self.lr, weight_decay=1e-4)
         loss_fn = nn.BCEWithLogitsLoss()
         Xt, St, yt = map(torch.from_numpy, (X[tr], S[tr], y[tr]))
@@ -251,18 +255,18 @@ class TFTModel:
         torch.save(self.net.state_dict(), path)
         meta = {"lookback": self.lookback, "d": self.d, "heads": self.heads, "dropout": self.dropout,
                 "symbols": self.symbols, "mean": self.mean.tolist(), "std": self.std.tolist(),
-                "trained_as_of": self.trained_as_of, "features": FEATURES}
+                "trained_as_of": self.trained_as_of, "features": self.features}
         path.with_suffix(".json").write_text(json.dumps(meta, indent=2))
 
     @classmethod
     def load(cls, path: Path) -> "TFTModel":
         meta = json.loads(path.with_suffix(".json").read_text())
-        if meta["features"] != FEATURES:
-            raise ValueError("saved TFT was trained on different features")
         m = cls(lookback=meta["lookback"], d=meta["d"], heads=meta["heads"], dropout=meta["dropout"])
+        if meta["features"] != m.features:
+            raise ValueError("saved TFT was trained on different features")
         m.symbols, m.trained_as_of = meta["symbols"], meta["trained_as_of"]
         m.mean, m.std = np.array(meta["mean"]), np.array(meta["std"])
-        m.net = TFTNet(len(FEATURES), len(m.symbols) + 1, m.d, m.heads, m.dropout)
+        m.net = TFTNet(len(m.features), len(m.symbols) + 1, m.d, m.heads, m.dropout)
         m.net.load_state_dict(torch.load(path, weights_only=True))
         m.net.eval()
         m.fitted = True

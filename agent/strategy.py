@@ -1,9 +1,9 @@
 """Turn a forecast into a trade idea, using the strategy chosen by the trading model.
 
-Bullish forecast:  debit structure -> buy a call vertical;  credit structure -> sell a put vertical.
-Bearish forecast:  debit structure -> buy a put vertical;   credit structure -> sell a call vertical.
-Either way the worst case is fixed when the trade opens (debit paid, or width minus credit), so
-risk per trade is capped. A challenger may override any StrategyParams field with a class attribute
+Bullish forecast:  debit -> buy a call vertical;  credit -> sell a put vertical;  single -> buy a call.
+Bearish forecast:  debit -> buy a put vertical;   credit -> sell a call vertical;  single -> buy a put.
+Every way the worst case is fixed when the trade opens (debit or premium paid, or width minus credit),
+so risk per trade is capped. Options are never sold on their own (no unlimited-risk trades). A challenger may override any StrategyParams field with a class attribute
 
     strategy = {"structure": "credit", "spread_width_pct": 0.03, "profit_take_pct": 0.5, ...}
 
@@ -24,7 +24,7 @@ BOUNDS: dict = {
     "up_threshold": (0.50, 0.95),
     "down_threshold": (0.05, 0.50),
     "direction": {"both", "long_only", "short_only"},
-    "structure": {"debit", "credit"},
+    "structure": {"debit", "credit", "single"},
     "strike_offset_pct": (-0.10, 0.15),
     "spread_width_pct": (0.005, 0.25),
     "target_dte": (3, 60),
@@ -34,6 +34,7 @@ BOUNDS: dict = {
     "profit_take_pct": (0.05, 1.0),      # or None
     "stop_loss_pct": (0.05, 1.0),        # or None
     "max_debit_to_width": (0.05, 0.95),
+    "max_premium_pct": (0.002, 0.20),
     "min_credit_to_width": (0.05, 0.95),
     "risk_per_trade_pct": (0.001, None),  # max from RISK
     "size_by_confidence": bool,
@@ -122,11 +123,11 @@ def decide(fc: Forecast, spot: float, params: StrategyParams = STRATEGY) -> Trad
     else:
         return None
     w, off = params.spread_width_pct, params.strike_offset_pct
-    if params.structure == "debit":
+    if params.structure in ("debit", "single"):
         kind = "call" if bullish else "put"
         sgn = 1 if bullish else -1          # calls: strikes above spot; puts: below
         buy = spot * (1 + sgn * off)
-        sell = buy * (1 + sgn * w)
+        sell = buy * (1 + sgn * w) if params.structure == "debit" else buy   # single: one leg only
     else:
         kind = "put" if bullish else "call"
         sgn = -1 if bullish else 1          # sold leg out of the money, bought leg further out
@@ -145,9 +146,12 @@ def strike_grid(spot: float) -> float:
 
 
 def round_strikes(idea: TradeIdea, spot: float) -> tuple[float, float]:
-    """(bought strike, sold strike) on the listed grid, with at least one step of width."""
+    """(bought strike, sold strike) on the listed grid, with at least one step of width.
+    A single option has no sold leg: both values are the bought strike."""
     step = strike_grid(spot)
     long_k = round(idea.long_strike_target / step) * step
+    if idea.structure == "single":
+        return long_k, long_k
     short_k = round(idea.short_strike_target / step) * step
     if short_k == long_k:
         direction = 1 if idea.short_strike_target > idea.long_strike_target else -1
@@ -166,14 +170,17 @@ def risk_fraction(p_up: float, params: StrategyParams) -> float:
 
 
 def max_loss_per_share(structure: str, price: float, width: float) -> float:
-    """Debit: the debit paid. Credit: width minus the credit received."""
-    return price if structure == "debit" else max(width - price, 0.0)
+    """Debit / single: what was paid. Credit: width minus the credit received."""
+    return max(width - price, 0.0) if structure == "credit" else price
 
 
 def exit_reason(structure: str, entry: float, value: float, width: float, params_pt: float | None,
                 params_sl: float | None) -> str | None:
-    """Profit-take / stop-loss on the spread's current value (per share, before slippage)."""
-    if structure == "debit":
+    """Profit-take / stop-loss on the position's current value (per share, before slippage).
+    For a single option the "max profit" used for profit_take_pct is the premium paid (0.5 = +50%)."""
+    if structure == "single":
+        gain, max_gain, max_loss = value - entry, entry, entry
+    elif structure == "debit":
         gain, max_gain, max_loss = value - entry, width - entry, entry
     else:
         gain, max_gain, max_loss = entry - value, entry, width - entry

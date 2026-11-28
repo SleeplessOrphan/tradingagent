@@ -273,6 +273,35 @@ def write_benchmark(out: Path, prices: dict) -> None:
         out / "benchmark.csv", index=False)
 
 
+def refresh_structures(paths: Paths, prices_file: Path, years: float | None, force: bool = False,
+                       max_age_hours: float = 6.0) -> None:
+    """Backtest the champion with debit spreads, credit spreads and single options side by side
+    (scores/champion_backtest/structures.json). Runs in the sandboxed subprocess; refreshed after a
+    promotion or every few hours. No AI calls."""
+    out = paths.scores / "champion_backtest" / "structures.json"
+    if out.exists() and not force:
+        age_h = (now().timestamp() - out.stat().st_mtime) / 3600
+        if age_h < max_age_hours:
+            try:
+                if json.loads(out.read_text()).get("model_key") == current_champion(paths)[0]:
+                    return
+            except ValueError:
+                pass
+    key, file = current_champion(paths)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [sys.executable, "-m", "agent.improve.evaluate", "--challenger-file", "-", "--key", key,
+           "--champion-key", key, "--prices", str(prices_file), "--out", str(out), "--structures"]
+    if years:
+        cmd += ["--years", str(years)]
+    if file:
+        cmd += ["--champion-file", str(file)]
+    try:
+        subprocess.run(cmd, cwd=ROOT, env=_subprocess_env(), capture_output=True, text=True,
+                       timeout=IMPROVE.eval_timeout_seconds)
+    except subprocess.TimeoutExpired:
+        print("structure comparison timed out")
+
+
 def judged_since_promotion(attempts: list[dict]) -> int:
     """Challengers that reached the gate since the last promotion (how often the locked period was reused)."""
     n = 0
@@ -437,6 +466,8 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
             bt = replace(BACKTEST, years=years) if years else BACKTEST
             universe = tuple(dict.fromkeys(WATCHLIST + TRAIN_UNIVERSE))
             prices = load_prices(universe, years=bt.years + bt.warmup_years, source=source)
+        from ..events import prefetch_earnings
+        prefetch_earnings(list(prices))
         prices_file = tmp / "prices.pkl"
         prices_file.write_bytes(pickle.dumps(prices))
 
@@ -496,6 +527,7 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
                        champion_version=version)
         export_champion_backtest(paths.results_dir / rec["id"] / rec["best_variant"],
                                  "challenger" if rec["outcome"] == "promoted" else "champion", paths, prices)
+        refresh_structures(paths, prices_file, years, force=rec["outcome"] == "promoted")
         return records
     except BudgetExceeded as e:
         (records[-1] if records else new_record({})).update(outcome="skipped_budget", reason=str(e))

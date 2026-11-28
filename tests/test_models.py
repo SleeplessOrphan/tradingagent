@@ -52,7 +52,7 @@ def test_load_or_train_reuses_recent_tft(data, tmp_path, monkeypatch):
     calls = []
     orig = TFTModel.fit
     # make the default TFT tiny so the test is fast
-    monkeypatch.setattr(TFTModel.__init__, "__defaults__", (10, 8, 2, 0.15, 2, 3, 256, 1e-3, 240.0, 7))
+    monkeypatch.setattr(TFTModel.__init__, "__defaults__", (10, 8, 2, 0.15, 2, 3, 256, 1e-3, 240.0, 7, None))
     monkeypatch.setattr(TFTModel, "fit", lambda self, *a, **k: calls.append(1) or orig(self, *a, **k))
     as_of = data["date"].max()
     load_or_train("tft", data, as_of, store_dir=tmp_path)

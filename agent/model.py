@@ -23,6 +23,8 @@ FEATURES = [
 
 
 PRICE_COLUMNS = ["open", "high", "low", "close", "volume"]
+# Known-in-advance calendar inputs (Fed, CPI, jobs, options expiry, holidays, earnings): see agent/events.py
+from .events import EVENT_FEATURES  # noqa: E402
 
 
 def make_features(df: pd.DataFrame) -> pd.DataFrame:
@@ -62,6 +64,8 @@ def build_dataset(prices: dict[str, pd.DataFrame], horizon: int) -> pd.DataFrame
     rows = []
     for sym, df in prices.items():
         f = make_features(df)
+        from .events import add_event_features, earnings_dates
+        add_event_features(f, sym, horizon, earnings_dates(sym, allow_download=False))
         for col in PRICE_COLUMNS:  # raw daily bar, so challengers can build their own signals
             if col in df:
                 f[col] = df[col].astype(float)

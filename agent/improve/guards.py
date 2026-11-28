@@ -22,7 +22,7 @@ from ..config import ROOT
 ALLOWED_IMPORTS = {
     "numpy", "pandas", "sklearn", "lightgbm", "torch", "scipy", "math", "statistics",
     "dataclasses", "typing", "functools", "itertools", "collections", "__future__",
-    "agent.model", "agent.strategy",
+    "agent.model", "agent.strategy", "agent.events", "agent.models.tft", "agent.models.lgbm",
 }
 BANNED_NAMES = {
     "open", "exec", "eval", "compile", "__import__", "input", "globals", "locals", "vars",

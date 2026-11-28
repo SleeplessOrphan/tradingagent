@@ -15,6 +15,8 @@ from __future__ import annotations
 import argparse
 import json
 import pickle
+
+import pandas as pd
 import traceback
 from dataclasses import replace
 from pathlib import Path
@@ -64,6 +66,32 @@ def evaluate(challenger_file: Path, key: str, champion_key: str, prices: dict, y
     return out
 
 
+STRUCTURES = ("debit", "credit", "single")
+
+
+def compare_structures(model_key: str, prices: dict, years: float | None, model_file: Path | None = None) -> dict:
+    """The same model and settings, trading each structure in turn: debit spread, credit spread, single option.
+    Shows side by side whether the forecasts would make more money with a different kind of trade."""
+    from ..strategy import for_model
+
+    bt = replace(BACKTEST, years=years) if years else BACKTEST
+    trade = {s: prices[s] for s in WATCHLIST if s in prices}
+    extra = {s: df for s, df in prices.items() if s not in trade}
+    cls = load_file(model_file, model_key) if model_file else get_model(model_key)
+    base = for_model(cls)
+    out = {"model_key": model_key, "own_structure": base.structure, "results": {}}
+    for st in STRUCTURES:
+        res = run_backtest(trade, model_factory=cls, strategy=replace(base, structure=st), bt=bt, train_prices=extra)
+        curve = res["_curve"]
+        weekly = curve.iloc[::5]
+        if weekly.index[-1] != curve.index[-1]:
+            weekly = pd.concat([weekly, curve.iloc[-1:]])
+        out["results"][st] = {"full": res["full"], "windows": res["windows"], "wf_score": res["wf_score"],
+                              "period": res["period"],
+                              "curve": [[str(d.date()), round(float(v), 2)] for d, v in weekly.items()]}
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--challenger-file", required=True, type=Path)
@@ -73,8 +101,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--years", type=float, default=None)
     ap.add_argument("--champion-file", type=Path, default=None, help="champion is a promoted challenger file")
+    ap.add_argument("--structures", action="store_true",
+                    help="instead: backtest the champion with each trade structure and write that to --out")
     args = ap.parse_args(argv)
     prices = pickle.loads(args.prices.read_bytes())
+    if args.structures:
+        try:
+            result = compare_structures(args.champion_key, prices, args.years, args.champion_file)
+        except Exception as e:
+            result = {"error": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc()[-3000:]}
+        args.out.write_text(json.dumps(result, indent=1, default=str))
+        return 0
     try:
         result = evaluate(args.challenger_file, args.key, args.champion_key, prices, args.years,
                           equity_dir=args.out.parent, champion_file=args.champion_file)

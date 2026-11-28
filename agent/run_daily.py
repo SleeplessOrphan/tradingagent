@@ -93,6 +93,9 @@ def manage_exits(broker, spreads: list[Spread], today: date, dry_run: bool, para
 def forecasts(source: str):
     universe = tuple(dict.fromkeys(WATCHLIST + TRAIN_UNIVERSE))
     prices = load_prices(universe, years=LIVE_TRAIN_YEARS, source=source)
+    if source != "synthetic":
+        from .events import prefetch_earnings
+        prefetch_earnings(list(prices))
     key = live_key()
     params = for_model(get_model(key))
     data = build_dataset(prices, params.horizon_days)
@@ -141,7 +144,9 @@ def open_new(broker, spreads, acct, source: str, dry_run: bool, today: date) -> 
             continue
         width = abs(q.short_strike - q.long_strike)
         limit = q.limit_price()
-        if idea.structure == "debit":
+        if idea.structure == "single":
+            bad = limit <= 0 or limit > params.max_premium_pct * spot
+        elif idea.structure == "debit":
             bad = limit <= 0 or limit > params.max_debit_to_width * width
         else:
             bad = limit <= 0 or limit < params.min_credit_to_width * width or limit >= width

@@ -1,0 +1,57 @@
+{
+ "generated_at": "2026-11-28T23:36:24+00:00",
+ "rules": {
+  "window": 20,
+  "min_n": 10,
+  "low": 0.4,
+  "drop": 0.15
+ },
+ "backtest": [
+  {
+   "model": "champion",
+   "symbol": "AAPL",
+   "recent_n": 20,
+   "recent_right": 0.55,
+   "longrun_n": 534,
+   "longrun_right": 0.562,
+   "since": "2026-10-23",
+   "flag": null
+  },
+  {
+   "model": "champion",
+   "symbol": "MSFT",
+   "recent_n": 20,
+   "recent_right": 0.3,
+   "longrun_n": 514,
+   "longrun_right": 0.553,
+   "since": "2026-10-22",
+   "flag": "right only 30% of the last 20"
+  },
+  {
+   "model": "champion",
+   "symbol": "NVDA",
+   "recent_n": 20,
+   "recent_right": 0.15,
+   "longrun_n": 497,
+   "longrun_right": 0.584,
+   "since": "2026-10-12",
+   "flag": "right only 15% of the last 20"
+  },
+  {
+   "model": "champion",
+   "symbol": "QQQ",
+   "recent_n": 20,
+   "recent_right": 0.2,
+   "longrun_n": 533,
+   "longrun_right": 0.568,
+   "since": "2026-10-09",
+   "flag": "right only 20% of the last 20"
+  }
+ ],
+ "flags": [
+  "Backtest champion MSFT: right only 30% of the last 20",
+  "Backtest champion NVDA: right only 15% of the last 20",
+  "Backtest champion QQQ: right only 20% of the last 20"
+ ],
+ "verdict": "3 warning(s): Backtest champion MSFT: right only 30% of the last 20; Backtest champion NVDA: right only 15% of the last 20; Backtest champion QQQ: right only 20% of the last 20"
+}

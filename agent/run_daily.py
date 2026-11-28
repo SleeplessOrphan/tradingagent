@@ -14,7 +14,7 @@ import re
 import traceback
 from datetime import date, datetime, timezone
 
-from . import log, portfolio
+from . import fills, health, log, portfolio
 from .config import LIVE_TRAIN_YEARS, LOG_DIR, RISK, STATE_DIR, STRATEGY, TRAIN_UNIVERSE, WATCHLIST
 from .data import completed_bars, load_prices
 from .model import build_dataset
@@ -33,6 +33,7 @@ RUNNER_UP: dict | None = None
 JUDGE = False
 DEBATE = False   # account 3: three AIs vote on each trade (agent/debate.py)
 PRICES: dict = {}     # the latest daily bars, for the judge's briefing
+FRESHNESS: dict | None = None   # set by forecasts(): newest bar and stale-symbol count, for the health check
 SAVE_AS_WE_GO = False  # set by main() for real runs: write positions.json after every order, not only at the end
 # The most an AI review can scale a bet by (judge 1.5x; debate 1.25x), for the size check made before paying for it
 AI_MAX_MULT = 1.5
@@ -105,6 +106,7 @@ def adopt_untracked(held: dict, spreads: list[Spread], today: date) -> list[Spre
         m = OCC.match(sym)
         if qty < 0 or not m:
             log.event(f"untracked option position {sym} (qty {qty}) at Alpaca: not adopted, check it by hand", "warn")
+            health.note(f"untracked position {sym} x{qty}")
             continue
         root, ymd, cp, k = m.groups()
         strike = int(k) / 1000
@@ -114,6 +116,7 @@ def adopt_untracked(held: dict, spreads: list[Spread], today: date) -> list[Spre
         s.close_reason = ""
         new.append(s)
         log.event(f"picked up untracked option position {sym} x{qty} from Alpaca", "warn")
+        health.note(f"picked up untracked {sym} x{qty}")
         log.append("trades", {**_row(s), "action": "adopted", "price": s.entry_debit,
                               "reason": "held at Alpaca but missing from the positions file"})
     spreads.extend(new)
@@ -138,6 +141,7 @@ def _reconcile_one(broker, s: Spread, held: dict, today: date) -> None:
             fill = broker.order_fill_price(s.order_id)
             if fill:
                 s.entry_debit = fill
+                fills.record_fill(s, "open_fill", fill)
             log.append("trades", {**_row(s), "action": "filled", "price": s.entry_debit, "status": st})
         elif st in DONE_FAILED:
             got = _filled_qty(broker, s.order_id)
@@ -146,6 +150,7 @@ def _reconcile_one(broker, s: Spread, held: dict, today: date) -> None:
                 fill = broker.order_fill_price(s.order_id)
                 if fill:
                     s.entry_debit = fill
+                    fills.record_fill(s, "open_fill", fill)
                 log.append("trades", {**_row(s), "action": "partly filled", "price": s.entry_debit, "status": st})
             else:
                 s.status = "cancelled"
@@ -154,9 +159,10 @@ def _reconcile_one(broker, s: Spread, held: dict, today: date) -> None:
         st = broker.order_status(s.close_order_id)
         if st == "filled":
             s.status, s.closed_on = "closed", today.isoformat()
+            px = broker.order_fill_price(s.close_order_id)
+            fills.record_fill(s, "close_fill", px)
             log.append("trades", {**_row(s), "action": "closed", "status": st,
-                                  "price": broker.order_fill_price(s.close_order_id),
-                                  "reason": s.close_reason})
+                                  "price": px, "reason": s.close_reason})
         elif st in DONE_FAILED:
             got = _filled_qty(broker, s.close_order_id)
             if 0 < got < s.qty:   # partly closed: only the rest is still held
@@ -171,6 +177,7 @@ def _reconcile_one(broker, s: Spread, held: dict, today: date) -> None:
         q = abs(held[s.long_symbol][0])
         if 0 < q < s.qty:   # Alpaca holds fewer than we think (e.g. a partial close): close only what is held
             log.event(f"{s.long_symbol}: Alpaca holds {q}, file said {s.qty}; using {q}", "warn")
+            health.note(f"{s.long_symbol} held {q}, expected {s.qty}")
             s.qty = q
 
 
@@ -198,6 +205,7 @@ def manage_exits(broker, spreads: list[Spread], today: date, dry_run: bool, para
 def _exit_one(broker, s: Spread, today: date, dry_run: bool, params) -> None:
     reason = must_close(s.days_to_expiry(today), s.trading_days_held(today), s.hold_days or params.hold_days, RISK)
     credit_stop = s.credit_stop_multiple if s.structure == "credit" else None
+    v = None
     if not reason and (s.profit_take_pct or s.stop_loss_pct or credit_stop) and hasattr(broker, "spread_value"):
         try:
             v = broker.spread_value(s.long_symbol, s.short_symbol, s.structure)
@@ -215,8 +223,14 @@ def _exit_one(broker, s: Spread, today: date, dry_run: bool, params) -> None:
     # a fresh id on every attempt: Alpaca refuses a repeated client order id, so a retry after a
     # cancelled or rejected close the same day would otherwise fail every hour
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
+    if v is None and hasattr(broker, "spread_value"):   # the quote at close time, for the fills check only
+        try:
+            v = broker.spread_value(s.long_symbol, s.short_symbol, s.structure)
+        except Exception:
+            v = None
     s.close_order_id = broker.close_spread(s.long_symbol, s.short_symbol, s.qty, f"close-{s.id}-{stamp}")
     s.status, s.close_reason = "closing", reason
+    fills.record_fill(s, "close", None, quote_mid=v)
     log.append("trades", {**_row(s), "action": "close", "order_id": s.close_order_id,
                           "status": "submitted", "reason": reason})
 
@@ -241,6 +255,8 @@ def forecasts(source: str):
     log.event(f"model: {model.name}/{model.version}")
     latest = data[data["symbol"].isin(WATCHLIST)].sort_values("date").groupby("symbol").tail(1)
     stale = latest[(last_date - latest["date"]).dt.days > 5]
+    global FRESHNESS
+    FRESHNESS = {"last_bar": last_date, "stale": int(len(stale)), "total": int(len(latest))}
     if len(stale):
         log.event(f"stale data for {list(stale['symbol'])}, skipping them", "warn")
         latest = latest.drop(stale.index)
@@ -277,7 +293,22 @@ def open_new(broker, spreads, acct, source: str, dry_run: bool, today: date) -> 
         log.event("daily loss stop hit: no new trades today", "warn")
         skip(None, "the account lost the contest's daily maximum today, so no new trades", "account")
         return
+    h = health.before_forecasts(acct, spreads, today)
+    if h.blocked:
+        health.record(h, "trade")
+        skip(None, "kill switch: " + " | ".join(h.reasons), "health")
+        return
+    global FRESHNESS
+    FRESHNESS = None
     fcs, closes, params, key = forecasts(source)
+    if FRESHNESS is not None:
+        health.check_data(h, FRESHNESS["last_bar"], today, FRESHNESS["stale"], FRESHNESS["total"])
+    health.check_forecasts(h, fcs)
+    health.record(h, "trade")
+    if h.blocked:
+        for fc in fcs:
+            skip(fc, "kill switch: " + " | ".join(h.reasons), "health")
+        return
     if daily_loss_hit(acct.equity, acct.last_equity, RISK, params):
         log.event("strategy's daily loss stop hit: no new trades today", "warn")
         for fc in fcs:
@@ -316,6 +347,14 @@ def _open_one(broker, spreads, acct, fc, closes, params, key, dry_run, today, st
         return
     width = abs(q.short_strike - q.long_strike)
     limit = q.limit_price()
+    logged = {"done": False}
+
+    def note_quote(traded: bool = False, spread=None, qty=None) -> None:
+        """Real quote vs the backtest's assumed price, for every option looked up (agent/fills.py)."""
+        if not logged["done"]:
+            logged["done"] = True
+            fills.record_quote(q, spot, PRICES.get(fc.symbol), fc.symbol, idea.kind, today, traded=traded,
+                               limit=limit, spread_id=spread.id if spread else "", qty=qty, model_key=key)
     if idea.structure == "single":
         bad = limit <= 0 or limit > params.max_premium_pct * spot
     elif idea.structure == "debit":
@@ -328,6 +367,7 @@ def _open_one(broker, spreads, acct, fc, closes, params, key, dry_run, today, st
                 "debit": f"the spread cost {limit:.2f}, too much for its {width:g} width",
                 "credit": f"the spread paid only {limit:.2f} for its {width:g} width"}[idea.structure]
         skip(fc, f"price not worth it: {what}", "price")
+        note_quote()
         return
     risk_pct = risk_fraction(fc.p_up, params, *peak_and_bounce(_equity_history(), acct.equity))
     if JUDGE or DEBATE:
@@ -347,6 +387,7 @@ def _open_one(broker, spreads, acct, fc, closes, params, key, dry_run, today, st
         mult, why = review(fc, idea, q, spot, PRICES, broker, params)
         if mult <= 0:
             skip(fc, f"{'AI debate' if DEBATE else 'AI judge'}: {why}"[:400], "judge")
+            note_quote()
             return
         risk_pct *= mult
     gate = check_trade(acct.equity, acct.last_equity, len(act), max_loss_per_share(idea.structure, limit, width),
@@ -356,6 +397,7 @@ def _open_one(broker, spreads, acct, fc, closes, params, key, dry_run, today, st
         log.append("trades", {"action": "blocked", "symbol": fc.symbol, "kind": idea.kind,
                               "structure": idea.structure, "price": limit, "reason": gate.reason})
         skip(fc, f"risk limits: {gate.reason}", "risk")
+        note_quote()
         return
     s = Spread(fc.symbol, idea.kind, q.long_symbol, q.short_symbol, q.long_strike, q.short_strike,
                q.expiry.isoformat(), gate.qty, limit, today.isoformat(), structure=idea.structure,
@@ -365,10 +407,12 @@ def _open_one(broker, spreads, acct, fc, closes, params, key, dry_run, today, st
     if dry_run:
         log.event(f"[dry-run] would open {gate.qty}x {s.symbol} {s.structure} {s.kind} spread "
                   f"buy {s.long_strike} / sell {s.short_strike} exp {s.expiry} @ {limit}")
+        note_quote()
         return
     s.order_id = broker.open_spread(q, gate.qty, limit, f"open-{s.id}")
     spreads.append(s)
     persist(spreads)
+    note_quote(traded=True, spread=s, qty=gate.qty)
     state["opened"] = opened + 1
     log.append("trades", {**_row(s), "action": "open", "price": limit, "status": "submitted",
                           "reason": f"p_up={fc.p_up:.3f}"})
@@ -426,6 +470,7 @@ def main(argv: list[str] | None = None) -> int:
     today = date.today()
     global JUDGE, DEBATE, SAVE_AS_WE_GO
     spreads = None
+    health.reset()
 
     try:
         suffix = "" if args.account == 1 else f"_{args.account}"

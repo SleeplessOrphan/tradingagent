@@ -265,6 +265,14 @@ details.help dd { margin: 0; }
     <p class="small" id="acct2-note"></p>
   </section>
 
+  <section id="robust">
+    <h2>Is it robust? Checks beyond profit</h2>
+    <p class="sub">Profit alone can hide a fragile strategy. These checks ask: are the backtest's option prices
+      realistic, does it survive bad luck and bad markets, is any forecast going stale, and is the live program healthy?
+      Green = fine, amber = worth a look, red = a problem.</p>
+    <div id="robust-box"></div>
+  </section>
+
   <section>
     <h2>Does the AI check help? Accounts 1, 2 and 3</h2>
     <p class="sub">Both practice accounts follow the same version. Account 2 also asks a cheap AI about each new trade
@@ -1095,6 +1103,59 @@ let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(ren
 const ru = D.rules || {};
 document.getElementById("rules").textContent =
   `Gate: the backtest is split into ${ru.wf_windows} walk-forward windows; the last is a holdout the AIs never see. A challenger replaces the champion if its average window score beats the champion's by ${ru.gate_margin}, it wins at least ${ru.min_windows_won} of the ${ru.wf_windows} windows, it is no more than ${ru.holdout_tolerance} worse on the holdout, its max drawdown is at most ${pct(ru.drawdown_tolerance, 0)} bigger, and it is not clearly worse (by more than ${ru.window_tolerance}) in any single window. Challengers may change the strategy as well as the forecast, inside the contest limits (at most ${pct(ru.max_risk_per_trade_pct, 0)} of equity at risk per spread, no new trades after a ${pct(ru.daily_loss_stop_pct, 0)} daily loss). AI models step up a tier every ${ru.tier_hours} hours until the budget is used. Option prices in the backtest are estimated (Black-Scholes), not historical quotes.`;
+
+(function robustness() {
+  const R = D.robustness || {}, box = document.getElementById("robust-box");
+  if (!box) return;
+  const dot = s => `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(${({ok: "--good", check: "--warn", problem: "--critical"})[s] || "--neutral"})"></span>`;
+  const row = (status, label, text) => `<tr><td>${dot(status)}${esc(label)}</td><td style="white-space:normal">${text}</td></tr>`;
+  const rows = [];
+  const F = R.fragility || {};
+  if (F.sharpe != null || F.profit_factor != null) {
+    const pf = F.profit_factor, sh = F.sharpe;
+    const st = pf != null && pf <= 1 ? "problem" : ((sh != null && sh < 0.5) || (pf != null && pf < 1.3) ? "check" : "ok");
+    rows.push(row(st, "Quality of the profit (current version, " + esc((F.period || []).join(" to ")) + ")",
+      `Sharpe ${num(sh, 2)} (steadiness: above 1 is good), Calmar ${num(F.calmar, 2)} (yearly profit ÷ worst dip), ` +
+      `profit factor ${num(pf, 2)} (money won ÷ money lost; above 1.5 is healthy), ` +
+      `${money(F.avg_trade_pnl)} average profit per trade over ${F.trades ?? "–"} trades, ` +
+      `longest time below a previous high ${F.recovery_days ?? "–"} trading days. ` +
+      `<span class="small">A new version must keep profit factor above ${num((F.gate_rules || {}).min_profit_factor, 1)}, Sharpe no more than ${num((F.gate_rules || {}).sharpe_tolerance, 1)} lower and recovery no more than ${(F.gate_rules || {}).recovery_tolerance_days ?? "–"} days longer.</span>`));
+  }
+  const P = R.fills || {};
+  if (P.verdict) {
+    const im = (P.implied_multiplier || {}).median, now = (P.now || {}).iv_multiplier;
+    const sl = (P.real_slippage || {}).median, slNow = (P.now || {}).slippage_pct;
+    const bad = (im != null && now != null && im > now + 0.1) || (sl != null && slNow != null && sl > slNow + 0.01);
+    rows.push(row(P.quotes ? (bad ? "check" : "ok") : "waiting", "Real prices vs the backtest", esc(P.verdict)));
+  }
+  const M = R.montecarlo || {};
+  if (M.verdict) {
+    const big = (M.risk_of_big_dip || {})["30%"], loss = (M.resampled || {}).chance_of_loss;
+    rows.push(row(big == null ? "waiting" : (big > 0.1 || loss > 0.2 ? "problem" : (big > 0.02 || loss > 0.05 ? "check" : "ok")),
+      "Luck check (trades replayed in random order)", esc(M.verdict)));
+  }
+  const S = R.stress || {}, V = S.verdicts || {}, SC = S.scenarios || {};
+  if (Object.keys(V).length) {
+    const lost = Object.values(V).some(v => v.startsWith("LOSES"));
+    const crashes = ((SC.long_history || {}).crashes) || {};
+    const ct = Object.values(crashes).filter(c => c.ours).map(c =>
+      `${esc(c.name)}: ours ${sgnPct(c.ours.return, 0)} (dip ${pct(c.ours.dip, 0)})` + (c.spy ? `, S&P ${sgnPct(c.spy.return, 0)}` : "")).join("; ");
+    rows.push(row(lost ? "check" : "ok", "Stress tests (" + esc(S.generated_at ? S.generated_at.slice(0, 10) : "") + ")",
+      Object.entries(V).map(([k, v]) => `<b>${esc((SC[k] || {}).name || k)}</b>: ${esc(v)}`).join("<br>") + (ct ? `<br><b>Crash periods</b>: ${ct}` : "")));
+  } else {
+    rows.push(row("waiting", "Stress tests", "Not run yet. They run every Sunday (or start Stress tests on the Actions tab of GitHub)."));
+  }
+  const DR = R.drift || {};
+  if (DR.verdict) rows.push(row((DR.flags || []).length ? "check" : "ok", "Forecasts going stale (drift)",
+    esc(DR.verdict) + ` <span class="small">Each daily forecast looks ${5} days ahead, so neighbouring forecasts overlap: treat a warning as a reason to look, not proof.</span>`));
+  const H = R.health || {};
+  const hs = Object.entries(H);
+  rows.push(row(!hs.length ? "waiting" : (hs.some(([, h]) => h.status === "blocked") ? "problem" : "ok"), "Kill switch and health checks",
+    !hs.length ? "Runs before every trading run from Monday. If prices are stale, runs keep failing, the model gives no forecast, or the positions file and Alpaca disagree, no new trades are opened (exits keep running) and a GitHub issue emails you. To stop new trades by hand, add a file called state/PAUSE on GitHub; delete it to resume." :
+    hs.map(([a, h]) => `<b>${esc(a)}</b> (${esc((h.at || "").slice(0, 16).replace("T", " "))} UTC): ` + (h.status === "blocked" ? `<b>no new trades</b>: ${esc((h.reasons || []).join("; "))}` : "all checks passed")).join("<br>")));
+  box.innerHTML = rows.length ? `<div class="scroll"><table><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>` :
+    `<p class="empty">Appears after the next evening run.</p>`;
+})();
 </script>
 </body>
 </html>

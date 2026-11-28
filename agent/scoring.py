@@ -37,10 +37,39 @@ def metrics(equity: pd.Series, forecasts: pd.DataFrame, trades: pd.DataFrame) ->
         out["max_drawdown"] = max_drawdown(equity)
         sd = rets.std()
         out["sharpe"] = float(rets.mean() / sd * np.sqrt(252)) if sd > 0 else None
+        dd = abs(out["max_drawdown"])
+        out["calmar"] = float(out["cagr"] / dd) if out.get("cagr") is not None and dd > 1e-9 else None
+        out["recovery_days"] = longest_recovery(equity)
     out["trades"] = int(len(trades))
     out["win_rate"] = float((trades["pnl"] > 0).mean()) if len(trades) else None
-    out["avg_trade_pnl"] = float(trades["pnl"].mean()) if len(trades) else None
+    out["avg_trade_pnl"] = float(trades["pnl"].mean()) if len(trades) else None   # expected value per trade ($)
+    out["profit_factor"] = profit_factor(trades["pnl"]) if len(trades) else None
     return out
+
+
+def profit_factor(pnl: pd.Series) -> float | None:
+    """Money made on winners / money lost on losers. Above 1 = makes money; 1.5+ is healthy.
+    Capped at 99 so a run with no losing trade still serialises."""
+    p = pd.Series(pnl, dtype=float).dropna()
+    won, lost = float(p[p > 0].sum()), float(-p[p < 0].sum())
+    if lost <= 0:
+        return 99.0 if won > 0 else None
+    return round(min(won / lost, 99.0), 4)
+
+
+def longest_recovery(equity: pd.Series) -> int:
+    """Longest stretch, in trading days, spent below a previous high (from the high until it is beaten,
+    or until the end if it never is). Long stretches mean a fragile strategy, even if it ends up."""
+    e = pd.Series(equity, dtype=float).dropna().to_numpy()
+    longest = cur = 0
+    peak = -np.inf
+    for v in e:
+        if v >= peak:
+            peak, cur = v, 0
+        else:
+            cur += 1
+            longest = max(longest, cur)
+    return int(longest)
 
 
 # How much each point of worst dip costs in the score. 0.25 (Kirsten, 2026-11-28: "maximise profit"):
@@ -62,7 +91,8 @@ def mean_window_score(windows: list[dict], include_holdout: bool = True) -> floa
 
 
 def gate(challenger: dict, champion: dict, margin: float, min_windows_won: int,
-         holdout_tolerance: float, drawdown_tolerance: float, window_tolerance: float | None = None) -> dict:
+         holdout_tolerance: float, drawdown_tolerance: float, window_tolerance: float | None = None,
+         fragility: dict | None = None) -> dict:
     """Champion/challenger gate across several walk-forward windows, both run on the same data.
 
     challenger / champion: backtest results with "windows" (per-window scores, last = holdout) and "full".
@@ -71,6 +101,12 @@ def gate(challenger: dict, champion: dict, margin: float, min_windows_won: int,
     `holdout_tolerance` worse on the holdout window the planner never sees, its full-period drawdown
     is at most `drawdown_tolerance` bigger, it trades at all, and (when `window_tolerance` is given) its
     score is no more than `window_tolerance` below the champion's in every single window (no backsliding).
+
+    Fragility checks (robustness, 2026-11-28; on by default, `fragility` overrides the tolerances, {} turns
+    them off): a version must not win on profit alone while being fragile. On the full period the challenger's
+    profit factor must stay above `min_profit_factor`, its Sharpe must be no more than `sharpe_tolerance` below
+    the champion's, and its longest time below a previous high no more than `recovery_tolerance_days` longer.
+    A check is skipped when either result lacks the number (results saved before these numbers existed).
     """
     cw, kw = challenger.get("windows") or [], champion.get("windows") or []
     c_s, k_s = mean_window_score(cw), mean_window_score(kw)
@@ -90,6 +126,7 @@ def gate(challenger: dict, champion: dict, margin: float, min_windows_won: int,
     worst_gap = min((a["score"] - b["score"] for a, b in zip(cw, kw)), default=0.0)
     if window_tolerance is not None:
         checks["no_window_much_worse"] = worst_gap >= -window_tolerance - 1e-9
+    checks.update(fragility_checks(challenger.get("full") or {}, champion.get("full") or {}, fragility))
     checks = {k: bool(v) for k, v in checks.items()}  # plain bools (numpy bools serialise as strings)
     return {
         "passed": all(checks.values()),
@@ -106,6 +143,23 @@ def gate(challenger: dict, champion: dict, margin: float, min_windows_won: int,
         "challenger_dev_score": mean_window_score(cw, include_holdout=False),
         "champion_dev_score": mean_window_score(kw, include_holdout=False),
     }
+
+
+FRAGILITY = {"min_profit_factor": 1.0, "sharpe_tolerance": 0.3, "recovery_tolerance_days": 63}
+
+
+def fragility_checks(c: dict, k: dict, tol: dict | None = None) -> dict:
+    """Extra gate checks on the full-period numbers (see gate). Lenient on purpose: profit still comes first."""
+    tol = FRAGILITY if tol is None else tol
+    out = {}
+    if "min_profit_factor" in tol and c.get("profit_factor") is not None:
+        out["profit_factor_ok"] = c["profit_factor"] > tol["min_profit_factor"]
+    if "sharpe_tolerance" in tol and c.get("sharpe") is not None and k.get("sharpe") is not None:
+        out["sharpe_not_much_worse"] = c["sharpe"] >= k["sharpe"] - tol["sharpe_tolerance"] - 1e-9
+    if ("recovery_tolerance_days" in tol and c.get("recovery_days") is not None
+            and k.get("recovery_days") is not None):
+        out["recovery_not_much_longer"] = c["recovery_days"] <= k["recovery_days"] + tol["recovery_tolerance_days"]
+    return out
 
 
 def save_champion(report: dict, version: str = "v1") -> str:

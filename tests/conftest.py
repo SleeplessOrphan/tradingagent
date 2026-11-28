@@ -18,4 +18,6 @@ def isolated_files(tmp_path, monkeypatch):
     from agent import config
     monkeypatch.setattr(config, "STATE_DIR", tmp_path / "state")
     monkeypatch.setattr(portfolio, "PATH", tmp_path / "state" / "positions.json")
+    from agent import health
+    health.reset()   # problems noted by one test's reconcile must not block the next test's entries
     return tmp_path

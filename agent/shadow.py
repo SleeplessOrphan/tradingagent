@@ -24,7 +24,8 @@ import pandas as pd
 from .config import ROOT, SCORE_DIR, TRAIN_UNIVERSE, WATCHLIST
 
 START = "2026-11-30"          # first trading day of the forward test
-TRACKS = ["v7", "trend_cut60"]  # ids from agent/regimes.py
+TRACKS = ["v8", "trend_cut60", "index_qqq_70"]  # ids from agent/regimes.py, built on BASE
+BASE = "v8"                   # the version the add-ons are built on (the current champion)
 OUT = SCORE_DIR / "shadow.json"
 
 
@@ -32,7 +33,7 @@ def run(source: str = "auto", start: str = START, tracks=TRACKS, out: Path = OUT
     from .data import load_prices
     from .events import prefetch_earnings
     from .improve.loop import _subprocess_env
-    from .regimes import jobs
+    from . import regimes
 
     universe = tuple(dict.fromkeys(WATCHLIST + TRAIN_UNIVERSE))
     prices = load_prices(universe, years=6.0, source=source)
@@ -46,7 +47,8 @@ def run(source: str = "auto", start: str = START, tracks=TRACKS, out: Path = OUT
         result["note"] = f"starts on {start}; nothing to show until two trading days have passed"
     else:
         years = len(days) / 252.0
-        all_jobs = jobs()
+        regimes.BASE = BASE
+        all_jobs = regimes.jobs()
         with tempfile.TemporaryDirectory() as tmp:
             pfile = Path(tmp) / "prices.pkl"
             pfile.write_bytes(pickle.dumps(prices))

@@ -1,0 +1,38 @@
+name: Test champion structures
+
+# Gate the champion's own forecasts traded as credit spreads and/or single options (no AI calls).
+# Same checks, backtest and gate as the improvement loop; a pass is promoted by the normal rules.
+# Started by hand (Actions -> Test champion structures -> Run workflow).
+
+on:
+  workflow_dispatch:
+    inputs:
+      structures:
+        description: "comma-separated: credit, single, debit"
+        default: "credit,single"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: structures
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Evaluate and gate
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: python -m agent.improve.manual --source auto --structures "${{ github.event.inputs.structures }}"
+      - name: Commit results and dashboard
+        run: .github/scripts/commit_and_push.sh "Structure test $(date -u +'%F %H:%M') UTC" scores agent/models/challengers

@@ -406,3 +406,15 @@ def test_symbol_groups_backtest_and_planner_view(tmp_path):
     assert view["index_funds"]["models"][0]["model"] == "logreg"
     assert '"return"' not in json.dumps(view) and "worst_dip" not in json.dumps(view)
     assert "index funds" in groups.verdict([{**r, "return": 0.1, "is_champion": True}]).lower()
+
+
+def test_manual_structure_variant_is_a_valid_challenger():
+    from agent.improve import manual
+
+    code = (config.ROOT / "agent/models/challengers/c040_trailing_volatility_percen.py").read_text()
+    for st in ("credit", "single"):
+        v = manual.structure_variant(code, st)
+        assert guards.static_check(v) == [] and f"'structure': '{st}'" in v
+    with_strategy = FAKE_CHALLENGER.replace("class Challenger:", "class Challenger:\n    strategy = {'hold_days': 7}", 1)
+    v = manual.structure_variant(with_strategy, "credit")
+    assert "'hold_days': 7" in v and "'structure': 'credit'" in v and guards.static_check(v) == []

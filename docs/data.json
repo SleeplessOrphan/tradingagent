@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-28T13:06:36+00:00",
+ "generated_at": "2026-11-28T13:14:38+00:00",
  "live_model": null,
  "champion": {
   "key": "logreg",
@@ -19,6 +19,29 @@
   "locked_score": -0.028816
  },
  "leaderboard": [
+  {
+   "key": "c013_l1_sparse_regularisation_f",
+   "model": "c013_l1_sparse_regularisation_f",
+   "origin": "idea google, code anthropic",
+   "evaluated": "2026-11-28T13:14:37+00:00",
+   "data_through": "2026-11-27",
+   "locked_score": 0.0,
+   "locked_return": 0.0,
+   "locked_drawdown": 0.0,
+   "locked_sharpe": null,
+   "locked_win_rate": null,
+   "locked_trades": 0,
+   "locked_accuracy": 0.47603305785123967,
+   "full_return": -0.019240893569351214,
+   "full_drawdown": -0.11379253639094644,
+   "full_sharpe": -0.04210174443675797,
+   "prelock_score": -0.076137,
+   "attempt_id": "2026-11-28-013",
+   "outcome": "not_selected",
+   "title": "L1 sparse regularisation for Logistic Regression",
+   "status": "Built, not picked this cycle",
+   "rank": 1
+  },
   {
    "key": "c008_logit_temperature_scaling",
    "model": "c008_logit_temperature_scaling",
@@ -40,13 +63,13 @@
    "outcome": "rejected_by_adversary",
    "title": "Logit temperature scaling on champion logistic regression",
    "status": "Rejected by adversary",
-   "rank": 1
+   "rank": 2
   },
   {
    "key": "logreg",
    "model": "logreg",
    "origin": "base model",
-   "evaluated": "2026-11-28T13:06:35+00:00",
+   "evaluated": "2026-11-28T13:14:37+00:00",
    "data_through": "2026-11-27",
    "locked_score": -0.028816,
    "locked_return": -0.008285333481074741,
@@ -62,7 +85,7 @@
    "attempt_id": null,
    "outcome": null,
    "status": "champion",
-   "rank": 2
+   "rank": 3
   },
   {
    "key": "c002_stronger_l2_regularisation_and",
@@ -85,7 +108,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Stronger L2 regularisation and recency weighting in logreg",
    "status": "Rejected by adversary",
-   "rank": 3
+   "rank": 4
   },
   {
    "key": "c001_equal_weight_probability_blend",
@@ -108,7 +131,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Equal-weight probability blend with shrinkage toward 0.5",
    "status": "Rejected by adversary",
-   "rank": 4
+   "rank": 5
   },
   {
    "key": "c012_conservative_lightgbm_with",
@@ -131,7 +154,7 @@
    "outcome": "not_selected",
    "title": "Conservative LightGBM with heavy leaf regularisation",
    "status": "Built, not picked this cycle",
-   "rank": 5
+   "rank": 6
   },
   {
    "key": "c006_lightgbm_and_tft_direction",
@@ -154,7 +177,7 @@
    "outcome": "not_selected",
    "title": "LightGBM and TFT directional agreement filter",
    "status": "Built, not picked this cycle",
-   "rank": 6
+   "rank": 7
   },
   {
    "key": "c003_lightgbm_with_high_volatil",
@@ -177,7 +200,30 @@
    "outcome": "rejected_by_adversary",
    "title": "LightGBM with high volatility regime filter",
    "status": "Rejected by adversary",
-   "rank": 7
+   "rank": 8
+  },
+  {
+   "key": "c014_trailing_realized_volatili",
+   "model": "c014_trailing_realized_volatili",
+   "origin": "idea google, code anthropic",
+   "evaluated": "2026-11-28T13:14:37+00:00",
+   "data_through": "2026-11-27",
+   "locked_score": -0.101875,
+   "locked_return": -0.06760016150346948,
+   "locked_drawdown": -0.06855020751767582,
+   "locked_sharpe": -1.2100737451466446,
+   "locked_win_rate": 0.3333333333333333,
+   "locked_trades": 42,
+   "locked_accuracy": 0.46115702479338844,
+   "full_return": -0.026604200040899584,
+   "full_drawdown": -0.18599509387414392,
+   "full_sharpe": 0.0046342355281823325,
+   "prelock_score": -0.055892,
+   "attempt_id": "2026-11-28-014",
+   "outcome": "not_selected",
+   "title": "Trailing realized volatility regime stand-aside filter",
+   "status": "Built, not picked this cycle",
+   "rank": 9
   },
   {
    "key": "c010_trend_aligned_directional",
@@ -200,7 +246,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Trend-aligned directional filter on LightGBM predictions",
    "status": "Rejected by adversary",
-   "rank": 8
+   "rank": 10
   },
   {
    "key": "c007_trend_filter_using_rolling",
@@ -223,7 +269,7 @@
    "outcome": "not_selected",
    "title": "Trend filter using rolling 50 SMA on LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 9
+   "rank": 11
   },
   {
    "key": "c005_lightgbm_probability_shrin",
@@ -246,7 +292,30 @@
    "outcome": "rejected_by_adversary",
    "title": "LightGBM probability shrinkage toward 0.5",
    "status": "Rejected by adversary",
-   "rank": 10
+   "rank": 12
+  },
+  {
+   "key": "c015_trailing_conviction_persis",
+   "model": "c015_trailing_conviction_persis",
+   "origin": "idea google, code anthropic",
+   "evaluated": "2026-11-28T13:14:37+00:00",
+   "data_through": "2026-11-27",
+   "locked_score": -0.115127,
+   "locked_return": -0.06473657117614307,
+   "locked_drawdown": -0.1007802257010122,
+   "locked_sharpe": -1.06360405436559,
+   "locked_win_rate": 0.4074074074074074,
+   "locked_trades": 54,
+   "locked_accuracy": 0.4628099173553719,
+   "full_return": 0.044516045930380166,
+   "full_drawdown": -0.25227337367706304,
+   "full_sharpe": 0.17103679255332413,
+   "prelock_score": -0.017886,
+   "attempt_id": "2026-11-28-015",
+   "outcome": "rejected_by_adversary",
+   "title": "Trailing conviction persistence smoothing filter",
+   "status": "Rejected by adversary",
+   "rank": 13
   },
   {
    "key": "c009_stand_aside_during_high_at",
@@ -269,7 +338,7 @@
    "outcome": "not_selected",
    "title": "Stand aside during high ATR volatility regimes",
    "status": "Built, not picked this cycle",
-   "rank": 11
+   "rank": 14
   },
   {
    "key": "c011_strict_consensus_filter_be",
@@ -292,7 +361,7 @@
    "outcome": "not_selected",
    "title": "Strict consensus filter between LightGBM and LogReg",
    "status": "Built, not picked this cycle",
-   "rank": 12
+   "rank": 15
   },
   {
    "key": "c004_trend_aligned_trade_filter",
@@ -315,7 +384,7 @@
    "outcome": "not_selected",
    "title": "Trend-aligned trade filter on LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 13
+   "rank": 16
   },
   {
    "key": "lightgbm",
@@ -337,7 +406,7 @@
    "attempt_id": null,
    "outcome": null,
    "status": "base model",
-   "rank": 14
+   "rank": 17
   },
   {
    "key": "tft",
@@ -359,7 +428,7 @@
    "attempt_id": null,
    "outcome": null,
    "status": "base model",
-   "rank": 15
+   "rank": 18
   }
  ],
  "champion_history": [
@@ -406,6 +475,63 @@
   }
  ],
  "attempts": [
+  {
+   "id": "2026-11-28-015",
+   "started_at": "2026-11-28T13:07:34+00:00",
+   "title": "Trailing conviction persistence smoothing filter",
+   "change_type": "calibration",
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "rejected_by_adversary",
+   "outcome_label": "Rejected by adversary",
+   "reason": "Reject: the challenger clearly fails the locked-period promotion requirements, and its optional as_of cutoff permits future-label training if omitted. No protected files were changed.",
+   "delta": -0.086311,
+   "margin": 0.005,
+   "adversary": "Reject: the challenger clearly fails the locked-period promotion requirements, and its optional as_of cutoff permits future-label training if omitted. No protected files were changed.",
+   "cost_usd": 0.007235,
+   "coder_rounds": 1
+  },
+  {
+   "id": "2026-11-28-014",
+   "started_at": "2026-11-28T13:07:34+00:00",
+   "title": "Trailing realized volatility regime stand-aside filter",
+   "change_type": "trade_filter",
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "not_selected",
+   "outcome_label": "Built, not picked this cycle",
+   "reason": "another idea this cycle scored higher before the locked period",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.005046,
+   "coder_rounds": 1
+  },
+  {
+   "id": "2026-11-28-013",
+   "started_at": "2026-11-28T13:07:34+00:00",
+   "title": "L1 sparse regularisation for Logistic Regression",
+   "change_type": "regularisation",
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "not_selected",
+   "outcome_label": "Built, not picked this cycle",
+   "reason": "another idea this cycle scored higher before the locked period",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.038333,
+   "coder_rounds": 1
+  },
   {
    "id": "2026-11-28-012",
    "started_at": "2026-11-28T13:02:11+00:00",
@@ -637,8 +763,8 @@
  ],
  "stats": {
   "funnel": {
-   "proposed": 12,
-   "built": 12,
+   "proposed": 15,
+   "built": 15,
    "approved": 0,
    "passed_gate": 1,
    "promoted": 0
@@ -646,24 +772,24 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 12,
-     "calls": 6,
-     "cost_usd": 0.2041,
-     "tokens": 34449,
-     "ideas": 12,
+     "attempts": 15,
+     "calls": 7,
+     "cost_usd": 0.239,
+     "tokens": 43860,
+     "ideas": 15,
      "passed_gate": 1,
      "promoted": 0
     }
    },
    "coder": {
     "anthropic": {
-     "attempts": 12,
-     "calls": 12,
-     "cost_usd": 0.1593,
-     "tokens": 100680,
-     "builds": 12,
-     "built_ok": 12,
-     "first_try": 12,
+     "attempts": 15,
+     "calls": 15,
+     "cost_usd": 0.1726,
+     "tokens": 132806,
+     "builds": 15,
+     "built_ok": 15,
+     "first_try": 15,
      "static_fail": 0,
      "lookahead": 0,
      "promoted": 0
@@ -671,20 +797,20 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 12,
-     "calls": 6,
-     "cost_usd": 0.0796,
-     "tokens": 21581,
-     "reviews": 6,
-     "rejected": 6,
+     "attempts": 15,
+     "calls": 7,
+     "cost_usd": 0.0821,
+     "tokens": 26096,
+     "reviews": 7,
+     "rejected": 7,
      "vetoed_gate_pass": 1,
      "approved_failed_gate": 0
     }
    }
   },
   "outcomes": {
-   "rejected_by_adversary": 6,
-   "not_selected": 6
+   "rejected_by_adversary": 7,
+   "not_selected": 8
   }
  },
  "curves": {
@@ -9771,7 +9897,7 @@
   "2026-06-01",
   "2026-11-27"
  ],
- "locked_period_uses": 6,
+ "locked_period_uses": 7,
  "live": {
   "equity": [],
   "trades": 0
@@ -9779,97 +9905,97 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 0.443036,
+   "total_usd": 0.49365,
    "by_vendor": {
     "google": {
-     "usd": 0.204133,
-     "calls": 6,
-     "input_tokens": 19282,
-     "output_tokens": 15167
+     "usd": 0.239016,
+     "calls": 7,
+     "input_tokens": 25232,
+     "output_tokens": 18628
     },
     "anthropic": {
-     "usd": 0.159307,
-     "calls": 12,
-     "input_tokens": 28835,
-     "output_tokens": 71845
+     "usd": 0.172559,
+     "calls": 15,
+     "input_tokens": 35863,
+     "output_tokens": 96943
     },
     "openai": {
-     "usd": 0.079596,
-     "calls": 6,
-     "input_tokens": 16051,
-     "output_tokens": 5530
+     "usd": 0.082075,
+     "calls": 7,
+     "input_tokens": 18596,
+     "output_tokens": 7500
     }
    },
    "by_role": {
     "planner": {
-     "usd": 0.204133,
-     "calls": 6,
-     "input_tokens": 19282,
-     "output_tokens": 15167
+     "usd": 0.239016,
+     "calls": 7,
+     "input_tokens": 25232,
+     "output_tokens": 18628
     },
     "coder": {
-     "usd": 0.159307,
-     "calls": 12,
-     "input_tokens": 28835,
-     "output_tokens": 71845
+     "usd": 0.172559,
+     "calls": 15,
+     "input_tokens": 35863,
+     "output_tokens": 96943
     },
     "adversary": {
-     "usd": 0.079596,
-     "calls": 6,
-     "input_tokens": 16051,
-     "output_tokens": 5530
+     "usd": 0.082075,
+     "calls": 7,
+     "input_tokens": 18596,
+     "output_tokens": 7500
     }
    },
    "by_day": {
-    "2026-11-28": 0.173262
+    "2026-11-28": 0.223876
    }
   },
   "cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 0.443036,
+    "total_usd": 0.49365,
     "by_vendor": {
      "google": {
-      "usd": 0.204133,
-      "calls": 6,
-      "input_tokens": 19282,
-      "output_tokens": 15167
+      "usd": 0.239016,
+      "calls": 7,
+      "input_tokens": 25232,
+      "output_tokens": 18628
      },
      "anthropic": {
-      "usd": 0.159307,
-      "calls": 12,
-      "input_tokens": 28835,
-      "output_tokens": 71845
+      "usd": 0.172559,
+      "calls": 15,
+      "input_tokens": 35863,
+      "output_tokens": 96943
      },
      "openai": {
-      "usd": 0.079596,
-      "calls": 6,
-      "input_tokens": 16051,
-      "output_tokens": 5530
+      "usd": 0.082075,
+      "calls": 7,
+      "input_tokens": 18596,
+      "output_tokens": 7500
      }
     },
     "by_role": {
      "planner": {
-      "usd": 0.204133,
-      "calls": 6,
-      "input_tokens": 19282,
-      "output_tokens": 15167
+      "usd": 0.239016,
+      "calls": 7,
+      "input_tokens": 25232,
+      "output_tokens": 18628
      },
      "coder": {
-      "usd": 0.159307,
-      "calls": 12,
-      "input_tokens": 28835,
-      "output_tokens": 71845
+      "usd": 0.172559,
+      "calls": 15,
+      "input_tokens": 35863,
+      "output_tokens": 96943
      },
      "adversary": {
-      "usd": 0.079596,
-      "calls": 6,
-      "input_tokens": 16051,
-      "output_tokens": 5530
+      "usd": 0.082075,
+      "calls": 7,
+      "input_tokens": 18596,
+      "output_tokens": 7500
      }
     },
     "by_day": {
-     "2026-11-28": 0.173262
+     "2026-11-28": 0.223876
     }
    }
   }

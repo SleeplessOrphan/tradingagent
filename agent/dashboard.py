@@ -107,6 +107,8 @@ def strategy_label(st: dict | None) -> str:
     if (st.get("up_threshold"), st.get("down_threshold")) != (STRATEGY.up_threshold, STRATEGY.down_threshold):
         parts.append(f"enter at {st.get('down_threshold')}/{st.get('up_threshold')}")
     parts.append(f"risk {st.get('risk_per_trade_pct', 0) * 100:g}%" + (" scaled" if st.get("size_by_confidence") else ""))
+    if st.get("dd_brake_pct"):
+        parts.append(f"{st.get('dd_brake_size', 0.5) * 100:g}% size after a {st['dd_brake_pct'] * 100:g}% dip")
     return ", ".join(parts)
 
 
@@ -490,7 +492,8 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "champion_key": champ_key,
         "champion_title": title or {"logreg": "Simple statistics model (logistic regression)",
                                     "lightgbm": "Decision-tree model (LightGBM)",
-                                    "tft": "Neural network (Temporal Fusion Transformer)"}.get(champ_key, champ_key),
+                                    "tft": "Neural network (Temporal Fusion Transformer)",
+                                    "trend": "Trend-and-regime model"}.get(champ_key, champ_key),
         "strategy_text": describe_strategy(champ_strategy),
         "backtest": _money_path(champ_curve),
         "backtest_recent": _money_path(recent) if len(recent) > 1 else None,
@@ -542,7 +545,7 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
                   "total_cap_usd": IMPROVE.total_ai_budget_usd, "history": spend},
         "rules": {"gate_margin": IMPROVE.gate_margin, "min_windows_won": IMPROVE.min_windows_won,
                   "wf_windows": IMPROVE.wf_windows, "holdout_tolerance": IMPROVE.holdout_tolerance,
-                  "drawdown_tolerance": IMPROVE.drawdown_tolerance, "years": BACKTEST.years,
+                  "drawdown_tolerance": IMPROVE.drawdown_tolerance, "window_tolerance": IMPROVE.window_tolerance, "years": BACKTEST.years,
                   "tier_hours": IMPROVE.tier_hours, "max_risk_per_trade_pct": RISK.max_risk_per_trade_pct,
                   "daily_loss_stop_pct": RISK.daily_loss_stop_pct},
     }

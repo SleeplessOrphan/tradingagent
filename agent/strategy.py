@@ -39,11 +39,13 @@ BOUNDS: dict = {
     "min_credit_to_width": (0.05, 0.95),
     "risk_per_trade_pct": (0.001, None),  # max from RISK
     "size_by_confidence": bool,
+    "dd_brake_pct": (0.01, 0.5),         # or None (off)
+    "dd_brake_size": (0.0, 1.0),
     "max_open_positions": (1, None),      # max from RISK
     "max_new_trades_per_day": (1, 10),
     "daily_loss_stop_pct": (0.005, None),  # max from RISK
 }
-OPTIONAL = {"profit_take_pct", "stop_loss_pct", "credit_stop_multiple"}
+OPTIONAL = {"profit_take_pct", "stop_loss_pct", "credit_stop_multiple", "dd_brake_pct"}
 CREDIT_PROFIT_TAKE = 0.5   # default profit-take for credit spreads: keep half the credit, then close
 _CEILING = {"risk_per_trade_pct": "max_risk_per_trade_pct", "max_open_positions": "max_open_positions",
             "daily_loss_stop_pct": "daily_loss_stop_pct"}
@@ -165,12 +167,18 @@ def round_strikes(idea: TradeIdea, spot: float) -> tuple[float, float]:
     return long_k, short_k
 
 
-def risk_fraction(p_up: float, params: StrategyParams) -> float:
-    """Share of equity to put at risk on this trade."""
+def risk_fraction(p_up: float, params: StrategyParams, drawdown: float = 0.0) -> float:
+    """Share of equity to put at risk on this trade. drawdown = how far equity is below its peak (0.06 = 6%)."""
     r = params.risk_per_trade_pct
     if params.size_by_confidence:
         r *= min(max(abs(p_up - 0.5) / 0.2, 0.25), 1.0)
+    if params.dd_brake_pct is not None and drawdown >= params.dd_brake_pct:
+        r *= params.dd_brake_size
     return r
+
+
+def drawdown_from(peak: float | None, equity: float) -> float:
+    return max(0.0, 1 - equity / peak) if peak and peak > 0 else 0.0
 
 
 def max_loss_per_share(structure: str, price: float, width: float) -> float:

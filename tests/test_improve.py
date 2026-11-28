@@ -110,6 +110,29 @@ def test_gate_across_walk_forward_windows():
     assert all(isinstance(v, bool) for v in g["checks"].values())
 
 
+def test_gate_no_backsliding_in_any_window():
+    champ = _res([0.05, 0.20, 0.00, -0.02, -0.03, 0.00])
+    trade_off = _res([0.01, 0.13, 0.03, 0.05, 0.10, 0.05])   # better on average, much worse early on
+    g = scoring.gate(trade_off, champ, 0.002, 3, 0.01, 0.03, 0.03)
+    assert g["checks"]["beats_by_margin"] and not g["checks"]["no_window_much_worse"] and not g["passed"]
+    assert g["worst_window_gap"] == -0.07
+    keeps = _res([0.05, 0.19, 0.03, 0.05, 0.10, 0.05])       # holds the early gains too
+    assert scoring.gate(keeps, champ, 0.002, 3, 0.01, 0.03, 0.03)["passed"]
+    assert "no_window_much_worse" not in _gate(trade_off, champ)["checks"]   # rule is opt-in for old callers
+
+
+def test_drawdown_brake_cuts_size_until_recovery():
+    from dataclasses import replace
+    from agent.config import STRATEGY
+    from agent.strategy import drawdown_from, resolve, risk_fraction
+    p, problems = resolve({"dd_brake_pct": 0.05, "dd_brake_size": 0.5})
+    assert not problems and p.dd_brake_pct == 0.05
+    assert risk_fraction(0.7, p, drawdown_from(100_000, 97_000)) == p.risk_per_trade_pct
+    assert risk_fraction(0.7, p, drawdown_from(100_000, 94_000)) == p.risk_per_trade_pct * 0.5
+    assert risk_fraction(0.7, replace(STRATEGY), 0.5) == STRATEGY.risk_per_trade_pct   # off by default
+    assert drawdown_from(None, 1.0) == 0.0
+
+
 def test_roles_default_override_and_rotation():
     a = settings.assignments(1, env={})
     assert (a["planner"].vendor, a["coder"].vendor, a["adversary"].vendor) == ("google", "anthropic", "openai")

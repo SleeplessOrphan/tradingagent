@@ -41,7 +41,7 @@ GROUPS: dict[str, dict] = {
     "defensive": {"name": "Defensive and alternative funds", "symbols": ["GLD", "TLT", "XLU", "XLP"],
                   "about": "gold, long-term government bonds, utilities, everyday goods: often move differently from tech"},
 }
-BASE_MODELS = ("logreg", "lightgbm", "tft")
+BASE_MODELS = ("logreg", "lightgbm", "trend")
 OUT = SCORE_DIR / "groups.json"
 
 

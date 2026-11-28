@@ -7,6 +7,9 @@ from pathlib import Path
 from ..config import BACKTEST, IMPROVE, RISK, ROOT, STRATEGY, StrategyParams
 from ..model import EVENT_FEATURES, FEATURES, PRICE_COLUMNS
 
+from ..market import MARKET_FEATURES  # noqa: E402
+
+
 def _strategy_doc() -> str:
     from dataclasses import fields
 
@@ -36,11 +39,12 @@ RULES = f"""Rules (enforced by code the loop cannot change):
 - Contest risk ceilings always apply on top of any strategy: at most {RISK.max_risk_per_trade_pct:.0%} of equity
   at risk per spread, {RISK.max_open_positions} open spreads, {RISK.max_total_risk_pct:.0%} of equity at risk in total,
   no new trades after a {RISK.daily_loss_stop_pct:.0%} daily loss, and spreads close {RISK.close_before_expiry_days} days before expiry.
-- Score = total return - 0.5 x |max drawdown| (the contest ranks on P&L and drawdown; lower drawdown wins ties).
+- Score = total return - 0.25 x |max drawdown| (the contest ranks on P&L and drawdown; lower drawdown wins ties).
 - The {BACKTEST.years:g}-year walk-forward backtest is split into {IMPROVE.wf_windows} consecutive windows; the last one is a
   holdout that nobody in the loop sees. A challenger replaces the champion if its mean window score beats
   the champion's by at least {IMPROVE.gate_margin}, it wins at least {IMPROVE.min_windows_won} of the {IMPROVE.wf_windows} windows, it is not more
-  than {IMPROVE.holdout_tolerance} worse on the holdout, its max drawdown is at most {IMPROVE.drawdown_tolerance:.0%} bigger, and it trades.
+  than {IMPROVE.holdout_tolerance} worse on the holdout, its max drawdown is at most {IMPROVE.drawdown_tolerance:.0%} bigger, it trades, AND its score is no more than
+  {IMPROVE.window_tolerance} below the champion's in EVERY window (no backsliding: gains in one stretch cannot pay for losses in another).
   Ideas that only work in one stretch of history will fail.
 """
 
@@ -51,6 +55,11 @@ and propose THREE clearly different, testable improvements. Anything may change:
 features, and the trading strategy (debit spreads, credit spreads or single bought options, strike offset and width, days to expiry,
 holding period, profit-take / stop-loss exits, entry thresholds, direction, position sizing, trade count).
 Learn from failures: do not repeat ideas that already failed; build on what improved the dev windows.
+BUILD ON THE CHAMPION: the gate now rejects any challenger that is clearly worse than the champion in ANY
+single window, so a change that trades one good stretch for another will fail. Prefer ADD-ONS layered on the
+champion's own code (an extra entry filter, a sizing overlay, an exit tweak, one or two extra inputs) over
+rewrites. "what_works" lists the changes that have been proven so far; keep them unless an idea is
+specifically about replacing one. At least two of your three ideas must be add-ons to the champion.
 "promising_but_rejected" lists earlier versions that made money on the dev windows but did not beat the
 champion, with their exact strategy changes: refining one, or combining the strengths of two or more of
 them (e.g. one's forecast model with another's exits), is often a better bet than a brand-new idea.
@@ -116,6 +125,10 @@ def coder_interface() -> str:
   (Fed rate decisions, CPI and jobs reports, monthly options expiry, market holidays, company earnings
   (earnings countdown only within 20 trading days, as dates are announced a few weeks ahead; funds have none),
   and ev_macro_in_week = how many Fed/CPI/jobs events fall within the forecast horizon).
+  Market-wide inputs (may be NaN when the free data was unavailable; impute or use NaN-tolerant models):
+  {MARKET_FEATURES}
+  (VIX level, VIX / VIX3M term structure, 5-day VIX change, 20-day change in the 10-year yield, 20-day dollar
+  return, breadth = share of symbols above their 50-day average, relative strength vs SPY, realised / implied vol).
 Every feature on a row uses only prices up to that row's close. The training data covers more symbols than
 are traded; only rows of traded symbols are passed for forecasts.
 
@@ -168,10 +181,17 @@ Current state (JSON):
 Propose the next three improvements."""
 
 
-def coder_prompt(plan: dict, feedback: str | None = None, variants: int = 3) -> str:
+def coder_prompt(plan: dict, feedback: str | None = None, variants: int = 3, champion_code: str | None = None) -> str:
     fb = f"\nYour previous versions failed these checks; fix them:\n{feedback}\n" if feedback else ""
+    base = (f"""
+The current champion's code (START FROM THIS: keep its model, inputs and strategy settings and change only
+what the idea is about, unless the idea explicitly replaces them):
+```python
+{champion_code}
+```
+""" if champion_code else "")
     return f"""{RULES}
-{coder_interface()}
+{coder_interface()}{base}
 The planner's idea:
 {json.dumps(plan, indent=2)}
 {fb}

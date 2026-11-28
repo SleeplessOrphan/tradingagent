@@ -125,7 +125,8 @@ def run(variants: list, paths: Paths = Paths(), source: str = "auto", years: flo
                 "model_key", "full", "prelock", "locked", "windows", "wf_score", "dev_score", "strategy",
                 "locked_score", "period", "locked_test_period")} for role in ("champion", "challenger")}
             gate = scoring.gate(ev["challenger"], ev["champion"], IMPROVE.gate_margin, IMPROVE.min_windows_won,
-                                IMPROVE.holdout_tolerance, IMPROVE.drawdown_tolerance)
+                                IMPROVE.holdout_tolerance, IMPROVE.drawdown_tolerance,
+                                IMPROVE.window_tolerance)
             rec["gate"] = gate
             if gate["passed"]:
                 good.append((rec, code, ev))

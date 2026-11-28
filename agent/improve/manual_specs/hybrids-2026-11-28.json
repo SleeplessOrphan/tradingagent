@@ -1,0 +1,23 @@
+[
+ {"name": "stop70", "title": "v7 with a looser stop (-70% instead of -50%)",
+  "why": "the -50% stop closed volatile trades that would have come back; v5/v6 had no stop and did best in year one",
+  "strategy": {"stop_loss_pct": 0.7}},
+ {"name": "nostop", "title": "v7 with no stop (15-day hold, 35-day options)",
+  "why": "tests whether the stop is what cost the first-year gains",
+  "strategy": {"stop_loss_pct": null}},
+ {"name": "hold10", "title": "v7 with a 10-day hold and 28-day options",
+  "why": "halfway between v6 (5 days, 21-day options, cheaper so more contracts) and v7 (15 days, 35-day options)",
+  "strategy": {"hold_days": 10, "target_dte": 28, "min_dte": 20, "max_dte": 40}},
+ {"name": "risk25", "title": "v7 with 2.5% per trade",
+  "why": "35-day options cost more, so v7 buys fewer contracts than v5/v6 did; 2.5% gives back some of that",
+  "strategy": {"risk_per_trade_pct": 0.025}},
+ {"name": "brake3", "title": "v7 with 3% per trade, halved after a 5% dip",
+  "why": "3% made far more in good stretches but dipped too deep; the brake cuts bets while losing and restores them after recovery",
+  "strategy": {"risk_per_trade_pct": 0.03, "max_open_positions": 7, "dd_brake_pct": 0.05, "dd_brake_size": 0.5}},
+ {"name": "brake25", "title": "v7 with 2.5% per trade, halved after a 5% dip",
+  "why": "a smaller step up in size, with the same brake",
+  "strategy": {"risk_per_trade_pct": 0.025, "dd_brake_pct": 0.05, "dd_brake_size": 0.5}},
+ {"name": "brake2", "title": "v7 as it is, halved after a 4% dip",
+  "why": "the brake on its own: does cutting bets during losing streaks shrink the two long dips?",
+  "strategy": {"dd_brake_pct": 0.04, "dd_brake_size": 0.5}}
+]

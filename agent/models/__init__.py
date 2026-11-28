@@ -11,7 +11,9 @@ and are listed in agent/models/challengers/index.json once promoted.
 """
 from __future__ import annotations
 
-MODEL_KEYS = ("logreg", "lightgbm", "tft")
+# Base models compared by the Backtest workflow. TFT was retired from the line-up on 2026-11-28 (slowest by far,
+# lost money, never helped) and replaced by the trend-and-regime model; get_model("tft") still works.
+MODEL_KEYS = ("logreg", "lightgbm", "trend")
 
 
 def get_model(key: str):
@@ -21,6 +23,9 @@ def get_model(key: str):
     if key == "lightgbm":
         from .lgbm import LightGBMModel
         return LightGBMModel
+    if key == "trend":
+        from .trend import TrendRegimeModel
+        return TrendRegimeModel
     if key == "tft":
         from .tft import TFTModel
         return TFTModel

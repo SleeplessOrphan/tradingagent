@@ -25,6 +25,7 @@ FEATURES = [
 PRICE_COLUMNS = ["open", "high", "low", "close", "volume"]
 # Known-in-advance calendar inputs (Fed, CPI, jobs, options expiry, holidays, earnings): see agent/events.py
 from .events import EVENT_FEATURES  # noqa: E402
+from .market import MARKET_FEATURES  # noqa: E402  (VIX, breadth, relative strength, ...: agent/market.py)
 
 
 def make_features(df: pd.DataFrame) -> pd.DataFrame:
@@ -76,7 +77,9 @@ def build_dataset(prices: dict[str, pd.DataFrame], horizon: int) -> pd.DataFrame
         rows.append(f)
     data = pd.concat(rows).dropna(subset=FEATURES)
     data.index.name = "date"
-    return data.reset_index().sort_values(["date", "symbol"]).reset_index(drop=True)
+    data = data.reset_index().sort_values(["date", "symbol"]).reset_index(drop=True)
+    from .market import add_market_features
+    return add_market_features(data)
 
 
 @dataclass

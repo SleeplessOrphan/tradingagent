@@ -72,6 +72,8 @@ class StrategyParams:
     min_credit_to_width: float = 0.20      # credit: skip spreads that pay < 20% of their width
     risk_per_trade_pct: float = 0.02       # equity at risk per spread (capped by RiskLimits)
     size_by_confidence: bool = False       # scale risk with |p_up - 0.5| (25%..100% of risk_per_trade_pct)
+    dd_brake_pct: float | None = None      # drawdown brake: once equity is this far below its peak (0.05 = 5%)...
+    dd_brake_size: float = 0.5             # ...bet only this share of the usual size, until equity recovers above that line
     max_open_positions: int = 5            # capped by RiskLimits
     max_new_trades_per_day: int = 5
     daily_loss_stop_pct: float = 0.03      # capped by RiskLimits
@@ -100,6 +102,8 @@ class ImproveLimits:
     min_windows_won: int = 3               # and beat the champion in at least this many windows
     holdout_tolerance: float = 0.01        # and be no more than this much worse on the holdout window
     drawdown_tolerance: float = 0.03       # and have a full-period max drawdown at most 3 points bigger
+    window_tolerance: float = 0.03         # and score no more than this much below the champion in ANY window
+                                           # (no backsliding: build on what works, do not trade one stretch for another)
     monthly_ai_budget_usd: float = 25.0    # hard monthly AI spending cap for the loop
     total_ai_budget_usd: float = 25.0      # all-time cap: cycles run back to back until it is used, then STOP
     budget_reserve_usd: float = 0.05       # a call is only made if its worst-case cost still fits under the cap

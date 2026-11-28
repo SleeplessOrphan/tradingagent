@@ -46,7 +46,7 @@ def test_reconcile_and_exit():
     b = FakeBroker()
     today = date.today()
     s = portfolio.Spread("SPY", "call", "L", "S", 500, 525, (today + timedelta(days=20)).isoformat(),
-                         3, 1.0, (today - timedelta(days=10)).isoformat(), order_id="o1")
+                         3, 1.0, (today - timedelta(days=10)).isoformat(), order_id="o1", hold_days=5)
     b.statuses["o1"] = "filled"; b.held = {"L", "S"}
     run_daily.reconcile(b, [s], today)
     assert s.status == "open" and s.entry_debit == 1.10

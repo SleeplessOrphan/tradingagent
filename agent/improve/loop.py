@@ -147,10 +147,34 @@ def planner_context(paths: Paths, champ_key: str) -> dict:
         "challengers_judged_since_last_promotion": judged_since_promotion(attempts),
         "live": live_summary(),
         "live_vs_backtest": _live_check(),
+        "what_works": _what_works(paths),
         "promising_but_rejected": _promising(paths),
         "human_analysis_of_weak_spots": _notes(paths),
         "symbol_groups": _groups(),
     }
+
+
+def _champion_code(champ_file) -> str | None:
+    try:
+        return Path(champ_file).read_text()[:8000] if champ_file else None
+    except OSError:
+        return None
+
+
+def _what_works(paths: Paths) -> list[dict]:
+    """Each promotion so far, oldest first: the change and what it did to the score (from champion_history.json)."""
+    f = paths.scores / "champion_history.json"
+    try:
+        hist = json.loads(f.read_text())
+    except (OSError, ValueError):
+        return []
+    hist = hist.get("history", hist) if isinstance(hist, dict) else hist
+    out = []
+    for h in hist or []:
+        if not isinstance(h, dict):
+            continue
+        out.append({k: h.get(k) for k in ("version", "model_key", "change", "promoted_at") if h.get(k)})  # no holdout numbers
+    return out[-12:]
 
 
 def _notes(paths: Paths) -> str | None:
@@ -380,7 +404,8 @@ def build_idea(attempt: dict, ask, champ_key: str, champ_file, prices_file: Path
     for rnd in range(1, IMPROVE.max_coder_rounds + 1):
         attempt["coder_rounds"] = rnd
         codes = extract_codes(ask("coder", prompts.CODER_SYSTEM,
-                                  prompts.coder_prompt(attempt["plan"], feedback, VARIANTS_PER_IDEA)),
+                                  prompts.coder_prompt(attempt["plan"], feedback, VARIANTS_PER_IDEA,
+                                                       _champion_code(champ_file))),
                               VARIANTS_PER_IDEA)
         good = []
         for j, code in enumerate(codes, 1):
@@ -536,7 +561,8 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
 
         # 6. gate (protected scoring code)
         gate = scoring.gate(evaluation["challenger"], evaluation["champion"], IMPROVE.gate_margin,
-                            IMPROVE.min_windows_won, IMPROVE.holdout_tolerance, IMPROVE.drawdown_tolerance)
+                            IMPROVE.min_windows_won, IMPROVE.holdout_tolerance, IMPROVE.drawdown_tolerance,
+                                IMPROVE.window_tolerance)
         rec["gate"] = gate
 
         if diff:

@@ -31,7 +31,7 @@ from .model import Forecast, ForecastModel, build_dataset
 from .models import MODEL_KEYS, get_model
 from .pricing import bs_price, vertical_price
 from .risk import check_trade, must_close
-from .strategy import decide, exit_reason, for_model, max_loss_per_share, risk_fraction, round_strikes
+from .strategy import decide, drawdown_from, exit_reason, for_model, max_loss_per_share, risk_fraction, round_strikes
 
 
 @dataclass
@@ -184,6 +184,8 @@ def run_backtest(
         )
         equity_open = cash + mtm_open
         start_of_day = curve[-1][1] if curve else bt.starting_equity
+        peak = max([bt.starting_equity] + [e for _, e in curve])  # closes up to yesterday (known today)
+        dd_now = drawdown_from(peak, equity_open)
 
         opened_today = 0
         for fc in sorted(pending, key=lambda f: -abs(f.p_up - 0.5)):
@@ -214,7 +216,7 @@ def run_backtest(
             gate = check_trade(
                 equity_open, start_of_day, len(open_trades), max_loss_per_share(idea.structure, price, width),
                 already_holding_symbol=any(t.symbol == fc.symbol for t in open_trades),
-                limits=risk, params=strategy, risk_pct=risk_fraction(fc.p_up, strategy),
+                limits=risk, params=strategy, risk_pct=risk_fraction(fc.p_up, strategy, dd_now),
                 open_risk=sum(t.max_loss for t in open_trades),
             )
             row = fc_index.get((fc.date, fc.symbol))

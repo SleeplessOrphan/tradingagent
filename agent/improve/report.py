@@ -23,6 +23,7 @@ CHECK_WORDS = {
     "holdout_not_worse": "it did clearly worse than the champion in the most recent six months",
     "drawdown_not_bigger": "its worst dip was more than 3 points bigger than the champion's",
     "has_trades": "it never traded",
+    "no_window_much_worse": "it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed)",
 }
 STRUCTURE_WORDS = {"debit": "debit spreads", "credit": "credit spreads", "single": "single options"}
 

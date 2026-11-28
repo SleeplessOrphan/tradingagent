@@ -158,3 +158,8 @@ def prefetch_earnings(symbols) -> None:
             earnings_dates(sym, allow_download=True)
         except Exception:
             pass
+    try:  # market-wide inputs (VIX, 10-year yield, dollar): agent/market.py
+        from .market import prefetch
+        prefetch()
+    except Exception as e:
+        print("market data prefetch failed:", e)

@@ -81236,7 +81236,7 @@
   "live_days": 1,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-28T23:03:54+00:00",
+ "generated_at": "2026-11-28T23:06:03+00:00",
  "live_model": "c208_slightly_otm_calls_for_hig",
  "champion": {
   "key": "c208_slightly_otm_calls_for_hig",
@@ -89136,6 +89136,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-28-248",
+   "started_at": "2026-11-28T23:04:57+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "planner_failed",
+   "outcome_label": "No usable idea",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "planner reply had no usable idea",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.043446,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-28-247",
    "started_at": "2026-11-28T23:02:43+00:00",
    "title": null,
@@ -94581,10 +94603,10 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 225,
-     "calls": 93,
-     "cost_usd": 3.7136,
-     "tokens": 1955199,
+     "attempts": 226,
+     "calls": 94,
+     "cost_usd": 3.7571,
+     "tokens": 1981143,
      "ideas": 201,
      "passed_gate": 5,
      "promoted": 2
@@ -94601,7 +94623,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 225,
+     "attempts": 226,
      "calls": 214,
      "cost_usd": 0.9209,
      "tokens": 2230125,
@@ -94627,7 +94649,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 225,
+     "attempts": 226,
      "calls": 69,
      "cost_usd": 0.2037,
      "tokens": 319292,
@@ -94652,7 +94674,7 @@
    "rejected_by_adversary": 54,
    "not_selected": 133,
    "promoted": 6,
-   "planner_failed": 24,
+   "planner_failed": 25,
    "failed_gate": 30
   }
  },
@@ -107317,6 +107339,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-11-28T2304",
+   "started_at": "2026-11-28T23:04:57+00:00",
+   "tier": "cheap",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-11-28-248",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "planner_failed",
+     "why": "The planner's reply was unreadable, so there was nothing to build.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "cheap",
+     "cost_usd": 0.043446
+    }
+   ],
+   "cost_usd": 0.0434,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-11-28T2302",
    "started_at": "2026-11-28T23:02:43+00:00",
    "tier": "cheap",
@@ -108754,113 +108800,6 @@
     }
    ],
    "cost_usd": 0.0806,
-   "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-11-28T2103",
-   "started_at": "2026-11-28T21:03:45+00:00",
-   "tier": "cheap",
-   "champion_key": "c178_exits_c177_nospy_c171_sing",
-   "champion": {
-    "return": 0.5503411767538051,
-    "worst_dip": -0.09215715807742164,
-    "trades": 88,
-    "win_rate": 0.45454545454545453,
-    "score": 0.06348,
-    "dev_score": 0.065777,
-    "dev_return": 0.461413
-   },
-   "ideas": [
-    {
-     "id": "2026-11-28-198",
-     "title": "Ratchet stop to breakeven after +50% gain",
-     "change_type": "strategy",
-     "hypothesis": "Attempt 192 showed that a hard profit-take at +100% collapsed Window 5 score from 0.108 to -0.015 because champion performance is driven by large multi-bagger runners. However, holding up to 15 days with only a -50% stop loss allows positions up 50% to 80% to reverse completely into maximum losses when momentum stalls. Ratcheting the stop to breakeven (+5% to cover bid-ask slippage) once an option achieves +50% unrealized gain protects accumulated profits while keeping upside completely uncapped for major runners.",
-     "built": "3 working version(s); the best one trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 40% of max loss.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.5063215660509375,
-      "worst_dip": -0.11036406590842596,
-      "trades": 95,
-      "win_rate": 0.37894736842105264,
-      "score": 0.05712,
-      "dev_score": 0.055599,
-      "dev_return": 0.403295
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.4
-     },
-     "tier": "cheap",
-     "cost_usd": 0.046085
-    },
-    {
-     "id": "2026-11-28-199",
-     "title": "Volatility-scaled position sizing (1.4% to 2.4%)",
-     "change_type": "sizing",
-     "hypothesis": "Attempts 173, 179, 180, and 187 all proved that flat sizing increases (e.g. 2.5% to 4%) fail the gate on drawdown_not_bigger due to outsized losses on high-beta single stocks during market pullbacks. Fixed 2% risk over-allocates risk to volatile stocks that gap down past stops and under-allocates to steady trending large caps. Sizing inversely to underlying 20-day historical volatility stabilizes dollar drawdown across symbols, maintaining a safe risk profile in turbulent periods while slightly increasing size on lower-volatility trending assets.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 50% down confidence, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.8% per trade, bets more when more confident.",
-     "outcome": "failed_gate",
-     "why": "Failed the final test: it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
-     "numbers": {
-      "return": 0.7145671894491823,
-      "worst_dip": -0.1062971462373774,
-      "trades": 87,
-      "win_rate": 0.45977011494252873,
-      "score": 0.078653,
-      "dev_score": 0.08167,
-      "dev_return": 0.598561
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5001,
-      "down_threshold": 0.4999,
-      "structure": "single",
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.028,
-      "size_by_confidence": true
-     },
-     "tier": "cheap",
-     "cost_usd": 0.011888
-    },
-    {
-     "id": "2026-11-28-200",
-     "title": "Add Parkinson volatility ratio to LightGBM",
-     "change_type": "new_signal",
-     "hypothesis": "The human analysis noted that model directional accuracy dropped from 59-64% down to ~54% in later windows, leading to theta bleed on choppy stocks. Close-to-close returns ignore intraday price extremes. Parkinson high-low volatility is substantially more statistically efficient at capturing real price dispersion. Adding Parkinson volatility and a short-vs-long term Parkinson ratio (5d / 20d) allows LightGBM to identify volatility compression regimes (pre-breakout squeezes) where single calls have the highest asymmetric win rate.",
-     "built": "3 working version(s); the best one trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.2679737217853466,
-      "worst_dip": -0.10297937888523279,
-      "trades": 85,
-      "win_rate": 0.38823529411764707,
-      "score": 0.024814,
-      "dev_score": 0.035785,
-      "dev_return": 0.287822
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5
-     },
-     "tier": "cheap",
-     "cost_usd": 0.014626
-    }
-   ],
-   "cost_usd": 0.0726,
    "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
   }
  ],
@@ -229479,13 +229418,13 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 4.838232,
+   "total_usd": 4.881678,
    "by_vendor": {
     "google": {
-     "usd": 3.713637,
-     "calls": 93,
-     "input_tokens": 1425535,
-     "output_tokens": 529664
+     "usd": 3.757083,
+     "calls": 94,
+     "input_tokens": 1443483,
+     "output_tokens": 537660
     },
     "anthropic": {
      "usd": 0.920918,
@@ -229502,10 +229441,10 @@
    },
    "by_role": {
     "planner": {
-     "usd": 3.713637,
-     "calls": 93,
-     "input_tokens": 1425535,
-     "output_tokens": 529664
+     "usd": 3.757083,
+     "calls": 94,
+     "input_tokens": 1443483,
+     "output_tokens": 537660
     },
     "coder": {
      "usd": 0.920918,
@@ -229521,21 +229460,21 @@
     }
    },
    "by_day": {
-    "2026-11-28": 4.568458
+    "2026-11-28": 4.611904
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 4.838232,
+  "total_usd": 4.881678,
   "total_cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 4.838232,
+    "total_usd": 4.881678,
     "by_vendor": {
      "google": {
-      "usd": 3.713637,
-      "calls": 93,
-      "input_tokens": 1425535,
-      "output_tokens": 529664
+      "usd": 3.757083,
+      "calls": 94,
+      "input_tokens": 1443483,
+      "output_tokens": 537660
      },
      "anthropic": {
       "usd": 0.920918,
@@ -229552,10 +229491,10 @@
     },
     "by_role": {
      "planner": {
-      "usd": 3.713637,
-      "calls": 93,
-      "input_tokens": 1425535,
-      "output_tokens": 529664
+      "usd": 3.757083,
+      "calls": 94,
+      "input_tokens": 1443483,
+      "output_tokens": 537660
      },
      "coder": {
       "usd": 0.920918,
@@ -229571,7 +229510,7 @@
      }
     },
     "by_day": {
-     "2026-11-28": 4.568458
+     "2026-11-28": 4.611904
     }
    }
   }

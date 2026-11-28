@@ -125,6 +125,12 @@ jobs:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
         run: python -m agent.shadow --source auto
+      # Practice-week scorecard: health, orders, live vs simulation, forecasts (agent/scorecard.py); no AI calls
+      - name: Scorecard
+        if: always() && (github.event.schedule == '30 19 * * 1-5' || github.event_name == 'workflow_dispatch')
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python -m agent.scorecard
       # Market playbook: when we beat or lag the S&P and which style won, plus today's readings (agent/playbook.py)
       - name: Market playbook
         if: always() && (github.event.schedule == '30 19 * * 1-5' || github.event_name == 'workflow_dispatch')
@@ -136,4 +142,4 @@ jobs:
         run: python -m agent.playbook --source auto
       - name: Commit logs, state and dashboard
         if: always()
-        run: .github/scripts/commit_and_push.sh "Agent run $(date -u +'%F %H:%M') UTC" logs state scores/calibration.json scores/kronos.json scores/shadow.json scores/playbook.json scores/playbook.md
+        run: .github/scripts/commit_and_push.sh "Agent run $(date -u +'%F %H:%M') UTC" logs state scores/calibration.json scores/kronos.json scores/shadow.json scores/scorecard.json scores/playbook.json scores/playbook.md

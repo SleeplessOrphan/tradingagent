@@ -53,7 +53,7 @@ def run(source: str = "auto", start: str = START, tracks=TRACKS, out: Path = OUT
             pfile = Path(tmp) / "prices.pkl"
             pfile.write_bytes(pickle.dumps(prices))
             for key in tracks:
-                job = all_jobs[key]
+                job = {**all_jobs[key], "keep_trades": key == BASE}
                 jf, o = Path(tmp) / f"{key}.job.json", Path(tmp) / f"{key}.json"
                 jf.write_text(json.dumps(job))
                 p = subprocess.run([sys.executable, "-m", "agent.regimes", "--worker", "--job", str(jf),
@@ -64,7 +64,9 @@ def run(source: str = "auto", start: str = START, tracks=TRACKS, out: Path = OUT
                 name = job["name"].replace("v7 with", f"{BASE} with") if job.get("kind") == "brake" else job["name"]
                 result["tracks"].append({"id": key, "name": name, "error": r.get("error"),
                                          "curve": r.get("curve"), "return": f.get("total_return"),
-                                         "worst_dip": f.get("max_drawdown"), "trades": f.get("trades")})
+                                         "worst_dip": f.get("max_drawdown"), "trades": f.get("trades"),
+                                         **({"entries": r.get("trades"), "forecasts": r.get("forecasts")}
+                                            if key == BASE else {})})
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1, default=str))
     return result

@@ -242,6 +242,10 @@ details.help dd { margin: 0; }
     <div class="chart" id="live-chart"></div>
     <div class="scroll" id="live-table-box"></div>
     <p class="small" id="live-table-note"></p>
+    <h3 style="font-size:15px;margin:16px 0 6px">Practice-week scorecard: is it working as designed?</h3>
+    <p class="small">Money is only one part. This checks that every run happened, orders filled, and the live program
+      sees and does the same as the simulation. Green = fine, amber = worth a look, red = a problem to fix before the contest.</p>
+    <div class="scroll" id="scorecard-box"></div>
     <p class="small" id="acct2-note"></p>
   </section>
 
@@ -932,6 +936,22 @@ function renderCharts() {
     {label: "Worst dip", f: r => r.dip == null ? "–" : pct(r.dip, 1), num: true},
     {label: "Real vs simulation", f: r => r.gap == null ? "" : `<span class="${cls(r.gap)}">${sgnPct(r.gap, 2)}</span>`, num: true},
   ], rows, {empty: "Nothing yet.", noun: "lines", limit: 12});
+  (function scorecard() {
+    const SC = D.scorecard || {}, A = SC.accounts || [];
+    const box = document.getElementById("scorecard-box");
+    if (!A.length) { box.innerHTML = `<p class="empty">Starts with the first evening run of the practice week.</p>`; return; }
+    const dot = s => `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(${({ok: "--good", check: "--warn", problem: "--critical"})[s] || "--neutral"})"></span>`;
+    const parts = [
+      ["Runs and errors", a => a.health, h => h.status === "waiting" ? "starts Monday" : `${h.days_with_runs}/${h.trading_days} days ran, ${h.runs} runs, ${h.errors} errors, ${h.warnings} warnings` + (h.positions_recovered ? `, ${h.positions_recovered} positions recovered` : "")],
+      ["Orders", a => a.orders, o => o.status === "waiting" ? "no orders yet" : `${o.entries_sent} sent, ${o.filled} filled, ${o.partly_filled} partly, ${o.not_filled} not filled; ${o.closed} closed`],
+      ["Signals vs simulation", a => a.signals, g => g.status === "waiting" ? "waiting" : `same direction ${pct(g.same_direction, 0)} of ${g.matched}; differs by ${num(g.mean_abs_diff, 3)} on average`],
+      ["Trades vs simulation", a => a.entries, e => e.status === "waiting" ? "waiting" : `${e.same_day_and_stock} of ${e.live} live / ${e.simulated} simulated match` + (e.live_price_vs_simulated ? `; live option price ${num(e.live_price_vs_simulated, 2)}× the estimate` : "")],
+      ["Forecasts right", a => a.forecasts, f => f.status === "waiting" ? "needs 5 days per forecast" : `${pct(f.right, 0)} of ${f.checked}`],
+    ];
+    box.innerHTML = `<table><thead><tr><th>Check</th>${A.map(a => `<th>${esc(a.name)}</th>`).join("")}</tr></thead><tbody>` +
+      parts.map(([label, get, text]) => `<tr><td>${label}</td>${A.map(a => { const x = get(a) || {}; return `<td>${dot(x.status)}${esc(text(x))}</td>`; }).join("")}</tr>`).join("") +
+      `</tbody></table>`;
+  })();
   document.getElementById("live-table-note").textContent = "The accounts trade for real on Alpaca's practice money. The dashed \"Sim\" lines replay the same days with simulated option prices; " +
     "\"Sim: v8 alone\" is exactly what the simulation says account 1 should have done, so \"Real vs simulation\" shows how far real fills and prices differ from the backtest.";
   const ST = S.structures || [], names = {debit: "Debit spread", credit: "Credit spread", single: "Single option"};

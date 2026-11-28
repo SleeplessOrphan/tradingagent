@@ -120,8 +120,17 @@ def run_one(job: dict, prices: dict, years: float | None, windows: int | None = 
     res = run_backtest(trade, model_factory=cls, bt=bt, train_prices=extra, strategy=strategy, switch=sw, overlay=ov, skim=job.get("skim"),
                        windows=windows)
     curve = [[str(d.date()), round(float(v), 2)] for d, v in res["_curve"].items()]
+    kept = {}
+    if job.get("keep_trades"):   # shadow tracks: the simulated entries and forecasts, for live-vs-simulation checks
+        tr, fc = res["_trades"], res["_forecasts"]
+        kept["trades"] = [{"date": str(pd.Timestamp(t.entry_date).date()), "symbol": t.symbol, "kind": t.kind,
+                           "price": round(float(t.entry_price), 3), "qty": int(t.qty),
+                           "exit_date": None if pd.isna(t.exit_date) else str(pd.Timestamp(t.exit_date).date()),
+                           "reason": t.reason} for t in tr.itertuples()] if len(tr) else []
+        kept["forecasts"] = [{"date": str(pd.Timestamp(r.date).date()), "symbol": r.symbol, "p_up": round(float(r.p_up), 4)}
+                             for r in fc.itertuples()] if len(fc) else []
     return {"full": res["full"], "windows": res["windows"], "wf_score": res["wf_score"], "dev_score": res["dev_score"],
-            "period": res["period"], "curve": curve, "skim": res.get("skim"), "chosen": sw.chosen if sw else (__import__("agent.overlays", fromlist=["counts"]).counts(ov) if ov else None)}
+            "period": res["period"], "curve": curve, "skim": res.get("skim"), "chosen": sw.chosen if sw else (__import__("agent.overlays", fromlist=["counts"]).counts(ov) if ov else None), **kept}
 
 
 def run(source: str = "auto", years: float | None = None, only: list[str] | None = None, workers: int = 4,

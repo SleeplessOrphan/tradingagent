@@ -63,3 +63,19 @@ def test_chain_passes_open_trades_and_stops_at_first_skip():
     fc = Forecast("AAPL", D0, 0.6)
     c.observe(0, D0, [fc], rows(gap_sma50=-0.05))
     assert c.adjust(1, D1, fc) is None and c.skipped == 1
+
+
+def test_quiet_days_and_sector_filter():
+    import numpy as np
+    from agent.overlays import QuietSectors, quiet_days
+    dates = pd.bdate_range("2024-01-01", periods=120)
+    calm = 100 * np.cumprod(np.full(120, 1.001))
+    data = pd.DataFrame({"date": dates, "symbol": "SPY", "close": calm})
+    q = quiet_days(data)
+    assert not q.iloc[10] and q.iloc[-1]
+    o = QuietSectors()
+    from agent.strategy import StrategyParams
+    o.setup(StrategyParams(), data)
+    assert o.adjust(0, dates[-1], Forecast("XLE", dates[-1], 0.6)) is not None
+    assert o.adjust(0, dates[5], Forecast("XLE", dates[5], 0.6)) is None
+    assert o.adjust(0, dates[5], Forecast("AAPL", dates[5], 0.6)) is not None

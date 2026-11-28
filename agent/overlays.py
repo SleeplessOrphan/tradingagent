@@ -371,6 +371,38 @@ class Chain(Overlay):
         return sum(getattr(o, "tickets", 0) for o in self.parts)
 
 
+QUIET = {"sma_days": 50, "up_days": 20, "vol_days": 20, "max_vol": 0.15}
+
+
+def quiet_days(data: pd.DataFrame, symbol: str = "SPY", max_vol: float = QUIET["max_vol"]) -> pd.Series:
+    """A "quiet" day (agreed definition, Nov 2026): the S&P (SPY) is above its 50-day average, higher than 20
+    trading days ago, and its daily moves over the last 20 days work out at under `max_vol` a year (15% is
+    roughly the VIX under 18-20). Known at that day's close."""
+    g = data[data["symbol"] == symbol].sort_values("date").set_index("date")["close"].astype(float)
+    if g.empty:
+        return pd.Series(dtype=bool)
+    vol = g.pct_change().rolling(QUIET["vol_days"]).std() * np.sqrt(252)
+    return (g > g.rolling(QUIET["sma_days"]).mean()) & (g > g.shift(QUIET["up_days"])) & (vol < max_vol)
+
+
+class QuietSectors(Overlay):
+    """Also trade the sector funds in `symbols` (energy, banks, health care), but only on quiet days, when the
+    champion's five tech names usually lag a steady rise led elsewhere. Same strategy and risk per trade."""
+
+    def __init__(self, symbols=("XLE", "XLF", "XLV"), max_vol: float = QUIET["max_vol"], always: bool = False):
+        self.trade_extra, self.max_vol, self.always, self.skipped = tuple(symbols), max_vol, always, 0
+
+    def setup(self, strategy, data) -> None:
+        super().setup(strategy, data)
+        self.quiet = quiet_days(data, max_vol=self.max_vol)
+
+    def adjust(self, i, day, fc):
+        if fc.symbol in self.trade_extra and not self.always and not bool(self.quiet.get(pd.Timestamp(fc.date), False)):
+            self.skipped += 1
+            return None
+        return fc
+
+
 OVERLAYS: dict[str, tuple] = {
     "worst_skip60": ("Skip trades a small model expects the current version to get wrong (over 60% likely)",
                      lambda: WorstSelf(skip_above=0.6)),
@@ -404,6 +436,11 @@ OVERLAYS: dict[str, tuple] = {
     "fix_trend_idle": ("Trend check + S&P call when idle in calm rallies", lambda: Chain(TrendCheck(), IdleIndexCall("SPY"))),
     "fix_all": ("Trend check + pause after 2 stops + self-check + S&P call when idle",
                 lambda: Chain(TrendCheck(), StopStreak(2, 10), SelfCheck(), IdleIndexCall("SPY"))),
+    "sectors_quiet": ("Also trade the energy, banks and health-care funds (XLE, XLF, XLV), on quiet days only",
+                      lambda: QuietSectors()),
+    "sectors_quiet12": ("Also trade XLE, XLF and XLV on the calmest quiet days only (daily moves under 12% a year)",
+                        lambda: QuietSectors(max_vol=0.12)),
+    "sectors_always": ("Also trade XLE, XLF and XLV on every day (for comparison)", lambda: QuietSectors(always=True)),
     "fix_qqq70_trend": ("QQQ call in very broad calm rallies + trend check",
                         lambda: Chain(TrendCheck(), IndexCalls("QQQ", breadth_min=0.7, vix_max=18.0))),
 }

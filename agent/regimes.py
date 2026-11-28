@@ -103,7 +103,12 @@ def run_one(job: dict, prices: dict, years: float | None, windows: int | None = 
     cls = load_file(CHALLENGERS / f"{job['file']}.py", job["file"])
     if job.get("train_years"):
         cls = limited_history(cls, job["train_years"])
-    trade = {s: prices[s] for s in WATCHLIST if s in prices}
+    ov = None
+    if job.get("overlay"):
+        from .overlays import make as make_overlay
+        ov = make_overlay(job["overlay"])
+    more = list(getattr(ov, "trade_extra", ()))           # e.g. sector funds the overlay may also trade
+    trade = {s: prices[s] for s in list(WATCHLIST) + more if s in prices}
     extra = {s: df for s, df in prices.items() if s not in trade}
     strategy, sw = None, None
     if job.get("strategy"):
@@ -113,10 +118,6 @@ def run_one(job: dict, prices: dict, years: float | None, windows: int | None = 
     if job.get("switch"):
         from .styles import make
         sw = make(job["switch"])
-    ov = None
-    if job.get("overlay"):
-        from .overlays import make as make_overlay
-        ov = make_overlay(job["overlay"])
     res = run_backtest(trade, model_factory=cls, bt=bt, train_prices=extra, strategy=strategy, switch=sw, overlay=ov, skim=job.get("skim"),
                        windows=windows)
     curve = [[str(d.date()), round(float(v), 2)] for d, v in res["_curve"].items()]

@@ -153,6 +153,20 @@ details.help dd { margin: 0; }
   </section>
 
   <section>
+    <h2>How much history to learn from, and 12 years of testing</h2>
+    <p class="sub">Two questions. How many years of past prices should the model learn from? And how do the versions
+      hold up over a much longer test, 12 years from late 2014, which includes the 2018 wobble, the 2020 crash and the
+      2022 fall, split into 24 half-years?</p>
+    <h3 style="font-size:14px;margin:12px 0 4px">Learning period (v8, tested on the last 5 years)</h3>
+    <div class="scroll" id="study-train-box"></div>
+    <p class="small" id="study-train-note"></p>
+    <h3 style="font-size:14px;margin:16px 0 4px">12 years, 24 half-years</h3>
+    <div class="chart" id="study-chart"></div>
+    <div class="scroll" id="study-long-box"></div>
+    <p class="small" id="study-long-note"></p>
+  </section>
+
+  <section>
     <h2>Skim profits into the S&amp;P</h2>
     <p class="sub">A "core and satellite" idea, simulated over the same 3 years. At the end of every month that made a
       profit, part of that month's profit is taken out of the trading account and put into the S&amp;P 500 (SPY), where
@@ -675,6 +689,60 @@ function renderFive() {
   document.getElementById("five-note").textContent = `Run ${day(F.generated_at)}. Simulation with estimated option prices.`;
 }
 renderFive();
+
+function renderStudy() {
+  const T = (D.study || {}).train || [], L = (D.study || {}).long || [], LC = (D.study || {}).long_curves || {};
+  const tb = document.getElementById("study-train-box"), lb = document.getElementById("study-long-box");
+  const lname = {v8: "Everything so far (what it does now)", train2: "Last 2 years only", train4: "Last 4 years only",
+                 train7: "Last 7 years only", train10: "Last 10 years only"};
+  if (T.length) {
+    tb.innerHTML = `<table id="study-train"></table>`;
+    table(document.getElementById("study-train"), [
+      {label: "Learns from", f: r => esc(lname[r.id] || r.name), wrap: true},
+      {label: "Direction right", f: r => pct(r.accuracy, 1), num: true},
+      {label: "5-year return", f: r => sgnPct(r.return), num: true, color: true},
+      {label: "Worst dip", f: r => pct(r.worst_dip), num: true},
+      {label: "Trades", f: r => r.trades ?? "–", num: true},
+    ], [...T].sort((a, b) => (a.id === "v8" ? -1 : 0) - (b.id === "v8" ? -1 : 0)), {noun: "rows", limit: 6});
+    document.getElementById("study-train-note").textContent = "How often the direction was right barely changes (53-56%), " +
+      "so no learning period is clearly smarter. The money results jump around a lot, even between two runs of the same test " +
+      "with freshly downloaded prices, so the differences in return are mostly luck. Two years is clearly too short. " +
+      "Recommendation: keep learning from everything so far (at least 4 years), as it does now.";
+  } else tb.innerHTML = `<p class="empty">Not run yet.</p>`;
+  if (!L.length) { lb.innerHTML = `<p class="empty">Not run yet.</p>`; return; }
+  const spy = LC.spy || [];
+  const valAt = (day, after) => { let out = null; for (const [d, v] of spy) { if (after ? d >= day : d <= day) { if (after) return v; out = v; } } return out; };
+  const v8p = ((L.find(r => r.id === "v8") || {}).periods) || [];
+  const spyP = v8p.map(p => valAt(p.end) / valAt(p.start, true) - 1);
+  const names = {v7: "v7", v8: "v8 (current)", risk3: "v8 at 3% per trade", risk5: "v8 at 5% per trade",
+                 trend_cut60: "v8 + breadth 60% rule", earn_075: "v8 + earnings lottery tickets", index_qqq_70: "v8 + QQQ call in calm rallies"};
+  const rows = L.map(r => ({name: names[r.id] || r.name, id: r.id, ret: r.return, cagr: Math.pow(1 + r.return, 1 / 12) - 1, dip: r.worst_dip,
+    beatSpy: (r.periods || []).filter((p, i) => p.return > spyP[i]).length,
+    beatV8: r.id === "v8" ? null : (r.periods || []).filter((p, i) => v8p[i] && p.return > v8p[i].return).length, n: (r.periods || []).length}));
+  if (spy.length) { let pk = 0, dd = 0; for (const [, v] of spy) { pk = Math.max(pk, v); dd = Math.min(dd, v / pk - 1); }
+    const r = spy[spy.length - 1][1] / spy[0][1] - 1; rows.push({name: "S&P 500 (SPY), bought and held", ret: r, cagr: Math.pow(1 + r, 1 / 12) - 1, dip: dd, beatSpy: null, beatV8: null}); }
+  lb.innerHTML = `<table id="study-long"></table>`;
+  table(document.getElementById("study-long"), [
+    {label: "Approach", f: r => esc(r.name), wrap: true},
+    {label: "12-year return", f: r => sgnPct(r.ret), num: true, sort: "ret", color: true},
+    {label: "A year", f: r => sgnPct(r.cagr, 1), num: true, sort: "cagr", color: true},
+    {label: "Worst dip", f: r => pct(r.dip), num: true, sort: "dip"},
+    {label: "Half-years beating the S&P", f: r => r.beatSpy == null ? "–" : `${r.beatSpy} of ${r.n}`, num: true},
+    {label: "Half-years beating v8", f: r => r.beatV8 == null ? "–" : `${r.beatV8} of ${r.n}`, num: true},
+  ], rows, {noun: "rows", limit: 10});
+  const cols = ["--s1", "--s5", "--s4", "--s6", "--s7", "--s8", "--neutral"];
+  const order = ["v8", "earn_075", "index_qqq_70", "v7", "trend_cut60", "risk3", "risk5"];
+  const shortN = {v8: "v8", earn_075: "v8 + tickets", index_qqq_70: "v8 + QQQ", v7: "v7", trend_cut60: "v8 + breadth", risk3: "v8 at 3%", risk5: "v8 at 5%"};
+  const curves = (LC.versions || []).filter(v => ["v8", "earn_075", "index_qqq_70", "v7"].includes(v.id)).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  const series = curves.map((v, i) => ({name: names[v.id] || v.name, short: shortN[v.id], color: cols[i], points: v.curve || [], bold: v.id === "v8", dash: v.id !== "v8" && v.id !== "v7"}));
+  if (spy.length) series.push({name: "S&P 500", short: "S&P 500", color: "--s2", points: spy});
+  lineChart(document.getElementById("study-chart"), series, {baseline: 100000, height: 300, label: "Value of $100,000 over 12 years"});
+  document.getElementById("study-long-note").textContent = "Over 12 years the S&P grew 13% a year with a 32% worst dip. v8 grew 11% a year with a 22% dip " +
+    "and beat the S&P in about half the half-years. v8 + earnings lottery tickets did best of the safe-sized versions: 16% a year with the same 22% dip, " +
+    "ahead of v8 in 13 of 24 half-years. Bigger bets grow faster but the dips get much deeper (5% bets: a 46% worst dip). " +
+    "Prices from Yahoo, option prices estimated; versions were designed on the last 3 years, so the earlier years are a fresh test.";
+}
+renderStudy();
 
 function renderSkim() {
   const K = D.skim || {}, rows = K.rows || [];

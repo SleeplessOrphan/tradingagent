@@ -148,6 +148,7 @@ details.help dd { margin: 0; }
       includes 2022, when the S&amp;P fell about a quarter. The versions were chosen on the last 3 years, so the first
       two years here are a fresh test they were never tuned on.</p>
     <div class="chart" id="five-chart"></div>
+    <div class="toggles" id="five-legend"></div>
     <div class="scroll"><table id="five"></table></div>
     <p class="small" id="five-note"></p>
   </section>
@@ -162,6 +163,7 @@ details.help dd { margin: 0; }
     <p class="small" id="study-train-note"></p>
     <h3 style="font-size:14px;margin:16px 0 4px">12 years, 24 half-years</h3>
     <div class="chart" id="study-chart"></div>
+    <div class="toggles" id="study-legend"></div>
     <div class="scroll" id="study-long-box"></div>
     <p class="small" id="study-long-note"></p>
   </section>
@@ -252,8 +254,8 @@ details.help dd { margin: 0; }
   <section>
     <h2>Live paper account</h2>
     <p class="sub" id="live-sub"></p>
-    <div class="legend" id="live-legend"></div>
     <div class="chart" id="live-chart"></div>
+    <div class="toggles" id="live-legend"></div>
     <div class="scroll" id="live-table-box"></div>
     <p class="small" id="live-table-note"></p>
     <h3 style="font-size:15px;margin:16px 0 6px">Practice-week scorecard: is it working as designed?</h3>
@@ -666,19 +668,44 @@ table(document.getElementById("attempts"), [
 ], D.attempts || [], {empty: "No improvement attempts yet.", noun: "attempts"});
 
 
+const swatch = s => s.dash ? `background:repeating-linear-gradient(90deg,var(${s.color}) 0 5px,transparent 5px 8px)` : `background:var(${s.color})`;
+const toggleBtn = (s, on) => `<button type="button" data-id="${esc(s.id)}" aria-pressed="${on}"><i style="${swatch(s)}"></i>${esc(s.name)}</button>`;
+// A chart with a button per line. Lines with on: false start hidden; choices are remembered on this device.
+function toggledChart(key, chartEl, legendEl, all, opts) {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(key) || "{}"); } catch (e) { saved = {}; }
+  const isOn = s => saved[s.id] ?? (s.on !== false);
+  const draw = () => {
+    legendEl.innerHTML = all.map(s => toggleBtn(s, isOn(s))).join("");
+    legendEl.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      const s = all.find(x => x.id === b.dataset.id); saved[s.id] = !isOn(s);
+      try { localStorage.setItem(key, JSON.stringify(saved)); } catch (e) {}
+      draw();
+    }));
+    lineChart(chartEl, all.filter(isOn), {empty: "Switch a line on.", ...opts});
+  };
+  draw();
+}
+// "vN at 5% per trade, no brakes" lines, dashed in the colour of their own version
+const fivePct = (rows, colorOf) => (rows || []).filter(v => (v.curve || []).length).map(v => ({id: "r5_" + v.id, name: v.name,
+  short: v.id + " at 5%", tiny: v.id + " 5%", color: colorOf(v.id) || "--neutral", points: v.curve, dash: true, on: false}));
+
 function renderFive() {
   const F = D.five || {}, V = F.versions || [];
   if (!V.length) { document.getElementById("five-note").textContent = "Not run yet."; return; }
   const cols = ["--s1", "--s4", "--s5", "--s6", "--s7", "--s8"];
-  const short = v => /^v\d+:/.test(v.name || "") ? v.name.split(":")[0] : (v.id === "earn_075" ? "v7 + earnings tickets" : v.id === "trend_cut60" ? "v7 + breadth rule" : v.id);
+  const short = v => /^v\d+:/.test(v.name || "") ? v.name.split(":")[0] : (v.id === "earn_075" ? "v7 + tickets" : v.id === "trend_cut60" ? "v7 + breadth" : v.id);
   const order = ["v8", "v7", "v6", "v5", "earn_075", "trend_cut60"];
   const vs = [...V].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-  const series = vs.map((v, i) => ({name: v.name, short: short(v), color: cols[i % cols.length], points: v.curve || [], bold: i === 0, dash: i > 0 && !/^v\d+$/.test(v.id)}));
-  if ((F.spy || []).length) series.push({name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: F.spy});
-  lineChart(document.getElementById("five-chart"), series, {baseline: 100000, height: 300, label: "Value of $100,000 over 5 years"});
+  const series = vs.map((v, i) => ({id: v.id, name: v.name, short: short(v), color: cols[i % cols.length], points: v.curve || [], bold: i === 0, dash: i > 0 && !/^v\d+$/.test(v.id)}));
+  series.push(...fivePct(F.five_pct, id => (series.find(x => x.id === id) || {}).color));
+  if ((F.spy || []).length) series.push({id: "spy", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: F.spy});
+  toggledChart("five-toggles", document.getElementById("five-chart"), document.getElementById("five-legend"), series,
+    {baseline: 100000, height: 300, label: "Value of $100,000 over 5 years"});
   const R = {}; (F.results || []).forEach(r => R[r.id] = r);
   const dip = c => { let pk = 0, d = 0; for (const [, v] of c) { pk = Math.max(pk, v); d = Math.min(d, v / pk - 1); } return d; };
-  const rows = vs.map(v => ({name: (v.name || "").replace("Current version", "v7"), ret: (R[v.id] || {}).return, dip: (R[v.id] || {}).worst_dip, trades: (R[v.id] || {}).trades}));
+  const rows = vs.map(v => ({name: v.name || "", ret: (R[v.id] || {}).return, dip: (R[v.id] || {}).worst_dip, trades: (R[v.id] || {}).trades}));
+  (F.five_pct || []).forEach(v => { const c = v.curve || []; if (c.length > 1) rows.push({name: v.name, ret: c[c.length - 1][1] / c[0][1] - 1, dip: dip(c), trades: null}); });
   if ((F.spy || []).length) rows.push({name: "S&P 500 (SPY), bought and held", ret: F.spy[F.spy.length - 1][1] / F.spy[0][1] - 1, dip: dip(F.spy), trades: null});
   table(document.getElementById("five"), [
     {label: "Approach", f: r => esc(r.name), wrap: true},
@@ -714,7 +741,7 @@ function renderStudy() {
   const valAt = (day, after) => { let out = null; for (const [d, v] of spy) { if (after ? d >= day : d <= day) { if (after) return v; out = v; } } return out; };
   const v8p = ((L.find(r => r.id === "v8") || {}).periods) || [];
   const spyP = v8p.map(p => valAt(p.end) / valAt(p.start, true) - 1);
-  const names = {v7: "v7", v8: "v8 (current)", risk3: "v8 at 3% per trade", risk5: "v8 at 5% per trade",
+  const names = {v7: "v7: 15-day hold, -50% stop, 35-day options", v8: "v8 (current): v7 with calls 2% out of the money", risk3: "v8 at 3% per trade, no brakes", risk5: "v8 at 5% per trade, no brakes",
                  trend_cut60: "v8 + breadth 60% rule", earn_075: "v8 + earnings lottery tickets", index_qqq_70: "v8 + QQQ call in calm rallies"};
   const rows = L.map(r => ({name: names[r.id] || r.name, id: r.id, ret: r.return, cagr: Math.pow(1 + r.return, 1 / 12) - 1, dip: r.worst_dip,
     beatSpy: (r.periods || []).filter((p, i) => p.return > spyP[i]).length,
@@ -734,9 +761,11 @@ function renderStudy() {
   const order = ["v8", "earn_075", "index_qqq_70", "v7", "trend_cut60", "risk3", "risk5"];
   const shortN = {v8: "v8", earn_075: "v8 + tickets", index_qqq_70: "v8 + QQQ", v7: "v7", trend_cut60: "v8 + breadth", risk3: "v8 at 3%", risk5: "v8 at 5%"};
   const curves = (LC.versions || []).filter(v => ["v8", "earn_075", "index_qqq_70", "v7"].includes(v.id)).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-  const series = curves.map((v, i) => ({name: names[v.id] || v.name, short: shortN[v.id], color: cols[i], points: v.curve || [], bold: v.id === "v8", dash: v.id !== "v8" && v.id !== "v7"}));
-  if (spy.length) series.push({name: "S&P 500", short: "S&P 500", color: "--s2", points: spy});
-  lineChart(document.getElementById("study-chart"), series, {baseline: 100000, height: 300, label: "Value of $100,000 over 12 years"});
+  const series = curves.map((v, i) => ({id: v.id, name: names[v.id] || v.name, short: shortN[v.id], color: cols[i], points: v.curve || [], bold: v.id === "v8", dash: v.id !== "v8" && v.id !== "v7"}));
+  series.push(...fivePct((D.study || {}).five_pct, id => (series.find(x => x.id === id) || {}).color));
+  if (spy.length) series.push({id: "spy", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: spy});
+  toggledChart("study-toggles", document.getElementById("study-chart"), document.getElementById("study-legend"), series,
+    {baseline: 100000, height: 300, label: "Value of $100,000 over 12 years"});
   document.getElementById("study-long-note").textContent = "Over 12 years the S&P grew 13% a year with a 32% worst dip. v8 grew 11% a year with a 22% dip " +
     "and beat the S&P in about half the half-years. v8 + earnings lottery tickets did best of the safe-sized versions: 16% a year with the same 22% dip, " +
     "ahead of v8 in 13 of 24 half-years. Bigger bets grow faster but the dips get much deeper (5% bets: a 46% worst dip). " +
@@ -940,21 +969,22 @@ function renderCharts() {
   const scolor = {debit: "--s5", credit: "--s7", single: "--s4"};
   const VC = ["--s6", "--s8", "--s4", "--s5", "--s7", "--s6", "--s8"];
   const all = [
-    {id: "champion", name: "This program (current version)", short: "This program" + (D.champion && D.champion.version ? " (" + D.champion.version + ")" : ""), tiny: "Program" + (D.champion && D.champion.version ? " " + D.champion.version : ""), color: "--s1", points: C.champion || [], bold: true, on: true},
+    {id: "champion", name: "This program" + (D.champion && D.champion.version ? ` (${D.champion.version}, the current version)` : " (current version)"), short: "This program" + (D.champion && D.champion.version ? " (" + D.champion.version + ")" : ""), tiny: "Program" + (D.champion && D.champion.version ? " " + D.champion.version : ""), color: "--s1", points: C.champion || [], bold: true, on: true},
     {id: "spy", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: C.spy || [], on: true},
     {id: "cash", name: "Cash at " + pct((S.benchmarks || {}).cash_rate, 0) + " a year", short: "Cash", color: "--s3", points: C.cash || [], dash: true, on: true},
     ...(S.addons || []).map((v, i) => ({id: "add_" + v.id, name: v.name, short: ({earn_075: "v8 + earnings tickets", earn_1: "v8 + tickets 1%", index_qqq_70: "v8 + QQQ call", trend_cut60: "v8 + breadth rule"})[v.id] || v.id, tiny: ({earn_075: "+tickets", earn_1: "+tickets 1%", index_qqq_70: "+QQQ", trend_cut60: "+breadth"})[v.id], color: ["--s5", "--s7", "--s4", "--s6"][i % 4], points: v.curve || [], dash: true, on: false})),
     ...(S.versions || []).map((v, i) => ({id: "ver_" + v.id, name: v.name, short: /^v\d+:/.test(v.name || "") ? v.name.split(":")[0] : v.name, color: VC[i % VC.length], points: v.curve || [], dash: !!v.dash, on: false})),
-    ...(S.structures || []).filter(r => !r.own).map(r => ({id: "st_" + r.structure, name: "Current version as " + snames[r.structure].toLowerCase(), color: scolor[r.structure], points: r.curve || [], dash: true, on: false})),
-    {id: "first", name: "First version, before the AIs", short: "First version", color: "--neutral", points: C.starting_model || [], dash: true, on: false},
+    ...fivePct(S.five_pct, id => id === ((D.champion || {}).version) ? "--s1" : ({v7: "--s4", v6: "--s8", v5: "--s6"})[id]),
+    ...(S.structures || []).filter(r => !r.own).map(r => ({id: "st_" + r.structure, name: ((D.champion || {}).version || "Current version") + " as " + snames[r.structure].toLowerCase(), color: scolor[r.structure], points: r.curve || [], dash: true, on: false})),
+    {id: "first", name: "v1: first version, before the AIs", short: "v1 (first)", color: "--neutral", points: C.starting_model || [], dash: true, on: false},
   ].filter(s => s.points.length);
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem("eq-toggles") || "{}"); } catch (e) { saved = {}; }
   const isOn = s => saved[s.id] ?? s.on;
   const series = all.filter(isOn);
   const leg = document.getElementById("eq-legend"), more = document.getElementById("eq-more");
-  const btn = s => `<button type="button" data-id="${esc(s.id)}" aria-pressed="${isOn(s)}"><i style="background:var(${s.color})"></i>${esc(s.name)}</button>`;
-  const main = ["champion", "spy", "cash", "add_earn_075", "add_index_qqq_70"];
+  const btn = s => toggleBtn(s, isOn(s));
+  const main = ["champion", "spy", "cash", "add_earn_075", "add_index_qqq_70", ...all.filter(s => s.id.startsWith("r5_")).map(s => s.id)];
   const extra = all.filter(s => !main.includes(s.id));
   leg.innerHTML = all.filter(s => main.includes(s.id) || (isOn(s) && !s.on)).map(btn).join("");   // switched-on extras stay in view
   more.innerHTML = extra.map(btn).join("");
@@ -982,14 +1012,13 @@ function renderCharts() {
   const tracks = (SH.tracks || []).filter(t => (t.curve || []).length);
   const scaled = t => since(t.curve).map(([d, v]) => [d, v / 100000 * base0]);
   const cash = live.map(([d]) => [d, base0 * Math.pow(1 + ((S.benchmarks || {}).cash_rate || 0.04), (new Date(d) - new Date(live[0][0])) / 31557600000)]);
-  const ls = [{id: "a1", name: "Account 1: current version", short: "Account 1", color: "--s1", points: live, bold: true, sim: "v8"},
-              {id: "a2", name: "Account 2: current version + AI check", short: "Account 2 (AI check)", color: "--s7", points: live2, sim: "v8"},
-              {id: "a3", name: "Account 3: current version + AI debate", short: "Account 3 (AI debate)", color: "--s4", points: live3, sim: "v8"},
-              ...tracks.map((t, i) => ({id: "sh_" + t.id, name: "Simulated on live prices: " + t.name, short: ({v8: "Sim: v8 alone", v7: "Sim: v7", index_qqq_70: "Sim: v8 + QQQ call", earn_075: "Sim: v8 + earnings tickets", risk3: "Sim: v8 at 3%", risk5: "Sim: v8 at 5%", trend_cut60: "Sim: breadth 60%"})[t.id] || "Sim: " + t.id, tiny: ({v8: "Sim v8", v7: "Sim v7", index_qqq_70: "Sim +QQQ", earn_075: "Sim +tickets", risk3: "Sim 3%", risk5: "Sim 5%", trend_cut60: "Sim breadth"})[t.id], color: shadowCols[i % shadowCols.length], dash: true, points: scaled(t)})),
+  const ls = [{id: "a1", name: "Account 1: v8 alone", short: "Account 1 (v8)", color: "--s1", points: live, bold: true, sim: "v8"},
+              {id: "a2", name: "Account 2: v8 + AI check", short: "Account 2 (v8 + AI)", color: "--s7", points: live2, sim: "v8"},
+              {id: "a3", name: "Account 3: v8 + AI debate", short: "Account 3 (v8 debate)", color: "--s4", points: live3, sim: "v8"},
+              ...tracks.map((t, i) => ({id: "sh_" + t.id, name: "Simulated on live prices: " + t.name, short: ({v8: "Sim: v8 alone", v7: "Sim: v7", index_qqq_70: "Sim: v8 + QQQ call", earn_075: "Sim: v8 + earnings tickets", risk3: "Sim: v8 at 3%", risk5: "Sim: v8 at 5%", v7_risk5: "Sim: v7 at 5%", trend_cut60: "Sim: v8 + breadth"})[t.id] || "Sim: " + t.id, tiny: ({v8: "Sim v8", v7: "Sim v7", index_qqq_70: "Sim +QQQ", earn_075: "Sim +tickets", risk3: "Sim 3%", risk5: "Sim v8 5%", v7_risk5: "Sim v7 5%", trend_cut60: "Sim breadth"})[t.id], color: t.id === "v7_risk5" ? "--s4" : shadowCols[i % shadowCols.length], dash: true, points: scaled(t), on: t.id === "v8"})),
               {id: "spy", name: "S&P 500 (SPY), same starting money", short: "S&P 500", color: "--s2", points: since(((D.account2 || {}).spy || {}).equity || [])},
               {id: "cash", name: "Cash at " + pct((S.benchmarks || {}).cash_rate, 0) + " a year", short: "Cash", color: "--s3", dash: true, points: cash}].filter(s => s.points.length);
-  document.getElementById("live-legend").innerHTML = "";
-  lineChart(document.getElementById("live-chart"), ls,
+  toggledChart("live-toggles", document.getElementById("live-chart"), document.getElementById("live-legend"), ls,
     {label: "Practice week: accounts, simulations and the S&P", baseline: live.length ? base0 : null,
      empty: start ? `The practice week starts on ${start}. Lines appear after the first trading days.` : "The program has not traded live yet."});
   const ret = pts => pts.length > 1 ? pts[pts.length - 1][1] / pts[0][1] - 1 : null;

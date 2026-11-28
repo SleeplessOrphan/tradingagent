@@ -24,9 +24,22 @@ import pandas as pd
 from .config import ROOT, SCORE_DIR, TRAIN_UNIVERSE, WATCHLIST
 
 START = "2026-11-30"          # first trading day of the forward test
-TRACKS = ["v8", "index_qqq_70", "earn_075", "risk3", "risk5", "trend_cut60", "v7"]  # ids from agent/regimes.py, built on BASE
+TRACKS = ["v8", "index_qqq_70", "earn_075", "risk3", "risk5", "trend_cut60", "v7", "v7_risk5"]  # ids from agent/regimes.py, built on BASE
 BASE = "v8"                   # the version the add-ons are built on (the current champion)
 OUT = SCORE_DIR / "shadow.json"
+
+
+def track_name(key: str, job: dict) -> str:
+    """Every track names its version, e.g. "v8 at 5% per trade, no brakes", "v8 + a QQQ call ..."."""
+    name = job["name"]
+    if job.get("kind") == "brake":
+        name = name.replace("v7 with", f"{BASE} at", 1)
+    name = name.replace("Current version", BASE)
+    if name.startswith("Plus "):
+        name = name[5:]
+    if not name[:1] == "v" or not name[1:2].isdigit():
+        name = f"{BASE} + {name[:1].lower()}{name[1:]}"
+    return name
 
 
 def run(source: str = "auto", start: str = START, tracks=TRACKS, out: Path = OUT) -> dict:
@@ -49,6 +62,8 @@ def run(source: str = "auto", start: str = START, tracks=TRACKS, out: Path = OUT
         years = len(days) / 252.0
         regimes.BASE = BASE
         all_jobs = regimes.jobs()
+        all_jobs["v7_risk5"] = {"kind": "version", "name": "v7 at 5% per trade, no brakes", "file": regimes.VERSIONS["v7"][1],
+                                "strategy": {"risk_per_trade_pct": 0.05}}
         with tempfile.TemporaryDirectory() as tmp:
             pfile = Path(tmp) / "prices.pkl"
             pfile.write_bytes(pickle.dumps(prices))
@@ -61,7 +76,7 @@ def run(source: str = "auto", start: str = START, tracks=TRACKS, out: Path = OUT
                                    cwd=ROOT, env=_subprocess_env(), capture_output=True, text=True, timeout=3600)
                 r = json.loads(o.read_text()) if o.exists() else {"error": (p.stderr or "no output")[-500:]}
                 f = r.get("full") or {}
-                name = job["name"].replace("v7 with", f"{BASE} with") if job.get("kind") == "brake" else job["name"]
+                name = track_name(key, job)
                 result["tracks"].append({"id": key, "name": name, "error": r.get("error"),
                                          "curve": r.get("curve"), "return": f.get("total_return"),
                                          "worst_dip": f.get("max_drawdown"), "trades": f.get("trades"),

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -411,11 +412,45 @@ ADDON_LINES = {"earn_075": "v8 + earnings lottery tickets (0.75% each)",
 
 def _on_base(name, base):
     """Research lines are built on a fixed version; say which, instead of "Current version"."""
-    return (name or "").replace("Current version", base)
+    return (name or "").replace("Current version", base).replace("the current version", base)
 
 
 def _addon_name(key, name):
     return ADDON_LINES.get(key, name)
+
+
+def _with_version(name, base, key=""):
+    """Every chart line names its version: "v7 + brake: ...", "v7 at 3% per trade (no brake)"."""
+    name = _on_base(name or "", base)
+    if name.startswith("Plus "):
+        name = name[5:]
+    if key == "earn_only" or re.match(r"v\d+\b", name):
+        return name.replace(f"{base} with ", f"{base} at ", 1) if key.startswith("risk") else name
+    return f"{base} + {name[:1].lower()}{name[1:]}"
+
+
+FIVE_PCT = ("v8", "v7", "v6", "v5")
+
+
+def _five_pct(score_dir: Path, tag: str, fallback: dict | None = None) -> list[dict]:
+    """Each version at 5% per trade with no brakes (regimes --base vN --only risk5 --tag r5vN_<tag>)."""
+    out = []
+    for v in FIVE_PCT:
+        d = _read_json(score_dir / f"versions_r5{v}_{tag}.json", {})
+        curve = next((x.get("curve") for x in d.get("versions", []) if x.get("id") == "risk5"), None) or (fallback or {}).get(v)
+        if curve:
+            out.append({"id": v, "name": f"{v} at 5% per trade, no brakes", "curve": curve})
+    return out
+
+
+def _five_view(score_dir: Path) -> dict:
+    d = _read_json(score_dir / "versions_5y.json", {})
+    base = _read_json(score_dir / "regimes_5y.json", {}).get("base", "v7")
+    return {**d, "versions": [{**v, "name": _with_version(v.get("name"), base, v.get("id") or "")} for v in d.get("versions", [])]}
+
+
+def _curve_of(score_dir: Path, file: str, key: str):
+    return next((x.get("curve") for x in _read_json(score_dir / file, {}).get("versions", []) if x.get("id") == key), None)
 
 
 def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path = SCORE_DIR) -> dict:
@@ -502,9 +537,10 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
     summary = {
         "upcoming": coming,
         "structures": struct_rows,
-        "versions": [{"id": v.get("id"), "name": _on_base(v.get("name"), _read_json(score_dir / "regimes.json", {}).get("base", "v7")),
+        "versions": [{"id": v.get("id"), "name": _with_version(v.get("name"), _read_json(score_dir / "regimes.json", {}).get("base", "v7"), v.get("id") or ""),
                       "curve": v.get("curve"), "dash": v.get("dash")}
-                     for v in _read_json(score_dir / "versions.json", {}).get("versions", []) if v.get("curve")],
+                     for v in _read_json(score_dir / "versions.json", {}).get("versions", []) if v.get("curve") and v.get("id") != "risk5"],
+        "five_pct": _five_pct(score_dir, "3y", {"v7": _curve_of(score_dir, "versions.json", "risk5")}),
         # add-ons rebuilt on the current champion (regimes --base v8 --tag addons), shown as their own lines
         "addons": [{"id": v.get("id"), "name": _addon_name(v.get("id"), v.get("name")), "curve": v.get("curve")}
                    for v in _read_json(score_dir / "versions_addons.json", {}).get("versions", [])
@@ -577,11 +613,13 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "scorecard": _read_json(score_dir / "scorecard.json", {}),
         "study": {"train": _read_json(score_dir / "regimes_train.json", {}).get("results", []),
                   "long": _read_json(score_dir / "regimes_long.json", {}).get("results", []),
-                  "long_curves": _read_json(score_dir / "versions_long.json", {})},
+                  "long_curves": _read_json(score_dir / "versions_long.json", {}),
+                  "five_pct": _five_pct(score_dir, "12y", {"v8": _curve_of(score_dir, "versions_long.json", "risk5")})},
         "skim": _read_json(score_dir / "skim.json", {}),
         "five": {"results": _read_json(score_dir / "regimes_5y.json", {}).get("results", []),
                  "generated_at": _read_json(score_dir / "regimes_5y.json", {}).get("generated_at"),
-                 **_read_json(score_dir / "versions_5y.json", {})},
+                 **_five_view(score_dir),
+                 "five_pct": _five_pct(score_dir, "5y")},
         "playbook": {k: v for k, v in _read_json(score_dir / "playbook.json", {}).items() if k != "month_table"},
         "tiers": esc,
         "spend": {"month": month_key(), "this_month": spend.get(month_key(), {}),

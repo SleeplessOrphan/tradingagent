@@ -70528,7 +70528,7 @@
   "live_days": 0,
   "live_first_equity": null
  },
- "generated_at": "2026-11-28T21:20:53+00:00",
+ "generated_at": "2026-11-28T21:21:16+00:00",
  "live_model": "c178_exits_c177_nospy_c171_sing",
  "champion": {
   "key": "c178_exits_c177_nospy_c171_sing",
@@ -94324,7 +94324,7 @@
   ]
  },
  "calibration": {
-  "generated_at": "2026-11-28T21:10:23+00:00",
+  "generated_at": "2026-11-28T21:20:56+00:00",
   "backtest": {
    "n": 2078,
    "claimed": 0.5611,
@@ -102306,12 +102306,661 @@
   ]
  },
  "shadow": {
+  "generated_at": "2026-11-28T21:21:13+00:00",
   "start": "2026-11-30",
   "days": 0,
   "tracks": [],
-  "note": "starts on 2026-11-30"
+  "note": "starts on 2026-11-30; nothing to show until two trading days have passed"
  },
- "playbook": {},
+ "playbook": {
+  "generated_at": "2026-11-28T21:21:15+00:00",
+  "base": "v7",
+  "as_of": "2026-11-27",
+  "months": 36,
+  "beat_spy_months": 18,
+  "caveat": "Fitted on 3 years (about 36 months) that the versions were also chosen on. Small samples and hindsight: treat as advice, never as a rule. Live results decide.",
+  "today": {
+   "breadth": 0.2609,
+   "trend": -0.0029,
+   "vix": 23.81,
+   "vix_trend": 0.3843,
+   "vix_term": 0.9996,
+   "rv_iv": 1.3428,
+   "rates": -0.053,
+   "dollar": 0.0234,
+   "leader": "shops",
+   "events": 3.0
+  },
+  "today_entries": [
+   {
+    "indicator": "breadth",
+    "band": "low",
+    "range": [
+     0.087,
+     0.5652
+    ],
+    "months": 14,
+    "beat_spy_share": 0.643,
+    "avg_ours": 0.0177,
+    "avg_spy": 0.0103,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 6,
+    "about": "share of big stocks above their 50-day average"
+   },
+   {
+    "indicator": "trend",
+    "band": "low",
+    "range": [
+     -0.0281,
+     0.0709
+    ],
+    "months": 12,
+    "beat_spy_share": 0.5,
+    "avg_ours": 0.0158,
+    "avg_spy": 0.0165,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 5,
+    "about": "S&P 500 versus its 200-day average"
+   },
+   {
+    "indicator": "vix",
+    "band": "high",
+    "range": [
+     16.89,
+     25.25
+    ],
+    "months": 12,
+    "beat_spy_share": 0.5,
+    "avg_ours": 0.0133,
+    "avg_spy": 0.0169,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 3,
+    "about": "market fear (VIX)"
+   },
+   {
+    "indicator": "vix_trend",
+    "band": "high",
+    "range": [
+     0.0712,
+     0.3599
+    ],
+    "months": 12,
+    "beat_spy_share": 0.583,
+    "avg_ours": 0.0158,
+    "avg_spy": 0.0186,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 4,
+    "about": "change in market fear over the last month"
+   },
+   {
+    "indicator": "vix_term",
+    "band": "high",
+    "range": [
+     0.8975,
+     1.023
+    ],
+    "months": 12,
+    "beat_spy_share": 0.583,
+    "avg_ours": 0.017,
+    "avg_spy": 0.022,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 5,
+    "about": "short-term fear versus 3-month fear (above 1 = stress)"
+   },
+   {
+    "indicator": "rv_iv",
+    "band": "high",
+    "range": [
+     0.8719,
+     2.0196
+    ],
+    "months": 12,
+    "beat_spy_share": 0.5,
+    "avg_ours": 0.0141,
+    "avg_spy": 0.0236,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 6,
+    "about": "how much the S&P actually moved versus what options expected"
+   },
+   {
+    "indicator": "rates",
+    "band": "middle",
+    "range": [
+     -0.057,
+     0.071
+    ],
+    "months": 12,
+    "beat_spy_share": 0.583,
+    "avg_ours": 0.0161,
+    "avg_spy": 0.0158,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 5,
+    "about": "change in the 10-year interest rate over the last month"
+   },
+   {
+    "indicator": "dollar",
+    "band": "high",
+    "range": [
+     0.011,
+     0.0391
+    ],
+    "months": 12,
+    "beat_spy_share": 0.583,
+    "avg_ours": 0.0266,
+    "avg_spy": 0.0174,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 7,
+    "about": "change in the US dollar over the last month"
+   },
+   {
+    "indicator": "events",
+    "band": "middle",
+    "range": [
+     3.0,
+     3.0
+    ],
+    "months": 21,
+    "beat_spy_share": 0.524,
+    "avg_ours": 0.0216,
+    "avg_spy": 0.0197,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 10,
+    "about": "Fed, inflation and jobs announcements in the coming month"
+   },
+   {
+    "indicator": "leader",
+    "band": "shops",
+    "range": null,
+    "months": 5,
+    "beat_spy_share": 0.2,
+    "avg_ours": -0.0056,
+    "avg_spy": 0.0123,
+    "most_often_best": "v7",
+    "most_often_best_name": "v7: v6 + 15-day hold, -50% stop, 35-day options",
+    "best_count": 2,
+    "about": "sector fund that led the last month"
+   }
+  ],
+  "entries": [
+   {
+    "indicator": "breadth",
+    "band": "high",
+    "range": [
+     0.8696,
+     0.9565
+    ],
+    "months": 9,
+    "beat_spy_share": 0.222,
+    "avg_ours": -0.0044,
+    "avg_spy": 0.0203,
+    "most_often_best": "v6",
+    "most_often_best_name": "v6: v5 without SPY",
+    "best_count": 5,
+    "about": "share of big stocks above their 50-day average"
+   },
+   {
+    "indicator": "breadth",
+    "band": "low",
+    "range": [
+     0.087,
+     0.5652
+    ],
+    "months": 14,
+    "beat_spy_share": 0.643,
+    "avg_ours": 0.0177,
+    "avg_spy": 0.0103,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 6,
+    "about": "share of big stocks above their 50-day average"
+   },
+   {
+    "indicator": "breadth",
+    "band": "middle",
+    "range": [
+     0.6087,
+     0.8261
+    ],
+    "months": 13,
+    "beat_spy_share": 0.538,
+    "avg_ours": 0.02,
+    "avg_spy": 0.0155,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 7,
+    "about": "share of big stocks above their 50-day average"
+   },
+   {
+    "indicator": "dollar",
+    "band": "high",
+    "range": [
+     0.011,
+     0.0391
+    ],
+    "months": 12,
+    "beat_spy_share": 0.583,
+    "avg_ours": 0.0266,
+    "avg_spy": 0.0174,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 7,
+    "about": "change in the US dollar over the last month"
+   },
+   {
+    "indicator": "dollar",
+    "band": "low",
+    "range": [
+     -0.0751,
+     -0.0067
+    ],
+    "months": 12,
+    "beat_spy_share": 0.417,
+    "avg_ours": 0.0079,
+    "avg_spy": 0.0255,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 4,
+    "about": "change in the US dollar over the last month"
+   },
+   {
+    "indicator": "dollar",
+    "band": "middle",
+    "range": [
+     -0.006,
+     0.01
+    ],
+    "months": 12,
+    "beat_spy_share": 0.5,
+    "avg_ours": 0.0045,
+    "avg_spy": 0.0012,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 3,
+    "about": "change in the US dollar over the last month"
+   },
+   {
+    "indicator": "events",
+    "band": "low",
+    "range": [
+     1.0,
+     2.0
+    ],
+    "months": 15,
+    "beat_spy_share": 0.467,
+    "avg_ours": 0.0009,
+    "avg_spy": 0.0076,
+    "most_often_best": "v6",
+    "most_often_best_name": "v6: v5 without SPY",
+    "best_count": 4,
+    "about": "Fed, inflation and jobs announcements in the coming month"
+   },
+   {
+    "indicator": "events",
+    "band": "middle",
+    "range": [
+     3.0,
+     3.0
+    ],
+    "months": 21,
+    "beat_spy_share": 0.524,
+    "avg_ours": 0.0216,
+    "avg_spy": 0.0197,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 10,
+    "about": "Fed, inflation and jobs announcements in the coming month"
+   },
+   {
+    "indicator": "leader",
+    "band": "energy",
+    "range": null,
+    "months": 8,
+    "beat_spy_share": 0.875,
+    "avg_ours": 0.0223,
+    "avg_spy": -0.0018,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 4,
+    "about": "sector fund that led the last month"
+   },
+   {
+    "indicator": "leader",
+    "band": "health care",
+    "range": null,
+    "months": 4,
+    "beat_spy_share": 0.75,
+    "avg_ours": 0.0079,
+    "avg_spy": -0.0169,
+    "most_often_best": "worst_skip55",
+    "most_often_best_name": "Skip trades the small model thinks are more likely wrong than right (over 55%)",
+    "best_count": 1,
+    "about": "sector fund that led the last month"
+   },
+   {
+    "indicator": "leader",
+    "band": "shops",
+    "range": null,
+    "months": 5,
+    "beat_spy_share": 0.2,
+    "avg_ours": -0.0056,
+    "avg_spy": 0.0123,
+    "most_often_best": "v7",
+    "most_often_best_name": "v7: v6 + 15-day hold, -50% stop, 35-day options",
+    "best_count": 2,
+    "about": "sector fund that led the last month"
+   },
+   {
+    "indicator": "leader",
+    "band": "tech",
+    "range": null,
+    "months": 13,
+    "beat_spy_share": 0.308,
+    "avg_ours": 0.0111,
+    "avg_spy": 0.0279,
+    "most_often_best": "v6",
+    "most_often_best_name": "v6: v5 without SPY",
+    "best_count": 5,
+    "about": "sector fund that led the last month"
+   },
+   {
+    "indicator": "rates",
+    "band": "high",
+    "range": [
+     0.072,
+     0.497
+    ],
+    "months": 12,
+    "beat_spy_share": 0.417,
+    "avg_ours": 0.0223,
+    "avg_spy": 0.0307,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 6,
+    "about": "change in the 10-year interest rate over the last month"
+   },
+   {
+    "indicator": "rates",
+    "band": "low",
+    "range": [
+     -0.486,
+     -0.076
+    ],
+    "months": 12,
+    "beat_spy_share": 0.5,
+    "avg_ours": 0.0005,
+    "avg_spy": -0.0025,
+    "most_often_best": "v6",
+    "most_often_best_name": "v6: v5 without SPY",
+    "best_count": 3,
+    "about": "change in the 10-year interest rate over the last month"
+   },
+   {
+    "indicator": "rates",
+    "band": "middle",
+    "range": [
+     -0.057,
+     0.071
+    ],
+    "months": 12,
+    "beat_spy_share": 0.583,
+    "avg_ours": 0.0161,
+    "avg_spy": 0.0158,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 5,
+    "about": "change in the 10-year interest rate over the last month"
+   },
+   {
+    "indicator": "rv_iv",
+    "band": "high",
+    "range": [
+     0.8719,
+     2.0196
+    ],
+    "months": 12,
+    "beat_spy_share": 0.5,
+    "avg_ours": 0.0141,
+    "avg_spy": 0.0236,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 6,
+    "about": "how much the S&P actually moved versus what options expected"
+   },
+   {
+    "indicator": "rv_iv",
+    "band": "low",
+    "range": [
+     0.3968,
+     0.661
+    ],
+    "months": 12,
+    "beat_spy_share": 0.583,
+    "avg_ours": 0.004,
+    "avg_spy": 0.0027,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 5,
+    "about": "how much the S&P actually moved versus what options expected"
+   },
+   {
+    "indicator": "rv_iv",
+    "band": "middle",
+    "range": [
+     0.6616,
+     0.8377
+    ],
+    "months": 12,
+    "beat_spy_share": 0.417,
+    "avg_ours": 0.0208,
+    "avg_spy": 0.0177,
+    "most_often_best": "v6",
+    "most_often_best_name": "v6: v5 without SPY",
+    "best_count": 5,
+    "about": "how much the S&P actually moved versus what options expected"
+   },
+   {
+    "indicator": "trend",
+    "band": "high",
+    "range": [
+     0.1062,
+     0.1431
+    ],
+    "months": 12,
+    "beat_spy_share": 0.5,
+    "avg_ours": 0.012,
+    "avg_spy": 0.0056,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 5,
+    "about": "S&P 500 versus its 200-day average"
+   },
+   {
+    "indicator": "trend",
+    "band": "low",
+    "range": [
+     -0.0281,
+     0.0709
+    ],
+    "months": 12,
+    "beat_spy_share": 0.5,
+    "avg_ours": 0.0158,
+    "avg_spy": 0.0165,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 5,
+    "about": "S&P 500 versus its 200-day average"
+   },
+   {
+    "indicator": "trend",
+    "band": "middle",
+    "range": [
+     0.0723,
+     0.1023
+    ],
+    "months": 12,
+    "beat_spy_share": 0.5,
+    "avg_ours": 0.0111,
+    "avg_spy": 0.0219,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 4,
+    "about": "S&P 500 versus its 200-day average"
+   },
+   {
+    "indicator": "vix",
+    "band": "high",
+    "range": [
+     16.89,
+     25.25
+    ],
+    "months": 12,
+    "beat_spy_share": 0.5,
+    "avg_ours": 0.0133,
+    "avg_spy": 0.0169,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 3,
+    "about": "market fear (VIX)"
+   },
+   {
+    "indicator": "vix",
+    "band": "low",
+    "range": [
+     12.44,
+     15.32
+    ],
+    "months": 12,
+    "beat_spy_share": 0.5,
+    "avg_ours": 0.0126,
+    "avg_spy": 0.0127,
+    "most_often_best": "v6",
+    "most_often_best_name": "v6: v5 without SPY",
+    "best_count": 5,
+    "about": "market fear (VIX)"
+   },
+   {
+    "indicator": "vix",
+    "band": "middle",
+    "range": [
+     15.36,
+     16.73
+    ],
+    "months": 12,
+    "beat_spy_share": 0.5,
+    "avg_ours": 0.013,
+    "avg_spy": 0.0144,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 6,
+    "about": "market fear (VIX)"
+   },
+   {
+    "indicator": "vix_term",
+    "band": "high",
+    "range": [
+     0.8975,
+     1.023
+    ],
+    "months": 12,
+    "beat_spy_share": 0.583,
+    "avg_ours": 0.017,
+    "avg_spy": 0.022,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 5,
+    "about": "short-term fear versus 3-month fear (above 1 = stress)"
+   },
+   {
+    "indicator": "vix_term",
+    "band": "low",
+    "range": [
+     0.8159,
+     0.8565
+    ],
+    "months": 12,
+    "beat_spy_share": 0.333,
+    "avg_ours": 0.0029,
+    "avg_spy": 0.0097,
+    "most_often_best": "v6",
+    "most_often_best_name": "v6: v5 without SPY",
+    "best_count": 4,
+    "about": "short-term fear versus 3-month fear (above 1 = stress)"
+   },
+   {
+    "indicator": "vix_term",
+    "band": "middle",
+    "range": [
+     0.8567,
+     0.8915
+    ],
+    "months": 12,
+    "beat_spy_share": 0.583,
+    "avg_ours": 0.019,
+    "avg_spy": 0.0123,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 5,
+    "about": "short-term fear versus 3-month fear (above 1 = stress)"
+   },
+   {
+    "indicator": "vix_trend",
+    "band": "high",
+    "range": [
+     0.0712,
+     0.3599
+    ],
+    "months": 12,
+    "beat_spy_share": 0.583,
+    "avg_ours": 0.0158,
+    "avg_spy": 0.0186,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 4,
+    "about": "change in market fear over the last month"
+   },
+   {
+    "indicator": "vix_trend",
+    "band": "low",
+    "range": [
+     -0.4167,
+     -0.0662
+    ],
+    "months": 12,
+    "beat_spy_share": 0.417,
+    "avg_ours": 0.0144,
+    "avg_spy": 0.0242,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 5,
+    "about": "change in market fear over the last month"
+   },
+   {
+    "indicator": "vix_trend",
+    "band": "middle",
+    "range": [
+     -0.0593,
+     0.0474
+    ],
+    "months": 12,
+    "beat_spy_share": 0.5,
+    "avg_ours": 0.0088,
+    "avg_spy": 0.0013,
+    "most_often_best": "risk5",
+    "most_often_best_name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "best_count": 5,
+    "about": "change in market fear over the last month"
+   }
+  ]
+ },
  "tiers": [
   {
    "tier": "cheap",

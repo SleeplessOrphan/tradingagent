@@ -70528,7 +70528,7 @@
   "live_days": 0,
   "live_first_equity": null
  },
- "generated_at": "2026-11-28T21:42:15+00:00",
+ "generated_at": "2026-11-28T21:44:39+00:00",
  "live_model": "c178_exits_c177_nospy_c171_sing",
  "champion": {
   "key": "c208_slightly_otm_calls_for_hig",
@@ -77673,6 +77673,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-28-213",
+   "started_at": "2026-11-28T21:43:29+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "planner_failed",
+   "outcome_label": "No usable idea",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "planner reply had no usable idea",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.045251,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-28-212",
    "started_at": "2026-11-28T21:41:03+00:00",
    "title": null,
@@ -82348,10 +82370,10 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 190,
-     "calls": 72,
-     "cost_usd": 2.8191,
-     "tokens": 1390775,
+     "attempts": 191,
+     "calls": 73,
+     "cost_usd": 2.8643,
+     "tokens": 1419126,
      "ideas": 180,
      "passed_gate": 5,
      "promoted": 2
@@ -82368,7 +82390,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 190,
+     "attempts": 191,
      "calls": 188,
      "cost_usd": 0.8389,
      "tokens": 1940441,
@@ -82394,7 +82416,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 190,
+     "attempts": 191,
      "calls": 62,
      "cost_usd": 0.1871,
      "tokens": 278446,
@@ -82419,7 +82441,7 @@
    "rejected_by_adversary": 53,
    "not_selected": 119,
    "promoted": 6,
-   "planner_failed": 10,
+   "planner_failed": 11,
    "failed_gate": 24
   }
  },
@@ -94709,6 +94731,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-11-28T2143",
+   "started_at": "2026-11-28T21:43:29+00:00",
+   "tier": "cheap",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-11-28-213",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "planner_failed",
+     "why": "The planner's reply was unreadable, so there was nothing to build.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "cheap",
+     "cost_usd": 0.045251
+    }
+   ],
+   "cost_usd": 0.0453,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-11-28T2141",
    "started_at": "2026-11-28T21:41:03+00:00",
    "tier": "cheap",
@@ -97350,119 +97396,6 @@
    ],
    "cost_usd": 0.0465,
    "headline": "No change of champion. 0 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-11-28T1756",
-   "started_at": "2026-11-28T17:56:24+00:00",
-   "tier": "cheap",
-   "champion_key": "c040_trailing_volatility_percen",
-   "champion": {
-    "return": 0.1830881223948797,
-    "worst_dip": -0.12145241455450373,
-    "trades": 180,
-    "win_rate": 0.5388888888888889,
-    "score": -0.000208,
-    "dev_score": 0.001363,
-    "dev_return": 0.172951
-   },
-   "ideas": [
-    {
-     "id": "2026-11-28-135",
-     "title": "Risk-capped position sizing to reduce drawdown penalty",
-     "change_type": "sizing",
-     "hypothesis": "Champion generates positive total returns in 4 of 5 dev windows (W1 +2.7%, W2 +13.7%, W3 +0.88%, W4 +0.88%), but dev scores are dragged down because Score = Return - 0.5 * |MDD| and MDD reaches -6.7% in W3 and -10.4% in W5. Lowering risk per trade to 0.02 and capping open positions at 5 suppresses portfolio drawdowns by ~40-50% while maintaining the champion's winning trade flow.",
-     "built": "3 working version(s); the best one enters at 60% up / 60% down confidence, options ~30 days to expiry, takes profit at 50%, stops out at 50% of max loss, bets more when more confident, max 2 new a day, stops for the day after a 2% loss.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.08995432797835057,
-      "worst_dip": -0.1122631351862482,
-      "trades": 299,
-      "win_rate": 0.4916387959866221,
-      "score": -0.011465,
-      "dev_score": -0.008006,
-      "dev_return": 0.094163
-     },
-     "strategy_changes": {
-      "up_threshold": 0.6,
-      "down_threshold": 0.4,
-      "target_dte": 30,
-      "min_dte": 24,
-      "max_dte": 38,
-      "profit_take_pct": 0.5,
-      "stop_loss_pct": 0.5,
-      "size_by_confidence": true,
-      "max_new_trades_per_day": 2,
-      "daily_loss_stop_pct": 0.02
-     },
-     "tier": "cheap",
-     "cost_usd": 0.037425
-    },
-    {
-     "id": "2026-11-28-136",
-     "title": "High-watermark profit target with timed exit",
-     "change_type": "strategy",
-     "hypothesis": "Without profit targets, winning spreads in W3-W5 mean-revert before expiry, incurring full debit decay and large drawdowns (-10.4% in W5). Setting an asymmetric profit take at 0.75 preserves upside in trending windows like W2 (+13.7%) while a 0.65 stop loss and 12-day hold limit curtail deep debit bleed.",
-     "built": "3 working version(s); the best one enters at 62% up / 62% down confidence, options ~32 days to expiry, holds up to 10 days, takes profit at 60%, stops out at 50% of max loss, bets more when more confident, max 6 open, max 2 new a day.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: Reject because historical training rows receive a volatility percentile based on later-dated training observations, and the optional as_of default permits unfiltered fitting. No protected files changed; the reported returns do not cure these point-in-time and reproducibility concerns. It had passed the score test.",
-     "numbers": {
-      "return": 0.13588109587712394,
-      "worst_dip": -0.054542561337695195,
-      "trades": 112,
-      "win_rate": 0.5446428571428571,
-      "score": 0.005035,
-      "dev_score": 0.006426,
-      "dev_return": 0.116225
-     },
-     "strategy_changes": {
-      "up_threshold": 0.62,
-      "down_threshold": 0.38,
-      "target_dte": 32,
-      "min_dte": 24,
-      "hold_days": 10,
-      "profit_take_pct": 0.6,
-      "stop_loss_pct": 0.5,
-      "size_by_confidence": true,
-      "max_open_positions": 6,
-      "max_new_trades_per_day": 2
-     },
-     "tier": "cheap",
-     "cost_usd": 0.006352
-    },
-    {
-     "id": "2026-11-28-137",
-     "title": "Platt scaled probability calibration on champion forecast",
-     "change_type": "calibration",
-     "hypothesis": "Raw classifier probabilities can be overconfident or poorly calibrated under varying volatility regimes, triggering marginal edge trades that pay slippage and cause negative scores in W3-W5. Platt scaling on out-of-fold validation logits aligns predicted probabilities with true empirical odds, filtering unrewarded entries without causing trade starvation.",
-     "built": "3 working version(s); the best one enters at 53% up / 53% down confidence, options ~30 days to expiry, holds up to 10 days, risks 2.5% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.3016538429687605,
-      "worst_dip": -0.37210327591368797,
-      "trades": 369,
-      "win_rate": 0.4959349593495935,
-      "score": -0.051267,
-      "dev_score": -0.024209,
-      "dev_return": 0.461445
-     },
-     "strategy_changes": {
-      "up_threshold": 0.53,
-      "down_threshold": 0.47,
-      "target_dte": 30,
-      "min_dte": 24,
-      "max_dte": 38,
-      "hold_days": 10,
-      "risk_per_trade_pct": 0.025,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.003996
-    }
-   ],
-   "cost_usd": 0.0478,
-   "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
   }
  ],
  "promising": [
@@ -127305,13 +127238,13 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 3.845026,
+   "total_usd": 3.890277,
    "by_vendor": {
     "google": {
-     "usd": 2.819073,
-     "calls": 72,
-     "input_tokens": 1018193,
-     "output_tokens": 372582
+     "usd": 2.864324,
+     "calls": 73,
+     "input_tokens": 1038548,
+     "output_tokens": 380578
     },
     "anthropic": {
      "usd": 0.838871,
@@ -127328,10 +127261,10 @@
    },
    "by_role": {
     "planner": {
-     "usd": 2.819073,
-     "calls": 72,
-     "input_tokens": 1018193,
-     "output_tokens": 372582
+     "usd": 2.864324,
+     "calls": 73,
+     "input_tokens": 1038548,
+     "output_tokens": 380578
     },
     "coder": {
      "usd": 0.838871,
@@ -127347,21 +127280,21 @@
     }
    },
    "by_day": {
-    "2026-11-28": 3.575252
+    "2026-11-28": 3.620503
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 3.845026,
+  "total_usd": 3.890277,
   "total_cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 3.845026,
+    "total_usd": 3.890277,
     "by_vendor": {
      "google": {
-      "usd": 2.819073,
-      "calls": 72,
-      "input_tokens": 1018193,
-      "output_tokens": 372582
+      "usd": 2.864324,
+      "calls": 73,
+      "input_tokens": 1038548,
+      "output_tokens": 380578
      },
      "anthropic": {
       "usd": 0.838871,
@@ -127378,10 +127311,10 @@
     },
     "by_role": {
      "planner": {
-      "usd": 2.819073,
-      "calls": 72,
-      "input_tokens": 1018193,
-      "output_tokens": 372582
+      "usd": 2.864324,
+      "calls": 73,
+      "input_tokens": 1038548,
+      "output_tokens": 380578
      },
      "coder": {
       "usd": 0.838871,
@@ -127397,7 +127330,7 @@
      }
     },
     "by_day": {
-     "2026-11-28": 3.575252
+     "2026-11-28": 3.620503
     }
    }
   }

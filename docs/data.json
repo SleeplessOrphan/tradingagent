@@ -81236,7 +81236,7 @@
   "live_days": 1,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-28T22:55:07+00:00",
+ "generated_at": "2026-11-28T22:57:19+00:00",
  "live_model": "c208_slightly_otm_calls_for_hig",
  "champion": {
   "key": "c208_slightly_otm_calls_for_hig",
@@ -89136,6 +89136,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-28-244",
+   "started_at": "2026-11-28T22:56:10+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "planner_failed",
+   "outcome_label": "No usable idea",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "planner reply had no usable idea",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.0453,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-28-243",
    "started_at": "2026-11-28T22:49:25+00:00",
    "title": "High-tier profit take at 250 percent",
@@ -94493,10 +94515,10 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 221,
-     "calls": 89,
-     "cost_usd": 3.5352,
-     "tokens": 1845179,
+     "attempts": 222,
+     "calls": 90,
+     "cost_usd": 3.5805,
+     "tokens": 1873595,
      "ideas": 201,
      "passed_gate": 5,
      "promoted": 2
@@ -94513,7 +94535,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 221,
+     "attempts": 222,
      "calls": 214,
      "cost_usd": 0.9209,
      "tokens": 2230125,
@@ -94539,7 +94561,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 221,
+     "attempts": 222,
      "calls": 69,
      "cost_usd": 0.2037,
      "tokens": 319292,
@@ -94564,7 +94586,7 @@
    "rejected_by_adversary": 54,
    "not_selected": 133,
    "promoted": 6,
-   "planner_failed": 20,
+   "planner_failed": 21,
    "failed_gate": 30
   }
  },
@@ -107229,6 +107251,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-11-28T2256",
+   "started_at": "2026-11-28T22:56:10+00:00",
+   "tier": "cheap",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-11-28-244",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "planner_failed",
+     "why": "The planner's reply was unreadable, so there was nothing to build.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "cheap",
+     "cost_usd": 0.0453
+    }
+   ],
+   "cost_usd": 0.0453,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-11-28T2249",
    "started_at": "2026-11-28T22:49:25+00:00",
    "tier": "cheap",
@@ -108912,226 +108958,6 @@
    ],
    "cost_usd": 0.0471,
    "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
-  },
-  {
-   "cycle": "manual-2026-11-28T2037",
-   "started_at": "2026-11-28T20:37:54+00:00",
-   "tier": "none (no AI)",
-   "champion_key": null,
-   "champion": {
-    "return": 0.5503411767538051,
-    "worst_dip": -0.09215715807742164,
-    "trades": 88,
-    "win_rate": 0.45454545454545453,
-    "score": 0.06348,
-    "dev_score": 0.065777,
-    "dev_return": 0.461413
-   },
-   "ideas": [
-    {
-     "id": "2026-11-28-184",
-     "title": "v7 with a looser stop (-70% instead of -50%)",
-     "change_type": "strategy",
-     "hypothesis": "Requested by Kirsten: the -50% stop closed volatile trades that would have come back; v5/v6 had no stop and did best in year one, judged by the normal gate.",
-     "built": "1 working version(s); the best one trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 70% of max loss.",
-     "outcome": "failed_gate",
-     "why": "Failed the final test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in the most recent six months; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
-     "numbers": {
-      "return": 0.36294305542356153,
-      "worst_dip": -0.11580022932306744,
-      "trades": 83,
-      "win_rate": 0.4939759036144578,
-      "score": 0.038466,
-      "dev_score": 0.04354,
-      "dev_return": 0.330523
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.7
-     },
-     "tier": "none (no AI)",
-     "cost_usd": 0.0
-    },
-    {
-     "id": "2026-11-28-185",
-     "title": "v7 with no stop (15-day hold, 35-day options)",
-     "change_type": "strategy",
-     "hypothesis": "Requested by Kirsten: tests whether the stop is what cost the first-year gains, judged by the normal gate.",
-     "built": "1 working version(s); the best one trades single options, options ~35 days to expiry, holds up to 15 days.",
-     "outcome": "failed_gate",
-     "why": "Failed the final test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
-     "numbers": {
-      "return": 0.4528982523715217,
-      "worst_dip": -0.07715649684218939,
-      "trades": 75,
-      "win_rate": 0.52,
-      "score": 0.051711,
-      "dev_score": 0.053222,
-      "dev_return": 0.376437
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15
-     },
-     "tier": "none (no AI)",
-     "cost_usd": 0.0
-    },
-    {
-     "id": "2026-11-28-186",
-     "title": "v7 with a 10-day hold and 28-day options",
-     "change_type": "strategy",
-     "hypothesis": "Requested by Kirsten: halfway between v6 (5 days, 21-day options, cheaper so more contracts) and v7 (15 days, 35-day options), judged by the normal gate.",
-     "built": "1 working version(s); the best one trades single options, options ~28 days to expiry, holds up to 10 days, stops out at 50% of max loss.",
-     "outcome": "failed_gate",
-     "why": "Failed the final test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
-     "numbers": {
-      "return": 0.3872169139766717,
-      "worst_dip": -0.10726837775680498,
-      "trades": 109,
-      "win_rate": 0.44954128440366975,
-      "score": 0.042298,
-      "dev_score": 0.041696,
-      "dev_return": 0.316711
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "target_dte": 28,
-      "min_dte": 20,
-      "hold_days": 10,
-      "stop_loss_pct": 0.5
-     },
-     "tier": "none (no AI)",
-     "cost_usd": 0.0
-    },
-    {
-     "id": "2026-11-28-187",
-     "title": "v7 with 2.5% per trade",
-     "change_type": "strategy",
-     "hypothesis": "Requested by Kirsten: 35-day options cost more, so v7 buys fewer contracts than v5/v6 did; 2.5% gives back some of that, judged by the normal gate.",
-     "built": "1 working version(s); the best one trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.5% per trade.",
-     "outcome": "failed_gate",
-     "why": "Failed the final test: it did clearly worse than the champion in the most recent six months; its worst dip was more than 3 points bigger than the champion's.",
-     "numbers": {
-      "return": 0.6521115425692079,
-      "worst_dip": -0.13458320578527028,
-      "trades": 87,
-      "win_rate": 0.4482758620689655,
-      "score": 0.069573,
-      "dev_score": 0.077322,
-      "dev_return": 0.58317
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.025
-     },
-     "tier": "none (no AI)",
-     "cost_usd": 0.0
-    },
-    {
-     "id": "2026-11-28-188",
-     "title": "v7 with 3% per trade, halved after a 5% dip",
-     "change_type": "strategy",
-     "hypothesis": "Requested by Kirsten: 3% made far more in good stretches but dipped too deep; the brake cuts bets while losing and restores them after recovery, judged by the normal gate.",
-     "built": "1 working version(s); the best one trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 3% per trade, max 7 open.",
-     "outcome": "failed_gate",
-     "why": "Failed the final test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
-     "numbers": {
-      "return": 0.4680797948834263,
-      "worst_dip": -0.10784722211282471,
-      "trades": 86,
-      "win_rate": 0.46511627906976744,
-      "score": 0.048106,
-      "dev_score": 0.042135,
-      "dev_return": 0.343334
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.03,
-      "dd_brake_pct": 0.05,
-      "max_open_positions": 7
-     },
-     "tier": "none (no AI)",
-     "cost_usd": 0.0
-    },
-    {
-     "id": "2026-11-28-189",
-     "title": "v7 with 2.5% per trade, halved after a 5% dip",
-     "change_type": "strategy",
-     "hypothesis": "Requested by Kirsten: a smaller step up in size, with the same brake, judged by the normal gate.",
-     "built": "1 working version(s); the best one trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.5% per trade.",
-     "outcome": "failed_gate",
-     "why": "Failed the final test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
-     "numbers": {
-      "return": 0.3678808372565454,
-      "worst_dip": -0.09507957735589134,
-      "trades": 83,
-      "win_rate": 0.4578313253012048,
-      "score": 0.039461,
-      "dev_score": 0.038327,
-      "dev_return": 0.293455
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.025,
-      "dd_brake_pct": 0.05
-     },
-     "tier": "none (no AI)",
-     "cost_usd": 0.0
-    },
-    {
-     "id": "2026-11-28-190",
-     "title": "v7 as it is, halved after a 4% dip",
-     "change_type": "strategy",
-     "hypothesis": "Requested by Kirsten: the brake on its own: does cutting bets during losing streaks shrink the two long dips?, judged by the normal gate.",
-     "built": "1 working version(s); the best one trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss.",
-     "outcome": "failed_gate",
-     "why": "Failed the final test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in the most recent six months; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
-     "numbers": {
-      "return": 0.18781160692692245,
-      "worst_dip": -0.062497161081517594,
-      "trades": 73,
-      "win_rate": 0.4520547945205479,
-      "score": 0.017177,
-      "dev_score": 0.016563,
-      "dev_return": 0.152308
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "dd_brake_pct": 0.04
-     },
-     "tier": "none (no AI)",
-     "cost_usd": 0.0
-    }
-   ],
-   "cost_usd": 0,
-   "headline": "No change of champion. 7 of 7 ideas made money over 3 years."
   }
  ],
  "promising": [
@@ -229749,13 +229575,13 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 4.659775,
+   "total_usd": 4.705075,
    "by_vendor": {
     "google": {
-     "usd": 3.53518,
-     "calls": 89,
-     "input_tokens": 1347496,
-     "output_tokens": 497683
+     "usd": 3.58048,
+     "calls": 90,
+     "input_tokens": 1367916,
+     "output_tokens": 505679
     },
     "anthropic": {
      "usd": 0.920918,
@@ -229772,10 +229598,10 @@
    },
    "by_role": {
     "planner": {
-     "usd": 3.53518,
-     "calls": 89,
-     "input_tokens": 1347496,
-     "output_tokens": 497683
+     "usd": 3.58048,
+     "calls": 90,
+     "input_tokens": 1367916,
+     "output_tokens": 505679
     },
     "coder": {
      "usd": 0.920918,
@@ -229791,21 +229617,21 @@
     }
    },
    "by_day": {
-    "2026-11-28": 4.390001
+    "2026-11-28": 4.435301
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 4.659775,
+  "total_usd": 4.705075,
   "total_cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 4.659775,
+    "total_usd": 4.705075,
     "by_vendor": {
      "google": {
-      "usd": 3.53518,
-      "calls": 89,
-      "input_tokens": 1347496,
-      "output_tokens": 497683
+      "usd": 3.58048,
+      "calls": 90,
+      "input_tokens": 1367916,
+      "output_tokens": 505679
      },
      "anthropic": {
       "usd": 0.920918,
@@ -229822,10 +229648,10 @@
     },
     "by_role": {
      "planner": {
-      "usd": 3.53518,
-      "calls": 89,
-      "input_tokens": 1347496,
-      "output_tokens": 497683
+      "usd": 3.58048,
+      "calls": 90,
+      "input_tokens": 1367916,
+      "output_tokens": 505679
      },
      "coder": {
       "usd": 0.920918,
@@ -229841,7 +229667,7 @@
      }
     },
     "by_day": {
-     "2026-11-28": 4.390001
+     "2026-11-28": 4.435301
     }
    }
   }

@@ -162,6 +162,16 @@ details.help dd { margin: 0; }
   </section>
 
   <section>
+    <h2>Which kinds of market suit it?</h2>
+    <p class="sub">The same simulation run separately on five groups of shares and funds, all with busy options markets,
+      for the current version and the three starting models. This is research only: the program still trades the same
+      5 symbols. "Shares alone" is what simply buying the group's shares and holding them would have made.</p>
+    <p class="verdict" id="groups-verdict"></p>
+    <div class="scroll"><table id="groups"></table></div>
+    <p class="small" id="groups-note"></p>
+  </section>
+
+  <section>
     <h2>Live paper account</h2>
     <p class="sub" id="live-sub"></p>
     <div class="chart" id="live-chart"></div>
@@ -183,6 +193,21 @@ details.help dd { margin: 0; }
     <h2>Versions that took over</h2>
     <p class="sub">Each time a new version beat the old one and took over the trading, newest first.</p>
     <div class="scroll"><table id="champions"></table></div>
+  </section>
+
+  <section>
+    <h2>What the AIs tried, cycle by cycle</h2>
+    <p class="sub">Written automatically after every cycle (no AI cost): each idea, what was built, how it did and why it
+      did or did not take over. Newest first; click a cycle to open it.</p>
+    <div id="cycles"></div>
+  </section>
+
+  <section>
+    <h2>Promising, but not good enough yet</h2>
+    <p class="sub">Every tested version that made money in the test stretches the AIs can see, but did not take over
+      (it lost to the current version, failed the final test, or another idea was picked). The planner AI reads this list
+      and can refine or combine these ideas. Best first.</p>
+    <div class="scroll"><table id="promising"></table></div>
   </section>
 
   <section>
@@ -266,6 +291,9 @@ const STATUS_DOT = {
   "Build failed": "--serious", "Failed runtime check": "--serious", "No usable idea": "--serious",
   "Error": "--serious", "Skipped: budget": "--neutral",
 };
+const OUTCOME_TEXT = {promoted: "Promoted", failed_gate: "Failed gate", not_selected: "Built, not picked this cycle",
+  rejected_by_adversary: "Rejected by adversary", build_failed: "Build failed", lookahead_detected: "Look-ahead caught",
+  check_failed: "Failed runtime check", planner_failed: "No usable idea", error: "Error", skipped_budget: "Skipped: budget"};
 const pill = label => `<span class="pill" style="--dot:var(${STATUS_DOT[label] || "--neutral"})">${esc(label)}</span>`;
 
 // ---------------------------------------------------------------- sortable table
@@ -491,6 +519,51 @@ table(document.getElementById("attempts"), [
   {label: "Δ score", f: r => r.delta == null ? "–" : (r.delta > 0 ? "+" : "") + num(r.delta, 4) + (r.margin != null ? `<div class="small">needed +${num(r.margin, 4)}${r.windows ? `; won ${r.windows_won}/${r.windows} windows` : ""}</div>` : ""), num: true, sort: "delta", color: true},
   {label: "Cost", f: r => usd(r.cost_usd), num: true, sort: "cost_usd"},
 ], D.attempts || [], {empty: "No improvement attempts yet.", noun: "attempts"});
+
+
+(function groups() {
+  const G = D.groups || {}, rows = G.rows || [];
+  document.getElementById("groups-verdict").textContent = G.verdict || "";
+  table(document.getElementById("groups"), [
+    {label: "Group", f: r => `${esc(r.name)}<div class="small">${esc((r.symbols || []).join(", "))}: ${esc(r.about || "")}</div>`, wrap: true},
+    {label: "Current version", f: r => r.champion ? `<span class="${cls(r.champion.return)}">${sgnPct(r.champion.return)}</span><div class="small">dip ${pct(r.champion.worst_dip)}, win ${pct(r.champion.win_rate, 0)}, right ${pct(r.champion.accuracy, 0)}</div>` : "–", num: true},
+    {label: "Average of all models", f: r => sgnPct(r.avg_return), num: true, sort: "avg_return", color: true},
+    {label: "Best model", f: r => r.best_model ? `${esc(r.best_model)}<div class="small">${sgnPct(r.best_return)}</div>` : "–"},
+    {label: "Every model", f: r => (r.models || []).map(m => `<div class="small">${esc(m.is_champion ? "current version" : m.model)}: <span class="${cls(m.return)}">${sgnPct(m.return)}</span>, dip ${pct(m.worst_dip)}, ${m.trades ?? 0} trades, win ${pct(m.win_rate, 0)}, right ${pct(m.accuracy, 0)}</div>`).join(""), wrap: true},
+    {label: "Shares alone", f: r => sgnPct(r.buy_and_hold), num: true, sort: "buy_and_hold", color: true, help: "buy the group's shares and hold"},
+  ], rows, {empty: "Not run yet. It runs from the Market groups workflow.", noun: "groups", limit: 5});
+  document.getElementById("groups-note").textContent = G.generated_at ?
+    `Run ${day(G.generated_at)} over ${G.years} years. "Dip" is the worst fall, "win" the share of trades that made money, "right" how often the up/down guess was correct.` +
+    ((G.errors || []).length ? ` Not finished: ${G.errors.join("; ")}` : "") : "";
+})();
+
+(function cycles() {
+  const C = D.cycle_reports || [], el = document.getElementById("cycles");
+  if (!C.length) { el.innerHTML = `<p class="empty">No cycles written up yet.</p>`; return; }
+  const card = (c, k) => `<details class="help"${k === 0 ? " open" : ""}><summary>${day(c.started_at)} · ${esc(c.tier || "")} models · ${usd(c.cost_usd)}: ${esc(c.headline)}</summary>` +
+    (c.champion ? `<p class="small">To beat: ${esc(c.champion_key)}, 3-year return ${sgnPct(c.champion.return)}, worst dip ${pct(c.champion.worst_dip)}, ${c.champion.trades ?? "–"} trades.</p>` : "") +
+    (c.ideas || []).map(i => `<div style="margin:10px 0"><b>${esc(i.title || "(no idea)")}</b> ${pill(OUTCOME_TEXT[i.outcome] || i.outcome || "–")}` +
+      (i.hypothesis ? `<div class="small"><b>Idea:</b> ${esc(i.hypothesis)}</div>` : "") +
+      (i.built ? `<div class="small"><b>Built:</b> ${esc(i.built)}</div>` : "") +
+      (i.numbers ? `<div class="small"><b>Result:</b> 3-year return ${sgnPct(i.numbers.return)}, worst dip ${pct(i.numbers.worst_dip)}, ${i.numbers.trades ?? "–"} trades, win rate ${pct(i.numbers.win_rate, 0)}</div>` : "") +
+      `<div class="small"><b>Outcome:</b> ${esc(i.why)}</div></div>`).join("") + "</details>";
+  let open = false;
+  const draw = () => { el.innerHTML = (open ? C : C.slice(0, 3)).map(card).join("") +
+    (C.length > 3 ? `<button type="button" class="more" id="cycles-more">${open ? "Show fewer" : `Show all ${C.length} cycles`}</button>` : "");
+    const b = document.getElementById("cycles-more"); if (b) b.onclick = () => { open = !open; draw(); }; };
+  draw();
+})();
+
+table(document.getElementById("promising"), [
+  {label: "Idea", f: r => `${esc(r.title || "–")}<div class="small">${esc(r.key)}</div>`, wrap: true},
+  {label: "Trading rules", f: r => `<span class="small">${esc(r.strategy_text || "–")}</span>`, wrap: true},
+  {label: "Score (seen stretches)", f: r => num(r.dev_score, 4), num: true, sort: "dev_score", color: true},
+  {label: "Return (seen stretches)", f: r => sgnPct(r.dev_return), num: true, sort: "dev_return", color: true},
+  {label: "3-year return", f: r => sgnPct(r.return), num: true, sort: "return", color: true},
+  {label: "Worst dip", f: r => pct(r.worst_dip), num: true, sort: "worst_dip"},
+  {label: "Trades", f: r => r.trades ?? "–", num: true, sort: "trades"},
+  {label: "Why not", f: r => `<span class="small">${esc(r.why || "")}</span>`, wrap: true},
+], D.promising || [], {empty: "None yet.", noun: "versions"});
 
 function renderCharts() {
   const S = D.summary || {}, C = S.chart || {};

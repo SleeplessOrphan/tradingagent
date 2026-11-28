@@ -51,6 +51,11 @@ and propose THREE clearly different, testable improvements. Anything may change:
 features, and the trading strategy (debit spreads, credit spreads or single bought options, strike offset and width, days to expiry,
 holding period, profit-take / stop-loss exits, entry thresholds, direction, position sizing, trade count).
 Learn from failures: do not repeat ideas that already failed; build on what improved the dev windows.
+"promising_but_rejected" lists earlier versions that made money on the dev windows but did not beat the
+champion, with their exact strategy changes: refining one, or combining the strengths of two or more of
+them (e.g. one's forecast model with another's exits), is often a better bet than a brand-new idea.
+"symbol_groups" shows how the base models do on different kinds of market (index funds, tech, sectors,
+single stocks, defensive funds); this is research only, the traded symbols are fixed for now.
 The models call direction only ~54-56% right and every spread pays slippage, so strategy changes that
 improve the payoff per correct call (e.g. credit spreads collecting time decay, profit-taking, wider or
 narrower strikes, fewer but more confident trades) are as valuable as better forecasts.

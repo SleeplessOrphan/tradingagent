@@ -279,6 +279,36 @@ def _watchlist() -> list[str]:
     return list(WATCHLIST)
 
 
+def _cycle_reports(paths: Paths, n: int = 30) -> list[dict]:
+    try:
+        from .improve.report import read_reports
+
+        return list(reversed(read_reports(paths)))[:n]
+    except Exception:
+        return []
+
+
+def _groups(score_dir: Path) -> dict:
+    d = _read_json(score_dir / "groups.json", {})
+    if not d.get("results"):
+        return {}
+    rows = []
+    for g, info in (d.get("groups") or {}).items():
+        rs = [r for r in d["results"] if r.get("group") == g and r.get("return") is not None]
+        best = max(rs, key=lambda r: r["return"], default=None)
+        champ = next((r for r in rs if r.get("is_champion")), None)
+        rows.append({"group": g, "name": info.get("name"), "about": info.get("about"), "symbols": info.get("symbols"),
+                     "buy_and_hold": info.get("buy_and_hold"),
+                     "avg_return": sum(r["return"] for r in rs) / len(rs) if rs else None,
+                     "best_model": None if not best else ("current version" if best.get("is_champion") else best["model"]),
+                     "best_return": best and best["return"], "champion": champ,
+                     "models": sorted(rs, key=lambda r: -r["return"])})
+    rows.sort(key=lambda r: -(r["avg_return"] if r["avg_return"] is not None else -9))
+    return {"generated_at": d.get("generated_at"), "verdict": d.get("verdict"), "rows": rows,
+            "traded_now": d.get("traded_now"), "years": d.get("years"),
+            "errors": [f"{r.get('group')}/{r.get('model')}: {r.get('error')}" for r in d["results"] if r.get("error")]}
+
+
 def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path = SCORE_DIR) -> dict:
     comparison = _read_json(score_dir / "comparison.json", {})
     champion = _read_json(score_dir / "champion.json", {})
@@ -409,6 +439,9 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "locked_period_uses": sum(1 for a in attempts if a.get("gate")),
         "live": {"equity": sorted(by_day.items()), "trades": len(_read_csv(log_dir / "trades.csv"))},
         "live_check": lc,
+        "cycle_reports": _cycle_reports(paths),
+        "promising": _read_json(score_dir / "promising.json", [])[:40],
+        "groups": _groups(score_dir),
         "tiers": esc,
         "spend": {"month": month_key(), "this_month": spend.get(month_key(), {}),
                   "cap_usd": IMPROVE.monthly_ai_budget_usd, "total_usd": total_spend(paths),

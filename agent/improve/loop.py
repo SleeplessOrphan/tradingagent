@@ -147,7 +147,27 @@ def planner_context(paths: Paths, champ_key: str) -> dict:
         "challengers_judged_since_last_promotion": judged_since_promotion(attempts),
         "live": live_summary(),
         "live_vs_backtest": _live_check(),
+        "promising_but_rejected": _promising(paths),
+        "symbol_groups": _groups(),
     }
+
+
+def _promising(paths: Paths):
+    try:
+        from .report import for_planner
+
+        return for_planner(paths)
+    except Exception as e:  # informational only
+        return {"error": str(e)[:200]}
+
+
+def _groups():
+    try:
+        from ..groups import for_planner
+
+        return for_planner()
+    except Exception as e:  # informational only
+        return {"error": str(e)[:200]}
 
 
 def _live_check():
@@ -546,6 +566,11 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
             rec["finished_at"] = now().isoformat()
             rec["cost_usd"] = round(sum(c["cost_usd"] for c in rec["calls"]), 6)
             append_attempt(rec, paths)
+        try:  # plain-English write-up + promising list, no AI cost
+            from . import report
+            report.sync(paths)
+        except Exception as e:  # never break the loop over a report
+            print("cycle report failed:", e)
         for f in tmp.glob("*"):
             f.unlink()
         tmp.rmdir()

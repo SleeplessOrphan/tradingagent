@@ -359,3 +359,50 @@ def test_single_options_are_risk_capped(prices):
     assert len(tr) and set(tr["structure"]) == {"single"}
     assert (tr["entry_price"] * 100 * tr["qty"] <= 0.02 * 130_000).all()    # premium at risk <= 2% of equity
     assert (tr["pnl"] >= -tr["entry_price"] * 100 * tr["qty"] - 1e-6).all()  # can't lose more than the premium
+
+
+def test_every_cycle_is_written_up_and_promising_versions_kept(sandbox, prices):
+    from agent.improve import report
+
+    weak = FAKE_CHALLENGER.replace("C=0.05", "C=0.001")
+    ideas = json.dumps({"ideas": [{"title": "Idea one", "spec": "a", "rationale": "why one"},
+                                  {"title": "Idea two", "spec": "b", "rationale": "why two"}]})
+    code = "".join(f"```python\n{c}```\n" for c in (FAKE_CHALLENGER, weak))
+    llm = FakeLLM({"planner": [ideas], "coder": [code, code], "adversary": ['{"verdict": "reject", "summary": "no"}']})
+    recs = loop.run_cycle(llm, sandbox, years=1.0, prices=prices)
+    reps = report.read_reports(sandbox)
+    assert len(reps) == 1 and len(reps[0]["ideas"]) == len(recs)
+    assert reps[0]["ideas"][0]["hypothesis"] == "why one" and reps[0]["ideas"][0]["why"]
+    assert list((sandbox.scores / "cycle_reports").glob("*.md"))
+    promising = json.loads((sandbox.scores / "promising.json").read_text())
+    assert all(p["dev_return"] > 0 for p in promising)
+    ctx = loop.planner_context(sandbox, "logreg")
+    assert ctx["promising_but_rejected"] == report.for_planner(sandbox)
+    assert "holdout" not in json.dumps(ctx["promising_but_rejected"])
+    assert "locked" not in json.dumps(ctx["promising_but_rejected"])
+
+
+def test_report_explains_outcomes_in_words():
+    from agent.improve import report
+
+    rec = {"id": "c1", "cycle": "x", "outcome": "failed_gate", "plan": {"title": "T", "rationale": "R"},
+           "gate": {"checks": {"beats_by_margin": False, "wins_enough_windows": True}}}
+    rep = report.cycle_report([rec])
+    assert "not higher than the champion's by enough" in rep["ideas"][0]["why"]
+    assert "Cycle x" in report.to_markdown(rep)
+    assert report.describe_changes({"structure": "credit", "profit_take_pct": 0.5}).startswith("trades credit spreads")
+
+
+def test_symbol_groups_backtest_and_planner_view(tmp_path):
+    from agent import groups
+
+    prices = synthetic_prices(sorted({s for g in groups.GROUPS.values() for s in g["symbols"]}), years=2.0)
+    r = groups.run_one("index_funds", "logreg", prices, 0.5, None)
+    assert r["symbols"] == ["SPY", "QQQ", "IWM", "DIA"] and "dev_return" in r and "return" in r
+    out = tmp_path / "groups.json"
+    out.write_text(json.dumps({"traded_now": ["SPY"], "groups": groups.GROUPS,
+                               "results": [{**r, "is_champion": True}]}))
+    view = groups.for_planner(out)
+    assert view["index_funds"]["models"][0]["model"] == "logreg"
+    assert '"return"' not in json.dumps(view) and "worst_dip" not in json.dumps(view)
+    assert "index funds" in groups.verdict([{**r, "return": 0.1, "is_champion": True}]).lower()

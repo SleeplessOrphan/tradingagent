@@ -1,0 +1,42 @@
+name: Market groups
+
+# Research: backtest the champion and the base models on groups of symbols (index funds, mega-cap
+# tech, sector funds, other stocks, defensive funds) to see which kinds of market suit them.
+# Writes scores/groups.json (shown on the dashboard and given to the planner). No AI calls.
+# Started by hand (Actions -> Market groups -> Run workflow). It does not change what is traded.
+
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: "models (blank = champion + logreg, lightgbm, tft)"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: groups
+  cancel-in-progress: false
+
+jobs:
+  groups:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Backtest each group
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: |
+          M="${{ github.event.inputs.models }}"
+          if [ -n "$M" ]; then python -m agent.groups --source auto --models "$M"
+          else python -m agent.groups --source auto; fi
+      - name: Commit results and dashboard
+        run: .github/scripts/commit_and_push.sh "Market groups $(date -u +%F)" scores/groups.json

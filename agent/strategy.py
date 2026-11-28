@@ -41,11 +41,12 @@ BOUNDS: dict = {
     "size_by_confidence": bool,
     "dd_brake_pct": (0.01, 0.5),         # or None (off)
     "dd_brake_size": (0.0, 1.0),
+    "dd_brake_release": (0.005, 0.5),    # or None
     "max_open_positions": (1, None),      # max from RISK
     "max_new_trades_per_day": (1, 10),
     "daily_loss_stop_pct": (0.005, None),  # max from RISK
 }
-OPTIONAL = {"profit_take_pct", "stop_loss_pct", "credit_stop_multiple", "dd_brake_pct"}
+OPTIONAL = {"profit_take_pct", "stop_loss_pct", "credit_stop_multiple", "dd_brake_pct", "dd_brake_release"}
 CREDIT_PROFIT_TAKE = 0.5   # default profit-take for credit spreads: keep half the credit, then close
 _CEILING = {"risk_per_trade_pct": "max_risk_per_trade_pct", "max_open_positions": "max_open_positions",
             "daily_loss_stop_pct": "daily_loss_stop_pct"}
@@ -167,18 +168,28 @@ def round_strikes(idea: TradeIdea, spot: float) -> tuple[float, float]:
     return long_k, short_k
 
 
-def risk_fraction(p_up: float, params: StrategyParams, drawdown: float = 0.0) -> float:
-    """Share of equity to put at risk on this trade. drawdown = how far equity is below its peak (0.06 = 6%)."""
+def risk_fraction(p_up: float, params: StrategyParams, drawdown: float = 0.0, bounce: float = 0.0) -> float:
+    """Share of equity to put at risk on this trade. drawdown = how far equity is below its peak (0.06 = 6%);
+    bounce = how far equity is above its lowest point since that peak (0.02 = 2%)."""
     r = params.risk_per_trade_pct
     if params.size_by_confidence:
         r *= min(max(abs(p_up - 0.5) / 0.2, 0.25), 1.0)
     if params.dd_brake_pct is not None and drawdown >= params.dd_brake_pct:
-        r *= params.dd_brake_size
+        if params.dd_brake_release is None or bounce < params.dd_brake_release:
+            r *= params.dd_brake_size
     return r
 
 
 def drawdown_from(peak: float | None, equity: float) -> float:
     return max(0.0, 1 - equity / peak) if peak and peak > 0 else 0.0
+
+
+def peak_and_bounce(history: list[float], now: float) -> tuple[float, float]:
+    """(drawdown from the peak, bounce off the low since that peak) for equity values oldest first plus now."""
+    vals = [v for v in history if v and v > 0] + [now]
+    k = max(range(len(vals)), key=lambda j: (vals[j], j))
+    low = min(vals[k:])
+    return drawdown_from(vals[k], now), (now / low - 1 if low > 0 else 0.0)
 
 
 def max_loss_per_share(structure: str, price: float, width: float) -> float:

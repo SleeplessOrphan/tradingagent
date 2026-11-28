@@ -15,3 +15,19 @@ def test_backtest_runs_and_scores(prices):
     t = res["_trades"]
     if len(t):
         assert ((t["entry_price"] * 100 * t["qty"]) <= 0.02 * res["_curve"].max() + 1e-6).all()
+
+
+def test_style_switching_runs_every_selector(prices):
+    from agent import styles
+
+    bt = replace(BACKTEST, years=1.0)
+    for name in ("fixed_short", "rule_trend", "trailing_20", "learned", "struct_trailing"):
+        sw = styles.make(name)
+        sw.selector = {**sw.selector, "min_trades": 1, "min_samples": 10}
+        res = run_backtest(prices, bt=bt, switch=sw)
+        assert "total_return" in res["full"] and sw.done, name   # paper trades finished
+        assert sum(sw.chosen.values()) > 0
+        t = res["_trades"]
+        if len(t):
+            assert set(t["style"]) <= set(sw.styles)
+    assert set(sw.chosen) <= {"single", "debit", "credit"}

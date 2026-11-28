@@ -31,7 +31,7 @@ from .model import Forecast, ForecastModel, build_dataset
 from .models import MODEL_KEYS, get_model
 from .pricing import bs_price, vertical_price
 from .risk import check_trade, must_close
-from .strategy import decide, drawdown_from, exit_reason, for_model, max_loss_per_share, risk_fraction, round_strikes
+from .strategy import decide, exit_reason, peak_and_bounce, for_model, max_loss_per_share, risk_fraction, round_strikes
 
 
 @dataclass
@@ -47,6 +47,9 @@ class SimTrade:
     entry_price: float   # debit paid or credit received, per share, after slippage
     p_up: float
     structure: str = "debit"
+    params: object = None             # strategy that opened it (style switching); None = the run's strategy
+    style: str = ""
+    exit_idx: int | None = None
     exit_date: pd.Timestamp | None = None
     exit_price: float | None = None   # value received (debit) or paid (credit) on exit, per share
     reason: str = ""
@@ -88,6 +91,30 @@ def _value(t: SimTrade, spot: float, date: pd.Timestamp, vol: float, bt: Backtes
     return _vertical(spot, t.long_k, t.short_k, t.structure, days / 365.0, bt.risk_free_rate, vol, t.kind)
 
 
+def _price_trade(fc, spot: float, sp, day, i: int, vol: float, bt: BacktestParams) -> SimTrade | None:
+    """The trade `sp` would open on this forecast at today's open (qty 1), or None if it would not trade."""
+    idea = decide(fc, spot, sp)
+    if idea is None:
+        return None
+    long_k, short_k = round_strikes(idea, spot)
+    width = abs(short_k - long_k)
+    mid = _vertical(spot, long_k, short_k, idea.structure, sp.target_dte / 365.0, bt.risk_free_rate, vol, idea.kind)
+    if idea.structure == "single":
+        price = mid * (1 + bt.slippage_pct)
+        if price <= 0.01 or price > sp.max_premium_pct * spot:
+            return None
+    elif idea.structure == "debit":
+        price = mid * (1 + bt.slippage_pct)
+        if price > sp.max_debit_to_width * width:
+            return None
+    else:
+        price = mid * (1 - bt.slippage_pct)
+        if price < sp.min_credit_to_width * width:
+            return None
+    return SimTrade(fc.symbol, idea.kind, long_k, short_k, day + pd.Timedelta(days=sp.target_dte), 1,
+                    day, i, price, fc.p_up, idea.structure)
+
+
 def _close(t: SimTrade, value: float, day, reason: str, bt: BacktestParams) -> float:
     """Close at `value`; returns the cash change."""
     slip = bt.slippage_pct * t.sign
@@ -122,12 +149,17 @@ def run_backtest(
     bt: BacktestParams = BACKTEST,
     train_prices: dict[str, pd.DataFrame] | None = None,
     windows: int | None = None,
+    switch=None,
 ) -> dict:
     """prices: the symbols to trade. train_prices: extra symbols the model may learn from.
-    strategy: defaults to the model's own (`strategy` class attribute, see strategy.resolve)."""
+    strategy: defaults to the model's own (`strategy` class attribute, see strategy.resolve).
+    switch: optional agent.styles.StyleSwitch: picks a trading style per signal (research)."""
     from .config import IMPROVE
 
     strategy = strategy or for_model(model_factory)
+    if switch is not None:
+        switch.setup(strategy)
+    shadows: list[SimTrade] = []
     windows = windows or IMPROVE.wf_windows
     prices = {s: df for s, df in prices.items()}
     learn = {**(train_prices or {}), **prices}
@@ -159,23 +191,33 @@ def run_backtest(
             prev = f.loc[:day].iloc[:-1] if day in f.index else f.loc[:day]
             return _iv(float(prev["vol_20"].iloc[-1]) if len(prev) else np.nan, bt)
 
-        still_open = []
-        for t in open_trades:
-            if t.symbol not in bars:
-                still_open.append(t)
-                continue
-            dte = (t.expiry - day).days
-            v = _value(t, float(bars[t.symbol]["open"]), day, vol_for(t.symbol), bt)
-            reason = (must_close(dte, i - t.entry_idx, strategy.hold_days, risk)
-                      or exit_reason(t.structure, t.entry_price, v, t.width,
-                                     strategy.profit_take_pct, strategy.stop_loss_pct,
-                                     strategy.credit_stop_multiple))
-            if reason:
-                cash += _close(t, v, day, reason, bt)
-                closed.append(t)
-            else:
-                still_open.append(t)
-        open_trades = still_open
+        def exits(trades):
+            keep, done, cash_in = [], [], 0.0
+            for t in trades:
+                if t.symbol not in bars:
+                    keep.append(t)
+                    continue
+                sp = t.params or strategy
+                dte = (t.expiry - day).days
+                v = _value(t, float(bars[t.symbol]["open"]), day, vol_for(t.symbol), bt)
+                reason = (must_close(dte, i - t.entry_idx, sp.hold_days, risk)
+                          or exit_reason(t.structure, t.entry_price, v, t.width,
+                                         sp.profit_take_pct, sp.stop_loss_pct, sp.credit_stop_multiple))
+                if reason:
+                    cash_in += _close(t, v, day, reason, bt)
+                    t.exit_idx = i
+                    done.append(t)
+                else:
+                    keep.append(t)
+            return keep, done, cash_in
+
+        open_trades, done, cash_in = exits(open_trades)
+        cash += cash_in
+        closed.extend(done)
+        if switch is not None:
+            shadows, done, _ = exits(shadows)
+            for t in done:
+                switch.record(t, i)
 
         # mark-to-market at the open for the risk gate
         mtm_open = sum(
@@ -184,39 +226,31 @@ def run_backtest(
         )
         equity_open = cash + mtm_open
         start_of_day = curve[-1][1] if curve else bt.starting_equity
-        peak = max([bt.starting_equity] + [e for _, e in curve])  # closes up to yesterday (known today)
-        dd_now = drawdown_from(peak, equity_open)
+        dd_now, bounce = peak_and_bounce([bt.starting_equity] + [e for _, e in curve], equity_open)  # known today
 
         opened_today = 0
         for fc in sorted(pending, key=lambda f: -abs(f.p_up - 0.5)):
             if fc.symbol not in bars or opened_today >= strategy.max_new_trades_per_day:
                 continue
             spot = float(bars[fc.symbol]["open"])
-            idea = decide(fc, spot, strategy)
-            if idea is None:
-                continue
-            long_k, short_k = round_strikes(idea, spot)
-            width = abs(short_k - long_k)
-            expiry = day + pd.Timedelta(days=strategy.target_dte)
             vol = vol_for(fc.symbol)
-            mid = _vertical(spot, long_k, short_k, idea.structure, strategy.target_dte / 365.0,
-                            bt.risk_free_rate, vol, idea.kind)
-            if idea.structure == "single":
-                price = mid * (1 + bt.slippage_pct)
-                if price <= 0.01 or price > strategy.max_premium_pct * spot:
-                    continue
-            elif idea.structure == "debit":
-                price = mid * (1 + bt.slippage_pct)
-                if price > strategy.max_debit_to_width * width:
-                    continue
-            else:
-                price = mid * (1 - bt.slippage_pct)
-                if price < strategy.min_credit_to_width * width:
-                    continue
+            sp, style = strategy, ""
+            if switch is not None:
+                for name, p in switch.styles.items():   # every style trades on paper, one contract, no limits
+                    sh = _price_trade(fc, spot, p, day, i, vol, bt)
+                    if sh is not None:
+                        sh.style, sh.params = name, p
+                        switch.note_entry(sh, feat[fc.symbol].loc[fc.date] if fc.date in feat[fc.symbol].index else None)
+                        shadows.append(sh)
+                style = switch.choose(i, fc, feat[fc.symbol].loc[:fc.date])
+                sp = switch.styles[style]
+            t = _price_trade(fc, spot, sp, day, i, vol, bt)
+            if t is None:
+                continue
             gate = check_trade(
-                equity_open, start_of_day, len(open_trades), max_loss_per_share(idea.structure, price, width),
+                equity_open, start_of_day, len(open_trades), max_loss_per_share(t.structure, t.entry_price, t.width),
                 already_holding_symbol=any(t.symbol == fc.symbol for t in open_trades),
-                limits=risk, params=strategy, risk_pct=risk_fraction(fc.p_up, strategy, dd_now),
+                limits=risk, params=sp, risk_pct=risk_fraction(fc.p_up, sp, dd_now, bounce),
                 open_risk=sum(t.max_loss for t in open_trades),
             )
             row = fc_index.get((fc.date, fc.symbol))
@@ -224,9 +258,8 @@ def run_backtest(
                 row["traded"] = gate.allowed
             if not gate.allowed:
                 continue
-            t = SimTrade(fc.symbol, idea.kind, long_k, short_k, expiry, gate.qty,
-                         day, i, price, fc.p_up, idea.structure)
-            cash -= t.sign * price * 100 * gate.qty
+            t.qty, t.style, t.params = gate.qty, style, (sp if switch is not None else None)
+            cash -= t.sign * t.entry_price * 100 * gate.qty
             open_trades.append(t)
             opened_today += 1
 
@@ -259,7 +292,7 @@ def run_backtest(
 
     curve_s = pd.Series({d: v for d, v in curve}).sort_index()
     fc_df = pd.DataFrame(fc_rows)
-    tr_df = pd.DataFrame([{**t.__dict__, "pnl": t.pnl} for t in closed])
+    tr_df = pd.DataFrame([{**{k: v for k, v in t.__dict__.items() if k != "params"}, "pnl": t.pnl} for t in closed])
     if tr_df.empty:
         tr_df = pd.DataFrame(columns=["pnl", "entry_date"])
 

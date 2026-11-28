@@ -131,6 +131,12 @@ def test_drawdown_brake_cuts_size_until_recovery():
     assert risk_fraction(0.7, p, drawdown_from(100_000, 94_000)) == p.risk_per_trade_pct * 0.5
     assert risk_fraction(0.7, replace(STRATEGY), 0.5) == STRATEGY.risk_per_trade_pct   # off by default
     assert drawdown_from(None, 1.0) == 0.0
+    from agent.strategy import peak_and_bounce
+    q, _ = resolve({"dd_brake_pct": 0.05, "dd_brake_size": 0.5, "dd_brake_release": 0.02})
+    dd, b = peak_and_bounce([100, 110, 100, 98], 101)      # 8% below the peak, 3% off the low
+    assert round(dd, 3) == 0.082 and round(b, 3) == 0.031
+    assert risk_fraction(0.7, q, dd, b) == q.risk_per_trade_pct          # released early
+    assert risk_fraction(0.7, q, dd, 0.01) == q.risk_per_trade_pct * 0.5  # still braked
 
 
 def test_roles_default_override_and_rotation():

@@ -1,0 +1,168 @@
+"""Research: earlier champions, drawdown brakes and style switching, all on the same data and the same gate.
+
+Writes scores/regimes.json (numbers per version, per six-month period, and the gate verdict against the
+current champion) and scores/versions.json (their daily money curves for the dashboard chart). It does
+not change what is traded: a version that passes is promoted separately through the manual gate.
+Every backtest runs in a child process without any keys (the champions' code was written by an AI).
+
+    python -m agent.regimes --source auto
+    python -m agent.regimes --source synthetic --years 0.5 --only v7,brake_quick,trailing_20
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pickle
+import subprocess
+import sys
+import tempfile
+import traceback
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .config import BACKTEST, IMPROVE, ROOT, SCORE_DIR, TRAIN_UNIVERSE, WATCHLIST
+
+OUT = SCORE_DIR / "regimes.json"
+CURVES = SCORE_DIR / "versions.json"
+CHALLENGERS = ROOT / "agent" / "models" / "challengers"
+VERSIONS = {  # earlier champions: id -> (name, challenger file stem)
+    "v5": ("v5: single options, 5-day hold", "c171_single_c040_trailing_volat"),
+    "v6": ("v6: v5 without SPY", "c177_nospy_c171_single_c040_tra"),
+    "v7": ("v7: v6 + 15-day hold, -50% stop, 35-day options", "c178_exits_c177_nospy_c171_sing"),
+}
+BASE = "v7"   # brakes and switches are built on this version
+BRAKES = {  # id -> (name, strategy overrides on top of v7)
+    "risk25": ("v7 with 2.5% per trade (no brake)", {"risk_per_trade_pct": 0.025}),
+    "brake2": ("Brake: halve bets after a 4% dip, until back above it", {"dd_brake_pct": 0.04, "dd_brake_size": 0.5}),
+    "brake25": ("Brake: 2.5% bets, halved after a 5% dip", {"risk_per_trade_pct": 0.025, "dd_brake_pct": 0.05, "dd_brake_size": 0.5}),
+    "brake3": ("Brake: 3% bets, halved after a 5% dip", {"risk_per_trade_pct": 0.03, "max_open_positions": 7,
+                                                          "dd_brake_pct": 0.05, "dd_brake_size": 0.5}),
+    "brake_quick": ("Quick brake: halve after a 5% dip, full size once up 2% off the low",
+                    {"dd_brake_pct": 0.05, "dd_brake_size": 0.5, "dd_brake_release": 0.02}),
+    "brake_soft": ("Soft brake: three-quarter bets after a 4% dip", {"dd_brake_pct": 0.04, "dd_brake_size": 0.75}),
+    "brake_quick25": ("Quick brake with 2.5% bets", {"risk_per_trade_pct": 0.025, "dd_brake_pct": 0.05,
+                                                     "dd_brake_size": 0.5, "dd_brake_release": 0.02}),
+    "brake_quick3": ("Quick brake with 3% bets", {"risk_per_trade_pct": 0.03, "max_open_positions": 7, "dd_brake_pct": 0.05,
+                                                  "dd_brake_size": 0.5, "dd_brake_release": 0.02}),
+}
+
+
+def jobs() -> dict[str, dict]:
+    from .styles import SWITCHES
+
+    out = {k: {"kind": "version", "name": n, "file": f} for k, (n, f) in VERSIONS.items()}
+    base_file = VERSIONS[BASE][1]
+    out.update({k: {"kind": "brake", "name": n, "file": base_file, "strategy": s} for k, (n, s) in BRAKES.items()})
+    out.update({k: {"kind": "switch", "name": v[0], "file": base_file, "switch": k} for k, v in SWITCHES.items()})
+    return out
+
+
+def run_one(job: dict, prices: dict, years: float | None) -> dict:
+    """One backtest (inside the keyless child process)."""
+    from .backtest import run_backtest
+    from .models.challengers import load_file
+    from .strategy import for_model, resolve
+
+    bt = replace(BACKTEST, years=years) if years else BACKTEST
+    cls = load_file(CHALLENGERS / f"{job['file']}.py", job["file"])
+    trade = {s: prices[s] for s in WATCHLIST if s in prices}
+    extra = {s: df for s, df in prices.items() if s not in trade}
+    strategy, sw = None, None
+    if job.get("strategy"):
+        strategy, problems = resolve(job["strategy"], base=for_model(cls))
+        if problems:
+            raise ValueError(problems)
+    if job.get("switch"):
+        from .styles import make
+        sw = make(job["switch"])
+    res = run_backtest(trade, model_factory=cls, bt=bt, train_prices=extra, strategy=strategy, switch=sw)
+    curve = [[str(d.date()), round(float(v), 2)] for d, v in res["_curve"].items()]
+    return {"full": res["full"], "windows": res["windows"], "wf_score": res["wf_score"], "dev_score": res["dev_score"],
+            "period": res["period"], "curve": curve, "chosen": sw.chosen if sw else None}
+
+
+def run(source: str = "auto", years: float | None = None, only: list[str] | None = None, workers: int = 4) -> dict:
+    from .data import load_prices
+    from .events import prefetch_earnings
+    from .improve.loop import _subprocess_env
+    from .scoring import gate
+
+    bt = replace(BACKTEST, years=years) if years else BACKTEST
+    universe = tuple(dict.fromkeys(WATCHLIST + TRAIN_UNIVERSE))
+    prices = load_prices(universe, years=bt.years + bt.warmup_years, source=source)
+    if source != "synthetic":
+        prefetch_earnings(list(prices))
+    todo = {k: v for k, v in jobs().items() if not only or k in only or k == BASE}
+    with tempfile.TemporaryDirectory() as tmp:
+        pfile = Path(tmp) / "prices.pkl"
+        pfile.write_bytes(pickle.dumps(prices))
+
+        def child(item):
+            key, job = item
+            jf, o = Path(tmp) / f"{key}.job.json", Path(tmp) / f"{key}.json"
+            jf.write_text(json.dumps(job))
+            cmd = [sys.executable, "-m", "agent.regimes", "--worker", "--job", str(jf), "--prices", str(pfile), "--out", str(o)]
+            if years:
+                cmd += ["--years", str(years)]
+            try:
+                p = subprocess.run(cmd, cwd=ROOT, env=_subprocess_env(), capture_output=True, text=True, timeout=3 * 3600)
+                r = json.loads(o.read_text()) if o.exists() else {"error": (p.stderr or "no output")[-800:]}
+            except subprocess.TimeoutExpired:
+                r = {"error": "timed out"}
+            return key, {**job, **r}
+
+        results = dict(ThreadPoolExecutor(workers).map(child, todo.items()))
+    base = results.get(BASE) or {}
+    rows, curves = [], []
+    for key, r in results.items():
+        row = {"id": key, "kind": r["kind"], "name": r["name"], "strategy": r.get("strategy"), "error": r.get("error"),
+               "chosen": r.get("chosen")}
+        if not r.get("error"):
+            f = r["full"]
+            row.update({"return": f.get("total_return"), "worst_dip": f.get("max_drawdown"), "trades": f.get("trades"),
+                        "win_rate": f.get("win_rate"), "score": r.get("wf_score"),
+                        "periods": [{"start": w["start"], "end": w["end"], "return": w["total_return"],
+                                     "dip": w["max_drawdown"], "score": w["score"], "holdout": w["holdout"]} for w in r["windows"]]})
+            if key != BASE and base.get("windows"):
+                g = gate(r, base, IMPROVE.gate_margin, IMPROVE.min_windows_won, IMPROVE.holdout_tolerance,
+                         IMPROVE.drawdown_tolerance, IMPROVE.window_tolerance)
+                row["gate_vs_v7"] = {"passed": g["passed"], "failed": [k for k, ok in g["checks"].items() if not ok],
+                                     "worst_window_gap": g["worst_window_gap"], "windows_won": g["windows_won"]}
+            curves.append({"id": key, "name": r["name"], "curve": r["curve"][::2] + r["curve"][-1:],
+                           "dash": r["kind"] != "version"})
+        rows.append(row)
+    out = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "base": BASE, "years": bt.years,
+           "results": rows}
+    SCORE_DIR.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(out, indent=1, default=str))
+    CURVES.write_text(json.dumps({"generated_at": out["generated_at"], "versions": curves}, default=str))
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Backtest earlier champions, drawdown brakes and style switching")
+    ap.add_argument("--source", default="auto")
+    ap.add_argument("--years", type=float, default=None)
+    ap.add_argument("--only", default=None, help="comma-separated ids (v7 is always included)")
+    ap.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--job", type=Path)
+    ap.add_argument("--prices", type=Path)
+    ap.add_argument("--out", type=Path)
+    a = ap.parse_args(argv)
+    if a.worker:
+        try:
+            r = run_one(json.loads(a.job.read_text()), pickle.loads(a.prices.read_bytes()), a.years)
+        except Exception as e:
+            r = {"error": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc()[-2000:]}
+        a.out.write_text(json.dumps(r, default=str))
+        return 0
+    res = run(a.source, a.years, a.only.split(",") if a.only else None)
+    for r in res["results"]:
+        print(r["id"], r.get("return"), r.get("worst_dip"), (r.get("gate_vs_v7") or {}).get("failed"), r.get("error") or "")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

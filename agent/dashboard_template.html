@@ -133,6 +133,17 @@ details.help dd { margin: 0; }
     </details>
   </section>
 
+  <section>
+    <h2>Earlier versions, drawdown brakes and style switching</h2>
+    <p class="sub">The same three-year simulation for earlier versions, for the current version with different
+      "drawdown brakes" (smaller bets after a losing stretch), and for versions that switch trading style depending on
+      the market or on recent results. Each one is checked with the same test a new version must pass, including the
+      rule that it may not be clearly worse than the current version in any six-month period. Research only: nothing
+      here changes what is traded. Switch their lines on in the chart above.</p>
+    <div class="scroll"><table id="regimes"></table></div>
+    <p class="small" id="regimes-note"></p>
+  </section>
+
   <section class="plain">
     <h2>What this is</h2>
     <p>This is an automatic trading program for the options contest. It practises with pretend money (a $100,000 Alpaca
@@ -557,6 +568,23 @@ table(document.getElementById("attempts"), [
   {label: "Cost", f: r => usd(r.cost_usd), num: true, sort: "cost_usd"},
 ], D.attempts || [], {empty: "No improvement attempts yet.", noun: "attempts"});
 
+
+(function regimes() {
+  const R = D.regimes || {}, rows = R.results || [];
+  const kinds = {version: "Earlier version", brake: "Drawdown brake", switch: "Style switching"};
+  const words = {beats_by_margin: "not better on average", wins_enough_windows: "won too few periods",
+    holdout_not_worse: "worse in the last 6 months", drawdown_not_bigger: "dip too big", has_trades: "no trades",
+    no_window_much_worse: "clearly worse in one period"};
+  table(document.getElementById("regimes"), [
+    {label: "Version", f: r => `${esc(r.name)}<div class="small">${kinds[r.kind] || ""}${r.chosen ? ": " + Object.entries(r.chosen).map(([k, v]) => `${esc(k)} ${v}`).join(", ") : ""}</div>`, wrap: true},
+    {label: "3-yr return", f: r => sgnPct(r.return), num: true, sort: "return", color: true},
+    {label: "Worst dip", f: r => pct(r.worst_dip), num: true, sort: "worst_dip"},
+    {label: "Each 6 months", f: r => (r.periods || []).map(p => `<span class="${cls(p.return)}">${sgnPct(p.return, 0)}</span>`).join(" "), wrap: true},
+    {label: "Test vs current", f: r => r.error ? `<span class="small">error</span>` : r.id === R.base ? "current" :
+      r.gate_vs_v7 ? (r.gate_vs_v7.passed ? "passes" : `<span class="small">${r.gate_vs_v7.failed.map(k => words[k] || k).join("; ")}</span>`) : "–", wrap: true},
+  ], rows, {empty: "Not run yet. It runs from the Versions, brakes and switching workflow.", noun: "versions", limit: 6, sortKey: "return"});
+  document.getElementById("regimes-note").textContent = R.generated_at ? `Run ${day(R.generated_at)} over ${R.years} years.` : "";
+})();
 
 (function groups() {
   const G = D.groups || {}, rows = G.rows || [];

@@ -74,6 +74,7 @@ class StrategyParams:
     size_by_confidence: bool = False       # scale risk with |p_up - 0.5| (25%..100% of risk_per_trade_pct)
     dd_brake_pct: float | None = None      # drawdown brake: once equity is this far below its peak (0.05 = 5%)...
     dd_brake_size: float = 0.5             # ...bet only this share of the usual size, until equity recovers above that line
+    dd_brake_release: float | None = None  # ...or until equity has bounced this much off its low (0.02 = 2%; None = off)
     max_open_positions: int = 5            # capped by RiskLimits
     max_new_trades_per_day: int = 5
     daily_loss_stop_pct: float = 0.03      # capped by RiskLimits

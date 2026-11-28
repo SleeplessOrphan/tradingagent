@@ -1,0 +1,41 @@
+name: Versions, brakes and switching
+
+# Research: earlier champions (v5-v7), drawdown brakes and style switching, on the same data and gate.
+# Writes scores/regimes.json and scores/versions.json (chart lines on the dashboard). No AI calls.
+# Started by hand. It does not change what is traded.
+
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "ids to run (blank = all)"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: regimes
+  cancel-in-progress: false
+
+jobs:
+  regimes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Backtest versions, brakes and switches
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          O: ${{ github.event.inputs.only }}
+        run: |
+          if [ -n "$O" ]; then python -m agent.regimes --source auto --only "$O"
+          else python -m agent.regimes --source auto; fi
+      - name: Commit results and dashboard
+        run: .github/scripts/commit_and_push.sh "Versions, brakes and switching $(date -u +%F)" scores/regimes.json scores/versions.json

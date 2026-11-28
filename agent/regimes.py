@@ -10,6 +10,8 @@ Every backtest runs in a child process without any keys (the champions' code was
 """
 from __future__ import annotations
 
+import pandas as pd
+
 import argparse
 import json
 import pickle
@@ -31,6 +33,7 @@ VERSIONS = {  # earlier champions: id -> (name, challenger file stem)
     "v5": ("v5: single options, 5-day hold", "c171_single_c040_trailing_volat"),
     "v6": ("v6: v5 without SPY", "c177_nospy_c171_single_c040_tra"),
     "v7": ("v7: v6 + 15-day hold, -50% stop, 35-day options", "c178_exits_c177_nospy_c171_sing"),
+    "v8": ("v8: v7 with calls 2% out of the money", "c208_slightly_otm_calls_for_hig"),
 }
 BASE = "v7"   # brakes and switches are built on this version
 BRAKES = {  # id -> (name, strategy overrides on top of v7)
@@ -101,7 +104,12 @@ def run_one(job: dict, prices: dict, years: float | None, windows: int | None = 
             "period": res["period"], "curve": curve, "skim": res.get("skim"), "chosen": sw.chosen if sw else (__import__("agent.overlays", fromlist=["counts"]).counts(ov) if ov else None)}
 
 
-def run(source: str = "auto", years: float | None = None, only: list[str] | None = None, workers: int = 4) -> dict:
+def run(source: str = "auto", years: float | None = None, only: list[str] | None = None, workers: int = 4,
+        tag: str = "") -> dict:
+    """tag (e.g. "5y") writes scores/regimes_<tag>.json and versions_<tag>.json: an extra view that leaves
+    the main 3-year results alone."""
+    out_path = SCORE_DIR / f"regimes_{tag}.json" if tag else OUT
+    curves_path = SCORE_DIR / f"versions_{tag}.json" if tag else CURVES
     from .data import load_prices
     from .events import prefetch_earnings
     from .improve.loop import _subprocess_env
@@ -153,8 +161,8 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
         rows.append(row)
     if only:  # a partial run keeps the earlier results of the versions it did not re-run
         try:
-            old = json.loads(OUT.read_text()).get("results") or []
-            old_curves = json.loads(CURVES.read_text()).get("versions") or []
+            old = json.loads(out_path.read_text()).get("results") or []
+            old_curves = json.loads(curves_path.read_text()).get("versions") or []
         except (OSError, ValueError):
             old, old_curves = [], []
         done = {r["id"] for r in rows}
@@ -163,11 +171,19 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
     order = list(jobs())
     rows.sort(key=lambda r: order.index(r["id"]) if r["id"] in order else 999)
     curves.sort(key=lambda c: order.index(c["id"]) if c["id"] in order else 999)
+    spy = []
+    ref = next((r for r in results.values() if r.get("curve")), None)
+    if tag and ref and "SPY" in prices:   # the S&P alongside, over the same (longer) period
+        c = prices["SPY"]["close"].astype(float)
+        c.index = pd.DatetimeIndex(c.index).tz_localize(None) if getattr(c.index, "tz", None) else pd.DatetimeIndex(c.index)
+        c = c[c.index >= pd.Timestamp(ref["curve"][0][0])]
+        spy = [[str(d.date()), round(100_000 * v / c.iloc[0], 2)] for d, v in c.items()]
+        spy = spy[::2] + spy[-1:]
     out = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "base": BASE, "years": bt.years,
-           "results": rows}
+           "results": rows, **({"tag": tag, "spy": spy} if tag else {})}
     SCORE_DIR.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=1, default=str))
-    CURVES.write_text(json.dumps({"generated_at": out["generated_at"], "versions": curves}, default=str))
+    out_path.write_text(json.dumps(out, indent=1, default=str))
+    curves_path.write_text(json.dumps({"generated_at": out["generated_at"], "versions": curves, "spy": spy}, default=str))
     return out
 
 
@@ -205,6 +221,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--prices", type=Path)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--windows", type=int, default=None)
+    ap.add_argument("--tag", default="", help="write regimes_<tag>.json / versions_<tag>.json instead (e.g. 5y)")
     a = ap.parse_args(argv)
     if a.regate:
         for r in regate()["results"]:
@@ -217,7 +234,7 @@ def main(argv: list[str] | None = None) -> int:
             r = {"error": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc()[-2000:]}
         a.out.write_text(json.dumps(r, default=str))
         return 0
-    res = run(a.source, a.years, a.only.split(",") if a.only else None)
+    res = run(a.source, a.years, a.only.split(",") if a.only else None, tag=a.tag)
     for r in res["results"]:
         print(r["id"], r.get("return"), r.get("worst_dip"), (r.get("gate_vs_v7") or {}).get("failed"), r.get("error") or "")
     return 0

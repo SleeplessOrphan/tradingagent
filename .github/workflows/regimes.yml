@@ -10,6 +10,12 @@ on:
       only:
         description: "ids to run (blank = all)"
         default: ""
+      years:
+        description: "years to simulate (blank = the usual 3)"
+        default: ""
+      tag:
+        description: "extra view name, e.g. 5y (writes regimes_5y.json; blank = the main results)"
+        default: ""
 
 permissions:
   contents: write
@@ -34,8 +40,13 @@ jobs:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
           O: ${{ github.event.inputs.only }}
+          Y: ${{ github.event.inputs.years }}
+          T: ${{ github.event.inputs.tag }}
         run: |
-          if [ -n "$O" ]; then python -m agent.regimes --source auto --only "$O"
-          else python -m agent.regimes --source auto; fi
+          ARGS="--source auto"
+          if [ -n "$O" ]; then ARGS="$ARGS --only $O"; fi
+          if [ -n "$Y" ]; then ARGS="$ARGS --years $Y"; fi
+          if [ -n "$T" ]; then ARGS="$ARGS --tag $T"; fi
+          python -m agent.regimes $ARGS
       - name: Commit results and dashboard
-        run: .github/scripts/commit_and_push.sh "Versions, brakes and switching $(date -u +%F)" scores/regimes.json scores/versions.json
+        run: .github/scripts/commit_and_push.sh "Versions, brakes and switching $(date -u +%F)" scores/regimes*.json scores/versions*.json

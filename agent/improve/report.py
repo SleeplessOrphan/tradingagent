@@ -21,7 +21,7 @@ CHECK_WORDS = {
     "beats_by_margin": "its average score across the six test periods was not higher than the champion's by enough",
     "wins_enough_windows": "it beat the champion in too few of the six test periods (one good stretch is not enough)",
     "holdout_not_worse": "it did clearly worse than the champion in the most recent six months",
-    "drawdown_not_bigger": "its worst dip was more than 1 point bigger than the champion's",
+    "drawdown_not_bigger": "its worst dip was more than 3 points bigger than the champion's",
     "has_trades": "it never traded",
 }
 STRUCTURE_WORDS = {"debit": "debit spreads", "credit": "credit spreads", "single": "single options"}

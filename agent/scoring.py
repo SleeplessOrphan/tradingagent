@@ -43,11 +43,16 @@ def metrics(equity: pd.Series, forecasts: pd.DataFrame, trades: pd.DataFrame) ->
     return out
 
 
+# How much each point of worst dip costs in the score. 0.25 (Kirsten, 2026-11-28: "maximise profit"):
+# return counts four times as much as the dip. It was 0.5. The contest's hard risk limits still apply.
+DRAWDOWN_WEIGHT = 0.25
+
+
 def score(m: dict) -> float:
-    """One number for ranking: return penalised by drawdown (tie-break rule favours low drawdown)."""
+    """One number for ranking: return, lightly penalised by drawdown (profit first, then small dips)."""
     tr = m.get("total_return") or 0.0
     dd = abs(m.get("max_drawdown") or 0.0)
-    return round(tr - 0.5 * dd, 6)
+    return round(tr - DRAWDOWN_WEIGHT * dd, 6)
 
 
 def mean_window_score(windows: list[dict], include_holdout: bool = True) -> float | None:

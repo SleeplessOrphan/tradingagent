@@ -99,7 +99,7 @@ class ImproveLimits:
     gate_margin: float = 0.002             # mean window score must beat the champion's by this much
     min_windows_won: int = 3               # and beat the champion in at least this many windows
     holdout_tolerance: float = 0.01        # and be no more than this much worse on the holdout window
-    drawdown_tolerance: float = 0.01       # and have a full-period max drawdown at most 1 point bigger
+    drawdown_tolerance: float = 0.03       # and have a full-period max drawdown at most 3 points bigger
     monthly_ai_budget_usd: float = 25.0    # hard monthly AI spending cap for the loop
     total_ai_budget_usd: float = 25.0      # all-time cap: cycles run back to back until it is used, then STOP
     budget_reserve_usd: float = 0.05       # a call is only made if its worst-case cost still fits under the cap

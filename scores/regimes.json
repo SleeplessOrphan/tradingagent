@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-28T21:05:01+00:00",
+ "generated_at": "2026-11-28T21:08:02+00:00",
  "base": "v7",
  "years": 3.0,
  "results": [
@@ -1293,6 +1293,389 @@
    }
   },
   {
+   "id": "trend_smooth10",
+   "kind": "switch",
+   "name": "Breadth rule, smoothed over 10 days so it switches less",
+   "strategy": null,
+   "error": null,
+   "chosen": {
+    "short": 1435,
+    "long": 2340
+   },
+   "return": 0.3928743326493571,
+   "worst_dip": -0.12126675974524215,
+   "trades": 113,
+   "win_rate": 0.46017699115044247,
+   "score": 0.042504,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.09639927199114284,
+     "dip": -0.05610336538930838,
+     "score": 0.082373,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.08613802010150984,
+     "dip": -0.05557203507337116,
+     "score": 0.072245,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.03956160670572628,
+     "dip": -0.04687081196142162,
+     "score": 0.027844,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": -0.01554760064189531,
+     "dip": -0.060077691479323625,
+     "score": -0.030567,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.11487590772491041,
+     "dip": -0.08734392107722233,
+     "score": 0.09304,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.02514830171328608,
+     "dip": -0.06024136069728048,
+     "score": 0.010088,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "beats_by_margin",
+     "wins_enough_windows",
+     "holdout_not_worse",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.080599,
+    "windows_won": 1
+   }
+  },
+  {
+   "id": "trend_cut60",
+   "kind": "switch",
+   "name": "Breadth rule: short holds only when over 60% of stocks are above their 50-day average",
+   "strategy": null,
+   "error": null,
+   "chosen": {
+    "short": 2490,
+    "long": 1285
+   },
+   "return": 0.59913137962489,
+   "worst_dip": -0.10506091881176793,
+   "trades": 131,
+   "win_rate": 0.5190839694656488,
+   "score": 0.068987,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.09541636343842308,
+     "dip": -0.05610336538930838,
+     "score": 0.081391,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.19285026125272164,
+     "dip": -0.05448348667432046,
+     "score": 0.179229,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.04620922436553121,
+     "dip": -0.04065766899638268,
+     "score": 0.036045,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": 0.0007231685035673507,
+     "dip": -0.0628827891621454,
+     "score": -0.014998,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.13817871756027045,
+     "dip": -0.08248658702069389,
+     "score": 0.117557,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.027013213496687838,
+     "dip": -0.04925697370929438,
+     "score": 0.014699,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "holdout_not_worse",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.06503,
+    "windows_won": 4
+   }
+  },
+  {
+   "id": "trend_cut50",
+   "kind": "switch",
+   "name": "Breadth rule: short holds when over half of stocks are above their 50-day average",
+   "strategy": null,
+   "error": null,
+   "chosen": {
+    "short": 2770,
+    "long": 1005
+   },
+   "return": 0.5850828973396014,
+   "worst_dip": -0.126088785710186,
+   "trades": 134,
+   "win_rate": 0.5298507462686567,
+   "score": 0.066706,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.09541636343842308,
+     "dip": -0.05610336538930838,
+     "score": 0.081391,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.2106876478543549,
+     "dip": -0.05462390713682985,
+     "score": 0.197032,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.0488269511291719,
+     "dip": -0.04063687413658257,
+     "score": 0.038668,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": -0.0016378656564258742,
+     "dip": -0.06852068955809076,
+     "score": -0.018768,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.09981574644375368,
+     "dip": -0.10233661705297892,
+     "score": 0.074232,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.03783609638237073,
+     "dip": -0.04062676931183462,
+     "score": 0.027679,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "holdout_not_worse",
+     "drawdown_not_bigger",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.0688,
+    "windows_won": 3
+   }
+  },
+  {
+   "id": "trend_calm",
+   "kind": "switch",
+   "name": "Breadth rule, but short holds only when the market is also calm (VIX below its median)",
+   "strategy": null,
+   "error": null,
+   "chosen": {
+    "short": 940,
+    "long": 2835
+   },
+   "return": 0.50224973902581,
+   "worst_dip": -0.13154889325490704,
+   "trades": 111,
+   "win_rate": 0.4774774774774775,
+   "score": 0.056499,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.0858126575634075,
+     "dip": -0.05971280686573199,
+     "score": 0.070884,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.2036496187138952,
+     "dip": -0.04583854948657129,
+     "score": 0.19219,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.03834052268057464,
+     "dip": -0.052394822032411414,
+     "score": 0.025242,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": -0.014818611364422307,
+     "dip": -0.06520971859986768,
+     "score": -0.031121,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.11727207937671214,
+     "dip": -0.09281939048490506,
+     "score": 0.094067,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.0057086989207357774,
+     "dip": -0.0719023446292919,
+     "score": -0.012267,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "beats_by_margin",
+     "wins_enough_windows",
+     "holdout_not_worse",
+     "drawdown_not_bigger",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.081153,
+    "windows_won": 2
+   }
+  },
+  {
+   "id": "trend_smooth_calm",
+   "kind": "switch",
+   "name": "Smoothed breadth rule + calm market",
+   "strategy": null,
+   "error": null,
+   "chosen": {
+    "short": 1040,
+    "long": 2735
+   },
+   "return": 0.4742774206626288,
+   "worst_dip": -0.1064997447144711,
+   "trades": 102,
+   "win_rate": 0.4803921568627451,
+   "score": 0.053377,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.09639927199114284,
+     "dip": -0.05610336538930838,
+     "score": 0.082373,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.09850267484801112,
+     "dip": -0.046951012088168986,
+     "score": 0.086765,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.04101226094284249,
+     "dip": -0.04629798671300911,
+     "score": 0.029438,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": 0.023833507745328664,
+     "dip": -0.042208310606236976,
+     "score": 0.013281,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.1306556313107905,
+     "dip": -0.08821083605200386,
+     "score": 0.108603,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.015766353917380682,
+     "dip": -0.06386216123543598,
+     "score": -0.000199,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "beats_by_margin",
+     "wins_enough_windows",
+     "holdout_not_worse",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.052197,
+    "windows_won": 2
+   }
+  },
+  {
    "id": "struct_rule",
    "kind": "switch",
    "name": "Rule: single options when options look cheap, credit spreads when dear",
@@ -1445,6 +1828,172 @@
     ],
     "worst_window_gap": -0.160783,
     "windows_won": 2
+   }
+  },
+  {
+   "id": "trend_quick3",
+   "kind": "switch",
+   "name": "Breadth rule + 3% bets with the quick brake",
+   "strategy": {
+    "risk_per_trade_pct": 0.03,
+    "max_open_positions": 7,
+    "dd_brake_pct": 0.05,
+    "dd_brake_size": 0.5,
+    "dd_brake_release": 0.02
+   },
+   "error": null,
+   "chosen": {
+    "short": 1365,
+    "long": 2410
+   },
+   "return": 0.6477745970487507,
+   "worst_dip": -0.14106240659685976,
+   "trades": 112,
+   "win_rate": 0.4642857142857143,
+   "score": 0.073108,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.08953145681030339,
+     "dip": -0.08264661021437836,
+     "score": 0.06887,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.3235482966911716,
+     "dip": -0.0697949498224103,
+     "score": 0.3061,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.057465157064314765,
+     "dip": -0.07224613278329983,
+     "score": 0.039404,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": -0.027361503904961726,
+     "dip": -0.06586095965229377,
+     "score": -0.043827,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.0777346042622784,
+     "dip": -0.0755779489295747,
+     "score": 0.05884,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.030834363402219234,
+     "dip": -0.08628428366148033,
+     "score": 0.009263,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "holdout_not_worse",
+     "drawdown_not_bigger",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.093859,
+    "windows_won": 3
+   }
+  },
+  {
+   "id": "trend_smooth_quick3",
+   "kind": "switch",
+   "name": "Smoothed breadth rule + 3% bets with the quick brake",
+   "strategy": {
+    "risk_per_trade_pct": 0.03,
+    "max_open_positions": 7,
+    "dd_brake_pct": 0.05,
+    "dd_brake_size": 0.5,
+    "dd_brake_release": 0.02
+   },
+   "error": null,
+   "chosen": {
+    "short": 1435,
+    "long": 2340
+   },
+   "return": 0.29526751230322024,
+   "worst_dip": -0.16077734874685323,
+   "trades": 110,
+   "win_rate": 0.45454545454545453,
+   "score": 0.027361,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.10019803746740319,
+     "dip": -0.07654622851724391,
+     "score": 0.081061,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.12124532522946185,
+     "dip": -0.07499562134430815,
+     "score": 0.102496,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.016423471897467845,
+     "dip": -0.07933703203942255,
+     "score": -0.003411,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": -0.03458102769818783,
+     "dip": -0.06526020040821223,
+     "score": -0.050896,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.027157136413521243,
+     "dip": -0.07732931182400837,
+     "score": 0.007825,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.041742923112763286,
+     "dip": -0.05861243077640721,
+     "score": 0.02709,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "beats_by_margin",
+     "wins_enough_windows",
+     "holdout_not_worse",
+     "drawdown_not_bigger",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.100928,
+    "windows_won": 1
    }
   },
   {

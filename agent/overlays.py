@@ -156,6 +156,81 @@ class EarningsTickets(Overlay):
         return out
 
 
+class StopCooldown(Overlay):
+    """After a stock's option is stopped out at -50%, do not buy that stock again for `days` trading days.
+    In the slow, calm rally of mid-2025 to early 2026 the champion bought the same stock again straight
+    after each stop (AAPL five times in a row around New Year 2026, MSFT three times in August 2025)."""
+
+    def __init__(self, days: int = 10):
+        self.days, self.last_stop, self.skipped = days, {}, 0
+
+    def on_close(self, t, i) -> None:
+        if t.reason == "stop loss":
+            self.last_stop[t.symbol] = i
+
+    def adjust(self, i, day, fc):
+        j = self.last_stop.get(fc.symbol)
+        if j is not None and i - j < self.days:
+            self.skipped += 1
+            return None
+        return fc
+
+
+INDEX_CALL = {"structure": "single", "strike_offset_pct": 0.0, "target_dte": 45, "min_dte": 30, "max_dte": 60,
+              "hold_days": 20, "stop_loss_pct": None, "profit_take_pct": None, "up_threshold": 0.5,
+              "down_threshold": 0.5, "direction": "long_only", "max_premium_pct": 0.05, "size_by_confidence": False,
+              "dd_brake_pct": None}
+
+
+class IndexCalls(Overlay):
+    """When the playbook says we usually LAG (a broad, calm rally: most big stocks above their 50-day average
+    and market fear low), also hold one at-the-money call on an index fund, renewed every 20 trading days
+    while those conditions last. It is the part of a steady rise the champion's stock picks tend to miss.
+    Uses only the readings from yesterday's close."""
+
+    def __init__(self, symbol: str = "QQQ", risk: float = 0.02, breadth_min: float = 0.6, vix_max: float = 20.0,
+                 stop: float | None = None, inner=None):
+        self.symbol, self.risk, self.breadth_min, self.vix_max, self.stop = symbol, risk, breadth_min, vix_max, stop
+        self.inner = inner            # optional second overlay (e.g. StopCooldown) applied to the champion's trades
+        self.last, self.tickets = -10**9, 0
+
+    def setup(self, strategy, data) -> None:
+        super().setup(strategy, data)
+        if self.inner is not None:
+            self.inner.setup(strategy, data)
+        self.params, problems = resolve({**INDEX_CALL, "risk_per_trade_pct": self.risk, "stop_loss_pct": self.stop},
+                                        base=strategy)
+        if problems:
+            raise ValueError(problems)
+        cols = [c for c in ("mk_breadth", "mk_vix") if c in data]
+        self.read = data.groupby("date")[cols].first() if cols else pd.DataFrame()
+
+    def on_close(self, t, i) -> None:
+        if self.inner is not None and hasattr(self.inner, "on_close"):
+            self.inner.on_close(t, i)
+
+    def adjust(self, i, day, fc):
+        return self.inner.adjust(i, day, fc) if self.inner is not None else fc
+
+    def calm_broad_rally(self, d) -> bool:
+        if self.read.empty or d not in self.read.index:
+            return False
+        r = self.read.loc[d]
+        b, v = r.get("mk_breadth"), r.get("mk_vix")
+        if b is None or pd.isna(b) or b < self.breadth_min:
+            return False
+        return self.vix_max is None or (v is not None and not pd.isna(v) and v < self.vix_max)
+
+    def extra(self, i, day, forecasts) -> list:
+        if not forecasts or i - self.last < self.params.hold_days:
+            return []
+        d = forecasts[0].date
+        if not self.calm_broad_rally(d):
+            return []
+        self.last, self.tickets = i, self.tickets + 1
+        return [(Forecast(self.symbol, d, 0.99), self.params)]
+
+
 OVERLAYS: dict[str, tuple] = {
     "worst_skip60": ("Skip trades a small model expects the current version to get wrong (over 60% likely)",
                      lambda: WorstSelf(skip_above=0.6)),
@@ -167,6 +242,15 @@ OVERLAYS: dict[str, tuple] = {
     "earn_1": ("Current version + earnings lottery tickets (1% each, bought 2 days before)",
                lambda: EarningsTickets(0.01, days_before=2)),
     "earn_only": ("Earnings lottery tickets only (1% each)", lambda: EarningsTickets(0.01, days_before=2, only=True)),
+    "cooldown10": ("No re-buying a stock for 10 trading days after it was stopped out", lambda: StopCooldown(10)),
+    "cooldown20": ("No re-buying a stock for 20 trading days after it was stopped out", lambda: StopCooldown(20)),
+    "index_qqq": ("Plus a QQQ call (2%) whenever the rally is broad and calm (breadth over 60%, VIX under 20)",
+                  lambda: IndexCalls("QQQ")),
+    "index_spy": ("Plus an S&P (SPY) call (2%) whenever the rally is broad and calm", lambda: IndexCalls("SPY")),
+    "index_qqq_70": ("Plus a QQQ call (2%) only in very broad calm rallies (breadth over 70%, VIX under 18)",
+                     lambda: IndexCalls("QQQ", breadth_min=0.7, vix_max=18.0)),
+    "index_qqq_cool": ("QQQ call in broad calm rallies + no re-buying for 10 days after a stop",
+                       lambda: IndexCalls("QQQ", inner=StopCooldown(10))),
 }
 
 

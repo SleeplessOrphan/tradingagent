@@ -221,8 +221,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--prices", type=Path)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--windows", type=int, default=None)
+    ap.add_argument("--base", default=None, help="version the brakes, switches and add-ons are built on (default v7)")
     ap.add_argument("--tag", default="", help="write regimes_<tag>.json / versions_<tag>.json instead (e.g. 5y)")
     a = ap.parse_args(argv)
+    if a.base:
+        global BASE
+        BASE = a.base
     if a.regate:
         for r in regate()["results"]:
             print(r["id"], (r.get("gate_vs_v7") or {}).get("passed"), (r.get("gate_vs_v7") or {}).get("failed"))

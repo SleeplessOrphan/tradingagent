@@ -16,6 +16,9 @@ on:
       tag:
         description: "extra view name, e.g. 5y (writes regimes_5y.json; blank = the main results)"
         default: ""
+      base:
+        description: "version the add-ons are built on and compared with (blank = v7)"
+        default: ""
 
 permissions:
   contents: write
@@ -42,11 +45,13 @@ jobs:
           O: ${{ github.event.inputs.only }}
           Y: ${{ github.event.inputs.years }}
           T: ${{ github.event.inputs.tag }}
+          BS: ${{ github.event.inputs.base }}
         run: |
           ARGS="--source auto"
           if [ -n "$O" ]; then ARGS="$ARGS --only $O"; fi
           if [ -n "$Y" ]; then ARGS="$ARGS --years $Y"; fi
           if [ -n "$T" ]; then ARGS="$ARGS --tag $T"; fi
+          if [ -n "$BS" ]; then ARGS="$ARGS --base $BS"; fi
           python -m agent.regimes $ARGS
       - name: Commit results and dashboard
         run: .github/scripts/commit_and_push.sh "Versions, brakes and switching $(date -u +%F)" scores/regimes*.json scores/versions*.json

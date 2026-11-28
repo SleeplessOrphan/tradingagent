@@ -224,6 +224,9 @@ def run_backtest(
         open_trades, done, cash_in = exits(open_trades)
         cash += cash_in
         closed.extend(done)
+        if overlay is not None and hasattr(overlay, "on_close"):
+            for t in done:
+                overlay.on_close(t, i)
         if switch is not None:
             shadows, done, _ = exits(shadows)
             for t in done:

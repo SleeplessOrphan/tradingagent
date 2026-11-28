@@ -36,6 +36,9 @@ the news clearly contradicts the forecast. Trade bigger (size above 1) only with
 many possible price paths: its chance_up and expected_return over the horizon, and its live record so far next to
 the model's. Weigh it with everything else: agreement supports the trade, a strong disagreement is a reason for
 caution, but neither model is reliable on its own, so trust whichever has the better live record more.
+"market_playbook", when present, shows today's market readings and how the strategy did against simply holding
+the S&P 500 in past months with similar readings, and which style did best then. It is fitted on a short past
+(see its caveat): use it as mild advice on size, never as a reason on its own.
 Reply with ONE JSON object and nothing else:
 {"decision": "up" | "down" | "skip", "confidence": 0.0-1.0, "size": 0.0-1.5, "reason": "<= 25 words"}
 "decision" is the direction you expect over the trade's horizon ("skip" = do not trade)."""
@@ -119,6 +122,13 @@ def briefing(fc, idea, quote, spot: float, prices: dict | None, broker=None, par
         "recent_prices": price_summary((prices or {}).get(fc.symbol)),
         "events": events_for(fc.symbol),
     }
+    try:
+        from .playbook import for_judge
+        pb = for_judge()
+        if pb and pb.get("matching_entries"):
+            b["market_playbook"] = pb
+    except Exception:  # informational only
+        pass
     try:
         from .kronos_view import today_view
         k = today_view(fc.symbol)

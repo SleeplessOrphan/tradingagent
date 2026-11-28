@@ -548,6 +548,7 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "groups": _groups(score_dir),
         "regimes": {k: v for k, v in _read_json(score_dir / "regimes.json", {}).items()},
         "shadow": _read_json(score_dir / "shadow.json", {}),
+        "playbook": {k: v for k, v in _read_json(score_dir / "playbook.json", {}).items() if k != "month_table"},
         "tiers": esc,
         "spend": {"month": month_key(), "this_month": spend.get(month_key(), {}),
                   "cap_usd": IMPROVE.monthly_ai_budget_usd, "total_usd": total_spend(paths),

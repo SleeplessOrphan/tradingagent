@@ -19,12 +19,15 @@ on:
       base:
         description: "version the add-ons are built on and compared with (blank = v7)"
         default: ""
+      extra:
+        description: "extra options, e.g. --windows 24 --warmup 10 --source yfinance (long studies)"
+        default: ""
 
 permissions:
   contents: write
 
 concurrency:
-  group: regimes
+  group: regimes-${{ github.event.inputs.tag }}   # runs with different tags write different files, so they can run side by side
   cancel-in-progress: false
 
 jobs:
@@ -46,12 +49,15 @@ jobs:
           Y: ${{ github.event.inputs.years }}
           T: ${{ github.event.inputs.tag }}
           BS: ${{ github.event.inputs.base }}
+          EX: ${{ github.event.inputs.extra }}
         run: |
           ARGS="--source auto"
           if [ -n "$O" ]; then ARGS="$ARGS --only $O"; fi
           if [ -n "$Y" ]; then ARGS="$ARGS --years $Y"; fi
           if [ -n "$T" ]; then ARGS="$ARGS --tag $T"; fi
           if [ -n "$BS" ]; then ARGS="$ARGS --base $BS"; fi
+          case "$EX" in *[\;\&\|\$\`]*) echo "bad extra options"; exit 1;; esac
+          if [ -n "$EX" ]; then ARGS="$ARGS $EX"; fi
           python -m agent.regimes $ARGS
       - name: Commit results and dashboard
         run: .github/scripts/commit_and_push.sh "Versions, brakes and switching $(date -u +%F)" scores/regimes*.json scores/versions*.json

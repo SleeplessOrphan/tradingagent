@@ -70,9 +70,27 @@ def jobs() -> dict[str, dict]:
                            "switch": "trend_cut60", "overlay": "worst_skip55"}
     out["cut60_soft"] = {"kind": "switch", "name": "Breadth over 60% rule + soft brake", "file": base_file,
                          "switch": "trend_cut60", "strategy": BRAKES["brake_soft"][1]}
+    out.update({k: {"kind": "train", "name": f"{BASE} learning from the last {n} years only", "file": base_file,
+                    "train_years": n} for k, n in TRAIN_LENGTHS.items()})
     from .overlays import OVERLAYS
     out.update({k: {"kind": "overlay", "name": v[0], "file": base_file, "overlay": k} for k, v in OVERLAYS.items()})
     return out
+
+
+TRAIN_LENGTHS = {"train2": 2, "train4": 4, "train7": 7, "train10": 10}   # learning-period study (years of history)
+
+
+def limited_history(cls, years: float):
+    """The same model, but each refit learns only from the last `years` years before the refit date
+    (the default learns from everything so far: an expanding window)."""
+    class Limited(cls):
+        def fit(self, data, as_of=None):
+            if as_of is not None:
+                cut = pd.Timestamp(as_of) - pd.Timedelta(days=int(365.25 * years))
+                data = data[data["date"] >= cut]
+            return super().fit(data, as_of=as_of)
+    Limited.__name__ = Limited.__qualname__ = cls.__name__
+    return Limited
 
 
 def run_one(job: dict, prices: dict, years: float | None, windows: int | None = None) -> dict:
@@ -83,6 +101,8 @@ def run_one(job: dict, prices: dict, years: float | None, windows: int | None = 
 
     bt = replace(BACKTEST, years=years) if years else BACKTEST
     cls = load_file(CHALLENGERS / f"{job['file']}.py", job["file"])
+    if job.get("train_years"):
+        cls = limited_history(cls, job["train_years"])
     trade = {s: prices[s] for s in WATCHLIST if s in prices}
     extra = {s: df for s, df in prices.items() if s not in trade}
     strategy, sw = None, None
@@ -105,7 +125,7 @@ def run_one(job: dict, prices: dict, years: float | None, windows: int | None = 
 
 
 def run(source: str = "auto", years: float | None = None, only: list[str] | None = None, workers: int = 4,
-        tag: str = "") -> dict:
+        tag: str = "", windows: int | None = None, warmup: float | None = None) -> dict:
     """tag (e.g. "5y") writes scores/regimes_<tag>.json and versions_<tag>.json: an extra view that leaves
     the main 3-year results alone."""
     out_path = SCORE_DIR / f"regimes_{tag}.json" if tag else OUT
@@ -117,9 +137,12 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
 
     bt = replace(BACKTEST, years=years) if years else BACKTEST
     universe = tuple(dict.fromkeys(WATCHLIST + TRAIN_UNIVERSE))
-    prices = load_prices(universe, years=bt.years + bt.warmup_years, source=source)
+    prices = load_prices(universe, years=bt.years + (warmup if warmup is not None else bt.warmup_years), source=source)
     if source != "synthetic":
         prefetch_earnings(list(prices))
+        if bt.years + (warmup or 0) > 12:
+            from .market import prefetch
+            prefetch(years=bt.years + (warmup or 0) + 1)   # VIX etc. for the whole long history
     todo = {k: v for k, v in jobs().items() if not only or k in only or k == BASE}
     with tempfile.TemporaryDirectory() as tmp:
         pfile = Path(tmp) / "prices.pkl"
@@ -132,6 +155,8 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
             cmd = [sys.executable, "-m", "agent.regimes", "--worker", "--job", str(jf), "--prices", str(pfile), "--out", str(o)]
             if years:
                 cmd += ["--years", str(years)]
+            if windows:
+                cmd += ["--windows", str(windows)]
             try:
                 p = subprocess.run(cmd, cwd=ROOT, env=_subprocess_env(), capture_output=True, text=True, timeout=3 * 3600)
                 r = json.loads(o.read_text()) if o.exists() else {"error": (p.stderr or "no output")[-800:]}
@@ -180,6 +205,7 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
         spy = [[str(d.date()), round(100_000 * v / c.iloc[0], 2)] for d, v in c.items()]
         spy = spy[::2] + spy[-1:]
     out = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "base": BASE, "years": bt.years,
+           "windows": windows, "warmup": warmup, "source": source,
            "results": rows, **({"tag": tag, "spy": spy} if tag else {})}
     SCORE_DIR.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(out, indent=1, default=str))
@@ -222,6 +248,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path)
     ap.add_argument("--windows", type=int, default=None)
     ap.add_argument("--base", default=None, help="version the brakes, switches and add-ons are built on (default v7)")
+    ap.add_argument("--warmup", type=float, default=None, help="years of history before the replay (default 4)")
     ap.add_argument("--tag", default="", help="write regimes_<tag>.json / versions_<tag>.json instead (e.g. 5y)")
     a = ap.parse_args(argv)
     if a.base:
@@ -238,7 +265,7 @@ def main(argv: list[str] | None = None) -> int:
             r = {"error": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc()[-2000:]}
         a.out.write_text(json.dumps(r, default=str))
         return 0
-    res = run(a.source, a.years, a.only.split(",") if a.only else None, tag=a.tag)
+    res = run(a.source, a.years, a.only.split(",") if a.only else None, tag=a.tag, windows=a.windows, warmup=a.warmup)
     for r in res["results"]:
         print(r["id"], r.get("return"), r.get("worst_dip"), (r.get("gate_vs_v7") or {}).get("failed"), r.get("error") or "")
     return 0

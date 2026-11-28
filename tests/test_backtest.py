@@ -68,3 +68,16 @@ def test_shadow_tracks_forward_test(tmp_path):
     assert not t["error"] and t["curve"][0][0] >= start and (tmp_path / "shadow.json").exists()
     future = shadow.run("synthetic", start="2999-01-01", tracks=["v7"], out=tmp_path / "s2.json")
     assert future["tracks"] == [] and "note" in future
+
+
+def test_skim_moves_monthly_profit_into_spy(prices):
+    from agent.config import STRATEGY
+    bt = replace(BACKTEST, years=1.0)
+    st = replace(STRATEGY, up_threshold=0.5, down_threshold=0.5)     # trade often so some months make money
+    base = run_backtest(prices, bt=bt, strategy=st)
+    res = run_backtest(prices, bt=bt, strategy=st, skim=1.0)
+    sk = res["skim"]
+    assert base["skim"] is None and sk["rate"] == 1.0
+    assert sk["skimmed"] >= 0 and abs(sk["agent_end"] + sk["pot_end"] - res["_curve"].iloc[-1]) < 0.02
+    if sk["skimmed"] > 0:
+        assert sk["pot_end"] > 0

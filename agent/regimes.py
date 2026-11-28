@@ -94,11 +94,11 @@ def run_one(job: dict, prices: dict, years: float | None, windows: int | None = 
     if job.get("overlay"):
         from .overlays import make as make_overlay
         ov = make_overlay(job["overlay"])
-    res = run_backtest(trade, model_factory=cls, bt=bt, train_prices=extra, strategy=strategy, switch=sw, overlay=ov,
+    res = run_backtest(trade, model_factory=cls, bt=bt, train_prices=extra, strategy=strategy, switch=sw, overlay=ov, skim=job.get("skim"),
                        windows=windows)
     curve = [[str(d.date()), round(float(v), 2)] for d, v in res["_curve"].items()]
     return {"full": res["full"], "windows": res["windows"], "wf_score": res["wf_score"], "dev_score": res["dev_score"],
-            "period": res["period"], "curve": curve, "chosen": sw.chosen if sw else (__import__("agent.overlays", fromlist=["counts"]).counts(ov) if ov else None)}
+            "period": res["period"], "curve": curve, "skim": res.get("skim"), "chosen": sw.chosen if sw else (__import__("agent.overlays", fromlist=["counts"]).counts(ov) if ov else None)}
 
 
 def run(source: str = "auto", years: float | None = None, only: list[str] | None = None, workers: int = 4) -> dict:

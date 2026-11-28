@@ -134,6 +134,20 @@ details.help dd { margin: 0; }
   </section>
 
   <section>
+    <h2>Skim profits into the S&amp;P</h2>
+    <p class="sub">A "core and satellite" idea, simulated over the same 3 years. At the end of every month that made a
+      profit, part of that month's profit is taken out of the trading account and put into the S&amp;P 500 (SPY), where
+      it simply stays. Losing months skim nothing. The trading account keeps betting the same percentage, but of its
+      smaller balance, so a skim locks gains away from future losses but also stops them growing inside the program.
+      Each line is the total: trading account plus the S&amp;P pot. Pick the bet size, then tap lines on or off.</p>
+    <div class="toggles" id="skim-size"></div>
+    <div class="toggles" id="skim-legend"></div>
+    <div class="chart" id="skim-chart"></div>
+    <div class="scroll"><table id="skim"></table></div>
+    <p class="small" id="skim-note"></p>
+  </section>
+
+  <section>
     <h2>Market playbook: when do we beat the S&amp;P?</h2>
     <p class="sub">Each month of the 3-year simulation, did the current version beat simply holding the S&amp;P 500, and
       which kind of version did best? Months are grouped by what the market looked like at the start of the month
@@ -585,6 +599,38 @@ table(document.getElementById("attempts"), [
   {label: "Cost", f: r => usd(r.cost_usd), num: true, sort: "cost_usd"},
 ], D.attempts || [], {empty: "No improvement attempts yet.", noun: "attempts"});
 
+
+function renderSkim() {
+  const K = D.skim || {}, rows = K.rows || [];
+  if (!rows.length) { document.getElementById("skim-note").textContent = "Not run yet. It runs from the Skim profits into the S&P workflow."; return; }
+  let size = "2", off = {};
+  try { size = localStorage.getItem("skim-size") || "2"; off = JSON.parse(localStorage.getItem("skim-off") || "{}"); } catch (e) {}
+  const sizes = K.sizes || ["2", "3", "5"];
+  const sb = document.getElementById("skim-size");
+  sb.innerHTML = sizes.map(z => `<button type="button" data-z="${z}" aria-pressed="${z === size}">${z}% per trade</button>`).join("");
+  sb.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { try { localStorage.setItem("skim-size", b.dataset.z); } catch (e) {} renderSkim(); }));
+  const cols = ["--s1", "--s7", "--s4", "--s5", "--s6"];
+  const mine = rows.filter(r => r.size === size && !r.error).sort((a, b) => a.rate - b.rate);
+  const label = r => r.rate ? `Skim ${Math.round(r.rate * 100)}% of each month's profit` : "Program alone (no skim)";
+  const all = mine.map((r, i) => ({id: String(r.rate), name: label(r), color: cols[i % cols.length], points: r.curve || [], bold: !r.rate}));
+  if ((K.spy || {}).curve) all.push({id: "spy", name: "S&P 500 alone", color: "--s2", points: K.spy.curve, dash: true});
+  const isOn = s => !off[s.id];
+  const lg = document.getElementById("skim-legend");
+  lg.innerHTML = all.map(s => `<button type="button" data-id="${s.id}" aria-pressed="${isOn(s)}"><i style="background:var(${s.color})"></i>${esc(s.name)}</button>`).join("");
+  lg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { off[b.dataset.id] = !off[b.dataset.id]; try { localStorage.setItem("skim-off", JSON.stringify(off)); } catch (e) {} renderSkim(); }));
+  lineChart(document.getElementById("skim-chart"), all.filter(isOn), {baseline: 100000, height: 280, label: "Trading account plus S&P pot", empty: "Switch a line on."});
+  const t = mine.map(r => ({...r, label: label(r)}));
+  if ((K.spy || {}).final) t.push({label: "S&P 500 alone", final: K.spy.final, worst_dip: K.spy.worst_dip, skimmed: null, pot_end: null, agent_end: null});
+  table(document.getElementById("skim"), [
+    {label: "Approach", f: r => esc(r.label), wrap: true},
+    {label: "Final value", f: r => money(r.final), num: true, sort: "final"},
+    {label: "Worst dip", f: r => pct(r.worst_dip), num: true, sort: "worst_dip"},
+    {label: "Moved into the S&P", f: r => r.skimmed == null ? "–" : money(r.skimmed), num: true},
+    {label: "S&P pot / program at the end", f: r => r.pot_end == null ? "–" : `${money(r.pot_end)} / ${money(r.agent_end)}`, num: true},
+  ], t, {empty: "No results.", noun: "rows", limit: 6});
+  document.getElementById("skim-note").textContent = `Run ${day(K.generated_at)}. Simulation only: nothing is moved in the real accounts.`;
+}
+renderSkim();
 
 (function playbook() {
   const P = D.playbook || {}, today = P.today_entries || [];

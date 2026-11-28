@@ -1,0 +1,33 @@
+name: Skim profits into the S&P
+
+# Research: move 10/25/50/100% of each month's profit into SPY bought and held, for the current
+# version at 2%, 3% and 5% per trade. Writes scores/skim.json. No AI calls. Started by hand.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: skim
+  cancel-in-progress: false
+
+jobs:
+  skim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Skim simulation
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: python -m agent.skim --source auto
+      - name: Commit results and dashboard
+        run: .github/scripts/commit_and_push.sh "Skim simulation $(date -u +%F)" scores/skim.json

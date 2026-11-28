@@ -151,17 +151,23 @@ def run_backtest(
     windows: int | None = None,
     switch=None,
     overlay=None,
+    skim: float | None = None,
 ) -> dict:
     """prices: the symbols to trade. train_prices: extra symbols the model may learn from.
     strategy: defaults to the model's own (`strategy` class attribute, see strategy.resolve).
     switch: optional agent.styles.StyleSwitch: picks a trading style per signal (research).
-    overlay: optional agent.overlays.Overlay: skips/flips signals or adds extra trades (research)."""
+    overlay: optional agent.overlays.Overlay: skips/flips signals or adds extra trades (research).
+    skim: optional share (0..1) of each month's profit moved at month end from the trading account into
+        SPY bought and held (research, "core and satellite"). Bets are then sized on the trading account
+        only; the reported equity is the trading account plus the SPY pot."""
     from .config import IMPROVE
 
     strategy = strategy or for_model(model_factory)
     if switch is not None:
         switch.setup(strategy)
     shadows: list[SimTrade] = []
+    agent_curve: list[float] = []        # the trading account alone (differs from `curve` only when skimming)
+    pot_shares, skimmed, month_start = 0.0, 0.0, bt.starting_equity
     windows = windows or IMPROVE.wf_windows
     prices = {s: df for s, df in prices.items()}
     learn = {**(train_prices or {}), **prices}
@@ -229,8 +235,8 @@ def run_backtest(
             for t in open_trades if t.symbol in bars
         )
         equity_open = cash + mtm_open
-        start_of_day = curve[-1][1] if curve else bt.starting_equity
-        dd_now, bounce = peak_and_bounce([bt.starting_equity] + [e for _, e in curve], equity_open)  # known today
+        start_of_day = agent_curve[-1] if agent_curve else bt.starting_equity
+        dd_now, bounce = peak_and_bounce([bt.starting_equity] + agent_curve, equity_open)  # known today
 
         opened_today = 0
         entries = [(fc, None) for fc in sorted(pending, key=lambda f: -abs(f.p_up - 0.5))]
@@ -281,7 +287,22 @@ def run_backtest(
             for t in open_trades
         )
         equity = cash + mtm
-        curve.append((day, equity))
+        pot = 0.0
+        if skim:
+            spy_close = float(prices["SPY"].loc[:day]["close"].iloc[-1]) if "SPY" in prices else None
+            month_end = i == len(window) - 1 or window[i + 1].month != day.month
+            if month_end and spy_close:
+                profit = equity - month_start
+                if profit > 0 and i < len(window) - 1:
+                    amount = min(skim * profit, max(cash, 0.0))
+                    cash -= amount
+                    equity -= amount
+                    pot_shares += amount / spy_close
+                    skimmed += amount
+                month_start = equity
+            pot = pot_shares * spy_close if spy_close else 0.0
+        agent_curve.append(equity)
+        curve.append((day, equity + pot))
 
         if model is None or i - last_fit >= retrain_every:
             model = model_factory().fit(data, as_of=day)
@@ -342,6 +363,8 @@ def run_backtest(
         "dev_score": scoring.mean_window_score(wins, include_holdout=False),
         "score": scoring.score(full),
         "locked_score": scoring.score(locked),
+        "skim": ({"rate": skim, "skimmed": round(float(skimmed), 2), "agent_end": round(float(agent_curve[-1]), 2),
+                  "pot_end": round(float(curve[-1][1] - agent_curve[-1]), 2)} if skim else None),
         "_curve": curve_s,
         "_trades": tr_df,
         "_forecasts": fc_df,

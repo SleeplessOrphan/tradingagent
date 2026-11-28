@@ -548,6 +548,7 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "groups": _groups(score_dir),
         "regimes": {k: v for k, v in _read_json(score_dir / "regimes.json", {}).items()},
         "shadow": _read_json(score_dir / "shadow.json", {}),
+        "skim": _read_json(score_dir / "skim.json", {}),
         "playbook": {k: v for k, v in _read_json(score_dir / "playbook.json", {}).items() if k != "month_table"},
         "tiers": esc,
         "spend": {"month": month_key(), "this_month": spend.get(month_key(), {}),

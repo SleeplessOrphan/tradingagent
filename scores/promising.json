@@ -28,6 +28,34 @@
   "dev_return": 0.719124
  },
  {
+  "key": "c217_expand_concurrent_position_v1",
+  "attempt_id": "2026-11-28-217",
+  "title": "Expand concurrent positions to seven open",
+  "change_type": "strategy",
+  "hypothesis": "Human analysis weak spot #6 shows account equity was static on 32% of days due to the 5-position cap. Rejected attempts 179 and 180 demonstrated that max_open_positions=7 produced superior returns (dev_return > 0.70). At 2% risk per trade, 7 positions uses at most 14% equity, staying well within contest risk ceilings (25%) while capturing simultaneous rallies across tech names.",
+  "outcome": "failed_gate",
+  "why": "Failed the final test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough).",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "max_open_positions": 7
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, max 7 open",
+  "code": "scores/attempts/code/c217_expand_concurrent_position_v1.py",
+  "return": 0.797175688908051,
+  "worst_dip": -0.13273449883515553,
+  "trades": 92,
+  "win_rate": 0.40217391304347827,
+  "score": 0.086401,
+  "dev_score": 0.08908,
+  "dev_return": 0.657066
+ },
+ {
   "key": "c180_size3pct_c177_nospy_c171_s_v1",
   "attempt_id": "2026-11-28-180",
   "title": "No SPY + 3% per trade, up to 7 open",
@@ -108,6 +136,33 @@
   "dev_return": 0.58317
  },
  {
+  "key": "c215_1_otm_calls_balancing_delt_v1",
+  "attempt_id": "2026-11-28-215",
+  "title": "1% OTM calls balancing delta and convexity",
+  "change_type": "strategy",
+  "hypothesis": "In attempt 208, 2% OTM calls delivered huge gains in trending windows (w2: 0.217, w5: 0.172) but suffered in slower windows (w3: 0.015 vs 0.030, w4: 0.023 vs 0.050) because the strikes were too far out. Setting strike_offset_pct to +0.01 provides higher delta and probability of finishing ITM while still offering cheaper premium and superior convexity over ATM calls.",
+  "outcome": "not_selected",
+  "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.01,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, first strike 1% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c215_1_otm_calls_balancing_delt_v1.py",
+  "return": 0.6141334391661553,
+  "worst_dip": -0.09747435246341984,
+  "trades": 90,
+  "win_rate": 0.4222222222222222,
+  "score": 0.068677,
+  "dev_score": 0.075311,
+  "dev_return": 0.54338
+ },
+ {
   "key": "c201_calibrated_position_sizing_v3",
   "attempt_id": "2026-11-28-201",
   "title": "Calibrated position sizing at 2.2% risk",
@@ -133,6 +188,33 @@
   "score": 0.066437,
   "dev_score": 0.072112,
   "dev_return": 0.52713
+ },
+ {
+  "key": "c215_1_otm_calls_balancing_delt_v3",
+  "attempt_id": "2026-11-28-215",
+  "title": "1% OTM calls balancing delta and convexity",
+  "change_type": "strategy",
+  "hypothesis": "In attempt 208, 2% OTM calls delivered huge gains in trending windows (w2: 0.217, w5: 0.172) but suffered in slower windows (w3: 0.015 vs 0.030, w4: 0.023 vs 0.050) because the strikes were too far out. Setting strike_offset_pct to +0.01 provides higher delta and probability of finishing ITM while still offering cheaper premium and superior convexity over ATM calls.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.01,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, first strike 1% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c215_1_otm_calls_balancing_delt_v3.py",
+  "return": 0.5790362635173791,
+  "worst_dip": -0.09610300452118037,
+  "trades": 86,
+  "win_rate": 0.43023255813953487,
+  "score": 0.065639,
+  "dev_score": 0.071496,
+  "dev_return": 0.508283
  },
  {
   "key": "c199_volatility_scaled_position_v1",
@@ -350,6 +432,33 @@
   "dev_return": 0.545468
  },
  {
+  "key": "c215_1_otm_calls_balancing_delt_v2",
+  "attempt_id": "2026-11-28-215",
+  "title": "1% OTM calls balancing delta and convexity",
+  "change_type": "strategy",
+  "hypothesis": "In attempt 208, 2% OTM calls delivered huge gains in trending windows (w2: 0.217, w5: 0.172) but suffered in slower windows (w3: 0.015 vs 0.030, w4: 0.023 vs 0.050) because the strikes were too far out. Setting strike_offset_pct to +0.01 provides higher delta and probability of finishing ITM while still offering cheaper premium and superior convexity over ATM calls.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.01,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, first strike 1% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c215_1_otm_calls_balancing_delt_v2.py",
+  "return": 0.5130091893803119,
+  "worst_dip": -0.1140748903086094,
+  "trades": 96,
+  "win_rate": 0.3958333333333333,
+  "score": 0.05543,
+  "dev_score": 0.058904,
+  "dev_return": 0.442256
+ },
+ {
   "key": "c203_fast_recovering_volatility_v3",
   "attempt_id": "2026-11-28-203",
   "title": "Fast-recovering volatility stand-aside filter",
@@ -400,6 +509,35 @@
   "score": 0.05712,
   "dev_score": 0.055599,
   "dev_return": 0.403295
+ },
+ {
+  "key": "c217_expand_concurrent_position_v3",
+  "attempt_id": "2026-11-28-217",
+  "title": "Expand concurrent positions to seven open",
+  "change_type": "strategy",
+  "hypothesis": "Human analysis weak spot #6 shows account equity was static on 32% of days due to the 5-position cap. Rejected attempts 179 and 180 demonstrated that max_open_positions=7 produced superior returns (dev_return > 0.70). At 2% risk per trade, 7 positions uses at most 14% equity, staying well within contest risk ceilings (25%) while capturing simultaneous rallies across tech names.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "max_open_positions": 7,
+   "max_new_trades_per_day": 7
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, max 7 open, max 7 new a day",
+  "code": "scores/attempts/code/c217_expand_concurrent_position_v3.py",
+  "return": 0.5314054222236295,
+  "worst_dip": -0.1247179374157732,
+  "trades": 82,
+  "win_rate": 0.4024390243902439,
+  "score": 0.057129,
+  "dev_score": 0.055474,
+  "dev_return": 0.424377
  },
  {
   "key": "c197_add_market_relative_streng_v1",
@@ -612,6 +750,33 @@
   "score": 0.047124,
   "dev_score": 0.052644,
   "dev_return": 0.448329
+ },
+ {
+  "key": "c216_loosen_volatility_filter_t_v1",
+  "attempt_id": "2026-11-28-216",
+  "title": "Loosen volatility filter to 85th percentile",
+  "change_type": "trade_filter",
+  "hypothesis": "Human analysis weak spot #4 shows the volatility filter stood aside on 32-35% of days after April 2025 and took only 8 trades from Feb to June 2025, completely missing the tech rebound. Raising the stand-aside threshold to the 85th percentile allows entry during market recoveries while still filtering out the most dangerous top 15% volatility spikes.",
+  "outcome": "not_selected",
+  "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c216_loosen_volatility_filter_t_v1.py",
+  "return": 0.5070350176617608,
+  "worst_dip": -0.1373130397338599,
+  "trades": 99,
+  "win_rate": 0.37373737373737376,
+  "score": 0.052293,
+  "dev_score": 0.050926,
+  "dev_return": 0.409029
  },
  {
   "key": "c193_extend_target_expiry_to_45_v1",
@@ -1145,6 +1310,33 @@
   "dev_return": 0.274454
  },
  {
+  "key": "c216_loosen_volatility_filter_t_v2",
+  "attempt_id": "2026-11-28-216",
+  "title": "Loosen volatility filter to 85th percentile",
+  "change_type": "trade_filter",
+  "hypothesis": "Human analysis weak spot #4 shows the volatility filter stood aside on 32-35% of days after April 2025 and took only 8 trades from Feb to June 2025, completely missing the tech rebound. Raising the stand-aside threshold to the 85th percentile allows entry during market recoveries while still filtering out the most dangerous top 15% volatility spikes.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c216_loosen_volatility_filter_t_v2.py",
+  "return": 0.39970273676856505,
+  "worst_dip": -0.12225772714248828,
+  "trades": 102,
+  "win_rate": 0.35294117647058826,
+  "score": 0.037552,
+  "dev_score": 0.032244,
+  "dev_return": 0.301697
+ },
+ {
   "key": "c207_exclude_qqq_to_trade_only_v3",
   "attempt_id": "2026-11-28-207",
   "title": "Exclude QQQ to trade only single tech stocks",
@@ -1396,6 +1588,61 @@
   "score": 0.029117,
   "dev_score": 0.025317,
   "dev_return": 0.270796
+ },
+ {
+  "key": "c216_loosen_volatility_filter_t_v3",
+  "attempt_id": "2026-11-28-216",
+  "title": "Loosen volatility filter to 85th percentile",
+  "change_type": "trade_filter",
+  "hypothesis": "Human analysis weak spot #4 shows the volatility filter stood aside on 32-35% of days after April 2025 and took only 8 trades from Feb to June 2025, completely missing the tech rebound. Raising the stand-aside threshold to the 85th percentile allows entry during market recoveries while still filtering out the most dangerous top 15% volatility spikes.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c216_loosen_volatility_filter_t_v3.py",
+  "return": 0.34944112037512043,
+  "worst_dip": -0.15235669143745334,
+  "trades": 109,
+  "win_rate": 0.3486238532110092,
+  "score": 0.030558,
+  "dev_score": 0.023325,
+  "dev_return": 0.251435
+ },
+ {
+  "key": "c217_expand_concurrent_position_v2",
+  "attempt_id": "2026-11-28-217",
+  "title": "Expand concurrent positions to seven open",
+  "change_type": "strategy",
+  "hypothesis": "Human analysis weak spot #6 shows account equity was static on 32% of days due to the 5-position cap. Rejected attempts 179 and 180 demonstrated that max_open_positions=7 produced superior returns (dev_return > 0.70). At 2% risk per trade, 7 positions uses at most 14% equity, staying well within contest risk ceilings (25%) while capturing simultaneous rallies across tech names.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "max_open_positions": 7
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, max 7 open",
+  "code": "scores/attempts/code/c217_expand_concurrent_position_v2.py",
+  "return": 0.34944112037512043,
+  "worst_dip": -0.15235669143745334,
+  "trades": 109,
+  "win_rate": 0.3486238532110092,
+  "score": 0.030558,
+  "dev_score": 0.023325,
+  "dev_return": 0.251435
  },
  {
   "key": "c085_conservative_otm_credit_sp_v1",

@@ -1,7 +1,6 @@
-"""Scoring. PROTECTED: only a human may change this file.
+"""Scoring. The self-improvement loop cannot change this file (its gate would be meaningless).
 
-The Phase 2 gate compares challenger vs champion using these metrics on the
-locked test period.
+The gate compares challenger vs champion on several walk-forward windows of the same backtest.
 """
 from __future__ import annotations
 
@@ -51,46 +50,51 @@ def score(m: dict) -> float:
     return round(tr - 0.5 * dd, 6)
 
 
-def required_margin(base: float, growth: float, judged_since_promotion: int) -> float:
-    """The margin grows with every challenger judged on the same locked period (multiple-testing guard)."""
-    return round(base * (1 + growth * np.log1p(max(judged_since_promotion, 0))), 6)
+def mean_window_score(windows: list[dict], include_holdout: bool = True) -> float | None:
+    """Average score over the walk-forward windows (optionally leaving out the holdout window)."""
+    xs = [w["score"] for w in windows or [] if include_holdout or not w.get("holdout")]
+    return round(float(np.mean(xs)), 6) if xs else None
 
 
-def gate(challenger: dict, champion: dict, margin: float, prelock_tolerance: float,
-         min_thirds_won: int = 0) -> dict:
-    """Champion/challenger gate on the LOCKED test period.
+def gate(challenger: dict, champion: dict, margin: float, min_windows_won: int,
+         holdout_tolerance: float, drawdown_tolerance: float) -> dict:
+    """Champion/challenger gate across several walk-forward windows, both run on the same data.
 
-    challenger / champion: {"locked": metrics, "prelock": metrics, "locked_thirds": [r1, r2, r3]}
-    from the same data. Passes only if the challenger beats the champion's locked score by `margin`,
-    has no bigger locked drawdown, is not worse than `prelock_tolerance` on the pre-lock period,
-    and (if min_thirds_won) has a higher return in at least that many thirds of the locked period,
-    so one lucky stretch cannot carry it.
+    challenger / champion: backtest results with "windows" (per-window scores, last = holdout) and "full".
+    Passes only if the challenger's mean window score beats the champion's by `margin`, it wins at least
+    `min_windows_won` windows (so one lucky stretch cannot carry it), it is not more than
+    `holdout_tolerance` worse on the holdout window the planner never sees, its full-period drawdown
+    is at most `drawdown_tolerance` bigger, and it trades at all.
     """
-    c_l, k_l = challenger["locked"], champion["locked"]
-    c_s, k_s = score(c_l), score(k_l)
-    c_dd, k_dd = abs(c_l.get("max_drawdown") or 0.0), abs(k_l.get("max_drawdown") or 0.0)
-    c_p, k_p = score(challenger.get("prelock") or {}), score(champion.get("prelock") or {})
+    cw, kw = challenger.get("windows") or [], champion.get("windows") or []
+    c_s, k_s = mean_window_score(cw), mean_window_score(kw)
+    c_s, k_s = (c_s if c_s is not None else -9.0), (k_s if k_s is not None else -9.0)
+    won = sum(1 for a, b in zip(cw, kw) if a["score"] > b["score"])
+    c_h = cw[-1]["score"] if cw else -9.0
+    k_h = kw[-1]["score"] if kw else -9.0
+    c_dd = abs((challenger.get("full") or {}).get("max_drawdown") or 0.0)
+    k_dd = abs((champion.get("full") or {}).get("max_drawdown") or 0.0)
     checks = {
         "beats_by_margin": c_s >= k_s + margin,
-        "no_bigger_drawdown": c_dd <= k_dd + 1e-9,
-        "prelock_not_worse": c_p >= k_p - prelock_tolerance,
-        "has_trades": (c_l.get("trades") or 0) > 0,
+        "wins_enough_windows": won >= min(min_windows_won, len(kw) or min_windows_won),
+        "holdout_not_worse": c_h >= k_h - holdout_tolerance,
+        "drawdown_not_bigger": c_dd <= k_dd + drawdown_tolerance + 1e-9,
+        "has_trades": ((challenger.get("full") or {}).get("trades") or 0) > 0,
     }
-    c_t, k_t = challenger.get("locked_thirds") or [], champion.get("locked_thirds") or []
-    thirds_won = sum(1 for a, b in zip(c_t, k_t) if a > b)
-    if min_thirds_won:
-        checks["consistent_across_thirds"] = thirds_won >= min_thirds_won
     checks = {k: bool(v) for k, v in checks.items()}  # plain bools (numpy bools serialise as strings)
     return {
         "passed": all(checks.values()),
         "checks": checks,
-        "challenger_locked_score": c_s,
-        "champion_locked_score": k_s,
+        "challenger_score": c_s,
+        "champion_score": k_s,
         "delta": round(c_s - k_s, 6),
         "margin": margin,
-        "challenger_prelock_score": c_p,
-        "champion_prelock_score": k_p,
-        "thirds_won": thirds_won,
+        "windows_won": won,
+        "windows": len(kw),
+        "challenger_holdout_score": c_h,
+        "champion_holdout_score": k_h,
+        "challenger_dev_score": mean_window_score(cw, include_holdout=False),
+        "champion_dev_score": mean_window_score(kw, include_holdout=False),
     }
 
 

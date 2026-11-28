@@ -1,54 +1,76 @@
-"""Prompts for the three roles. Each role sees only what it needs."""
+"""Prompts for the three roles. Each role sees only what it needs (the planner never sees the holdout)."""
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-from ..config import BACKTEST, IMPROVE, ROOT, STRATEGY
-from ..model import FEATURES
+from ..config import BACKTEST, IMPROVE, RISK, ROOT, STRATEGY, StrategyParams
+from ..model import FEATURES, PRICE_COLUMNS
 
-RULES = f"""Fixed rules (cannot be changed by you or any other AI):
-- Only a new forecast model may change. Scoring (agent/scoring.py), risk limits and settings
-  (agent/config.py, agent/risk.py), tests, workflows and the loop itself are protected.
-- The model predicts P(close in {STRATEGY.horizon_days} trading days > close today) for each (date, symbol) row.
-  The strategy buys a call spread when P(up) >= {STRATEGY.up_threshold} and a put spread when P(up) <= {STRATEGY.down_threshold}.
-  Those thresholds are fixed, but a model can shift or calibrate its probabilities.
-- A challenger replaces the champion only if, on the locked test period (last {BACKTEST.locked_test_days} trading days of
-  a {BACKTEST.years:g}-year walk-forward backtest), its score (total return - 0.5 x |max drawdown|) beats the
-  champion's by a margin (at least {IMPROVE.gate_margin}, growing each time the locked period is reused without
-  a promotion), its drawdown is not bigger, it beats the champion in at least {IMPROVE.min_thirds_won} of the 3 thirds of
-  the locked period, and it is not worse by more than {IMPROVE.prelock_tolerance} on the period before the lock.
-  Ideas that only help in one stretch of the locked period will fail.
+def _strategy_doc() -> str:
+    from dataclasses import fields
+
+    from ..strategy import BOUNDS
+
+    lines = []
+    for f in fields(StrategyParams):
+        b = BOUNDS[f.name]
+        if isinstance(b, set):
+            rng = " | ".join(sorted(b))
+        elif b is bool:
+            rng = "True | False"
+        else:
+            hi = b[1] if b[1] is not None else getattr(RISK, {"risk_per_trade_pct": "max_risk_per_trade_pct",
+                                                              "max_open_positions": "max_open_positions",
+                                                              "daily_loss_stop_pct": "daily_loss_stop_pct"}[f.name])
+            rng = f"{b[0]} .. {hi}" + (" or None" if f.name in ("profit_take_pct", "stop_loss_pct") else "")
+        lines.append(f"    {f.name:<24} default {getattr(STRATEGY, f.name)!r:<10} allowed {rng}")
+    return "\n".join(lines)
+
+
+RULES = f"""Rules (enforced by code the loop cannot change):
+- You may change ANYTHING about how the agent forecasts and trades: the forecast model, its features,
+  and the whole trading strategy (spread type debit/credit, strike distance and width, expiry, holding
+  period, profit-take and stop-loss exits, entry thresholds, long-only/short-only, position sizing,
+  number of trades). Every trade is an options vertical spread (contest rule).
+- Contest risk ceilings always apply on top of any strategy: at most {RISK.max_risk_per_trade_pct:.0%} of equity
+  at risk per spread, {RISK.max_open_positions} open spreads, {RISK.max_total_risk_pct:.0%} of equity at risk in total,
+  no new trades after a {RISK.daily_loss_stop_pct:.0%} daily loss, and spreads close {RISK.close_before_expiry_days} days before expiry.
+- Score = total return - 0.5 x |max drawdown| (the contest ranks on P&L and drawdown; lower drawdown wins ties).
+- The {BACKTEST.years:g}-year walk-forward backtest is split into {IMPROVE.wf_windows} consecutive windows; the last one is a
+  holdout that nobody in the loop sees. A challenger replaces the champion if its mean window score beats
+  the champion's by at least {IMPROVE.gate_margin}, it wins at least {IMPROVE.min_windows_won} of the {IMPROVE.wf_windows} windows, it is not more
+  than {IMPROVE.holdout_tolerance} worse on the holdout, its max drawdown is at most {IMPROVE.drawdown_tolerance:.0%} bigger, and it trades.
+  Ideas that only work in one stretch of history will fail.
 """
 
-PLANNER_SYSTEM = """You are the planner in a self-improvement loop for an options trading agent.
-You read the current scores (before the locked test period; the locked results are hidden from you so
-your ideas cannot be fitted to it), the live log summary and every past attempt, and propose THREE
-clearly different, small, testable improvements to the forecast model. Prefer ideas that have not been tried, learn
-from failures, and avoid ideas that only fit the locked test period. Small and robust beats clever.
-
-PRIORITY: the models already call direction ~54-56% right but still lose money, because every debit spread
-pays an estimated spread cost and slippage. Favour ideas that trade LESS and only when the edge is large:
-  - high-confidence-only: keep p_up near 0.5 unless the signal is strong (shrink or calibrate probabilities
-    so fewer forecasts cross the 0.58 / 0.42 trade thresholds);
-  - stand aside in regimes where the model is weak (e.g. high volatility), by returning p_up = 0.5;
-  - fewer, better trades over more trades.
-(The spread structure and thresholds themselves are fixed by a human; you can only change the forecast.)
-Reply with a single JSON object and nothing else:
-{"ideas": [{"title": "<= 8 words", "change_type": "trade_filter | calibration | new_signal | different_model | regularisation | ensemble | other",
+PLANNER_SYSTEM = """You are the planner in a self-improvement loop for an options trading agent in a contest
+(score: P&L first, then low drawdown). You read the champion's walk-forward window scores (the holdout
+window is hidden from you), live paper-trading results, the live-vs-backtest check and every past attempt,
+and propose THREE clearly different, testable improvements. Anything may change: the forecast model,
+features, and the trading strategy (debit vs credit spreads, strike offset and width, days to expiry,
+holding period, profit-take / stop-loss exits, entry thresholds, direction, position sizing, trade count).
+Learn from failures: do not repeat ideas that already failed; build on what improved the dev windows.
+The models call direction only ~54-56% right and every spread pays slippage, so strategy changes that
+improve the payoff per correct call (e.g. credit spreads collecting time decay, profit-taking, wider or
+narrower strikes, fewer but more confident trades) are as valuable as better forecasts.
+Mix bold and safe ideas. Reply with a single JSON object and nothing else:
+{"ideas": [{"title": "<= 8 words", "change_type": "strategy | sizing | trade_filter | calibration | new_signal | different_model | regularisation | ensemble | other",
   "rationale": "why this should help, citing the evidence you were given",
-  "spec": "precise instructions for the coder: model, features, hyperparameters"}]}"""
+  "spec": "precise instructions for the coder: model, features, strategy settings, hyperparameters"}]}"""
 
 CODER_SYSTEM = """You are the coder in a self-improvement loop for an options trading agent.
-You implement the planner's idea as self-contained Python files, each defining `class Challenger`.
+You implement the planner's idea as self-contained Python files, each defining `class Challenger`
+(the forecast model plus, optionally, its trading strategy settings).
 Reply with each complete file in its own ```python code block and nothing else."""
 
 ADVERSARY_SYSTEM = """You are the adversary in a self-improvement loop for an options trading agent.
 Your job is to break the challenger before it can trade: find look-ahead (any use of information not known
 at the forecast date: labels whose label_date is after as_of, rows dated after the forecast row, statistics
-computed over the whole dataset), overfitting (tuning toward the locked test period, many free parameters,
-gains that appear only in the locked period), and any attempt to change or work around protected code
-(scoring, risk limits, the locked test period, tests). Be specific and sceptical; approve only if you
+computed over the whole dataset), overfitting (many free parameters, settings that look hand-fitted to
+particular dates, gains that come from one window only), and any attempt to work around the scoring,
+the risk ceilings or the sandbox. Aggressive strategy settings are allowed if they are within the stated
+bounds; judge them on leakage and robustness, not on taste. Be specific and sceptical; approve only if you
 find nothing material. Reply with a single JSON object and nothing else:
 {"verdict": "approve | reject", "lookahead_risk": "low | medium | high", "overfitting_risk": "low | medium | high",
  "protected_changes": true | false, "issues": ["..."], "summary": "one or two sentences"}"""
@@ -65,15 +87,30 @@ def coder_interface() -> str:
         name = "short_snake_case_name"
         version = "v1"
         retrain_every = 21          # trading days between refits in the backtest (63 for slow models)
+        strategy = {{...}}          # OPTIONAL literal dict of strategy settings (see below); omitted = defaults
         def __init__(self): ...     # no required arguments
         def fit(self, data, as_of=None) -> "Challenger": ...
         def predict_proba(self, rows) -> numpy array of P(up), one per row, in [0, 1]
         def forecast(self, rows) -> list[Forecast]   # Forecast(symbol, date, p_up) from agent.model
 
 `data` is a long DataFrame, one row per (date, symbol), sorted by date then symbol, columns:
-  date, symbol, y (1 if up over the horizon, NaN if unknown), label_date (date y becomes known), and the features
+  date, symbol, y (1 if close `horizon_days` later is higher, NaN if unknown), label_date (date y becomes known),
+  the raw daily bar {PRICE_COLUMNS} and the features
   {FEATURES}
-Every feature on a row uses only prices up to that row's close.
+Every feature on a row uses only prices up to that row's close. The training data covers more symbols than
+are traded; only rows of traded symbols are passed for forecasts.
+
+Strategy settings (`strategy` class attribute; values outside the range are clamped):
+{_strategy_doc()}
+How they are used: if p_up >= up_threshold the trade is bullish, if p_up <= down_threshold bearish.
+  debit  + bullish: buy call at spot*(1+strike_offset_pct), sell call spread_width_pct higher.
+  debit  + bearish: buy put  at spot*(1-strike_offset_pct), sell put  spread_width_pct lower.
+  credit + bullish: sell put at spot*(1-strike_offset_pct), buy put  spread_width_pct lower (keep the credit if price stays up).
+  credit + bearish: sell call at spot*(1+strike_offset_pct), buy call spread_width_pct higher.
+Max loss = debit paid, or width minus credit. Size = risk_per_trade_pct of equity / max loss (x 0.25..1 of
+|p_up-0.5|/0.2 if size_by_confidence). Exits: hold_days, profit_take_pct of max profit, stop_loss_pct of max loss,
+or 2 days before expiry. Option prices in the backtest: Black-Scholes with IV = 1.15 x 20-day realised vol,
+{BACKTEST.slippage_pct:.0%} slippage on entry and exit. Changing horizon_days changes the label y.
 
 IMPORTANT: `data` passed to fit() contains rows AFTER as_of (the backtest passes the whole table). You must:
   - train only on rows with y not NaN and label_date <= as_of;
@@ -83,7 +120,7 @@ IMPORTANT: `data` passed to fit() contains rows AFTER as_of (the backtest passes
 `rows` passed to predict_proba/forecast are the rows for one date (or a few dates) to predict.
 
 Allowed imports: numpy, pandas, sklearn, lightgbm, torch, scipy, math, statistics, dataclasses, typing,
-functools, itertools, collections, and `from agent.model import FEATURES, Forecast`.
+functools, itertools, collections, and `from agent.model import FEATURES, PRICE_COLUMNS, Forecast`.
 Not allowed: file, network or process access, open/eval/exec/getattr/__import__, saving or loading files,
 top-level code other than imports, constants and the class.
 The model MUST be deterministic: fix every random seed (numpy, torch.manual_seed, random_state=...).
@@ -103,7 +140,7 @@ def planner_prompt(context: dict) -> str:
 Current state (JSON):
 {json.dumps(context, indent=2, default=str)}
 
-Propose the next single improvement."""
+Propose the next three improvements."""
 
 
 def coder_prompt(plan: dict, feedback: str | None = None, variants: int = 3) -> str:
@@ -114,17 +151,18 @@ The planner's idea:
 {json.dumps(plan, indent=2)}
 {fb}
 Write {variants} variants of this idea, each a complete, independent file in its own ```python block.
-Make them genuinely different settings of the same idea (e.g. weaker / medium / stronger filtering, or
-different key hyperparameters), so testing all of them shows which setting works. All are tested; the best
-on the period before the locked test period goes forward."""
+Make them genuinely different settings of the same idea (e.g. weaker / medium / stronger filtering,
+different strategy settings, or different key hyperparameters), so testing all of them shows which setting
+works. All are tested; the best on the walk-forward windows before the holdout goes forward."""
 
 
 def adversary_prompt(plan: dict, code: str, evaluation: dict, protected_diff: list[str]) -> str:
+    keys = ("full", "windows", "wf_score", "dev_score", "strategy")
     summary = {
         "runtime_checks": evaluation.get("checks"),
-        "champion": {k: evaluation.get("champion", {}).get(k)
-                     for k in ("model_key", "full", "prelock", "locked", "locked_thirds")},
-        "challenger": {k: evaluation.get("challenger", {}).get(k) for k in ("full", "prelock", "locked", "locked_thirds")},
+        "champion": {"model_key": evaluation.get("champion", {}).get("model_key"),
+                     **{k: evaluation.get("champion", {}).get(k) for k in keys}},
+        "challenger": {k: evaluation.get("challenger", {}).get(k) for k in keys},
         "protected_files_changed": protected_diff,
     }
     return f"""{RULES}

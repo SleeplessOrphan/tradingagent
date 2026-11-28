@@ -82,16 +82,31 @@ def _m(ret, dd, trades=5):
     return {"total_return": ret, "max_drawdown": dd, "trades": trades}
 
 
-def test_gate_needs_margin_no_bigger_drawdown_and_no_prelock_collapse():
-    champ = {"locked": _m(0.02, -0.04), "prelock": _m(0.05, -0.05)}
-    ok = {"locked": _m(0.05, -0.03), "prelock": _m(0.05, -0.05)}
-    assert scoring.gate(ok, champ, 0.01, 0.02)["passed"]
-    small = {"locked": _m(0.025, -0.04), "prelock": _m(0.05, -0.05)}
-    assert not scoring.gate(small, champ, 0.01, 0.02)["checks"]["beats_by_margin"]
-    deeper = {"locked": _m(0.10, -0.05), "prelock": _m(0.05, -0.05)}
-    assert not scoring.gate(deeper, champ, 0.01, 0.02)["checks"]["no_bigger_drawdown"]
-    overfit = {"locked": _m(0.05, -0.03), "prelock": _m(-0.05, -0.10)}
-    assert not scoring.gate(overfit, champ, 0.01, 0.02)["checks"]["prelock_not_worse"]
+def _res(scores, dd=-0.05, trades=10):
+    w = [{"window": i + 1, "score": x, "holdout": i == len(scores) - 1} for i, x in enumerate(scores)]
+    return {"windows": w, "full": {"max_drawdown": dd, "trades": trades}}
+
+
+def _gate(c, k):
+    return scoring.gate(c, k, 0.002, 3, 0.01, 0.01)
+
+
+def test_gate_across_walk_forward_windows():
+    champ = _res([0.00, 0.01, -0.01, 0.00, 0.01, 0.00])
+    better = _res([0.01, 0.02, 0.00, 0.01, 0.01, 0.00])
+    g = _gate(better, champ)
+    assert g["passed"] and g["windows_won"] == 4 and g["delta"] > 0
+    tiny = _res([0.001, 0.011, -0.009, 0.000, 0.010, 0.000])
+    assert not _gate(tiny, champ)["checks"]["beats_by_margin"]
+    lucky = _res([0.10, 0.00, -0.02, -0.01, 0.00, 0.00])          # one big window carries the mean
+    assert not _gate(lucky, champ)["checks"]["wins_enough_windows"]
+    holdout_flop = _res([0.03, 0.03, 0.02, 0.02, 0.03, -0.03])
+    assert not _gate(holdout_flop, champ)["checks"]["holdout_not_worse"]
+    deeper = _res([0.01, 0.02, 0.00, 0.01, 0.01, 0.00], dd=-0.07)
+    assert not _gate(deeper, champ)["checks"]["drawdown_not_bigger"]
+    idle = _res([0.01, 0.02, 0.00, 0.01, 0.01, 0.00], trades=0)
+    assert not _gate(idle, champ)["checks"]["has_trades"]
+    assert all(isinstance(v, bool) for v in g["checks"].values())
 
 
 def test_roles_default_override_and_rotation():
@@ -217,34 +232,28 @@ def test_cycle_tries_several_ideas_and_variants_but_gates_one(sandbox, prices):
     assert recs[2]["outcome"] == "build_failed" and recs[2]["coder_rounds"] == 2   # repair round used
     built = [r for r in recs if r.get("best_variant")]
     chosen = next(r for r in recs if r.get("gate"))
-    assert chosen["metrics"]["challenger"]["prelock"] is not None
-    assert all(loop.scoring.score(chosen["metrics"]["challenger"]["prelock"])
-               >= loop.scoring.score(r["metrics"]["challenger"]["prelock"]) for r in built)
+    assert chosen["metrics"]["challenger"]["dev_score"] is not None
+    assert all(chosen["metrics"]["challenger"]["dev_score"] >= r["metrics"]["challenger"]["dev_score"]
+               for r in built)
     assert sum(1 for c in llm.calls if c[0] == "planner") == 1
     assert sum(r["cost_usd"] for r in recs) > 0
 
 
-def test_margin_grows_with_reuse_of_the_locked_period():
-    assert scoring.required_margin(0.01, 0.25, 0) == 0.01
-    assert scoring.required_margin(0.01, 0.25, 10) > scoring.required_margin(0.01, 0.25, 3) > 0.01
+def test_judged_since_promotion():
     attempts = [{"outcome": "failed_gate", "gate": {}}, {"outcome": "promoted", "gate": {}},
                 {"outcome": "failed_gate", "gate": {}}, {"outcome": "build_failed"},
                 {"outcome": "rejected_by_adversary", "gate": {}}]
     assert loop.judged_since_promotion(attempts) == 2
 
 
-def test_gate_needs_wins_in_most_thirds_of_the_locked_period():
-    champ = {"locked": _m(0.02, -0.04), "prelock": _m(0.05, -0.05), "locked_thirds": [0.01, 0.01, 0.0]}
-    lucky = {"locked": _m(0.06, -0.03), "prelock": _m(0.05, -0.05), "locked_thirds": [0.06, 0.0, -0.01]}
-    steady = {"locked": _m(0.06, -0.03), "prelock": _m(0.05, -0.05), "locked_thirds": [0.02, 0.02, 0.01]}
-    assert not scoring.gate(lucky, champ, 0.01, 0.02, 2)["passed"]
-    assert scoring.gate(steady, champ, 0.01, 0.02, 2)["passed"]
-
-
-def test_backtest_reports_locked_thirds(prices):
+def test_backtest_reports_walk_forward_windows(prices):
     from agent.backtest import run_backtest
-    res = run_backtest(prices, bt=replace(config.BACKTEST, years=1.0))
-    assert len(res["locked_thirds"]) == 3
+    res = run_backtest(prices, bt=replace(config.BACKTEST, years=1.0), windows=4)
+    w = res["windows"]
+    assert len(w) == 4 and w[-1]["holdout"] and not any(x["holdout"] for x in w[:-1])
+    assert res["locked_test_period"][0] == w[-1]["start"]
+    assert res["dev_score"] == round(sum(x["score"] for x in w[:-1]) / 3, 6)
+    assert res["strategy"]["structure"] == "debit"
 
 
 def test_live_model_switches_at_most_n_times_a_day(monkeypatch, tmp_path):
@@ -268,3 +277,55 @@ def test_planner_never_sees_locked_period_numbers(sandbox, prices, monkeypatch):
     run1(FakeLLM(), sandbox, years=1.0, prices=prices)
     ctx = json.dumps(loop.planner_context(sandbox, "logreg"))
     assert '"locked' not in ctx and "delta" not in ctx and "gate_checks_failed" in ctx
+    assert '"holdout"' not in ctx and "dev_windows" in ctx
+
+
+def test_model_tiers_step_up_every_24h_or_when_their_share_is_spent(sandbox):
+    from datetime import datetime, timedelta, timezone
+    t0 = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    names = settings.TIER_NAMES
+    assert history.current_tier(names, 24, 25.0, sandbox, t=t0)["tier"] == "cheap"
+    history.add_spend("google", "planner", 9.0, 1, 1, sandbox)        # cheap day spends $9
+    assert history.current_tier(names, 24, 25.0, sandbox, t=t0 + timedelta(hours=23))["tier"] == "cheap"
+    mid = history.current_tier(names, 24, 25.0, sandbox, t=t0 + timedelta(hours=24))
+    assert mid["tier"] == "mid" and mid["share_usd"] == 8.0                     # half of the $16 left
+    history.add_spend("anthropic", "coder", 8.0, 1, 1, sandbox)                 # mid used its share in hours
+    strong = history.current_tier(names, 24, 25.0, sandbox, t=t0 + timedelta(hours=30))
+    assert strong["tier"] == "strong" and strong["share_usd"] is None
+    a = settings.assignments(1, env={}, tier="strong")
+    assert a["coder"].model == "claude-opus-5-5"
+    assert history.current_tier(names, 24, 25.0, sandbox, forced="mid")["tier"] == "mid"
+
+
+def test_prices_follow_model_and_date():
+    assert settings.price_for("google", "gemini-3.8-flash", day="2026-12-31") == (0.75, 3.75)
+    assert settings.price_for("google", "gemini-3.8-flash", day="2027-01-01") == (1.50, 7.50)
+    assert settings.price_for("anthropic", "claude-haiku-5-5", input_tokens=150_000) == (0.50, 2.50)
+    assert settings.price_for("openai", "some-new-model") == settings.UNKNOWN_PRICE
+
+
+def test_budget_never_goes_over_the_cap(sandbox, prices):
+    # $24.96 already spent: the planner's worst-case cost + reserve no longer fits under $25
+    history.add_spend("google", "planner", 24.96, 1, 1, sandbox)
+    recs = loop.run_cycle(FakeLLM(), sandbox, years=1.0, prices=prices)
+    assert recs and recs[0]["outcome"] == "skipped_budget"
+    assert history.total_spend(sandbox) == 24.96
+
+
+def test_static_check_validates_strategy_settings():
+    ok = FAKE_CHALLENGER.replace('    retrain_every = 21', '    retrain_every = 21\n    strategy = {"structure": "credit", "profit_take_pct": 0.5}')
+    assert guards.static_check(ok) == []
+    bad = FAKE_CHALLENGER.replace('    retrain_every = 21', '    retrain_every = 21\n    strategy = {"risk_per_trade_pct": 0.5}')
+    assert any("risk_per_trade_pct" in p for p in guards.static_check(bad))
+
+
+def test_challenger_strategy_is_used_by_the_backtest(prices, tmp_path):
+    from agent.backtest import run_backtest
+    code = FAKE_CHALLENGER.replace('    retrain_every = 21', '    retrain_every = 21\n    strategy = {"structure": "credit", '
+                                   '"up_threshold": 0.52, "down_threshold": 0.48, "profit_take_pct": 0.5, "min_credit_to_width": 0.05}')
+    cls = _cls(code, tmp_path)
+    res = run_backtest(prices, model_factory=cls, bt=replace(config.BACKTEST, years=1.0), windows=3)
+    assert res["strategy"]["structure"] == "credit" and res["full"]["trades"] > 0
+    tr = res["_trades"]
+    assert set(tr["structure"]) == {"credit"} and (tr["kind"] == "put").any()
+    assert "profit target" in set(tr["reason"]) or "holding period over" in set(tr["reason"])

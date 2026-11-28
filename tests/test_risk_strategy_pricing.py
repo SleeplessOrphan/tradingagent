@@ -16,14 +16,47 @@ def test_risk_limits_are_frozen():
 
 
 def test_sizing_caps_risk_at_two_percent():
-    g = check_trade(100_000, 100_000, 0, debit_per_share=1.50)
+    g = check_trade(100_000, 100_000, 0, max_loss_per_share=1.50)
     assert g.allowed and g.qty == 13          # 13 * 150 = 1950 <= 2000
     assert g.qty * 150 <= 0.02 * 100_000
 
 
+def test_strategy_cannot_exceed_contest_ceilings():
+    from agent.config import STRATEGY
+    from agent.strategy import resolve
+    p, problems = resolve({"risk_per_trade_pct": 0.5, "max_open_positions": 99, "daily_loss_stop_pct": 0.5,
+                           "structure": "naked", "bogus": 1})
+    assert p.risk_per_trade_pct == RISK.max_risk_per_trade_pct and p.max_open_positions == RISK.max_open_positions
+    assert p.daily_loss_stop_pct == RISK.daily_loss_stop_pct and p.structure == "debit"
+    assert len(problems) == 5
+    g = check_trade(100_000, 100_000, 0, 1.0, params=p, risk_pct=0.9)   # asking for 90% still gets <= 5%
+    assert g.qty * 100 <= RISK.max_risk_per_trade_pct * 100_000
+    # total risk across open spreads is capped too
+    assert not check_trade(100_000, 100_000, 1, 1.0, params=p, open_risk=0.25 * 100_000).allowed
+    assert resolve(None)[0] == STRATEGY
+
+
+def test_credit_spreads_and_exits():
+    from agent.strategy import exit_reason, max_loss_per_share, resolve
+    d = pd.Timestamp("2025-01-02")
+    p, _ = resolve({"structure": "credit", "strike_offset_pct": 0.02, "spread_width_pct": 0.02})
+    bull = decide(Forecast("SPY", d, 0.70), 500, p)
+    assert bull.kind == "put" and bull.short_strike_target == 490 and bull.long_strike_target < 490
+    bear = decide(Forecast("SPY", d, 0.30), 500, p)
+    assert bear.kind == "call" and bear.short_strike_target == 510 and bear.long_strike_target > 510
+    lk, sk = round_strikes(bull, 500)
+    assert lk < sk
+    assert max_loss_per_share("credit", 1.0, 10.0) == 9.0 and max_loss_per_share("debit", 1.0, 10.0) == 1.0
+    assert exit_reason("credit", 2.0, 0.9, 10.0, 0.5, None) == "profit target"
+    assert exit_reason("debit", 2.0, 0.9, 10.0, None, 0.5) == "stop loss"
+    assert exit_reason("debit", 2.0, 2.1, 10.0, 0.5, 0.5) is None
+    only_up, _ = resolve({"direction": "long_only"})
+    assert decide(Forecast("SPY", d, 0.30), 500, only_up) is None
+
+
 def test_blocks():
     assert not check_trade(100_000, 100_000, 5, 1.0).allowed
-    assert not check_trade(96_900, 100_000, 0, 1.0).allowed       # -3.1% on the day
+    assert not check_trade(96_900, 100_000, 0, 1.0).allowed       # -3.1% on the day (default strategy stop 3%)
     assert not check_trade(100_000, 100_000, 0, 30.0).allowed     # one spread > 2%
     assert not check_trade(100_000, 100_000, 0, 1.0, already_holding_symbol=True).allowed
     assert daily_loss_hit(97_000, 100_000) and not daily_loss_hit(97_500, 100_000)

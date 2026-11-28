@@ -22,7 +22,7 @@ from ..config import ROOT
 ALLOWED_IMPORTS = {
     "numpy", "pandas", "sklearn", "lightgbm", "torch", "scipy", "math", "statistics",
     "dataclasses", "typing", "functools", "itertools", "collections", "__future__",
-    "agent.model",
+    "agent.model", "agent.strategy",
 }
 BANNED_NAMES = {
     "open", "exec", "eval", "compile", "__import__", "input", "globals", "locals", "vars",
@@ -67,6 +67,7 @@ def static_check(code: str) -> list[str]:
         for m in REQUIRED_METHODS:
             if m not in methods:
                 problems.append(f"Challenger is missing {m}()")
+        problems += _strategy_problems(cls[0])
     for n in tree.body:
         if isinstance(n, (ast.Expr, ast.Assign, ast.AugAssign, ast.AnnAssign, ast.If, ast.For,
                           ast.While, ast.With, ast.Try)):
@@ -76,6 +77,23 @@ def static_check(code: str) -> list[str]:
                 continue  # module-level constants are fine
             problems.append(f"top-level statement not allowed (line {n.lineno}); put logic inside the class")
     return sorted(set(problems))
+
+
+def _strategy_problems(cls: ast.ClassDef) -> list[str]:
+    """`strategy = {...}` must be a plain literal dict with valid settings."""
+    from ..strategy import resolve
+
+    for n in cls.body:
+        if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "strategy" for t in n.targets):
+            try:
+                value = ast.literal_eval(n.value)
+            except Exception:
+                return ["Challenger.strategy must be a literal dict of settings"]
+            if not isinstance(value, dict):
+                return ["Challenger.strategy must be a dict"]
+            _, problems = resolve(value)
+            return [f"strategy: {p}" for p in problems]
+    return []
 
 
 def _allowed(mod: str) -> bool:
@@ -133,14 +151,14 @@ def determinism_check(cls, data: pd.DataFrame, as_of) -> str | None:
 
 def lookahead_check(cls, data: pd.DataFrame, as_of, seed: int = 0) -> str | None:
     """Predictions for dates <= as_of must not change when the future is rewritten."""
-    from ..model import FEATURES
+    from ..model import FEATURES, PRICE_COLUMNS
 
     rng = np.random.default_rng(seed)
     tampered = data.copy()
     fut_label = tampered["label_date"] > as_of
     tampered.loc[fut_label & tampered["y"].notna(), "y"] = 1 - tampered.loc[fut_label & tampered["y"].notna(), "y"]
     fut_rows = tampered["date"] > as_of
-    for f in FEATURES:
+    for f in FEATURES + [c for c in PRICE_COLUMNS if c in tampered]:
         vals = tampered.loc[fut_rows, f].to_numpy()
         tampered.loc[fut_rows, f] = rng.permutation(vals) * rng.uniform(0.5, 1.5, len(vals))
     dates = sorted(data.loc[data["date"] <= as_of, "date"].unique())[-3:]

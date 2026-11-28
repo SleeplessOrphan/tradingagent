@@ -22,6 +22,9 @@ FEATURES = [
 ]
 
 
+PRICE_COLUMNS = ["open", "high", "low", "close", "volume"]
+
+
 def make_features(df: pd.DataFrame) -> pd.DataFrame:
     """Features for each date use only data up to and including that date's close."""
     c = df["close"]
@@ -59,6 +62,9 @@ def build_dataset(prices: dict[str, pd.DataFrame], horizon: int) -> pd.DataFrame
     rows = []
     for sym, df in prices.items():
         f = make_features(df)
+        for col in PRICE_COLUMNS:  # raw daily bar, so challengers can build their own signals
+            if col in df:
+                f[col] = df[col].astype(float)
         f["y"] = make_labels(df, horizon)
         # the date on which this row's label becomes known (used to prevent look-ahead)
         f["label_date"] = pd.Series(df.index, index=df.index).shift(-horizon)

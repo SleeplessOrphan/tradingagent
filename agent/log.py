@@ -9,9 +9,9 @@ from pathlib import Path
 from .config import LOG_DIR
 
 FILES = {
-    "forecasts": ["run_at", "date", "symbol", "p_up", "direction", "confidence", "model"],
+    "forecasts": ["run_at", "date", "symbol", "p_up", "direction", "confidence", "model", "model_key"],
     "trades": ["run_at", "action", "symbol", "kind", "long_symbol", "short_symbol", "expiry",
-               "qty", "price", "order_id", "status", "reason"],
+               "qty", "price", "order_id", "status", "reason", "structure", "spread_id", "model_key"],
     "balances": ["run_at", "equity", "cash", "last_equity", "day_pnl_pct", "open_positions"],
     "events": ["run_at", "level", "message"],
 }
@@ -26,6 +26,11 @@ def append(kind: str, row: dict, log_dir: Path = LOG_DIR) -> None:
     log_dir.mkdir(parents=True, exist_ok=True)
     path = log_dir / f"{kind}.csv"
     new = not path.exists()
+    if not new:  # keep an older file's columns so rows stay aligned
+        with path.open() as fh:
+            header = next(csv.reader(fh), None)
+        cols = header or cols
+        new = header is None
     with path.open("a", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
         if new:

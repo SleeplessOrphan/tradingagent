@@ -2,7 +2,8 @@
 
 scores/attempts.jsonl         one line per attempt (successes and failures), the planner's memory
 scores/champion_history.json  every champion version: when, what changed, its locked-period metrics
-scores/ai_spend.json          AI cost per month, per vendor and per role (enforces the monthly cap)
+scores/ai_spend.json          AI cost per month, per vendor and per role (enforces the caps)
+scores/escalation.json        which model tier is in use, and when each tier started
 scores/attempts/code/         the code of every challenger, kept as evidence
 scores/attempts/results/      evaluation output (metrics, equity curves) per attempt
 """
@@ -32,6 +33,10 @@ class Paths:
     @property
     def spend(self) -> Path:
         return self.scores / "ai_spend.json"
+
+    @property
+    def escalation(self) -> Path:
+        return self.scores / "escalation.json"
 
     @property
     def code_dir(self) -> Path:
@@ -130,3 +135,43 @@ def budget_status(monthly_cap: float, total_cap: float, paths: Paths = Paths(), 
         reason = f"monthly AI budget of ${monthly_cap:g} reached"
     return {"ok": reason is None, "reason": reason, "spent_month": round(spent_month, 4),
             "spent_total": round(spent_total, 4)}
+
+
+def current_tier(tiers: list[str], tier_hours: float, total_cap: float, paths: Paths = Paths(),
+                 t: datetime | None = None, forced: str | None = None) -> dict:
+    """The model tier for this cycle. Starts on tiers[0]; steps up one tier after `tier_hours`, or (from
+    the second tier on) as soon as the tier has spent its share of the budget left when it started, so
+    every tier gets a turn before the money runs out. The last tier keeps going until the cap."""
+    t = t or now()
+    if forced in tiers:
+        return {"tier": forced, "forced": True}
+    state = json.loads(paths.escalation.read_text()) if paths.escalation.exists() else {"stages": []}
+    stages = state["stages"]
+    spent = total_spend(paths)
+
+    def start(idx: int) -> None:
+        left = max(total_cap - spent, 0.0)
+        remaining_tiers = len(tiers) - idx
+        share = None if idx == 0 or remaining_tiers == 1 else round(left / remaining_tiers, 4)
+        stages.append({"tier": tiers[idx], "started_at": t.isoformat(), "spent_at_start": round(spent, 6),
+                       "share_usd": share})
+
+    if not stages:
+        start(0)
+    while True:
+        cur = stages[-1]
+        idx = tiers.index(cur["tier"]) if cur["tier"] in tiers else 0
+        if idx >= len(tiers) - 1:
+            break
+        age_h = (t - datetime.fromisoformat(cur["started_at"])).total_seconds() / 3600
+        used = spent - cur["spent_at_start"]
+        if age_h >= tier_hours or (cur.get("share_usd") is not None and used >= cur["share_usd"]):
+            cur["ended_at"] = t.isoformat()
+            start(idx + 1)
+            continue
+        break
+    paths.escalation.parent.mkdir(parents=True, exist_ok=True)
+    paths.escalation.write_text(json.dumps(state, indent=2))
+    cur = stages[-1]
+    return {"tier": cur["tier"], "started_at": cur["started_at"], "share_usd": cur.get("share_usd"),
+            "spent_in_tier": round(spent - cur["spent_at_start"], 4), "stages": stages, "forced": False}

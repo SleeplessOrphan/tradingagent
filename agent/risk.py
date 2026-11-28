@@ -1,10 +1,14 @@
-"""Risk gate. Every trade passes through here; limits come from config.RISK (frozen)."""
+"""Risk gate. Every trade passes through here.
+
+The strategy (StrategyParams, which a challenger may tune) sets the working limits; the contest
+ceilings in config.RISK (frozen) always win, so no strategy can loosen them.
+"""
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass
 
-from .config import RISK, RiskLimits
+from .config import RISK, STRATEGY, RiskLimits, StrategyParams
 
 
 @dataclass
@@ -14,34 +18,46 @@ class GateResult:
     reason: str
 
 
-def daily_loss_hit(equity: float, start_of_day_equity: float, limits: RiskLimits = RISK) -> bool:
+def daily_loss_hit(equity: float, start_of_day_equity: float, limits: RiskLimits = RISK,
+                   params: StrategyParams = STRATEGY) -> bool:
     if start_of_day_equity <= 0:
         return True
-    return (equity - start_of_day_equity) / start_of_day_equity <= -limits.daily_loss_stop_pct
+    stop = min(params.daily_loss_stop_pct, limits.daily_loss_stop_pct)
+    return (equity - start_of_day_equity) / start_of_day_equity <= -stop
 
 
 def check_trade(
     equity: float,
     start_of_day_equity: float,
     open_positions: int,
-    debit_per_share: float,
+    max_loss_per_share: float,
     already_holding_symbol: bool = False,
     limits: RiskLimits = RISK,
+    params: StrategyParams = STRATEGY,
+    risk_pct: float | None = None,
+    open_risk: float = 0.0,
 ) -> GateResult:
-    """Return how many spreads may be bought (0 if blocked) and why."""
-    if daily_loss_hit(equity, start_of_day_equity, limits):
+    """How many spreads may be opened (0 if blocked) and why.
+
+    max_loss_per_share: worst case per share (debit paid, or width minus credit).
+    risk_pct: share of equity to risk on this trade (default params.risk_per_trade_pct).
+    open_risk: dollars already at risk in open spreads.
+    """
+    if daily_loss_hit(equity, start_of_day_equity, limits, params):
         return GateResult(False, 0, "daily loss stop hit")
-    if open_positions >= limits.max_open_positions:
+    max_open = min(params.max_open_positions, limits.max_open_positions)
+    if open_positions >= max_open:
         return GateResult(False, 0, f"already {open_positions} open positions")
     if already_holding_symbol:
         return GateResult(False, 0, "already holding a spread on this symbol")
-    if debit_per_share <= 0:
+    if max_loss_per_share <= 0:
         return GateResult(False, 0, "invalid price")
-    max_loss_per_spread = debit_per_share * 100  # a debit spread can lose at most its cost
-    budget = equity * limits.max_risk_per_trade_pct
-    qty = math.floor(budget / max_loss_per_spread)
+    max_loss_per_spread = max_loss_per_share * 100
+    pct = min(risk_pct if risk_pct is not None else params.risk_per_trade_pct, limits.max_risk_per_trade_pct)
+    budget = min(equity * pct, equity * limits.max_total_risk_pct - open_risk)
+    qty = math.floor(budget / max_loss_per_spread) if budget > 0 else 0
     if qty < 1:
-        return GateResult(False, 0, "one spread exceeds the per-trade risk budget")
+        return GateResult(False, 0, "one spread exceeds the risk budget")
     return GateResult(True, qty, "ok")
 
 

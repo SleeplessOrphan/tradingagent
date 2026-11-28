@@ -8,7 +8,7 @@ pickle file written by the parent, so the child needs no network access.
         --prices prices.pkl --out result.json [--years 3]
 
 Writes result.json with the runtime checks, and both models' backtest results on the same data
-(full period, pre-lock period and the locked test period).
+(full period, each walk-forward window, the holdout window), plus equity, trades and forecasts CSVs.
 """
 from __future__ import annotations
 
@@ -20,10 +20,11 @@ from dataclasses import replace
 from pathlib import Path
 
 from ..backtest import run_backtest
-from ..config import BACKTEST, STRATEGY, WATCHLIST
+from ..config import BACKTEST, WATCHLIST
 from ..model import build_dataset
 from ..models import get_model
 from ..models.challengers import load_file
+from ..strategy import for_model
 from . import guards
 
 
@@ -41,7 +42,7 @@ def evaluate(challenger_file: Path, key: str, champion_key: str, prices: dict, y
     cls = load_file(challenger_file, key)
 
     # runtime checks on the traded symbols, at a date ~60% through the history
-    data = build_dataset(trade, STRATEGY.horizon_days)
+    data = build_dataset(trade, for_model(cls).horizon_days)
     dates = sorted(data["date"].unique())
     as_of = dates[int(len(dates) * 0.6)]
     for name, fn in (("determinism", guards.determinism_check), ("lookahead", guards.lookahead_check)):
@@ -58,6 +59,8 @@ def evaluate(challenger_file: Path, key: str, champion_key: str, prices: dict, y
         if equity_dir is not None:
             equity_dir.mkdir(parents=True, exist_ok=True)
             res["_curve"].rename("equity").to_csv(equity_dir / f"{role}_equity.csv", index_label="date")
+            res["_trades"].to_csv(equity_dir / f"{role}_trades.csv", index=False)
+            res["_forecasts"].to_csv(equity_dir / f"{role}_forecasts.csv", index=False)
     return out
 
 

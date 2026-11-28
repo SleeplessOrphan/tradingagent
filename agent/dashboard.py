@@ -13,8 +13,8 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .config import BACKTEST, IMPROVE, LOG_DIR, ROOT, SCORE_DIR, STATE_DIR
-from .improve.history import Paths, month_key, read_attempts, read_champions, read_spend
+from .config import BACKTEST, IMPROVE, LOG_DIR, RISK, ROOT, SCORE_DIR, STATE_DIR
+from .improve.history import Paths, month_key, read_attempts, read_champions, read_spend, total_spend
 
 DOCS = ROOT / "docs"
 TEMPLATE = Path(__file__).resolve().parent / "dashboard_template.html"
@@ -68,9 +68,37 @@ def _row(key: str, res: dict, origin: str, evaluated: str | None, attempt: dict 
         "full_drawdown": full.get("max_drawdown"),
         "full_sharpe": full.get("sharpe"),
         "prelock_score": score(pre) if pre else None,
+        "wf_score": res.get("wf_score"),
+        "dev_score": res.get("dev_score"),
+        "window_scores": [w.get("score") for w in res.get("windows") or []],
+        "full_trades": full.get("trades"),
+        "full_win_rate": full.get("win_rate"),
+        "strategy": strategy_label(res.get("strategy")),
         "attempt_id": (attempt or {}).get("id"),
         "outcome": (attempt or {}).get("outcome"),
     }
+
+
+def strategy_label(st: dict | None) -> str:
+    """Short description of a strategy, e.g. 'credit, 3% wide, 2% out, 21 DTE, take 50%'."""
+    if not st:
+        return "default (old run)"
+    from .config import STRATEGY
+
+    parts = [st.get("structure", "debit"), f"{st.get('spread_width_pct', 0) * 100:g}% wide"]
+    if st.get("strike_offset_pct"):
+        parts.append(f"{st['strike_offset_pct'] * 100:+g}% offset")
+    parts.append(f"{st.get('target_dte')} DTE, hold {st.get('hold_days')}d")
+    if st.get("profit_take_pct"):
+        parts.append(f"take {st['profit_take_pct'] * 100:g}%")
+    if st.get("stop_loss_pct"):
+        parts.append(f"stop {st['stop_loss_pct'] * 100:g}%")
+    if st.get("direction", "both") != "both":
+        parts.append(st["direction"].replace("_", " "))
+    if (st.get("up_threshold"), st.get("down_threshold")) != (STRATEGY.up_threshold, STRATEGY.down_threshold):
+        parts.append(f"enter at {st.get('down_threshold')}/{st.get('up_threshold')}")
+    parts.append(f"risk {st.get('risk_per_trade_pct', 0) * 100:g}%" + (" scaled" if st.get("size_by_confidence") else ""))
+    return ", ".join(parts)
 
 
 def leaderboard(comparison: dict, attempts: list[dict], champion_key: str | None, champions: list[dict]) -> list[dict]:
@@ -101,8 +129,11 @@ def leaderboard(comparison: dict, attempts: list[dict], champion_key: str | None
             r["status"] = OUTCOME_LABELS.get(r["outcome"], r["outcome"])
         else:
             r["status"] = "base model"
-    ordered = sorted(rows.values(), key=lambda r: (r["locked_score"] if r["locked_score"] is not None else -9,
-                                                   r["locked_drawdown"] or 0), reverse=True)
+    # newest scoring first: mean walk-forward window score; older runs without windows rank below
+    ordered = sorted(rows.values(), key=lambda r: (r["wf_score"] is not None,
+                                                   r["wf_score"] if r["wf_score"] is not None else
+                                                   (r["locked_score"] if r["locked_score"] is not None else -9),
+                                                   r["full_drawdown"] or 0), reverse=True)
     for i, r in enumerate(ordered, 1):
         r["rank"] = i
     return ordered
@@ -183,6 +214,13 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
     lock_period = champion.get("locked_test_period") or (
         (last or {}).get("metrics", {}).get("champion", {}).get("locked_test_period"))
     spend = read_spend(paths)
+    try:
+        from .live_check import build as live_check
+
+        lc = live_check(log_dir, score_dir)
+    except Exception as e:  # the page must still build
+        lc = {"status": "error", "notes": [str(e)[:200]]}
+    esc = _read_json(paths.escalation, {}).get("stages") or []
     balances = _read_csv(log_dir / "balances.csv")
     live = [[b["run_at"][:10], round(float(b["equity"]), 2)] for b in balances if b.get("equity")]
     by_day = {d: e for d, e in live}  # last balance per day
@@ -198,6 +236,8 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
              "change_type": (a.get("plan") or {}).get("change_type"),
              "roles": {r: v.get("vendor") for r, v in (a.get("roles") or {}).items()},
              "outcome": a.get("outcome"), "outcome_label": OUTCOME_LABELS.get(a.get("outcome"), a.get("outcome")),
+             "tier": a.get("tier"), "windows_won": (a.get("gate") or {}).get("windows_won"),
+             "windows": (a.get("gate") or {}).get("windows"),
              "reason": a.get("reason"), "delta": (a.get("gate") or {}).get("delta"),
              "margin": (a.get("gate") or {}).get("margin"),
              "adversary": (a.get("adversary") or {}).get("summary"), "cost_usd": a.get("cost_usd"),
@@ -209,11 +249,16 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "locked_test_period": lock_period,
         "locked_period_uses": sum(1 for a in attempts if a.get("gate")),
         "live": {"equity": sorted(by_day.items()), "trades": len(_read_csv(log_dir / "trades.csv"))},
+        "live_check": lc,
+        "tiers": esc,
         "spend": {"month": month_key(), "this_month": spend.get(month_key(), {}),
-                  "cap_usd": IMPROVE.monthly_ai_budget_usd, "history": spend},
-        "rules": {"gate_margin": IMPROVE.gate_margin, "margin_growth": IMPROVE.margin_growth,
-                  "min_thirds_won": IMPROVE.min_thirds_won, "prelock_tolerance": IMPROVE.prelock_tolerance,
-                  "locked_test_days": BACKTEST.locked_test_days, "years": BACKTEST.years},
+                  "cap_usd": IMPROVE.monthly_ai_budget_usd, "total_usd": total_spend(paths),
+                  "total_cap_usd": IMPROVE.total_ai_budget_usd, "history": spend},
+        "rules": {"gate_margin": IMPROVE.gate_margin, "min_windows_won": IMPROVE.min_windows_won,
+                  "wf_windows": IMPROVE.wf_windows, "holdout_tolerance": IMPROVE.holdout_tolerance,
+                  "drawdown_tolerance": IMPROVE.drawdown_tolerance, "years": BACKTEST.years,
+                  "tier_hours": IMPROVE.tier_hours, "max_risk_per_trade_pct": RISK.max_risk_per_trade_pct,
+                  "daily_loss_stop_pct": RISK.daily_loss_stop_pct},
     }
 
 

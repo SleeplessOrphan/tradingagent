@@ -1,8 +1,9 @@
 """Settings for the agent.
 
-RISK LIMITS AND THE LOCKED TEST PERIOD ARE PROTECTED.
-Only a human may change them. The Phase 2 self-improvement loop may change
-forecasting code but must never edit this file (enforced in review / CODEOWNERS).
+Kirsten can change anything here. The self-improvement loop cannot: an AI-written challenger may
+choose its own strategy (spread type, strikes, filters, sizing) through StrategyParams, but only
+inside the contest ceilings in RiskLimits, and it can never touch the scoring, the walk-forward
+windows or the AI budget, so it cannot game its own score.
 """
 from __future__ import annotations
 
@@ -34,27 +35,41 @@ DEFAULT_MODEL = "logreg"
 
 @dataclass(frozen=True)
 class RiskLimits:
-    """Hard limits. Frozen: code cannot loosen them at runtime."""
+    """Contest ceilings (every trade is an options spread; max position size; max daily loss).
+    Frozen: a strategy may choose tighter values but never looser ones."""
 
-    max_risk_per_trade_pct: float = 0.02   # at most 2% of equity at risk per spread
-    max_open_positions: int = 5            # at most 5 open spreads
-    daily_loss_stop_pct: float = 0.03      # no new trades after a 3% loss on the day
-    close_before_expiry_days: int = 2      # close spreads with <= 2 calendar days left
+    max_risk_per_trade_pct: float = 0.05   # max position size: at most 5% of equity can be lost on one spread
+    max_open_positions: int = 10           # at most 10 open spreads
+    max_total_risk_pct: float = 0.25       # at most 25% of equity at risk across all open spreads
+    daily_loss_stop_pct: float = 0.05      # max daily loss: no new trades after this loss on the day
+    close_before_expiry_days: int = 2      # close spreads with <= 2 calendar days left (no assignment risk)
 
 
 @dataclass(frozen=True)
 class StrategyParams:
-    """Tunable strategy settings (Phase 2 may propose changes to these)."""
+    """How forecasts become trades. Every challenger may override any of these (see strategy.resolve);
+    values outside strategy.BOUNDS are clamped, and the RiskLimits ceilings always apply."""
 
     horizon_days: int = 5                  # forecast horizon, trading days
-    up_threshold: float = 0.58             # P(up) at or above this -> call spread
-    down_threshold: float = 0.42           # P(up) at or below this -> put spread
+    up_threshold: float = 0.58             # P(up) at or above this -> bullish spread
+    down_threshold: float = 0.42           # P(up) at or below this -> bearish spread
+    direction: str = "both"                # both | long_only | short_only
+    structure: str = "debit"               # debit: buy call/put vertical; credit: sell put/call vertical
+    strike_offset_pct: float = 0.0         # first strike vs spot, in the trade's favour (+ = further out of the money)
+    spread_width_pct: float = 0.05         # distance between the two strikes, as a fraction of spot
     target_dte: int = 21                   # preferred days to expiry at entry
     min_dte: int = 10
     max_dte: int = 40
-    spread_width_pct: float = 0.05         # short strike ~5% away from spot
     hold_days: int = 5                     # exit after this many trading days
-    max_debit_to_width: float = 0.75       # skip spreads that cost > 75% of their max value
+    profit_take_pct: float | None = None   # close once this fraction of the max profit is made (None = off)
+    stop_loss_pct: float | None = None     # close once this fraction of the max loss is lost (None = off)
+    max_debit_to_width: float = 0.75       # debit: skip spreads that cost > 75% of their max value
+    min_credit_to_width: float = 0.20      # credit: skip spreads that pay < 20% of their width
+    risk_per_trade_pct: float = 0.02       # equity at risk per spread (capped by RiskLimits)
+    size_by_confidence: bool = False       # scale risk with |p_up - 0.5| (25%..100% of risk_per_trade_pct)
+    max_open_positions: int = 5            # capped by RiskLimits
+    max_new_trades_per_day: int = 5
+    daily_loss_stop_pct: float = 0.03      # capped by RiskLimits
 
 
 @dataclass(frozen=True)
@@ -67,23 +82,23 @@ class BacktestParams:
     iv_multiplier: float = 1.15            # implied vol ~ realised vol x this
     iv_floor: float = 0.12
     slippage_pct: float = 0.03             # paid on entry and exit, as fraction of spread price
-    # LOCKED TEST PERIOD: the most recent N trading days of the replay.
-    # Never used for training decisions in Phase 2. Human-only change.
-    locked_test_days: int = 126
 
 
 @dataclass(frozen=True)
 class ImproveLimits:
-    """Phase 2 self-improvement loop limits. PROTECTED: human-only."""
+    """Self-improvement loop limits. The loop cannot change these; Kirsten can."""
 
-    gate_margin: float = 0.005             # challenger locked score must beat champion by at least this much
-    margin_growth: float = 0.0             # optional: x (1 + margin_growth x ln(1 + challengers judged since the
-                                           # last promotion)); 0 = fixed margin (Kirsten chose speed, 2026-11-28)
-    prelock_tolerance: float = 0.02        # and may not be worse than this on the pre-lock period (overfit guard)
-    min_thirds_won: int = 2                # and must beat the champion in at least 2 of the 3 thirds of the locked period
+    # Gate: challengers are scored on `wf_windows` consecutive walk-forward windows of the replay.
+    # The last window is the holdout: the planner never sees it and variants are not chosen on it.
+    wf_windows: int = 6                    # 3 years / 6 = ~126 trading days each
+    gate_margin: float = 0.002             # mean window score must beat the champion's by this much
+    min_windows_won: int = 3               # and beat the champion in at least this many windows
+    holdout_tolerance: float = 0.01        # and be no more than this much worse on the holdout window
+    drawdown_tolerance: float = 0.01       # and have a full-period max drawdown at most 1 point bigger
     monthly_ai_budget_usd: float = 25.0    # hard monthly AI spending cap for the loop
     total_ai_budget_usd: float = 25.0      # all-time cap: cycles run back to back until it is used, then STOP
-                                           # (no automatic restart next month). Kirsten raises it to continue.
+    budget_reserve_usd: float = 0.05       # a call is only made if its worst-case cost still fits under the cap
+    tier_hours: float = 24.0               # model tier steps up (cheap -> mid -> strong) every 24 hours
     max_live_switches_per_day: int = 4     # how often per day the TRADED model may follow a new champion
     max_coder_rounds: int = 2              # first build + one repair after a failed check
     eval_timeout_seconds: int = 3600       # challenger evaluation subprocess time limit

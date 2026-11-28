@@ -1,11 +1,13 @@
 """Phase 2: one attempt of the recursive self-improvement loop.
 
-    planner (idea) -> coder (challenger code) -> automatic checks -> backtest vs champion
-        -> adversary (tries to break it) -> gate (scoring.gate on the locked test period) -> promote or not
+    planner (ideas) -> coder (challenger code: forecast AND strategy) -> automatic checks
+        -> backtest vs champion -> adversary (tries to break it)
+        -> gate (scoring.gate across several walk-forward windows) -> promote or not
 
-Cycles run back to back (each workflow run starts the next) until the AI budget is used.
-A promoted challenger immediately becomes the champion, so every cycle is judged against the best
-model found so far. The model that actually trades follows the champion at most once a day.
+Cycles run back to back (each workflow run starts the next) until the AI budget is used. The AI models
+step up a tier (cheap -> mid -> strong) every 24 hours. A promoted challenger immediately becomes the
+champion, so every cycle is judged against the best model found so far. The model that actually trades
+follows the champion (a few switches a day at most).
 
 Every attempt is appended to scores/attempts.jsonl, whatever happens, so the planner learns from
 failures as well as successes. Run by .github/workflows/improve.yml.
@@ -36,8 +38,9 @@ from . import guards, prompts
 from .history import (Paths, add_spend, append_attempt, budget_status, month_spend, now, read_attempts,
                       read_champions,
                       record_champion)
-from .llm import LLM, FakeLLM, LLMError
-from .settings import IDEAS_PER_CYCLE, VARIANTS_PER_IDEA, assignments
+from .history import current_tier
+from .llm import LLM, FakeLLM, LLMError, worst_case_cost
+from .settings import IDEAS_PER_CYCLE, TIER_NAMES, VARIANTS_PER_IDEA, assignments
 
 
 class BudgetExceeded(RuntimeError):
@@ -91,35 +94,68 @@ def _feedback(a: dict) -> dict:
            "change_type": (a.get("plan") or {}).get("change_type"), "outcome": a.get("outcome")}
     if g:
         out["gate_checks_failed"] = [k for k, ok in (g.get("checks") or {}).items() if ok in (False, "False")]
-        out["prelock_score_vs_champion"] = round((g.get("challenger_prelock_score") or 0)
-                                                 - (g.get("champion_prelock_score") or 0), 4)
+        if g.get("challenger_dev_score") is not None and g.get("champion_dev_score") is not None:
+            out["dev_score_vs_champion"] = round(g["challenger_dev_score"] - g["champion_dev_score"], 4)
     if adv:
         out["adversary"] = {"verdict": adv.get("verdict"), "lookahead_risk": adv.get("lookahead_risk"),
                             "overfitting_risk": adv.get("overfitting_risk")}
     if a.get("outcome") in ("build_failed", "check_failed", "lookahead_detected", "error", "planner_failed"):
         out["reason"] = a.get("reason")
     if m.get("challenger"):
-        out["prelock"] = m["challenger"].get("prelock")
+        c = m["challenger"]
+        out["dev_score"] = c.get("dev_score")
+        out["dev_windows"] = _dev_windows(c)
+        out["strategy_changes"] = _strategy_changes(c.get("strategy"))
     return out
 
 
+def _dev_windows(res: dict) -> list[dict]:
+    """Per-window results WITHOUT the holdout window."""
+    return [{k: w.get(k) for k in ("window", "score", "total_return", "max_drawdown", "trades")}
+            for w in (res or {}).get("windows") or [] if not w.get("holdout")]
+
+
+def _strategy_changes(strategy: dict | None) -> dict:
+    from dataclasses import asdict
+
+    from ..config import STRATEGY
+
+    base = asdict(STRATEGY)
+    return {k: v for k, v in (strategy or {}).items() if base.get(k) != v}
+
+
 def planner_context(paths: Paths, champ_key: str) -> dict:
-    """Everything the planner sees. Deliberately NO locked-period numbers: ideas chosen by looking at
-    the locked period would quietly fit it. The planner works from pre-lock results and live trading."""
+    """Everything the planner sees. Deliberately NO holdout-window numbers: ideas chosen by looking at
+    the holdout would quietly fit it. The planner works from the other walk-forward windows and live trading."""
     champ_file = SCORE_DIR / "champion.json"
     champ = json.loads(champ_file.read_text()) if champ_file.exists() else {}
     comp_file = SCORE_DIR / "comparison.json"
     comp = json.loads(comp_file.read_text()) if comp_file.exists() else {}
     attempts = read_attempts(paths)
+    last = next((a for a in reversed(attempts) if (a.get("metrics") or {}).get("champion")), None)
+    champ_res = (last or {}).get("metrics", {}).get("champion") or champ
     return {
-        "note": "Locked-period results are hidden from you on purpose. Metrics below are for the period "
-                "BEFORE the locked test period (prelock) unless stated otherwise.",
-        "champion": {"model_key": champ_key, "version": champ.get("champion"), "prelock": champ.get("prelock")},
-        "base_models": {k: {"prelock": r.get("prelock")} for k, r in (comp.get("results") or {}).items()},
+        "note": "Holdout-window results are hidden from you on purpose. Window scores below are the "
+                "walk-forward windows before the holdout (dev windows).",
+        "champion": {"model_key": champ_key, "version": champ.get("champion"),
+                     "dev_score": champ_res.get("dev_score"), "dev_windows": _dev_windows(champ_res),
+                     "strategy_changes_from_default": _strategy_changes(champ_res.get("strategy"))},
+        "base_models": {k: {"dev_score": r.get("dev_score"), "dev_windows": _dev_windows(r)}
+                        for k, r in (comp.get("results") or {}).items()},
         "past_attempts": [_feedback(a) for a in attempts[-25:]],
         "challengers_judged_since_last_promotion": judged_since_promotion(attempts),
         "live": live_summary(),
+        "live_vs_backtest": _live_check(),
     }
+
+
+def _live_check():
+    try:
+        from ..live_check import build
+
+        return build()["summary"]
+    except Exception as e:  # informational only
+        return {"error": str(e)[:200]}
 
 
 def _subprocess_env() -> dict:
@@ -201,6 +237,19 @@ def promote(key: str, code: str, attempt: dict, evaluation: dict, paths: Paths) 
     return version
 
 
+def export_champion_backtest(result_dir: Path, role: str, paths: Paths) -> None:
+    """Keep the current champion's latest backtest (equity, trades, forecasts) in scores/champion_backtest/,
+    so live paper trading can be checked against it (agent.live_check)."""
+    import shutil
+
+    out = paths.scores / "champion_backtest"
+    out.mkdir(parents=True, exist_ok=True)
+    for kind in ("equity", "trades", "forecasts"):
+        src = result_dir / f"{role}_{kind}.csv"
+        if src.exists():
+            shutil.copyfile(src, out / f"{kind}.csv")
+
+
 def judged_since_promotion(attempts: list[dict]) -> int:
     """Challengers that reached the gate since the last promotion (how often the locked period was reused)."""
     n = 0
@@ -229,7 +278,9 @@ def parse_ideas(text: str, limit: int) -> list[dict]:
 
 
 def _prelock(ev: dict) -> float:
-    return scoring.score((ev.get("challenger") or {}).get("prelock") or {})
+    """Selection score: mean over the walk-forward windows BEFORE the holdout."""
+    d = (ev.get("challenger") or {}).get("dev_score")
+    return d if d is not None else -9.0
 
 
 def _fail_outcome(variants: list[dict]) -> tuple[str, str]:
@@ -244,7 +295,7 @@ def _fail_outcome(variants: list[dict]) -> tuple[str, str]:
 def build_idea(attempt: dict, ask, champ_key: str, champ_file, prices_file: Path, paths: Paths,
                years: float | None) -> dict | None:
     """Coder writes VARIANTS_PER_IDEA versions; every one is checked and backtested. Returns the best
-    evaluation by PRE-LOCK score (the locked period is not used to choose), or None if none survived."""
+    evaluation by dev-window score (the holdout window is not used to choose), or None if none survived."""
     key = attempt["challenger_key"]
     feedback, tried = None, []
     for rnd in range(1, IMPROVE.max_coder_rounds + 1):
@@ -287,8 +338,9 @@ def build_idea(attempt: dict, ask, champ_key: str, champ_file, prices_file: Path
     attempt["best_variant"] = v["key"]
     attempt["checks"] = v["checks"]
     attempt["metrics"] = {
-        role: {k: ev[role].get(k) for k in ("model_key", "full", "prelock", "locked", "locked_thirds",
-                                            "locked_score", "period", "locked_test_period")}
+        role: {k: ev[role].get(k) for k in ("model_key", "full", "prelock", "locked", "windows", "wf_score",
+                                            "dev_score", "strategy", "locked_score", "period",
+                                            "locked_test_period")}
         for role in ("champion", "challenger")
     }
     return {"attempt": attempt, "code": code, "evaluation": ev, "prelock_score": v["prelock_score"]}
@@ -297,8 +349,8 @@ def build_idea(attempt: dict, ask, champ_key: str, champ_file, prices_file: Path
 def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | None = None,
               prices: dict | None = None) -> list[dict]:
     """One cycle: up to IDEAS_PER_CYCLE ideas x VARIANTS_PER_IDEA variants. Only the single best candidate
-    (by pre-lock score) goes to the adversary and the locked-period gate, so the locked period is used
-    once per cycle however many models were built."""
+    (by dev-window score) goes to the adversary and the gate, so the holdout window is used once per
+    cycle however many models were built."""
     budget = budget_status(IMPROVE.monthly_ai_budget_usd, IMPROVE.total_ai_budget_usd, paths)
     if not budget["ok"]:
         print("skipping cycle:", budget["reason"])
@@ -307,14 +359,16 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
     cycle_no = len({a.get("cycle") for a in attempts if a.get("cycle")}) + 1
     started = now()
     cycle_id = started.strftime("%Y-%m-%dT%H%M")
-    roles = assignments(cycle_no)
+    tier = current_tier(TIER_NAMES, IMPROVE.tier_hours, IMPROVE.total_ai_budget_usd, paths,
+                        forced=os.environ.get("IMPROVE_TIER") or None)
+    roles = assignments(cycle_no, tier=tier["tier"])
     role_info = {r: {"vendor": a.vendor, "model": a.model} for r, a in roles.items()}
     records: list[dict] = []
 
     def new_record(plan: dict) -> dict:
         n = len(attempts) + len(records) + 1
         rec = {"id": f"{started.date().isoformat()}-{n:03d}", "number": n, "cycle": cycle_id,
-               "started_at": started.isoformat(), "roles": role_info, "calls": [], "plan": plan,
+               "started_at": started.isoformat(), "roles": role_info, "tier": tier["tier"], "calls": [], "plan": plan,
                "coder_rounds": 0, "static_problems": [], "checks": {}, "outcome": None, "reason": None}
         if plan.get("title"):
             rec["challenger_key"] = f"c{n:03d}_{slug(plan['title'], 26)}"
@@ -327,6 +381,10 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
         b = budget_status(IMPROVE.monthly_ai_budget_usd, IMPROVE.total_ai_budget_usd, paths)
         if not b["ok"]:
             raise BudgetExceeded(b["reason"])
+        worst = worst_case_cost(roles[role], system, prompt) + IMPROVE.budget_reserve_usd
+        if b["spent_total"] + worst > IMPROVE.total_ai_budget_usd or b["spent_month"] + worst > IMPROVE.monthly_ai_budget_usd:
+            raise BudgetExceeded(f"next {role} call could cost up to ${worst:.2f}, which would go over the "
+                                 f"${IMPROVE.total_ai_budget_usd:g} budget (spent ${b['spent_total']:.2f})")
         reply = llm.ask(roles[role], system, prompt)
         add_spend(reply.vendor, role, reply.cost_usd, reply.input_tokens, reply.output_tokens, paths)
         current["rec"]["calls"].append({"role": role, "vendor": reply.vendor, "model": reply.model,
@@ -373,12 +431,12 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
         if not candidates:
             return records
 
-        # 3. pick ONE candidate by pre-lock score; the others are logged as not selected
+        # 3. pick ONE candidate by dev-window score; the others are logged as not selected
         best = max(candidates, key=lambda c: c["prelock_score"])
         for c in candidates:
             if c is not best:
                 c["attempt"].update(outcome="not_selected",
-                                    reason="another idea this cycle scored higher before the locked period")
+                                    reason="another idea this cycle scored higher on the dev windows")
         rec, code, evaluation = best["attempt"], best["code"], best["evaluation"]
         current["rec"] = rec
 
@@ -396,10 +454,8 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
                                                        "protected_changes", "issues", "summary")}
 
         # 6. gate (protected scoring code)
-        margin = scoring.required_margin(IMPROVE.gate_margin, IMPROVE.margin_growth,
-                                         judged_since_promotion(attempts))
-        gate = scoring.gate(evaluation["challenger"], evaluation["champion"], margin,
-                            IMPROVE.prelock_tolerance, IMPROVE.min_thirds_won)
+        gate = scoring.gate(evaluation["challenger"], evaluation["champion"], IMPROVE.gate_margin,
+                            IMPROVE.min_windows_won, IMPROVE.holdout_tolerance, IMPROVE.drawdown_tolerance)
         rec["gate"] = gate
 
         if diff:
@@ -415,6 +471,8 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
             version = promote(key, code, rec, evaluation, paths)
             rec.update(outcome="promoted", reason=f"new champion {version} (delta {gate['delta']:+.4f})",
                        champion_version=version)
+        export_champion_backtest(paths.results_dir / rec["id"] / rec["best_variant"],
+                                 "challenger" if rec["outcome"] == "promoted" else "champion", paths)
         return records
     except BudgetExceeded as e:
         (records[-1] if records else new_record({})).update(outcome="skipped_budget", reason=str(e))
@@ -458,7 +516,8 @@ def main(argv: list[str] | None = None) -> int:
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
         with open(out, "a") as fh:
-            fh.write(f"continue={'true' if more['ok'] and records else 'false'}\n")
+            out_of_money = any(r.get("outcome") == "skipped_budget" for r in records)
+            fh.write(f"continue={'true' if more['ok'] and records and not out_of_money else 'false'}\n")
     print("budget:", more)
     # a protected-file change is a hard failure so the workflow does not commit anything
     return 2 if any(r["outcome"] == "protected_change" for r in records) else 0

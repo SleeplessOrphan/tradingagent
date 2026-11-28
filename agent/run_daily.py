@@ -17,10 +17,13 @@ from . import log, portfolio
 from .config import LIVE_TRAIN_YEARS, RISK, STRATEGY, TRAIN_UNIVERSE, WATCHLIST
 from .data import load_prices
 from .model import build_dataset
-from .models import live_key, load_or_train
+from .models import get_model, live_key, load_or_train
 from .portfolio import Spread
 from .risk import check_trade, daily_loss_hit, must_close
-from .strategy import decide
+from .strategy import decide, exit_reason, for_model, max_loss_per_share, risk_fraction
+
+# the contest ceiling as a strategy, for the check made before any model is loaded
+RISK_CEILING = STRATEGY.__class__(daily_loss_stop_pct=RISK.daily_loss_stop_pct)
 
 DONE_FAILED = {"canceled", "cancelled", "expired", "rejected", "done_for_day", "suspended"}
 
@@ -53,11 +56,29 @@ def reconcile(broker, spreads: list[Spread], today: date) -> None:
             log.append("trades", {**_row(s), "action": "gone", "reason": s.close_reason})
 
 
-def manage_exits(broker, spreads: list[Spread], today: date, dry_run: bool) -> None:
+def live_strategy():
+    """The strategy of the model that trades (its own `strategy` settings, within the contest ceilings)."""
+    try:
+        return for_model(get_model(live_key()))
+    except Exception as exc:  # never let a broken model file stop exits
+        log.event(f"could not load the live model's strategy ({exc!r}); using defaults", "warn")
+        return STRATEGY
+
+
+def manage_exits(broker, spreads: list[Spread], today: date, dry_run: bool, params=None) -> None:
+    params = params or live_strategy()
     for s in spreads:
         if s.status != "open":
             continue
-        reason = must_close(s.days_to_expiry(today), s.trading_days_held(today), STRATEGY.hold_days, RISK)
+        reason = must_close(s.days_to_expiry(today), s.trading_days_held(today), s.hold_days or params.hold_days, RISK)
+        if not reason and (s.profit_take_pct or s.stop_loss_pct) and hasattr(broker, "spread_value"):
+            try:
+                v = broker.spread_value(s.long_symbol, s.short_symbol, s.structure)
+            except Exception as exc:
+                v = None
+                log.event(f"no quote for {s.symbol} spread: {exc!r}", "warn")
+            if v is not None:
+                reason = exit_reason(s.structure, s.entry_debit, v, s.width, s.profit_take_pct, s.stop_loss_pct)
         if not reason:
             continue
         if dry_run:
@@ -72,9 +93,10 @@ def manage_exits(broker, spreads: list[Spread], today: date, dry_run: bool) -> N
 def forecasts(source: str):
     universe = tuple(dict.fromkeys(WATCHLIST + TRAIN_UNIVERSE))
     prices = load_prices(universe, years=LIVE_TRAIN_YEARS, source=source)
-    data = build_dataset(prices, STRATEGY.horizon_days)
-    last_date = data["date"].max()
     key = live_key()
+    params = for_model(get_model(key))
+    data = build_dataset(prices, params.horizon_days)
+    last_date = data["date"].max()
     model = load_or_train(key, data, as_of=last_date)
     log.event(f"model: {model.name}/{model.version}")
     latest = data[data["symbol"].isin(WATCHLIST)].sort_values("date").groupby("symbol").tail(1)
@@ -86,56 +108,72 @@ def forecasts(source: str):
     for fc in fcs:
         log.append("forecasts", {"date": fc.date.date(), "symbol": fc.symbol, "p_up": round(fc.p_up, 4),
                                  "direction": fc.direction, "confidence": round(fc.confidence, 4),
-                                 "model": f"{model.name}/{model.version}"})
+                                 "model": f"{model.name}/{model.version}", "model_key": key})
     closes = {s: float(prices[s]["close"].iloc[-1]) for s in WATCHLIST if s in prices}
-    return fcs, closes
+    return fcs, closes, params, key
 
 
 def open_new(broker, spreads, acct, source: str, dry_run: bool, today: date) -> None:
-    if daily_loss_hit(acct.equity, acct.last_equity):
+    if daily_loss_hit(acct.equity, acct.last_equity, RISK, RISK_CEILING):
         log.event("daily loss stop hit: no new trades today", "warn")
         return
-    fcs, closes = forecasts(source)
+    fcs, closes, params, key = forecasts(source)
+    if daily_loss_hit(acct.equity, acct.last_equity, RISK, params):
+        log.event("strategy's daily loss stop hit: no new trades today", "warn")
+        return
+    opened = 0
     for fc in sorted(fcs, key=lambda f: -f.confidence):
+        if opened >= params.max_new_trades_per_day:
+            break
         spot = broker.latest_price(fc.symbol) if broker else closes[fc.symbol]
-        idea = decide(fc, spot)
+        idea = decide(fc, spot, params)
         if idea is None:
             continue
         act = portfolio.active(spreads)
         holding = any(s.symbol == fc.symbol for s in act)
         if broker is None:
-            log.event(f"[dry-run, no broker] idea: {idea.kind} spread on {idea.symbol} "
-                      f"(p_up={fc.p_up:.3f}, strikes ~{idea.long_strike_target:.2f}/{idea.short_strike_target:.2f})")
+            log.event(f"[dry-run, no broker] idea: {idea.structure} {idea.kind} spread on {idea.symbol} "
+                      f"(p_up={fc.p_up:.3f}, buy ~{idea.long_strike_target:.2f}, sell ~{idea.short_strike_target:.2f})")
             continue
-        q = broker.find_spread(idea, spot)
+        q = broker.find_spread(idea, spot, params)
         if q is None:
             log.event(f"no usable option chain for {fc.symbol}", "warn")
             continue
         width = abs(q.short_strike - q.long_strike)
-        limit = min(round(q.mid + 0.3 * (q.natural - q.mid), 2), round(q.natural, 2))
-        if limit <= 0 or limit > STRATEGY.max_debit_to_width * width:
-            log.event(f"skip {fc.symbol}: debit {limit} vs width {width}")
+        limit = q.limit_price()
+        if idea.structure == "debit":
+            bad = limit <= 0 or limit > params.max_debit_to_width * width
+        else:
+            bad = limit <= 0 or limit < params.min_credit_to_width * width or limit >= width
+        if bad:
+            log.event(f"skip {fc.symbol}: {idea.structure} {limit} vs width {width}")
             continue
-        gate = check_trade(acct.equity, acct.last_equity, len(act), limit, holding)
+        gate = check_trade(acct.equity, acct.last_equity, len(act), max_loss_per_share(idea.structure, limit, width),
+                           holding, params=params, risk_pct=risk_fraction(fc.p_up, params),
+                           open_risk=sum(s.max_loss for s in act))
         if not gate.allowed:
             log.append("trades", {"action": "blocked", "symbol": fc.symbol, "kind": idea.kind,
-                                  "price": limit, "reason": gate.reason})
+                                  "structure": idea.structure, "price": limit, "reason": gate.reason})
             continue
         s = Spread(fc.symbol, idea.kind, q.long_symbol, q.short_symbol, q.long_strike, q.short_strike,
-                   q.expiry.isoformat(), gate.qty, limit, today.isoformat())
+                   q.expiry.isoformat(), gate.qty, limit, today.isoformat(), structure=idea.structure,
+                   hold_days=params.hold_days, profit_take_pct=params.profit_take_pct,
+                   stop_loss_pct=params.stop_loss_pct, model_key=key)
         if dry_run:
-            log.event(f"[dry-run] would buy {gate.qty}x {s.symbol} {s.kind} spread "
-                      f"{s.long_strike}/{s.short_strike} exp {s.expiry} @ {limit}")
+            log.event(f"[dry-run] would open {gate.qty}x {s.symbol} {s.structure} {s.kind} spread "
+                      f"buy {s.long_strike} / sell {s.short_strike} exp {s.expiry} @ {limit}")
             continue
         s.order_id = broker.open_spread(q, gate.qty, limit, f"open-{s.id}")
         spreads.append(s)
+        opened += 1
         log.append("trades", {**_row(s), "action": "open", "price": limit, "status": "submitted",
                               "reason": f"p_up={fc.p_up:.3f}"})
 
 
 def _row(s: Spread) -> dict:
-    return {"symbol": s.symbol, "kind": s.kind, "long_symbol": s.long_symbol, "short_symbol": s.short_symbol,
-            "expiry": s.expiry, "qty": s.qty, "order_id": s.order_id}
+    return {"symbol": s.symbol, "kind": s.kind, "structure": s.structure, "long_symbol": s.long_symbol,
+            "short_symbol": s.short_symbol, "expiry": s.expiry, "qty": s.qty, "order_id": s.order_id,
+            "spread_id": s.id, "model_key": s.model_key}
 
 
 def main(argv: list[str] | None = None) -> int:

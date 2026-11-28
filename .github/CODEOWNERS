@@ -1,5 +1,5 @@
-# Protected files: scoring, risk limits and the locked test period.
-# The Phase 2 self-improvement loop must not change these without a human review.
+# Files the self-improvement LOOP must never change (scoring, contest risk ceilings, budget, its own guards).
+# The loop hashes these before and after every cycle and aborts on any change. Humans can edit them freely.
 /agent/config.py   @SleeplessOrphan
 /agent/scoring.py  @SleeplessOrphan
 /agent/risk.py     @SleeplessOrphan

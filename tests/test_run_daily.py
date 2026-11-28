@@ -19,7 +19,7 @@ class FakeBroker:
     def order_fill_price(self, oid): return 1.10
     def latest_price(self, sym): return 500.0
 
-    def find_spread(self, idea, spot):
+    def find_spread(self, idea, spot, params=None):
         exp = date.today() + timedelta(days=21)
         return SpreadQuote(f"{idea.symbol}C500", f"{idea.symbol}C525", 500, 525, exp, mid=1.0, natural=1.2)
 
@@ -32,7 +32,8 @@ class FakeBroker:
 
 def test_opens_sized_spreads_and_respects_position_cap(monkeypatch):
     fcs = [Forecast(s, pd.Timestamp.today(), 0.7) for s in ["A", "B", "C", "D", "E", "F", "G"]]
-    monkeypatch.setattr(run_daily, "forecasts", lambda src: (fcs, {f.symbol: 500.0 for f in fcs}))
+    monkeypatch.setattr(run_daily, "forecasts",
+                        lambda src: (fcs, {f.symbol: 500.0 for f in fcs}, run_daily.STRATEGY, "logreg"))
     b = FakeBroker()
     spreads = []
     run_daily.open_new(b, spreads, b.account(), "x", dry_run=False, today=date.today())
@@ -58,10 +59,34 @@ def test_reconcile_and_exit():
 
 def test_daily_stop_blocks_entries(monkeypatch):
     called = []
-    monkeypatch.setattr(run_daily, "forecasts", lambda src: called.append(1) or ([], {}))
+    monkeypatch.setattr(run_daily, "forecasts", lambda src: called.append(1) or ([], {}, run_daily.STRATEGY, "x"))
     b = FakeBroker()
-    run_daily.open_new(b, [], Account(96_000, 0, 100_000, 0), "x", False, date.today())
+    run_daily.open_new(b, [], Account(94_000, 0, 100_000, 0), "x", False, date.today())   # -6%: contest ceiling
     assert not called and not b.opened
+    fcs = [Forecast("A", pd.Timestamp.today(), 0.7)]
+    monkeypatch.setattr(run_daily, "forecasts", lambda src: (fcs, {"A": 500.0}, run_daily.STRATEGY, "x"))
+    run_daily.open_new(b, [], Account(96_000, 0, 100_000, 0), "x", False, date.today())   # -4%: strategy's 3% stop
+    assert not b.opened
+
+
+def test_credit_spread_live_order_and_profit_take(monkeypatch):
+    from dataclasses import replace
+    p = replace(run_daily.STRATEGY, structure="credit", min_credit_to_width=0.01, profit_take_pct=0.5)
+    fcs = [Forecast("A", pd.Timestamp.today(), 0.7)]
+    monkeypatch.setattr(run_daily, "forecasts", lambda src: (fcs, {"A": 500.0}, p, "c001_x"))
+    b = FakeBroker()
+    b.find_spread = lambda idea, spot, params=None: SpreadQuote(
+        "AP480", "AP490", 480, 490, date.today() + timedelta(days=21), mid=2.0, natural=1.8, structure="credit")
+    spreads = []
+    run_daily.open_new(b, spreads, b.account(), "x", dry_run=False, today=date.today())
+    q, qty, limit = b.opened[0]
+    s = spreads[0]
+    assert s.structure == "credit" and limit == 1.94 and s.model_key == "c001_x"
+    assert qty * (10 - limit) * 100 <= 2_000                  # sized on the max loss, not the credit
+    s.status = "open"
+    b.spread_value = lambda l, sh, st: 0.9                      # bought back for 0.9 -> > 50% of 1.94 kept
+    run_daily.manage_exits(b, spreads, date.today(), dry_run=False, params=p)
+    assert s.status == "closing" and s.close_reason == "profit target"
 
 
 def test_dry_run_offline():

@@ -10,8 +10,9 @@ Models learn from the wider TRAIN_UNIVERSE but only WATCHLIST symbols are traded
 
 Run:  python -m agent.backtest [--models logreg,lightgbm,tft] [--source auto|alpaca|yfinance|synthetic]
                                [--save-champion]
-With several models, each is backtested on the same data and the best one on the
-locked test period (score = return - 0.5 x |max drawdown|, ties -> lower drawdown) is champion.
+The replay is split into IMPROVE.wf_windows consecutive walk-forward windows (the last is the
+holdout). With several models, each is backtested on the same data and the one with the best mean
+window score (score = return - 0.5 x |max drawdown|, ties -> lower drawdown) is champion.
 """
 from __future__ import annotations
 
@@ -30,28 +31,41 @@ from .model import Forecast, ForecastModel, build_dataset
 from .models import MODEL_KEYS, get_model
 from .pricing import vertical_price
 from .risk import check_trade, must_close
-from .strategy import decide, round_strikes
+from .strategy import decide, exit_reason, for_model, max_loss_per_share, risk_fraction, round_strikes
 
 
 @dataclass
 class SimTrade:
     symbol: str
-    kind: str
-    long_k: float
-    short_k: float
+    kind: str            # option type
+    long_k: float        # bought strike
+    short_k: float       # sold strike
     expiry: pd.Timestamp
     qty: int
     entry_date: pd.Timestamp
     entry_idx: int
-    entry_price: float
+    entry_price: float   # debit paid or credit received, per share, after slippage
     p_up: float
+    structure: str = "debit"
     exit_date: pd.Timestamp | None = None
-    exit_price: float | None = None
+    exit_price: float | None = None   # value received (debit) or paid (credit) on exit, per share
     reason: str = ""
 
     @property
+    def sign(self) -> int:
+        return 1 if self.structure == "debit" else -1
+
+    @property
+    def width(self) -> float:
+        return abs(self.short_k - self.long_k)
+
+    @property
+    def max_loss(self) -> float:
+        return max_loss_per_share(self.structure, self.entry_price, self.width) * 100 * self.qty
+
+    @property
     def pnl(self) -> float:
-        return ((self.exit_price or 0.0) - self.entry_price) * 100 * self.qty
+        return self.sign * ((self.exit_price or 0.0) - self.entry_price) * 100 * self.qty
 
 
 def _iv(vol20: float, bt: BacktestParams) -> float:
@@ -60,21 +74,58 @@ def _iv(vol20: float, bt: BacktestParams) -> float:
     return max(vol20 * bt.iv_multiplier, bt.iv_floor)
 
 
+def _vertical(spot, buy_k, sell_k, structure, t_years, rate, vol, kind) -> float:
+    """Value per share of the vertical that a debit spread owns / a credit spread owes (>= 0)."""
+    a, b = (buy_k, sell_k) if structure == "debit" else (sell_k, buy_k)
+    return min(vertical_price(spot, a, b, t_years, rate, vol, kind), abs(sell_k - buy_k))
+
+
 def _value(t: SimTrade, spot: float, date: pd.Timestamp, vol: float, bt: BacktestParams) -> float:
     days = max((t.expiry - date).days, 0)
-    v = vertical_price(spot, t.long_k, t.short_k, days / 365.0, bt.risk_free_rate, vol, t.kind)
-    return min(v, abs(t.short_k - t.long_k))
+    return _vertical(spot, t.long_k, t.short_k, t.structure, days / 365.0, bt.risk_free_rate, vol, t.kind)
+
+
+def _close(t: SimTrade, value: float, day, reason: str, bt: BacktestParams) -> float:
+    """Close at `value`; returns the cash change."""
+    slip = bt.slippage_pct * t.sign
+    t.exit_price = value * (1 - slip)
+    t.exit_date, t.reason = day, reason
+    return t.sign * t.exit_price * 100 * t.qty
+
+
+def window_bounds(index: pd.DatetimeIndex, k: int) -> list[tuple[pd.Timestamp, pd.Timestamp]]:
+    """k consecutive, equal walk-forward windows covering the replay (the last one is the holdout)."""
+    n = len(index)
+    cuts = [round(n * j / k) for j in range(k + 1)]
+    return [(index[cuts[j]], index[cuts[j + 1] - 1]) for j in range(k) if cuts[j + 1] > cuts[j]]
+
+
+def _slice_metrics(curve: pd.Series, fc: pd.DataFrame, tr: pd.DataFrame, start, end) -> dict:
+    before = curve[curve.index < start]
+    eq = curve[(curve.index >= start) & (curve.index <= end)]
+    if len(before):  # measure from the previous close so the first day's move counts
+        eq = pd.concat([before.iloc[-1:], eq])
+    f = fc[(fc["date"] >= start) & (fc["date"] <= end)] if len(fc) else fc
+    ed = pd.to_datetime(tr["entry_date"]) if len(tr) else None
+    t = tr[(ed >= start) & (ed <= end)] if len(tr) else tr
+    return scoring.metrics(eq, f, t)
 
 
 def run_backtest(
     prices: dict[str, pd.DataFrame],
     model_factory=ForecastModel,
-    strategy: StrategyParams = STRATEGY,
+    strategy: StrategyParams | None = None,
     risk: RiskLimits = RISK,
     bt: BacktestParams = BACKTEST,
     train_prices: dict[str, pd.DataFrame] | None = None,
+    windows: int | None = None,
 ) -> dict:
-    """prices: the symbols to trade. train_prices: extra symbols the model may learn from."""
+    """prices: the symbols to trade. train_prices: extra symbols the model may learn from.
+    strategy: defaults to the model's own (`strategy` class attribute, see strategy.resolve)."""
+    from .config import IMPROVE
+
+    strategy = strategy or for_model(model_factory)
+    windows = windows or IMPROVE.wf_windows
     prices = {s: df for s, df in prices.items()}
     learn = {**(train_prices or {}), **prices}
     data = build_dataset(learn, strategy.horizon_days)
@@ -91,6 +142,7 @@ def run_backtest(
     closed: list[SimTrade] = []
     curve: list[tuple[pd.Timestamp, float]] = []
     fc_rows: list[dict] = []
+    fc_index: dict = {}
     model = None
     last_fit = -10**9
     pending: list[Forecast] = []  # forecasts from yesterday's close, traded today
@@ -110,12 +162,12 @@ def run_backtest(
                 still_open.append(t)
                 continue
             dte = (t.expiry - day).days
-            reason = must_close(dte, i - t.entry_idx, strategy.hold_days, risk)
+            v = _value(t, float(bars[t.symbol]["open"]), day, vol_for(t.symbol), bt)
+            reason = (must_close(dte, i - t.entry_idx, strategy.hold_days, risk)
+                      or exit_reason(t.structure, t.entry_price, v, t.width,
+                                     strategy.profit_take_pct, strategy.stop_loss_pct))
             if reason:
-                v = _value(t, float(bars[t.symbol]["open"]), day, vol_for(t.symbol), bt)
-                t.exit_price = v * (1 - bt.slippage_pct)
-                t.exit_date, t.reason = day, reason
-                cash += t.exit_price * 100 * t.qty
+                cash += _close(t, v, day, reason, bt)
                 closed.append(t)
             else:
                 still_open.append(t)
@@ -123,46 +175,55 @@ def run_backtest(
 
         # mark-to-market at the open for the risk gate
         mtm_open = sum(
-            _value(t, float(bars[t.symbol]["open"]), day, vol_for(t.symbol), bt) * 100 * t.qty
+            t.sign * _value(t, float(bars[t.symbol]["open"]), day, vol_for(t.symbol), bt) * 100 * t.qty
             for t in open_trades if t.symbol in bars
         )
         equity_open = cash + mtm_open
         start_of_day = curve[-1][1] if curve else bt.starting_equity
 
+        opened_today = 0
         for fc in sorted(pending, key=lambda f: -abs(f.p_up - 0.5)):
-            if fc.symbol not in bars:
+            if fc.symbol not in bars or opened_today >= strategy.max_new_trades_per_day:
                 continue
             spot = float(bars[fc.symbol]["open"])
             idea = decide(fc, spot, strategy)
             if idea is None:
                 continue
             long_k, short_k = round_strikes(idea, spot)
+            width = abs(short_k - long_k)
             expiry = day + pd.Timedelta(days=strategy.target_dte)
             vol = vol_for(fc.symbol)
-            mid = vertical_price(spot, long_k, short_k, strategy.target_dte / 365.0,
-                                 bt.risk_free_rate, vol, idea.kind)
-            debit = mid * (1 + bt.slippage_pct)
-            if debit > strategy.max_debit_to_width * abs(short_k - long_k):
-                continue
+            mid = _vertical(spot, long_k, short_k, idea.structure, strategy.target_dte / 365.0,
+                            bt.risk_free_rate, vol, idea.kind)
+            if idea.structure == "debit":
+                price = mid * (1 + bt.slippage_pct)
+                if price > strategy.max_debit_to_width * width:
+                    continue
+            else:
+                price = mid * (1 - bt.slippage_pct)
+                if price < strategy.min_credit_to_width * width:
+                    continue
             gate = check_trade(
-                equity_open, start_of_day, len(open_trades), debit,
+                equity_open, start_of_day, len(open_trades), max_loss_per_share(idea.structure, price, width),
                 already_holding_symbol=any(t.symbol == fc.symbol for t in open_trades),
-                limits=risk,
+                limits=risk, params=strategy, risk_pct=risk_fraction(fc.p_up, strategy),
+                open_risk=sum(t.max_loss for t in open_trades),
             )
-            for row in fc_rows:
-                if row["date"] == fc.date and row["symbol"] == fc.symbol:
-                    row["traded"] = gate.allowed
+            row = fc_index.get((fc.date, fc.symbol))
+            if row is not None:
+                row["traded"] = gate.allowed
             if not gate.allowed:
                 continue
             t = SimTrade(fc.symbol, idea.kind, long_k, short_k, expiry, gate.qty,
-                         day, i, debit, fc.p_up)
-            cash -= debit * 100 * gate.qty
+                         day, i, price, fc.p_up, idea.structure)
+            cash -= t.sign * price * 100 * gate.qty
             open_trades.append(t)
+            opened_today += 1
 
         # --- today's close: mark equity, then forecast for tomorrow
         mtm = sum(
-            _value(t, float(prices[t.symbol].loc[:day]["close"].iloc[-1]), day,
-                   _iv(float(feat[t.symbol].loc[:day]["vol_20"].iloc[-1]), bt), bt) * 100 * t.qty
+            t.sign * _value(t, float(prices[t.symbol].loc[:day]["close"].iloc[-1]), day,
+                            _iv(float(feat[t.symbol].loc[:day]["vol_20"].iloc[-1]), bt), bt) * 100 * t.qty
             for t in open_trades
         )
         equity = cash + mtm
@@ -174,15 +235,16 @@ def run_backtest(
         today_rows = data[(data["date"] == day) & data["symbol"].isin(list(prices))]
         pending = model.forecast(today_rows) if len(today_rows) else []
         for fc, (_, r) in zip(pending, today_rows.iterrows()):
-            fc_rows.append({"date": day, "symbol": fc.symbol, "p_up": fc.p_up,
-                            "y": r["y"], "traded": False})
+            row = {"date": day, "symbol": fc.symbol, "p_up": fc.p_up, "y": r["y"], "traded": False}
+            fc_rows.append(row)
+            fc_index[(fc.date, fc.symbol)] = row
 
     # close anything still open at the last close
     last = window[-1]
     for t in open_trades:
         spot = float(prices[t.symbol].loc[:last]["close"].iloc[-1])
-        t.exit_price = _value(t, spot, last, _iv(float(feat[t.symbol].loc[:last]["vol_20"].iloc[-1]), bt), bt)
-        t.exit_date, t.reason = last, "end of backtest"
+        v = _value(t, spot, last, _iv(float(feat[t.symbol].loc[:last]["vol_20"].iloc[-1]), bt), bt)
+        t.exit_price, t.exit_date, t.reason = v, last, "end of backtest"
         closed.append(t)
 
     curve_s = pd.Series({d: v for d, v in curve}).sort_index()
@@ -191,34 +253,37 @@ def run_backtest(
     if tr_df.empty:
         tr_df = pd.DataFrame(columns=["pnl", "entry_date"])
 
-    lock_start = window[-bt.locked_test_days] if len(window) > bt.locked_test_days else window[0]
     full = scoring.metrics(curve_s, fc_df, tr_df)
-    locked = scoring.metrics(
-        curve_s[curve_s.index >= lock_start],
-        fc_df[fc_df["date"] >= lock_start] if len(fc_df) else fc_df,
-        tr_df[pd.to_datetime(tr_df["entry_date"]) >= lock_start] if len(tr_df) else tr_df,
-    )
-    # pre-lock period: everything before the locked test period (overfitting check in the gate)
+    bounds = window_bounds(window, windows)
+    wins = []
+    for k, (a, b) in enumerate(bounds):
+        m = _slice_metrics(curve_s, fc_df, tr_df, a, b)
+        wins.append({"window": k + 1, "start": str(a.date()), "end": str(b.date()),
+                     "holdout": k == len(bounds) - 1, "score": scoring.score(m),
+                     "total_return": m.get("total_return"), "max_drawdown": m.get("max_drawdown"),
+                     "trades": m.get("trades"), "win_rate": m.get("win_rate"), "accuracy": m.get("accuracy")})
+    lock_start, lock_end = bounds[-1]
+    locked = _slice_metrics(curve_s, fc_df, tr_df, lock_start, lock_end)
     prelock = scoring.metrics(
         curve_s[curve_s.index < lock_start],
         fc_df[fc_df["date"] < lock_start] if len(fc_df) else fc_df,
         tr_df[pd.to_datetime(tr_df["entry_date"]) < lock_start] if len(tr_df) else tr_df,
     )
-    # return in each third of the locked period (consistency check in the gate)
-    lc = curve_s[curve_s.index >= lock_start]
-    cuts = [lc.iloc[int(len(lc) * k / 3)] if k < 3 else lc.iloc[-1] for k in range(4)] if len(lc) >= 6 else []
-    locked_thirds = [round(float(cuts[k + 1] / cuts[k] - 1), 6) for k in range(3)] if cuts else []
+    from dataclasses import asdict
     return {
         "model": f"{model_factory.name}/{model_factory.version}",
         "model_key": getattr(model_factory, "key", model_factory.name),
         "symbols": list(prices),
         "train_symbols": sorted(learn),
+        "strategy": asdict(strategy),
         "period": [str(window[0].date()), str(window[-1].date())],
         "locked_test_period": [str(lock_start.date()), str(window[-1].date())],
         "full": full,
         "locked": locked,
         "prelock": prelock,
-        "locked_thirds": locked_thirds,
+        "windows": wins,
+        "wf_score": scoring.mean_window_score(wins),
+        "dev_score": scoring.mean_window_score(wins, include_holdout=False),
         "score": scoring.score(full),
         "locked_score": scoring.score(locked),
         "_curve": curve_s,
@@ -228,8 +293,8 @@ def run_backtest(
 
 
 def rank_key(res: dict) -> tuple:
-    """Higher locked score first; ties go to the smaller drawdown (contest tie-break)."""
-    return (res["locked_score"], res["locked"].get("max_drawdown") or 0.0)
+    """Higher mean walk-forward window score first; ties go to the smaller drawdown (contest tie-break)."""
+    return (res["wf_score"], res["full"].get("max_drawdown") or 0.0)
 
 
 def main(argv: list[str] | None = None) -> dict:
@@ -261,7 +326,7 @@ def main(argv: list[str] | None = None) -> dict:
         results[key] = res
         res["_curve"].rename("equity").to_csv(SCORE_DIR / f"backtest_equity_{key}.csv", index_label="date")
         res["_trades"].to_csv(SCORE_DIR / f"backtest_trades_{key}.csv", index=False)
-        print(f"{key}: score={res['score']} locked_score={res['locked_score']} "
+        print(f"{key}: wf_score={res['wf_score']} score={res['score']} holdout={res['locked_score']} "
               f"acc={res['full']['accuracy']:.3f} dd={res['full'].get('max_drawdown', 0):.3f} "
               f"trades={res['full']['trades']} ({res['runtime_seconds']}s)")
 
@@ -269,7 +334,7 @@ def main(argv: list[str] | None = None) -> dict:
     best = max(results, key=lambda k: rank_key(results[k]))
     from datetime import datetime, timezone
     comparison = {"generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
-                  "ranked_by": "locked_score, then lower max drawdown",
+                  "ranked_by": "mean walk-forward window score, then lower max drawdown",
                   "ranking": sorted(results, key=lambda k: rank_key(results[k]), reverse=True),
                   "best": best, "results": public}
     (SCORE_DIR / "comparison.json").write_text(json.dumps(comparison, indent=2, default=str))

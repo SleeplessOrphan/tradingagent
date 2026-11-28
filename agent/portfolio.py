@@ -28,17 +28,32 @@ class Spread:
     short_strike: float
     expiry: str               # YYYY-MM-DD
     qty: int
-    entry_debit: float        # limit price per share
+    entry_debit: float        # entry price per share: debit paid, or credit received for a credit spread
     opened_on: str            # YYYY-MM-DD
     order_id: str = ""
     status: str = "pending"   # pending | open | closing | closed | cancelled
     close_order_id: str = ""
     closed_on: str = ""
     close_reason: str = ""
+    structure: str = "debit"  # debit | credit (long_* = the leg bought, short_* = the leg sold)
+    hold_days: int = 0        # exit rules of the strategy that opened it (0 / None = current strategy's)
+    profit_take_pct: float | None = None
+    stop_loss_pct: float | None = None
+    model_key: str = ""
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:10])
 
     def days_to_expiry(self, today: date) -> int:
         return (date.fromisoformat(self.expiry) - today).days
+
+    @property
+    def width(self) -> float:
+        return abs(self.short_strike - self.long_strike)
+
+    @property
+    def max_loss(self) -> float:
+        """Worst case in dollars for the whole position."""
+        per = self.entry_debit if self.structure == "debit" else max(self.width - self.entry_debit, 0.0)
+        return per * 100 * self.qty
 
     def trading_days_held(self, today: date) -> int:
         return int(np.busday_count(date.fromisoformat(self.opened_on), today))
@@ -47,7 +62,8 @@ class Spread:
 def load(path: Path = PATH) -> list[Spread]:
     if not path.exists():
         return []
-    return [Spread(**d) for d in json.loads(path.read_text())]
+    known = set(Spread.__dataclass_fields__)
+    return [Spread(**{k: v for k, v in d.items() if k in known}) for d in json.loads(path.read_text())]
 
 
 def save(spreads: list[Spread], path: Path = PATH) -> None:

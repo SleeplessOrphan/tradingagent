@@ -25,7 +25,7 @@ class Reply:
 
     @property
     def cost_usd(self) -> float:
-        pin, pout = price_for(self.vendor)
+        pin, pout = price_for(self.vendor, self.model, self.input_tokens)
         return round(self.input_tokens / 1e6 * pin + self.output_tokens / 1e6 * pout, 6)
 
 
@@ -102,6 +102,13 @@ def _google(a: RoleAssignment, system: str, prompt: str, max_tokens: int) -> Rep
 
 
 CALLERS = {"anthropic": _anthropic, "openai": _openai, "google": _google}
+
+
+def worst_case_cost(a: RoleAssignment, system: str, prompt: str) -> float:
+    """Upper bound on one call's cost: generous input estimate (3 chars/token) + full output allowance."""
+    tin = (len(system) + len(prompt)) // 3 + 200
+    pin, pout = price_for(a.vendor, a.model, tin)
+    return tin / 1e6 * pin + MAX_OUTPUT_TOKENS[a.role] / 1e6 * pout
 
 
 class LLM:

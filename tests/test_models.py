@@ -63,4 +63,6 @@ def test_load_or_train_reuses_recent_tft(data, tmp_path, monkeypatch):
 
 
 def test_champion_key_default():
-    assert champion_key() in MODEL_KEYS
+    from agent.models.challengers import is_promoted
+    k = champion_key()
+    assert k in MODEL_KEYS or is_promoted(k)

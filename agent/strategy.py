@@ -1,35 +1,138 @@
-"""Turn a forecast into a trade idea.
+"""Turn a forecast into a trade idea, using the strategy chosen by the trading model.
 
-Confident up   -> buy a call debit spread (long near-the-money call, short higher call).
-Confident down -> buy a put debit spread (long near-the-money put, short lower put).
-Otherwise      -> no trade.
-A debit spread's worst case is the debit paid, so risk per trade is capped.
+Bullish forecast:  debit structure -> buy a call vertical;  credit structure -> sell a put vertical.
+Bearish forecast:  debit structure -> buy a put vertical;   credit structure -> sell a call vertical.
+Either way the worst case is fixed when the trade opens (debit paid, or width minus credit), so
+risk per trade is capped. A challenger may override any StrategyParams field with a class attribute
+
+    strategy = {"structure": "credit", "spread_width_pct": 0.03, "profit_take_pct": 0.5, ...}
+
+`resolve` validates those overrides: unknown keys are ignored, and every value is clamped to BOUNDS
+and to the contest ceilings in config.RISK.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+import math
+from dataclasses import dataclass, fields, replace
 
-from .config import STRATEGY, StrategyParams
+from .config import RISK, STRATEGY, RiskLimits, StrategyParams
 from .model import Forecast
+
+# (min, max) for numbers, a set of choices for strings, bool for flags. None allowed where noted.
+BOUNDS: dict = {
+    "horizon_days": (1, 20),
+    "up_threshold": (0.50, 0.95),
+    "down_threshold": (0.05, 0.50),
+    "direction": {"both", "long_only", "short_only"},
+    "structure": {"debit", "credit"},
+    "strike_offset_pct": (-0.10, 0.15),
+    "spread_width_pct": (0.005, 0.25),
+    "target_dte": (3, 60),
+    "min_dte": (1, 60),
+    "max_dte": (3, 90),
+    "hold_days": (1, 40),
+    "profit_take_pct": (0.05, 1.0),      # or None
+    "stop_loss_pct": (0.05, 1.0),        # or None
+    "max_debit_to_width": (0.05, 0.95),
+    "min_credit_to_width": (0.05, 0.95),
+    "risk_per_trade_pct": (0.001, None),  # max from RISK
+    "size_by_confidence": bool,
+    "max_open_positions": (1, None),      # max from RISK
+    "max_new_trades_per_day": (1, 10),
+    "daily_loss_stop_pct": (0.005, None),  # max from RISK
+}
+OPTIONAL = {"profit_take_pct", "stop_loss_pct"}
+_CEILING = {"risk_per_trade_pct": "max_risk_per_trade_pct", "max_open_positions": "max_open_positions",
+            "daily_loss_stop_pct": "daily_loss_stop_pct"}
+
+
+def resolve(overrides: dict | None, base: StrategyParams = STRATEGY,
+            risk: RiskLimits = RISK) -> tuple[StrategyParams, list[str]]:
+    """Base strategy + a model's overrides, made safe. Returns (params, problems found)."""
+    problems: list[str] = []
+    names = {f.name: f for f in fields(StrategyParams)}
+    out: dict = {}
+    for k, v in (overrides or {}).items():
+        if k not in names:
+            problems.append(f"unknown strategy setting {k!r} (ignored)")
+            continue
+        b = BOUNDS[k]
+        default = getattr(base, k)
+        if v is None and k in OPTIONAL:
+            out[k] = None
+        elif isinstance(b, set):
+            if v in b:
+                out[k] = v
+            else:
+                problems.append(f"{k}={v!r} must be one of {sorted(b)} (kept {default!r})")
+        elif b is bool:
+            if isinstance(v, bool):
+                out[k] = v
+            else:
+                problems.append(f"{k} must be True or False")
+        else:
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+                problems.append(f"{k}={v!r} must be a number (kept {default!r})")
+                continue
+            lo, hi = b
+            if hi is None:
+                hi = getattr(risk, _CEILING[k])
+            c = min(max(v, lo), hi)
+            if c != v:
+                problems.append(f"{k}={v} is outside [{lo}, {hi}], clamped to {c}")
+            out[k] = int(round(c)) if isinstance(default, int) and not isinstance(default, bool) else float(c)
+    p = replace(base, **out)
+    # contest ceilings apply to the base too
+    for k, ceiling in _CEILING.items():
+        cap = getattr(risk, ceiling)
+        if getattr(p, k) > cap:
+            p = replace(p, **{k: cap})
+    if p.down_threshold > p.up_threshold:
+        problems.append("down_threshold above up_threshold; using the defaults")
+        p = replace(p, up_threshold=base.up_threshold, down_threshold=base.down_threshold)
+    if not p.min_dte <= p.target_dte <= p.max_dte:
+        problems.append("need min_dte <= target_dte <= max_dte; widened min/max around target_dte")
+        p = replace(p, min_dte=min(p.min_dte, p.target_dte), max_dte=max(p.max_dte, p.target_dte))
+    return p, problems
+
+
+def for_model(model_or_cls, base: StrategyParams = STRATEGY) -> StrategyParams:
+    """The strategy a model trades with (built-in models use the defaults)."""
+    params, _ = resolve(getattr(model_or_cls, "strategy", None), base)
+    return params
 
 
 @dataclass
 class TradeIdea:
     symbol: str
-    kind: str            # "call" or "put"
+    kind: str            # option type: "call" or "put"
     p_up: float
     confidence: float
-    long_strike_target: float
-    short_strike_target: float
+    long_strike_target: float   # the leg we BUY
+    short_strike_target: float  # the leg we SELL
+    structure: str = "debit"    # debit | credit
+    bullish: bool = True
 
 
 def decide(fc: Forecast, spot: float, params: StrategyParams = STRATEGY) -> TradeIdea | None:
-    w = params.spread_width_pct
-    if fc.p_up >= params.up_threshold:
-        return TradeIdea(fc.symbol, "call", fc.p_up, fc.confidence, spot, spot * (1 + w))
-    if fc.p_up <= params.down_threshold:
-        return TradeIdea(fc.symbol, "put", fc.p_up, fc.confidence, spot, spot * (1 - w))
-    return None
+    if fc.p_up >= params.up_threshold and params.direction != "short_only":
+        bullish = True
+    elif fc.p_up <= params.down_threshold and params.direction != "long_only":
+        bullish = False
+    else:
+        return None
+    w, off = params.spread_width_pct, params.strike_offset_pct
+    if params.structure == "debit":
+        kind = "call" if bullish else "put"
+        sgn = 1 if bullish else -1          # calls: strikes above spot; puts: below
+        buy = spot * (1 + sgn * off)
+        sell = buy * (1 + sgn * w)
+    else:
+        kind = "put" if bullish else "call"
+        sgn = -1 if bullish else 1          # sold leg out of the money, bought leg further out
+        sell = spot * (1 + sgn * off)
+        buy = sell * (1 + sgn * w)
+    return TradeIdea(fc.symbol, kind, fc.p_up, fc.confidence, buy, sell, params.structure, bullish)
 
 
 def strike_grid(spot: float) -> float:
@@ -42,9 +145,40 @@ def strike_grid(spot: float) -> float:
 
 
 def round_strikes(idea: TradeIdea, spot: float) -> tuple[float, float]:
+    """(bought strike, sold strike) on the listed grid, with at least one step of width."""
     step = strike_grid(spot)
     long_k = round(idea.long_strike_target / step) * step
     short_k = round(idea.short_strike_target / step) * step
-    if short_k == long_k:  # make sure the spread has width
-        short_k = long_k + step if idea.kind == "call" else long_k - step
+    if short_k == long_k:
+        direction = 1 if idea.short_strike_target > idea.long_strike_target else -1
+        if idea.short_strike_target == idea.long_strike_target:
+            direction = 1 if idea.kind == "call" else -1
+        short_k = long_k + direction * step
     return long_k, short_k
+
+
+def risk_fraction(p_up: float, params: StrategyParams) -> float:
+    """Share of equity to put at risk on this trade."""
+    r = params.risk_per_trade_pct
+    if params.size_by_confidence:
+        r *= min(max(abs(p_up - 0.5) / 0.2, 0.25), 1.0)
+    return r
+
+
+def max_loss_per_share(structure: str, price: float, width: float) -> float:
+    """Debit: the debit paid. Credit: width minus the credit received."""
+    return price if structure == "debit" else max(width - price, 0.0)
+
+
+def exit_reason(structure: str, entry: float, value: float, width: float, params_pt: float | None,
+                params_sl: float | None) -> str | None:
+    """Profit-take / stop-loss on the spread's current value (per share, before slippage)."""
+    if structure == "debit":
+        gain, max_gain, max_loss = value - entry, width - entry, entry
+    else:
+        gain, max_gain, max_loss = entry - value, entry, width - entry
+    if params_pt is not None and max_gain > 0 and gain >= params_pt * max_gain:
+        return "profit target"
+    if params_sl is not None and max_loss > 0 and -gain >= params_sl * max_loss:
+        return "stop loss"
+    return None

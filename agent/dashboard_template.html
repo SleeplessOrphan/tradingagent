@@ -91,7 +91,7 @@ tr.is-champion td { font-weight: 600; }
 
   <section>
     <h2>Model leaderboard</h2>
-    <p class="sub">Every model and challenger, ranked by score on the locked test period
+    <p class="sub">Every model and challenger, ranked by its average score across the walk-forward windows
       (score = return − 0.5 × |max drawdown|; ties go to the smaller drawdown). Click a column to sort.</p>
     <div class="scroll"><table id="leaderboard"></table></div>
     <p class="small" id="lb-note"></p>
@@ -99,14 +99,14 @@ tr.is-champion td { font-weight: 600; }
 
   <section>
     <h2>Backtest equity</h2>
-    <p class="sub">Walk-forward backtest from $100,000. The shaded band is the locked test period.</p>
+    <p class="sub">Walk-forward backtest from $100,000. The shaded band is the holdout window the AIs never see.</p>
     <div class="legend" id="eq-legend"></div>
     <div class="chart" id="eq-chart"></div>
   </section>
 
   <section>
     <h2>Champion history</h2>
-    <p class="sub">Each version that went live, what changed, and its locked-period result when it was promoted.</p>
+    <p class="sub">Each version that went live, what changed, and its holdout-window result when it was promoted.</p>
     <div class="scroll"><table id="champions"></table></div>
   </section>
 
@@ -119,7 +119,7 @@ tr.is-champion td { font-weight: 600; }
         <div class="funnel" id="funnel"></div>
       </div>
       <div>
-        <h2 style="font-size:14px">AI spend this month</h2>
+        <h2 style="font-size:14px">AI spend (all time, hard stop)</h2>
         <div id="spend"></div>
       </div>
     </div>
@@ -136,6 +136,13 @@ tr.is-champion td { font-weight: 600; }
     <h2>Live paper account</h2>
     <p class="sub" id="live-sub"></p>
     <div class="chart" id="live-chart"></div>
+  </section>
+
+  <section>
+    <h2>Live trading vs backtest</h2>
+    <p class="sub">Does the champion behave live the way its backtest says it should, on the same days?</p>
+    <div class="scroll"><table id="livecheck"></table></div>
+    <p class="small" id="livecheck-note"></p>
   </section>
 
   <p class="small" id="rules"></p>
@@ -219,7 +226,7 @@ function lineChart(el, series, opts = {}) {
   if (opts.shade && opts.shade[0]) {
     const a = X(opts.shade[0]), b = X(opts.shade[1] || dates[dates.length - 1]);
     g += `<rect x="${a}" y="${m.t}" width="${Math.max(0, b - a)}" height="${H - m.t - m.b}" fill="${css("--shade")}"/>`;
-    g += `<text x="${a + 6}" y="${m.t + 14}" font-size="11" fill="${css("--text-2")}">locked test period</text>`;
+    g += `<text x="${a + 6}" y="${m.t + 14}" font-size="11" fill="${css("--text-2")}">holdout</text>`;
   }
   for (let i = 0; i <= 4; i++) {
     const v = lo + (hi - lo) * i / 4, y = Y(v);
@@ -271,10 +278,10 @@ document.getElementById("updated").textContent = "Updated " + (D.generated_at ||
   const T = [
     ["Champion", D.champion && D.champion.key ? esc(D.champion.key) : "logreg (default)", (D.champion && D.champion.version ? "version " + esc(D.champion.version) : "no champion saved yet") +
       (D.live_model && D.champion && D.live_model !== D.champion.key ? `; trading ${esc(D.live_model)} until tomorrow` : "")],
-    ["Champion locked score", num(champ.locked_score), champ.locked_return != null ? `return ${sgnPct(champ.locked_return)}, drawdown ${pct(champ.locked_drawdown)}` : "run the Backtest workflow"],
+    ["Champion score", num(champ.wf_score ?? champ.locked_score), champ.wf_score != null ? `average of ${(champ.window_scores || []).length} windows; holdout ${num(champ.locked_score)}` : "holdout window score"],
     ["Live paper P&L", liveRet == null ? "–" : `<span class="${cls(liveRet)}">${sgnPct(liveRet, 2)}</span>`, live.length ? `equity ${money(live[live.length - 1][1])}` : "not trading yet"],
     ["Improvement attempts", (D.attempts || []).length, `${st.promoted || 0} promoted, ${st.passed_gate || 0} passed the gate`],
-    ["AI spend this month", usd((sp.this_month || {}).total_usd || 0), `cap ${usd(sp.cap_usd)}`],
+    ["AI spend", usd(sp.total_usd || 0), `of ${usd(sp.total_cap_usd)}; model tier: ${esc(((D.tiers || []).slice(-1)[0] || {}).tier || "cheap")}`],
   ];
   document.getElementById("tiles").innerHTML = T.map(([l, v, n]) =>
     `<div class="tile"><div class="label">${l}</div><div class="value${String(v).length > 14 ? " long" : ""}">${v}</div><div class="note">${n}</div></div>`).join("");
@@ -284,29 +291,29 @@ table(document.getElementById("leaderboard"), [
   {label: "#", f: r => r.rank, num: true, sort: "rank"},
   {label: "Model", f: r => `${esc(r.key)}${r.title ? `<div class="small">${esc(r.title)}</div>` : ""}`, sort: "key"},
   {label: "Status", f: r => pill(r.status), sort: "status"},
-  {label: "Locked score", f: r => num(r.locked_score), num: true, sort: "locked_score", color: true, help: "return − 0.5 × |max drawdown| on the locked test period"},
-  {label: "Return", f: r => sgnPct(r.locked_return), num: true, sort: "locked_return", color: true, help: "locked period"},
-  {label: "Max drawdown", f: r => pct(r.locked_drawdown), num: true, sort: "locked_drawdown", help: "locked period"},
-  {label: "Sharpe", f: r => num(r.locked_sharpe, 2), num: true, sort: "locked_sharpe", help: "locked period, annualised"},
-  {label: "Win rate", f: r => pct(r.locked_win_rate, 0), num: true, sort: "locked_win_rate", help: "locked period"},
-  {label: "Trades", f: r => r.locked_trades ?? "–", num: true, sort: "locked_trades", help: "locked period"},
-  {label: "Accuracy", f: r => pct(r.locked_accuracy), num: true, sort: "locked_accuracy", help: "direction accuracy, locked period"},
-  {label: "Pre-lock score", f: r => num(r.prelock_score), num: true, sort: "prelock_score", help: "same score before the locked period (overfitting check)"},
-  {label: "Full-period return", f: r => sgnPct(r.full_return), num: true, sort: "full_return", color: true},
+  {label: "Score", f: r => num(r.wf_score), num: true, sort: "wf_score", color: true, help: "average of the walk-forward window scores"},
+  {label: "Windows", f: r => (r.window_scores || []).map(x => `<span class="${cls(x)}">${num(x, 3)}</span>`).join(" ") || "–", help: "score in each window, oldest first; the last is the holdout"},
+  {label: "Holdout score", f: r => num(r.locked_score), num: true, sort: "locked_score", color: true, help: "the last window, which the AIs never see"},
+  {label: "3-year return", f: r => sgnPct(r.full_return), num: true, sort: "full_return", color: true},
+  {label: "Max drawdown", f: r => pct(r.full_drawdown), num: true, sort: "full_drawdown", help: "whole backtest"},
+  {label: "Sharpe", f: r => num(r.full_sharpe, 2), num: true, sort: "full_sharpe", help: "whole backtest, annualised"},
+  {label: "Trades", f: r => r.full_trades ?? "–", num: true, sort: "full_trades"},
+  {label: "Win rate", f: r => pct(r.full_win_rate, 0), num: true, sort: "full_win_rate"},
+  {label: "Strategy", f: r => `<span class="small">${esc(r.strategy || "–")}</span>`, wrap: true},
   {label: "Made by", f: r => esc(r.origin), sort: "origin"},
   {label: "Data through", f: r => day(r.data_through), sort: "data_through"},
 ], D.leaderboard || [], {empty: "No scores yet. Run the Backtest workflow to score the base models.",
   rowClass: r => r.status === "champion" ? "is-champion" : ""});
 document.getElementById("lb-note").textContent = (D.leaderboard || []).length ?
-  `Locked test period ${(D.locked_test_period || []).join(" to ") || "not set yet"}. ` +
-  `It has been used to judge ${D.locked_period_uses || 0} challenger(s); the more it is reused, the more a lucky winner is possible, which is why the gate also needs a margin and no worse pre-lock score.` : "";
+  `Holdout window ${(D.locked_test_period || []).join(" to ") || "not set yet"}, used to judge ${D.locked_period_uses || 0} challenger(s). ` +
+  `Models scored before the multi-window gate (no window scores) rank below the rest.` : "";
 
 table(document.getElementById("champions"), [
   {label: "Version", f: r => esc(r.version)},
   {label: "Model", f: r => esc(r.model_key)},
   {label: "Went live", f: r => day(r.promoted_at)},
   {label: "What changed", f: r => esc(r.change), wrap: true},
-  {label: "Locked score", f: r => num(r.locked_score), num: true},
+  {label: "Holdout score", f: r => num(r.locked_score), num: true},
   {label: "Return", f: r => sgnPct((r.locked || {}).total_return), num: true},
   {label: "Max drawdown", f: r => pct((r.locked || {}).max_drawdown), num: true},
   {label: "Sharpe", f: r => num((r.locked || {}).sharpe, 2), num: true},
@@ -322,12 +329,14 @@ table(document.getElementById("champions"), [
 
 (function spend() {
   const sp = D.spend || {}, m = sp.this_month || {}, by = m.by_vendor || {};
-  const used = m.total_usd || 0, cap = sp.cap_usd || 1;
+  const used = sp.total_usd || 0, cap = sp.total_cap_usd || 1;
   document.getElementById("spend").innerHTML =
     `<div class="funnel"><div class="row"><span>${usd(used)} of ${usd(cap)}</span><div class="bar"><div style="width:${Math.min(100, used / cap * 100)}%;background:var(${used / cap > 0.8 ? "--critical" : "--s1"})"></div></div><span class="n">${Math.round(used / cap * 100)}%</span></div></div>` +
     (Object.keys(by).length ? `<table style="margin-top:8px"><thead><tr><th>Vendor</th><th class="num">Calls</th><th class="num">Tokens</th><th class="num">Cost</th></tr></thead><tbody>` +
       Object.entries(by).map(([v, b]) => `<tr><td>${esc(v)}</td><td class="num">${b.calls}</td><td class="num">${(b.input_tokens + b.output_tokens).toLocaleString()}</td><td class="num">${usd(b.usd)}</td></tr>`).join("") + "</tbody></table>"
-      : `<p class="empty">No AI calls this month.</p>`);
+      : `<p class="empty">No AI calls this month.</p>`) +
+    ((D.tiers || []).length ? `<table style="margin-top:8px"><thead><tr><th>Model tier</th><th>Started</th><th class="num">Budget share</th></tr></thead><tbody>` +
+      D.tiers.map(t => `<tr><td>${esc(t.tier)}</td><td>${esc((t.started_at || "").replace("T", " ").slice(0, 16))}</td><td class="num">${t.share_usd == null ? "rest" : usd(t.share_usd)}</td></tr>`).join("") + "</tbody></table>" : "");
 })();
 
 (function roles() {
@@ -351,10 +360,10 @@ table(document.getElementById("champions"), [
 table(document.getElementById("attempts"), [
   {label: "When", f: r => day(r.started_at), sort: "started_at"},
   {label: "Idea", f: r => `${esc(r.title || "–")}${r.change_type ? `<div class="small">${esc(r.change_type)}</div>` : ""}`, wrap: true},
-  {label: "Planner / coder / adversary", f: r => esc([r.roles.planner, r.roles.coder, r.roles.adversary].join(" / "))},
+  {label: "Planner / coder / adversary", f: r => esc([r.roles.planner, r.roles.coder, r.roles.adversary].join(" / ")) + (r.tier ? `<div class="small">${esc(r.tier)} models</div>` : "")},
   {label: "Outcome", f: r => pill(r.outcome_label || "–"), sort: "outcome"},
   {label: "Why", f: r => esc(r.reason || "") + (r.adversary ? `<div class="small">Adversary: ${esc(r.adversary)}</div>` : ""), wrap: true},
-  {label: "Δ locked score", f: r => r.delta == null ? "–" : (r.delta > 0 ? "+" : "") + num(r.delta, 4) + (r.margin != null ? `<div class="small">needed +${num(r.margin, 4)}</div>` : ""), num: true, sort: "delta", color: true},
+  {label: "Δ score", f: r => r.delta == null ? "–" : (r.delta > 0 ? "+" : "") + num(r.delta, 4) + (r.margin != null ? `<div class="small">needed +${num(r.margin, 4)}${r.windows ? `; won ${r.windows_won}/${r.windows} windows` : ""}</div>` : ""), num: true, sort: "delta", color: true},
   {label: "Cost", f: r => usd(r.cost_usd), num: true, sort: "cost_usd"},
 ], D.attempts || [], {empty: "No improvement attempts yet."});
 
@@ -372,15 +381,32 @@ function renderCharts() {
   const champ = (D.leaderboard || []).find(r => r.status === "champion") || {};
   const lr = live.length > 1 ? live[live.length - 1][1] / live[0][1] - 1 : null;
   document.getElementById("live-sub").textContent = live.length ?
-    `${live.length} trading day(s), ${(D.live || {}).trades} order/exit rows. Live return ${sgnPct(lr, 2)} versus the champion's backtest return of ${sgnPct(champ.locked_return)} over its ${(D.rules || {}).locked_test_days}-day locked period.` :
+    `${live.length} trading day(s), ${(D.live || {}).trades} order/exit rows. Live return ${sgnPct(lr, 2)}; see the live-vs-backtest check below for the same days.` :
     "Daily balances from logs/balances.csv appear here once the Daily trade workflow has run.";
 }
 renderCharts();
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderCharts, 150); });
 
+(function liveCheck() {
+  const L = D.live_check || {}, f = L.forecasts, e = L.entries, r = L.returns, rows = [];
+  if (f) {
+    rows.push({what: "Forecasts on the same day and stock", live: `${f.matched} matched`, bt: "", gap: `P(up) differs by ${num(f.mean_abs_diff, 3)} on average`});
+    rows.push({what: "Same direction (up/down)", live: pct(f.same_direction, 0), bt: "", gap: ""});
+    rows.push({what: "Trade signals (beyond the entry thresholds)", live: f.live_signals, bt: f.backtest_signals, gap: `agree ${pct(f.same_signal, 0)}`});
+  }
+  if (e) rows.push({what: "Spreads opened", live: e.live, bt: e.backtest, gap: `${e.matched} on the same day and stock` + (e.live_vs_backtest_price != null ? `; live price ${num(e.live_vs_backtest_price, 2)}× backtest estimate` : "")});
+  if (r) rows.push({what: `Return ${r.from || ""} to ${r.to || ""}`, live: sgnPct(r.live, 2), bt: r.backtest == null ? "–" : sgnPct(r.backtest, 2), gap: r.gap == null ? "" : `<span class="${cls(r.gap)}">${sgnPct(r.gap, 2)}</span>`});
+  table(document.getElementById("livecheck"), [
+    {label: "Check", f: x => x.what, wrap: true}, {label: "Live", f: x => x.live ?? "–", num: true},
+    {label: "Backtest", f: x => x.bt === "" ? "" : (x.bt ?? "–"), num: true}, {label: "Gap", f: x => x.gap, wrap: true},
+  ], rows, {empty: "Nothing to compare yet: the check fills in once the champion has traded live on days its backtest covers."});
+  document.getElementById("livecheck-note").textContent = (L.notes || []).join(". ") + ((L.notes || []).length ? "." : "") +
+    (L.champion ? ` Champion: ${L.champion}.` : "");
+})();
+
 const ru = D.rules || {};
 document.getElementById("rules").textContent =
-  `Gate: a challenger replaces the champion only if its locked score beats the champion's by the required margin (${ru.gate_margin}, growing each time the locked period is reused without a promotion), its drawdown is not bigger, it wins at least ${ru.min_thirds_won} of the 3 thirds of the locked period, and it is not worse than ${ru.prelock_tolerance} before the lock. Every promotion raises the bar at once; the traded model follows the champion at most once a day. Option prices in the backtest are estimated (Black-Scholes), not historical quotes.`;
+  `Gate: the backtest is split into ${ru.wf_windows} walk-forward windows; the last is a holdout the AIs never see. A challenger replaces the champion if its average window score beats the champion's by ${ru.gate_margin}, it wins at least ${ru.min_windows_won} of the ${ru.wf_windows} windows, it is no more than ${ru.holdout_tolerance} worse on the holdout, and its max drawdown is at most ${pct(ru.drawdown_tolerance, 0)} bigger. Challengers may change the strategy as well as the forecast, inside the contest limits (at most ${pct(ru.max_risk_per_trade_pct, 0)} of equity at risk per spread, no new trades after a ${pct(ru.daily_loss_stop_pct, 0)} daily loss). AI models step up a tier every ${ru.tier_hours} hours until the budget is used. Option prices in the backtest are estimated (Black-Scholes), not historical quotes.`;
 </script>
 </body>
 </html>

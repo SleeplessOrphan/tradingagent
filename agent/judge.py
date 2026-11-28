@@ -32,10 +32,6 @@ forecast, recent prices, the option prices, implied volatility, upcoming schedul
 Decide whether the trade should go ahead. Skip when news or an event (earnings, Fed, CPI, jobs report) makes
 the move a coin toss or the risk lopsided, when the option prices look poor value for the move needed, or when
 the news clearly contradicts the forecast. Trade bigger (size above 1) only with clear supporting evidence.
-"second_opinion_kronos", when present, is an independent pre-trained price-pattern model (Kronos) that sampled
-many possible price paths: its chance_up and expected_return over the horizon, and its live record so far next to
-the model's. Weigh it with everything else: agreement supports the trade, a strong disagreement is a reason for
-caution, but neither model is reliable on its own, so trust whichever has the better live record more.
 "market_playbook", when present, shows today's market readings and how the strategy did against simply holding
 the S&P 500 in past months with similar readings, and which style did best then. It is fitted on a short past
 (see its caveat): use it as mild advice on size, never as a reason on its own.
@@ -129,13 +125,8 @@ def briefing(fc, idea, quote, spot: float, prices: dict | None, broker=None, par
             b["market_playbook"] = pb
     except Exception:  # informational only
         pass
-    try:
-        from .kronos_view import today_view
-        k = today_view(fc.symbol)
-        if k:
-            b["second_opinion_kronos"] = k
-    except Exception:  # informational only
-        pass
+    # Kronos is NOT given to the AI checks (decided 28 Nov 2026): its first outputs were implausible and there
+    # are reports of a training-data leak that biases it. It is still logged each morning, for its live record only.
     if broker is not None:
         for name, fn in (("implied_volatility", "implied_vol"), ("news", "news")):
             try:

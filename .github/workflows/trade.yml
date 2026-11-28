@@ -52,7 +52,7 @@ jobs:
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then FLAGS="--dry-run"; fi
           if [ "${{ github.event.inputs.force }}" = "true" ] && [ "$FLAGS" = "--dry-run" ]; then FLAGS="$FLAGS --force"; fi
           python -m agent.run_daily --mode "$MODE" $FLAGS
-      # Kronos (open-source price-pattern model, MIT): a second opinion for the account 2 judge, live only.
+      # Kronos (open-source price-pattern model, MIT): logged for its live record only. Unreliable, NOT used by any decision.
       # Morning trade run only; its failure never blocks trading. Model files are cached between runs.
       - name: Cache Kronos model
         if: always() && (github.event.schedule == '45 14 * * 1-5' || github.event.inputs.mode == 'trade')
@@ -60,7 +60,7 @@ jobs:
         with:
           path: ~/.cache/huggingface
           key: kronos-small-v1
-      - name: Kronos second opinion
+      - name: Kronos log (not used for trading)
         if: always() && (github.event.schedule == '45 14 * * 1-5' || github.event.inputs.mode == 'trade')
         continue-on-error: true
         timeout-minutes: 15

@@ -1,8 +1,8 @@
 """AI debate club (paper account 3, live only): three cheap AIs argue each proposed trade.
 
-Each AI gets the same briefing as the account 2 judge (the champion's forecast, the Kronos second opinion,
+Each AI gets the same briefing as the account 2 judge (the champion's forecast,
 recent prices, option prices, implied volatility, events and news), but plays a different role:
-  quant     numbers first: the forecast, Kronos, momentum, volatility, option value
+  quant     numbers first: the forecast, momentum, volatility, option value
   macro     the bigger picture: Fed / CPI / jobs, rates, the dollar, market fear, sector mood
   sceptic   looks for reasons the trade fails: crowded moves, news risk, poor option value
 The trade goes ahead only if at least 2 of the 3 agree with its direction; 3 of 3 sizes it up (x1.25).
@@ -18,8 +18,8 @@ from . import log
 from .config import IMPROVE
 
 ROLES = {
-    "quant": "You are a quantitative trader. Judge the trade on the numbers: the model's forecast, the Kronos "
-             "second opinion and its live record, momentum, volatility and whether the option price is good value.",
+    "quant": "You are a quantitative trader. Judge the trade on the numbers: the model's forecast, "
+             "momentum, volatility and whether the option price is good value.",
     "macro": "You are a macro strategist. Judge the trade on the bigger picture: scheduled Fed, CPI and jobs "
              "events, rates, the dollar, market fear (VIX) and the mood of the sector.",
     "sceptic": "You are a sceptical, experienced options trader whose job is to find reasons this trade will "

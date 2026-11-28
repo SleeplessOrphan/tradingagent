@@ -142,6 +142,16 @@ details.help dd { margin: 0; }
   </section>
 
   <section>
+    <h2>Five years, including the 2022 fall</h2>
+    <p class="sub">The main chart covers 3 years. This replays the main versions over 5 years, from late 2021, so it
+      includes 2022, when the S&amp;P fell about a quarter. The versions were chosen on the last 3 years, so the first
+      two years here are a fresh test they were never tuned on.</p>
+    <div class="chart" id="five-chart"></div>
+    <div class="scroll"><table id="five"></table></div>
+    <p class="small" id="five-note"></p>
+  </section>
+
+  <section>
     <h2>Skim profits into the S&amp;P</h2>
     <p class="sub">A "core and satellite" idea, simulated over the same 3 years. At the end of every month that made a
       profit, part of that month's profit is taken out of the trading account and put into the S&amp;P 500 (SPY), where
@@ -243,7 +253,7 @@ details.help dd { margin: 0; }
     <h3 style="font-size:14px;margin:14px 0 4px">Account 3: the AI debate club</h3>
     <p class="small" id="debate-note"></p>
     <div class="scroll"><table id="debate"></table></div>
-    <h3 style="font-size:14px;margin:14px 0 4px">Second opinion: Kronos</h3>
+    <h3 style="font-size:14px;margin:14px 0 4px">Kronos (unreliable, not used: logged only)</h3>
     <p class="small" id="kronos-note"></p>
     <div class="scroll"><table id="kronos"></table></div>
   </section>
@@ -635,6 +645,30 @@ table(document.getElementById("attempts"), [
 ], D.attempts || [], {empty: "No improvement attempts yet.", noun: "attempts"});
 
 
+function renderFive() {
+  const F = D.five || {}, V = F.versions || [];
+  if (!V.length) { document.getElementById("five-note").textContent = "Not run yet."; return; }
+  const cols = ["--s1", "--s4", "--s5", "--s6", "--s7", "--s8"];
+  const short = v => /^v\d+:/.test(v.name || "") ? v.name.split(":")[0] : (v.id === "earn_075" ? "+ earnings tickets" : v.id === "trend_cut60" ? "Breadth rule" : v.id);
+  const order = ["v8", "v7", "v6", "v5", "earn_075", "trend_cut60"];
+  const vs = [...V].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  const series = vs.map((v, i) => ({name: v.name, short: short(v), color: cols[i % cols.length], points: v.curve || [], bold: i === 0, dash: i > 0 && !/^v\d+$/.test(v.id)}));
+  if ((F.spy || []).length) series.push({name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: F.spy});
+  lineChart(document.getElementById("five-chart"), series, {baseline: 100000, height: 300, label: "Value of $100,000 over 5 years"});
+  const R = {}; (F.results || []).forEach(r => R[r.id] = r);
+  const dip = c => { let pk = 0, d = 0; for (const [, v] of c) { pk = Math.max(pk, v); d = Math.min(d, v / pk - 1); } return d; };
+  const rows = vs.map(v => ({name: v.name, ret: (R[v.id] || {}).return, dip: (R[v.id] || {}).worst_dip, trades: (R[v.id] || {}).trades}));
+  if ((F.spy || []).length) rows.push({name: "S&P 500 (SPY), bought and held", ret: F.spy[F.spy.length - 1][1] / F.spy[0][1] - 1, dip: dip(F.spy), trades: null});
+  table(document.getElementById("five"), [
+    {label: "Approach", f: r => esc(r.name), wrap: true},
+    {label: "5-year return", f: r => sgnPct(r.ret), num: true, sort: "ret", color: true},
+    {label: "Worst dip", f: r => pct(r.dip), num: true, sort: "dip"},
+    {label: "Trades", f: r => r.trades ?? "–", num: true},
+  ], rows, {empty: "No results.", noun: "rows", limit: 8});
+  document.getElementById("five-note").textContent = `Run ${day(F.generated_at)}. Simulation with estimated option prices.`;
+}
+renderFive();
+
 function renderSkim() {
   const K = D.skim || {}, rows = K.rows || [];
   if (!rows.length) { document.getElementById("skim-note").textContent = "Not run yet. It runs from the Skim profits into the S&P workflow."; return; }
@@ -745,7 +779,7 @@ renderSkim();
     {label: "Cost", f: r => "$" + Number(r.cost_usd || 0).toFixed(4), num: true},
   ], A.judgements || [], {empty: "No AI checks yet.", noun: "checks", limit: 3});
   document.getElementById("debate-note").textContent = (a3.equity || []).length ?
-    `Account 3 trades the same version, but three cheap AIs (a numbers person, a big-picture economist and a sceptic) each vote on every trade, seeing the same news, events, option prices and the Kronos view. ` +
+    `Account 3 trades the same version, but three cheap AIs (a numbers person, a big-picture economist and a sceptic) each vote on every trade, seeing the same news, events, and option prices. ` +
     `It trades only if 2 of 3 agree, and 1.25 times bigger if all 3 do. So far ${A.debate_calls || 0} votes cost $${Number(A.debate_cost || 0).toFixed(3)} (counted in the AI budget).` :
     "Account 3 (three AIs voting on each trade; 2 of 3 must agree) starts once its keys are added.";
   table(document.getElementById("debate"), [
@@ -763,9 +797,9 @@ renderSkim();
   const n = K.checked || 0;
   document.getElementById("kronos-note").textContent =
     "Kronos is a free, open-source model trained on price charts from many markets. Each morning it imagines many possible " +
-    "price paths for each symbol, and the AI check on account 2 sees its view next to the current version's forecast. " +
+    "price paths for each symbol. UNRELIABLE, NOT USED: its first forecasts were implausible and there are reports of a " +
+    "training-data leak that biases it, so no AI check and no trade uses it. It is only logged to see how it does live. " +
     "It is only measured live (its training data overlaps the simulation years, so a simulation would be unfair). " +
-    "A view far bigger than the stock's normal moves is kept away from the AI checks until Kronos gives believable numbers. " +
     (n ? `So far Kronos called the direction right ${pct(K.kronos_right, 0)} of the time on ${n} finished forecasts` +
          (K.same_days ? `; on the same ${K.same_days} days and symbols, Kronos ${pct(K.kronos_right_same_days, 0)} vs the current version ${pct(K.champion_right, 0)}, agreeing ${pct(K.agree, 0)} of the time.` : ".")
        : "Its record appears once its first forecasts have played out (about a week).");
@@ -773,7 +807,7 @@ renderSkim();
     {label: "Day", f: r => esc(r.date)}, {label: "Symbol", f: r => esc(r.symbol)},
     {label: "Kronos: chance up", f: r => pct(+r.p_up, 0), num: true},
     {label: "Average path", f: r => sgnPct(+r.exp_return, 1), num: true},
-    {label: "Shown to the AI checks?", f: r => String(r.sane).toLowerCase() === "true" ? "Yes" : "No: not believable", wrap: true},
+    {label: "Believable size?", f: r => String(r.sane).toLowerCase() === "true" ? "Yes (still not used)" : "No", wrap: true},
   ], rows, {empty: "No Kronos forecasts yet: the first comes with the next morning trade run.", noun: "forecasts", limit: 5});
 })();
 

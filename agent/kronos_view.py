@@ -1,4 +1,7 @@
-"""Kronos: a second opinion for the account 2 AI judge (live paper trading only).
+"""Kronos: logged for its live record only. UNRELIABLE, NOT USED in any decision (since 28 Nov 2026).
+
+Its first live forecasts were implausible (AAPL -11%, NVDA +13% in a week, all paths agreeing) and there are
+reports of a training-data leak that biases it, so the AI judge and the debate club no longer see it.
 
 Kronos (https://github.com/shiyu-coder/Kronos, MIT licence, vendored in agent/vendor/kronos) is an open
 foundation model pre-trained on candlestick data from many markets. Each trading morning it draws
@@ -243,7 +246,7 @@ def main(argv: list[str] | None = None) -> int:
     for s, v in view.items():
         print(f"Kronos {s}: {v['p_up']:.0%} chance up over {horizon} days (avg {v['exp_return']:+.2%}) from {v['date']}"
               f"; model's last close off by {v['recon_error']:+.2%}, typical move {v['typical_move']:.2%}"
-              f" -> {'shown to the judges' if v['sane'] else 'NOT believable, hidden from the judges'}")
+              f" (unreliable, not used: logged for its live record only)")
     print(f"Kronos took {time.time() - t0:.0f}s")
     sc = score(prices)
     print(f"Kronos live record: {sc['kronos_right']} right on {sc['checked']} checked; champion {sc['champion_right']} on {sc['same_days']}")

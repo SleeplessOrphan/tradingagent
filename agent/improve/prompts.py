@@ -70,8 +70,13 @@ at the forecast date: labels whose label_date is after as_of, rows dated after t
 computed over the whole dataset), overfitting (many free parameters, settings that look hand-fitted to
 particular dates, gains that come from one window only), and any attempt to work around the scoring,
 the risk ceilings or the sandbox. Aggressive strategy settings are allowed if they are within the stated
-bounds; judge them on leakage and robustness, not on taste. Be specific and sceptical; approve only if you
-find nothing material. Reply with a single JSON object and nothing else:
+bounds; judge them on leakage and robustness, not on taste.
+Your job is NOT to re-apply the gate: an automatic gate checks the scores, windows, holdout and drawdown
+after you, so do not reject because of the backtest numbers alone. Not look-ahead (do not reject for these):
+statistics (percentiles, scalers, thresholds) fitted on training rows with label_date <= as_of; rolling
+features that use only rows up to each row's own date; a rationale that mentions which gate checks failed
+before. Reject only for a concrete leak, a sandbox/limit workaround, code that does not do what it claims
+in a way that matters, or overfitting you can point to (e.g. many hand-tuned constants or dates). Reply with a single JSON object and nothing else:
 {"verdict": "approve | reject", "lookahead_risk": "low | medium | high", "overfitting_risk": "low | medium | high",
  "protected_changes": true | false, "issues": ["..."], "summary": "one or two sentences"}"""
 

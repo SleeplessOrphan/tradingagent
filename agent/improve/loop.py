@@ -93,7 +93,8 @@ def _feedback(a: dict) -> dict:
     out = {"n": a.get("number"), "title": (a.get("plan") or {}).get("title"),
            "change_type": (a.get("plan") or {}).get("change_type"), "outcome": a.get("outcome")}
     if g:
-        out["gate_checks_failed"] = [k for k, ok in (g.get("checks") or {}).items() if ok in (False, "False")]
+        out["gate_checks_failed"] = [k for k, ok in (g.get("checks") or {}).items()
+                                     if ok in (False, "False") and "holdout" not in k]  # holdout stays hidden
         if g.get("challenger_dev_score") is not None and g.get("champion_dev_score") is not None:
             out["dev_score_vs_champion"] = round(g["challenger_dev_score"] - g["champion_dev_score"], 4)
     if adv:
@@ -237,7 +238,7 @@ def promote(key: str, code: str, attempt: dict, evaluation: dict, paths: Paths) 
     return version
 
 
-def export_champion_backtest(result_dir: Path, role: str, paths: Paths) -> None:
+def export_champion_backtest(result_dir: Path, role: str, paths: Paths, prices: dict | None = None) -> None:
     """Keep the current champion's latest backtest (equity, trades, forecasts) in scores/champion_backtest/,
     so live paper trading can be checked against it (agent.live_check)."""
     import shutil
@@ -248,6 +249,28 @@ def export_champion_backtest(result_dir: Path, role: str, paths: Paths) -> None:
         src = result_dir / f"{role}_{kind}.csv"
         if src.exists():
             shutil.copyfile(src, out / f"{kind}.csv")
+    if prices:
+        write_benchmark(out, prices)
+
+
+def write_benchmark(out: Path, prices: dict) -> None:
+    """Real-world yardsticks over the same days as the champion's backtest: $100,000 put into SPY and held,
+    and $100,000 left in cash earning the risk-free rate."""
+    import pandas as pd
+
+    eq_file = out / "equity.csv"
+    if "SPY" not in prices or not eq_file.exists():
+        return
+    dates = pd.to_datetime(pd.read_csv(eq_file)["date"])
+    spy = prices["SPY"]["close"].reindex(dates, method="ffill")
+    if spy.isna().all():
+        return
+    spy = spy.bfill()
+    years = (dates - dates.iloc[0]).dt.days / 365.0
+    pd.DataFrame({"date": dates.dt.strftime("%Y-%m-%d"),
+                  "spy_buy_and_hold": (100_000 * spy / spy.iloc[0]).round(2).values,
+                  "cash": (100_000 * (1 + BACKTEST.risk_free_rate) ** years).round(2).values}).to_csv(
+        out / "benchmark.csv", index=False)
 
 
 def judged_since_promotion(attempts: list[dict]) -> int:
@@ -472,7 +495,7 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
             rec.update(outcome="promoted", reason=f"new champion {version} (delta {gate['delta']:+.4f})",
                        champion_version=version)
         export_champion_backtest(paths.results_dir / rec["id"] / rec["best_variant"],
-                                 "challenger" if rec["outcome"] == "promoted" else "champion", paths)
+                                 "challenger" if rec["outcome"] == "promoted" else "champion", paths, prices)
         return records
     except BudgetExceeded as e:
         (records[-1] if records else new_record({})).update(outcome="skipped_budget", reason=str(e))

@@ -36,6 +36,15 @@ OUTCOME_LABELS = {
 BUILT = {"promoted", "passed_not_promoted", "failed_gate", "rejected_by_adversary", "protected_change", "not_selected"}
 
 
+def read_index_safe() -> dict:
+    try:
+        from .models.challengers import read_index
+
+        return read_index()
+    except Exception:
+        return {}
+
+
 def _read_json(path: Path, default):
     return json.loads(path.read_text()) if path.exists() else default
 
@@ -191,6 +200,85 @@ def _curve(path: Path, step: int = 1) -> list[list]:
     return [[r["date"][:10], round(float(r["equity"]), 2)] for r in rows[::step]] if rows else []
 
 
+def _money_path(points: list[list], start_value: float = 100_000.0) -> dict | None:
+    """What `start_value` would have become along an equity path: end value, profit, worst dip (peak to low)."""
+    if len(points) < 2:
+        return None
+    first = float(points[0][1])
+    scale = start_value / first if first else 1.0
+    vals = [float(v) * scale for _, v in points]
+    peak, worst, worst_at, peak_at, dip_from = vals[0], 0.0, points[0][0], points[0][0], points[0][0]
+    for (d, _), v in zip(points, vals):
+        if v > peak:
+            peak, peak_at = v, d
+        if v - peak < worst:
+            worst, worst_at, dip_from = v - peak, d, peak_at
+    best_i = max(range(len(vals)), key=lambda i: vals[i])
+    low_i = min(range(len(vals)), key=lambda i: vals[i])
+    return {"from": points[0][0], "to": points[-1][0], "days": len(points), "start": round(start_value, 2),
+            "end": round(vals[-1], 2), "profit": round(vals[-1] - start_value, 2),
+            "return": round(vals[-1] / start_value - 1, 4),
+            "worst_dip": round(worst, 2), "worst_dip_pct": _dip_pct(points),
+            "worst_dip_from": dip_from, "worst_dip_to": worst_at,
+            "highest": round(vals[best_i], 2), "highest_on": points[best_i][0],
+            "lowest": round(vals[low_i], 2), "lowest_on": points[low_i][0]}
+
+
+def _dip_pct(points: list[list]) -> float | None:
+    if len(points) < 2:
+        return None
+    peak, worst = float(points[0][1]), 0.0
+    for _, v in points:
+        v = float(v)
+        peak = max(peak, v)
+        worst = min(worst, v / peak - 1)
+    return round(worst, 4)
+
+
+def describe_strategy(st: dict | None) -> list[str]:
+    """The champion's trading rules in plain English, one sentence each."""
+    from .config import STRATEGY
+
+    st = st or {}
+    get = lambda k: st.get(k, getattr(STRATEGY, k))  # noqa: E731
+    up, down, w, off = get("up_threshold"), get("down_threshold"), get("spread_width_pct"), get("strike_offset_pct")
+    lines = [f"Every trading day it looks at {', '.join(_watchlist())} and estimates the chance each one is higher "
+             f"in {get('horizon_days')} trading days."]
+    direction = get("direction")
+    when = []
+    if direction != "short_only":
+        when.append(f"at least {up:.0%} sure the price will rise")
+    if direction != "long_only":
+        when.append(f"at least {1 - down:.0%} sure it will fall")
+    lines.append("It only trades when it is " + " or ".join(when) + "; otherwise it does nothing.")
+    if get("structure") == "debit":
+        lines.append(f"Then it BUYS an options spread that pays off if it is right: it pays a small amount up front, "
+                     f"and the most it can lose on that trade is what it paid. The two option prices it uses are "
+                     f"{w:.0%} apart{f', starting {off:.0%} away from today’s price' if off else ''}.")
+    else:
+        lines.append(f"Then it SELLS an options spread: it collects money up front and keeps it if the price does not "
+                     f"move against it. The most it can lose is the gap between the two option prices ({w:.0%} of the "
+                     f"share price) minus what it collected. The first option price is {off:.0%} away from today’s price.")
+    exits = [f"after {get('hold_days')} trading days"]
+    if get("profit_take_pct"):
+        exits.append(f"once it has made {get('profit_take_pct'):.0%} of the most it could make")
+    if get("stop_loss_pct"):
+        exits.append(f"once it has lost {get('stop_loss_pct'):.0%} of the most it could lose")
+    exits.append("or 2 days before the options expire")
+    lines.append("It closes each trade " + ", ".join(exits[:-1]) + f", {exits[-1]}, whichever comes first.")
+    lines.append(f"Safety limits: at most {get('risk_per_trade_pct'):.0%} of the account can be lost on any one trade"
+                 f"{' (less when it is less sure)' if get('size_by_confidence') else ''}, at most "
+                 f"{get('max_open_positions')} trades open at once, and no new trades on a day the account is down "
+                 f"{get('daily_loss_stop_pct'):.0%}.")
+    return lines
+
+
+def _watchlist() -> list[str]:
+    from .config import WATCHLIST
+
+    return list(WATCHLIST)
+
+
 def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path = SCORE_DIR) -> dict:
     comparison = _read_json(score_dir / "comparison.json", {})
     champion = _read_json(score_dir / "champion.json", {})
@@ -224,7 +312,63 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
     balances = _read_csv(log_dir / "balances.csv")
     live = [[b["run_at"][:10], round(float(b["equity"]), 2)] for b in balances if b.get("equity")]
     by_day = {d: e for d, e in live}  # last balance per day
+    champ_curve = _curve(score_dir / "champion_backtest" / "equity.csv")
+    if champ_curve and champ_key:
+        curves[champ_key] = champ_curve
+    champ_strategy = None
+    for a in reversed(attempts):
+        m = (a.get("metrics") or {})
+        for role in ("challenger", "champion"):
+            r = m.get(role) or {}
+            k = r.get("model_key") or (a.get("challenger_key") if role == "challenger" else a.get("champion_key"))
+            if k == champ_key and r.get("strategy"):
+                champ_strategy = r["strategy"]
+                break
+        if champ_strategy:
+            break
+    lock = None
+    if champ_curve:
+        windows = next(((a.get("metrics") or {}).get("champion", {}).get("windows") for a in reversed(attempts)
+                        if (a.get("metrics") or {}).get("champion", {}).get("windows")), None)
+        if windows:
+            lock = [windows[-1]["start"], windows[-1]["end"]]
+    recent = [p for p in champ_curve if lock and p[0] >= lock[0]]
+    index = read_index_safe()
+    title = (index.get(champ_key) or {}).get("title") if champ_key else None
+    bench = _read_csv(score_dir / "champion_backtest" / "benchmark.csv")
+    spy_curve = [[r["date"], float(r["spy_buy_and_hold"])] for r in bench if r.get("spy_buy_and_hold")]
+    if bench:
+        cash_curve = [[r["date"], float(r["cash"])] for r in bench]
+    elif champ_curve:  # cash needs no prices
+        from datetime import date as _d
+        d0 = _d.fromisoformat(champ_curve[0][0])
+        cash_curve = [[d, round(100_000 * (1 + BACKTEST.risk_free_rate) ** ((_d.fromisoformat(d) - d0).days / 365), 2)]
+                      for d, _ in champ_curve]
+    else:
+        cash_curve = []
+    recent_of = lambda pts: [p for p in pts if lock and p[0] >= lock[0]]  # noqa: E731
+    summary = {
+        "benchmarks": {"spy": _money_path(spy_curve), "cash": _money_path(cash_curve),
+                       "spy_recent": _money_path(recent_of(spy_curve)), "cash_recent": _money_path(recent_of(cash_curve)),
+                       "cash_rate": BACKTEST.risk_free_rate},
+        "chart": {"champion": champ_curve, "spy": spy_curve, "cash": cash_curve,
+                  "starting_model": curves.get("logreg", [])},
+        "champion_key": champ_key,
+        "champion_title": title or {"logreg": "Simple statistics model (logistic regression)",
+                                    "lightgbm": "Decision-tree model (LightGBM)",
+                                    "tft": "Neural network (Temporal Fusion Transformer)"}.get(champ_key, champ_key),
+        "strategy_text": describe_strategy(champ_strategy),
+        "backtest": _money_path(champ_curve),
+        "backtest_recent": _money_path(recent) if len(recent) > 1 else None,
+        "backtest_dip_pct": _dip_pct(champ_curve),
+        "starting_model": _money_path(curves.get("logreg", [])),
+        "live": _money_path(sorted(by_day.items()), float(sorted(by_day.items())[0][1])) if len(by_day) > 1 else None,
+        "live_dip_pct": _dip_pct(sorted(by_day.items())),
+        "live_days": len(by_day),
+        "live_first_equity": float(sorted(by_day.items())[0][1]) if by_day else None,
+    }
     return {
+        "summary": summary,
         "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "live_model": _read_json(STATE_DIR / "live_model.json", {}).get("model_key"),
         "champion": {"key": champ_key, "version": champion.get("champion"),

@@ -77,6 +77,26 @@ tr.is-champion td { font-weight: 600; }
 .funnel .bar > div { height: 100%; background: var(--s1); border-radius: 0 4px 4px 0; }
 .funnel .n { text-align: right; font-variant-numeric: tabular-nums; }
 .empty { color: var(--text-3); padding: 12px 0; }
+.more { margin-top: 8px; font: inherit; font-size: 13px; background: none; color: var(--s1); border: 1px solid var(--border);
+  border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.more:hover { border-color: var(--s1); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; }
+.card { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--bg); }
+.card.main { border-color: var(--s1); }
+.card .label { font-size: 12px; color: var(--text-2); }
+.card .big { font-size: 24px; font-weight: 650; margin: 2px 0; font-variant-numeric: tabular-nums; }
+.card .line { font-size: 13px; color: var(--text-2); }
+.plain p, .plain li { max-width: 820px; }
+.plain ul { margin: 6px 0 0; padding-left: 20px; }
+.plain li { margin: 3px 0; }
+.verdict { font-size: 15px; margin: 14px 0 0; padding: 10px 12px; border-left: 3px solid var(--s1); background: var(--bg); border-radius: 4px; }
+.part { margin: 32px 0 0; font-size: 18px; }
+.part + p { margin-top: 2px; }
+details.help { margin-top: 10px; font-size: 13px; color: var(--text-2); }
+details.help summary { cursor: pointer; color: var(--text); }
+details.help dl { margin: 8px 0 0; }
+details.help dt { font-weight: 600; color: var(--text); margin-top: 6px; }
+details.help dd { margin: 0; }
 .theme { float: right; font: inherit; font-size: 12px; background: var(--surface); color: var(--text-2);
   border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
 </style>
@@ -87,49 +107,43 @@ tr.is-champion td { font-weight: 600; }
   <h1>Trading agent scoreboard</h1>
   <p class="sub" id="updated"></p>
 
-  <div class="tiles" id="tiles"></div>
-
-  <section>
-    <h2>Model leaderboard</h2>
-    <p class="sub">Every model and challenger, ranked by its average score across the walk-forward windows
-      (score = return − 0.5 × |max drawdown|; ties go to the smaller drawdown). Click a column to sort.</p>
-    <div class="scroll"><table id="leaderboard"></table></div>
-    <p class="small" id="lb-note"></p>
+  <section class="plain">
+    <h2>What this is</h2>
+    <p>This is an automatic trading program for the options contest. It practises with pretend money (a $100,000 Alpaca
+      <i>paper</i> account), using real prices. Every trading day it guesses whether a few big US stocks and funds will go up
+      or down over the next week. When it is confident, it places a small, limited-risk options trade on that guess.
+      In the background, three AIs keep trying to write a better version. A new version only takes over if it does better
+      when tested on the past three years.</p>
+    <h2 style="margin-top:14px">How the current version trades</h2>
+    <p class="small" id="champ-name"></p>
+    <ul id="strategy-text"></ul>
   </section>
 
   <section>
-    <h2>Backtest equity</h2>
-    <p class="sub">Walk-forward backtest from $100,000. The shaded band is the holdout window the AIs never see.</p>
+    <h2>If you had put in $100,000</h2>
+    <p class="sub" id="money-sub">What $100,000 would be worth now if the current version had been trading it, compared with simply
+      buying the US stock market (SPY) or leaving the money in cash. The "worst dip" is the biggest fall from a high point
+      before it recovered, the most you would have seen your money drop.</p>
+    <div class="cards" id="money-cards"></div>
+    <p class="verdict" id="verdict"></p>
+  </section>
+
+  <section>
+    <h2>Money over time</h2>
+    <p class="sub" id="chart-sub"></p>
     <div class="legend" id="eq-legend"></div>
     <div class="chart" id="eq-chart"></div>
-  </section>
-
-  <section>
-    <h2>Champion history</h2>
-    <p class="sub">Each version that went live, what changed, and its holdout-window result when it was promoted.</p>
-    <div class="scroll"><table id="champions"></table></div>
-  </section>
-
-  <section>
-    <h2>How the AIs are doing</h2>
-    <p class="sub">Planner proposes, coder builds, adversary tries to break it, the gate decides.</p>
-    <div class="grid2">
-      <div>
-        <h2 style="font-size:14px">Idea funnel</h2>
-        <div class="funnel" id="funnel"></div>
-      </div>
-      <div>
-        <h2 style="font-size:14px">AI spend (all time, hard stop)</h2>
-        <div id="spend"></div>
-      </div>
-    </div>
-    <div class="scroll" style="margin-top:16px"><table id="roles"></table></div>
-  </section>
-
-  <section>
-    <h2>Every attempt</h2>
-    <p class="sub">Newest first, including failures. The planner reads this list before proposing the next idea.</p>
-    <div class="scroll"><table id="attempts"></table></div>
+    <details class="help"><summary>How to read this chart</summary>
+      <p>Each line starts at $100,000 on the left and shows what that money would have been worth on each day, if it had
+        followed that approach the whole time. Above the dotted $100,000 line means a profit; below means a loss. A steep
+        drop is a losing stretch. A smoother line means fewer scary drops, which the contest also rewards.
+        Move your mouse over the chart to see the values on any day.</p>
+      <p>These are <b>simulations</b>: the program replays the past day by day. It only uses information it would have had
+        on each day, and it estimates option prices with a standard formula because real historical option prices are not
+        freely available. Real trading can turn out differently. The live section below shows how it is doing for real.</p>
+      <p>The shaded band is the most recent six months. The AIs never see results from that stretch while they work, so it
+        is the fairest test of whether a new version really is better.</p>
+    </details>
   </section>
 
   <section>
@@ -139,11 +153,67 @@ tr.is-champion td { font-weight: 600; }
   </section>
 
   <section>
-    <h2>Live trading vs backtest</h2>
-    <p class="sub">Does the champion behave live the way its backtest says it should, on the same days?</p>
+    <h2>Is it trading the way the simulation says?</h2>
+    <p class="sub">A check that the real paper trades match the simulation on the same days: the same guesses,
+      the same trades, similar prices and similar results. Big gaps mean the simulation is too optimistic.</p>
     <div class="scroll"><table id="livecheck"></table></div>
     <p class="small" id="livecheck-note"></p>
   </section>
+
+  <h2 class="part">Behind the scenes: how the AIs are improving it</h2>
+  <p class="sub">The details. You do not need these to see how the program is doing. Each list shows the latest few rows;
+    click "Show all" to see the rest.</p>
+
+  <section>
+    <h2>Versions that took over</h2>
+    <p class="sub">Each time a new version beat the old one and took over the trading, newest first.</p>
+    <div class="scroll"><table id="champions"></table></div>
+  </section>
+
+  <section>
+    <h2>Every version tested, best first</h2>
+    <p class="sub">The score combines profit and the worst dip (profit minus half the worst dip), so a version that makes money
+      smoothly beats one that makes slightly more but with big drops. Each version is tested on six stretches of the last
+      three years; "Windows" shows the score in each, oldest first. A version can rank above the current one and still not
+      take over: for example, it may have done well in only one or two stretches, or the checking AI may have found a flaw.
+      Click a column heading to sort.</p>
+    <div class="scroll"><table id="leaderboard"></table></div>
+    <p class="small" id="lb-note"></p>
+  </section>
+
+  <section>
+    <h2>How the AIs are doing</h2>
+    <p class="sub">One AI suggests ideas (planner), one writes the code (coder), and one tries to find flaws (adversary).
+      Then an automatic test decides. The funnel shows how many ideas got through each step.</p>
+    <div class="grid2">
+      <div>
+        <h2 style="font-size:14px">Idea funnel</h2>
+        <div class="funnel" id="funnel"></div>
+      </div>
+      <div>
+        <h2 style="font-size:14px">AI spend (stops at the limit)</h2>
+        <div id="spend"></div>
+      </div>
+    </div>
+    <div class="scroll" style="margin-top:16px"><table id="roles"></table></div>
+  </section>
+
+  <section>
+    <h2>Every attempt</h2>
+    <p class="sub">Newest first, including failures, with the reason. The planner AI reads this list before suggesting the next idea.</p>
+    <div class="scroll"><table id="attempts"></table></div>
+  </section>
+
+  <details class="help" style="margin-top:16px"><summary>Words used on this page</summary><dl>
+    <dt>Option</dt><dd>A contract that pays off if a share price moves a certain way by a certain date.</dd>
+    <dt>Spread</dt><dd>Buying one option and selling another at the same time. It caps both the possible profit and the
+      possible loss, so the most a trade can lose is known in advance.</dd>
+    <dt>Paper account</dt><dd>A practice account with pretend money but real market prices.</dd>
+    <dt>Backtest / simulation</dt><dd>Replaying the past day by day to see what the program would have done.</dd>
+    <dt>Worst dip (max drawdown)</dt><dd>The biggest fall from a high point to a later low. The contest prefers smaller dips.</dd>
+    <dt>SPY</dt><dd>A fund that tracks the 500 largest US companies: the usual yardstick for "the market".</dd>
+    <dt>Champion</dt><dd>The version currently trading. A challenger is a new version trying to beat it.</dd>
+  </dl></details>
 
   <p class="small" id="rules"></p>
 </main>
@@ -186,13 +256,25 @@ const pill = label => `<span class="pill" style="--dot:var(${STATUS_DOT[label] |
 // ---------------------------------------------------------------- sortable table
 function table(el, cols, rows, opts = {}) {
   if (!rows.length) { el.outerHTML = `<p class="empty">${opts.empty || "Nothing yet."}</p>`; return; }
-  let sortKey = opts.sortKey, dir = -1;
+  let sortKey = opts.sortKey, dir = -1, open = false;
+  const limit = opts.limit || 3;
+  let btn = null;
+  if (rows.length > limit) {
+    btn = document.createElement("button");
+    btn.type = "button"; btn.className = "more";
+    (el.closest(".scroll") || el).after(btn);
+    btn.onclick = () => { open = !open; draw(); };
+  }
   const draw = () => {
-    const rs = sortKey ? [...rows].sort((a, b) => {
+    let rs = sortKey ? [...rows].sort((a, b) => {
       const x = a[sortKey], y = b[sortKey];
       if (x == null) return 1; if (y == null) return -1;
       return (x > y ? 1 : x < y ? -1 : 0) * dir;
     }) : rows;
+    if (btn) {
+      btn.textContent = open ? "Show fewer" : `Show all ${rows.length} ${opts.noun || "rows"}`;
+      if (!open) rs = rs.slice(0, limit);
+    }
     el.innerHTML = "<thead><tr>" + cols.map(c =>
       `<th class="${c.num ? "num" : ""} ${c.sort ? "sortable" : ""}" data-k="${c.sort || ""}" title="${esc(c.help || "")}">${c.label}${sortKey && c.sort === sortKey ? (dir < 0 ? " ↓" : " ↑") : ""}</th>`).join("") +
       "</tr></thead><tbody>" + rs.map(r => `<tr class="${opts.rowClass ? opts.rowClass(r) : ""}">` + cols.map(c =>
@@ -226,7 +308,7 @@ function lineChart(el, series, opts = {}) {
   if (opts.shade && opts.shade[0]) {
     const a = X(opts.shade[0]), b = X(opts.shade[1] || dates[dates.length - 1]);
     g += `<rect x="${a}" y="${m.t}" width="${Math.max(0, b - a)}" height="${H - m.t - m.b}" fill="${css("--shade")}"/>`;
-    g += `<text x="${a + 6}" y="${m.t + 14}" font-size="11" fill="${css("--text-2")}">holdout</text>`;
+    g += `<text x="${a + 6}" y="${m.t + 14}" font-size="11" fill="${css("--text-2")}">${opts.shadeLabel || "holdout"}</text>`;
   }
   for (let i = 0; i <= 4; i++) {
     const v = lo + (hi - lo) * i / 4, y = Y(v);
@@ -242,7 +324,7 @@ function lineChart(el, series, opts = {}) {
   for (const s of series) {
     if (!s.points.length) continue;
     const d = s.points.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
-    g += `<path d="${d}" fill="none" stroke="${css(s.color)}" stroke-width="${s.bold ? 2.5 : 2}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    g += `<path d="${d}" fill="none" stroke="${css(s.color)}" stroke-width="${s.bold ? 2.5 : 1.75}" ${s.dash ? 'stroke-dasharray="5 4"' : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
   }
   g += `<line id="xh" y1="${m.t}" y2="${H - m.b}" stroke="${css("--text-3")}" visibility="hidden"/>`;
   svg.innerHTML = g;
@@ -269,31 +351,52 @@ function lineChart(el, series, opts = {}) {
 const D = DATA || {};
 document.getElementById("updated").textContent = "Updated " + (D.generated_at || "").replace("T", " ").slice(0, 16) + " UTC";
 
-(function tiles() {
-  const lb = D.leaderboard || [], champ = lb.find(r => r.status === "champion") || {};
-  const st = (D.stats || {}).funnel || {};
-  const live = (D.live || {}).equity || [];
-  const liveRet = live.length > 1 ? live[live.length - 1][1] / live[0][1] - 1 : null;
-  const sp = D.spend || {};
-  const T = [
-    ["Champion", D.champion && D.champion.key ? esc(D.champion.key) : "logreg (default)", (D.champion && D.champion.version ? "version " + esc(D.champion.version) : "no champion saved yet") +
-      (D.live_model && D.champion && D.live_model !== D.champion.key ? `; trading ${esc(D.live_model)} until tomorrow` : "")],
-    ["Champion score", num(champ.wf_score ?? champ.locked_score), champ.wf_score != null ? `average of ${(champ.window_scores || []).length} windows; holdout ${num(champ.locked_score)}` : "holdout window score"],
-    ["Live paper P&L", liveRet == null ? "–" : `<span class="${cls(liveRet)}">${sgnPct(liveRet, 2)}</span>`, live.length ? `equity ${money(live[live.length - 1][1])}` : "not trading yet"],
-    ["Improvement attempts", (D.attempts || []).length, `${st.promoted || 0} promoted, ${st.passed_gate || 0} passed the gate`],
-    ["AI spend", usd(sp.total_usd || 0), `of ${usd(sp.total_cap_usd)}; model tier: ${esc(((D.tiers || []).slice(-1)[0] || {}).tier || "cheap")}`],
-  ];
-  document.getElementById("tiles").innerHTML = T.map(([l, v, n]) =>
-    `<div class="tile"><div class="label">${l}</div><div class="value${String(v).length > 14 ? " long" : ""}">${v}</div><div class="note">${n}</div></div>`).join("");
+(function plain() {
+  const S = D.summary || {}, B = S.benchmarks || {};
+  document.getElementById("champ-name").innerHTML = `Current version: <b>${esc(S.champion_title || "starting model")}</b>` +
+    (D.champion && D.champion.version ? ` (version ${esc(D.champion.version.replace("v", ""))})` : "") +
+    (D.live_model && D.champion && D.live_model !== D.champion.key ? `. The live account switches to it at the next trading run.` : ".");
+  document.getElementById("strategy-text").innerHTML = (S.strategy_text || []).map(t => `<li>${esc(t)}</li>`).join("");
+
+  const card = (label, p, note, main) => p ? `<div class="card${main ? " main" : ""}"><div class="label">${label}</div>
+      <div class="big">${money(p.end)}</div>
+      <div class="line"><span class="${cls(p.profit)}">${p.profit >= 0 ? "+" : "−"}${money(Math.abs(p.profit))} (${sgnPct(p.return)})</span></div>
+      <div class="line">Worst dip: ${p.worst_dip < 0 ? "−" + money(-p.worst_dip) + ` (${pct(p.worst_dip_pct)})` : "none"}</div>
+      <div class="line small">${esc(note)}</div></div>`
+    : `<div class="card"><div class="label">${label}</div><div class="big">–</div><div class="line small">${esc(note)}</div></div>`;
+  const bt = S.backtest, live = S.live;
+  const yrs = bt ? `${bt.from} to ${bt.to}` : "";
+  document.getElementById("money-cards").innerHTML =
+    card("This program, past 3 years (simulated)", bt, bt ? yrs : "No simulation saved yet.", true) +
+    card("Buying the US market (SPY) and holding", B.spy, B.spy ? `Same dates. Share price only, dividends not included.` : "Appears after the next improvement run (needs SPY prices).") +
+    card(`Leaving it in cash (${pct(B.cash_rate, 0)} a year)`, B.cash, B.cash ? "Same dates. No risk, no dips." : "") +
+    card("The first version, before the AIs", S.starting_model, S.starting_model ? "Same dates, simple statistics model." : "") +
+    (live ? card("Live paper account so far", live, `${S.live_days} trading days, real prices`) :
+      card("Live paper account", null, "Not trading yet. This fills in after the daily trading run has logged balances."));
+
+  const v = [];
+  if (bt) {
+    v.push(`Over the past three years, $100,000 run by the current version would now be about <b>${money(bt.end)}</b>, a ` +
+      `${bt.profit >= 0 ? "profit" : "loss"} of <b>${money(Math.abs(bt.profit))}</b>. At its worst it fell ${money(-bt.worst_dip)} ` +
+      `from a high point (${bt.worst_dip_from} to ${bt.worst_dip_to}).`);
+    if (B.cash) v.push(bt.end > B.cash.end ? `That beats leaving it in cash (${money(B.cash.end)}).`
+                                           : `Leaving it in cash would have done better (${money(B.cash.end)}) with no risk.`);
+    if (B.spy) v.push(bt.end > B.spy.end ? `It also beats simply buying the market (${money(B.spy.end)}).`
+      : `Simply buying the market would have ended higher (${money(B.spy.end)})` + (B.spy.worst_dip < bt.worst_dip ?
+        `, though with a bigger worst dip (${money(-B.spy.worst_dip)}).` : "."));
+    if (S.backtest_recent) v.push(`In the most recent six months, which the AIs never see, it ${S.backtest_recent.profit >= 0 ? "made" : "lost"} ` +
+      `${money(Math.abs(S.backtest_recent.profit))} per $100,000` + (B.spy_recent ? ` (the market: ${B.spy_recent.profit >= 0 ? "+" : "−"}${money(Math.abs(B.spy_recent.profit))}).` : "."));
+  }
+  document.getElementById("verdict").innerHTML = v.join(" ") || "Numbers appear once the first simulation is saved.";
 })();
 
 table(document.getElementById("leaderboard"), [
   {label: "#", f: r => r.rank, num: true, sort: "rank"},
-  {label: "Model", f: r => `${esc(r.key)}${r.title ? `<div class="small">${esc(r.title)}</div>` : ""}`, sort: "key"},
+  {label: "Version", f: r => `${esc(r.title || r.key)}<div class="small">${esc(r.key)}</div>`, sort: "key", wrap: true},
   {label: "Status", f: r => pill(r.status), sort: "status"},
   {label: "Score", f: r => num(r.wf_score), num: true, sort: "wf_score", color: true, help: "average of the walk-forward window scores"},
   {label: "Windows", f: r => (r.window_scores || []).map(x => `<span class="${cls(x)}">${num(x, 3)}</span>`).join(" ") || "–", help: "score in each window, oldest first; the last is the holdout"},
-  {label: "Holdout score", f: r => num(r.locked_score), num: true, sort: "locked_score", color: true, help: "the last window, which the AIs never see"},
+  {label: "Last 6 months", f: r => num(r.locked_score), num: true, sort: "locked_score", color: true, help: "score in the last window, which the AIs never see"},
   {label: "3-year return", f: r => sgnPct(r.full_return), num: true, sort: "full_return", color: true},
   {label: "Max drawdown", f: r => pct(r.full_drawdown), num: true, sort: "full_drawdown", help: "whole backtest"},
   {label: "Sharpe", f: r => num(r.full_sharpe, 2), num: true, sort: "full_sharpe", help: "whole backtest, annualised"},
@@ -302,22 +405,22 @@ table(document.getElementById("leaderboard"), [
   {label: "Strategy", f: r => `<span class="small">${esc(r.strategy || "–")}</span>`, wrap: true},
   {label: "Made by", f: r => esc(r.origin), sort: "origin"},
   {label: "Data through", f: r => day(r.data_through), sort: "data_through"},
-], D.leaderboard || [], {empty: "No scores yet. Run the Backtest workflow to score the base models.",
+], D.leaderboard || [], {empty: "No scores yet. Run the Backtest workflow to score the base models.", noun: "versions",
   rowClass: r => r.status === "champion" ? "is-champion" : ""});
 document.getElementById("lb-note").textContent = (D.leaderboard || []).length ?
-  `Holdout window ${(D.locked_test_period || []).join(" to ") || "not set yet"}, used to judge ${D.locked_period_uses || 0} challenger(s). ` +
-  `Models scored before the multi-window gate (no window scores) rank below the rest.` : "";
+  `"Last 6 months" is ${(D.locked_test_period || []).join(" to ") || "not set yet"}, the stretch the AIs never see. ` +
+  `Versions tested before the six-stretch test was introduced rank below the rest.` : "";
 
 table(document.getElementById("champions"), [
   {label: "Version", f: r => esc(r.version)},
   {label: "Model", f: r => esc(r.model_key)},
   {label: "Went live", f: r => day(r.promoted_at)},
   {label: "What changed", f: r => esc(r.change), wrap: true},
-  {label: "Holdout score", f: r => num(r.locked_score), num: true},
+  {label: "Score, last 6 months", f: r => num(r.locked_score), num: true},
   {label: "Return", f: r => sgnPct((r.locked || {}).total_return), num: true},
   {label: "Max drawdown", f: r => pct((r.locked || {}).max_drawdown), num: true},
   {label: "Sharpe", f: r => num((r.locked || {}).sharpe, 2), num: true},
-], [...(D.champion_history || [])].reverse(), {empty: "No champion saved yet. Run the Backtest workflow with “save champion” ticked."});
+], [...(D.champion_history || [])].reverse(), {empty: "No champion saved yet. Run the Backtest workflow with “save champion” ticked.", noun: "versions"});
 
 (function funnel() {
   const f = (D.stats || {}).funnel || {}, top = Math.max(1, f.proposed || 0);
@@ -354,7 +457,7 @@ table(document.getElementById("champions"), [
     {label: "Role", f: r => r.role}, {label: "AI", f: r => esc(r.vendor)}, {label: "Work", f: r => r.did},
     {label: "Results", f: r => r.good, wrap: true}, {label: "Rate", f: r => `${r.rate}<div class="small">${r.help}</div>`, num: true},
     {label: "Cost", f: r => usd(r.cost), num: true},
-  ], rows, {empty: "No attempts yet. The Improve workflow runs one a day once the AI keys are set."});
+  ], rows, {empty: "No attempts yet.", noun: "rows"});
 })();
 
 table(document.getElementById("attempts"), [
@@ -365,24 +468,31 @@ table(document.getElementById("attempts"), [
   {label: "Why", f: r => esc(r.reason || "") + (r.adversary ? `<div class="small">Adversary: ${esc(r.adversary)}</div>` : ""), wrap: true},
   {label: "Δ score", f: r => r.delta == null ? "–" : (r.delta > 0 ? "+" : "") + num(r.delta, 4) + (r.margin != null ? `<div class="small">needed +${num(r.margin, 4)}${r.windows ? `; won ${r.windows_won}/${r.windows} windows` : ""}</div>` : ""), num: true, sort: "delta", color: true},
   {label: "Cost", f: r => usd(r.cost_usd), num: true, sort: "cost_usd"},
-], D.attempts || [], {empty: "No improvement attempts yet."});
+], D.attempts || [], {empty: "No improvement attempts yet.", noun: "attempts"});
 
 function renderCharts() {
-  const C = D.curves || {}, champKey = (D.champion || {}).key;
-  const keys = Object.keys(C).sort((a, b) => (a === champKey ? -1 : b === champKey ? 1 : a.localeCompare(b))).slice(0, 8);
-  const slots = ["--s1", "--s2", "--s3", "--s4", "--s5", "--s6", "--s7", "--s8"];
-  const series = keys.map((k, i) => ({name: k + (k === champKey ? " (champion)" : ""), color: slots[i], points: C[k], bold: k === champKey}));
-  document.getElementById("eq-legend").innerHTML = series.map(s => `<span><i style="background:var(${s.color})"></i>${esc(s.name)}</span>`).join("");
-  lineChart(document.getElementById("eq-chart"), series, {shade: D.locked_test_period, baseline: 100000,
-    label: "Backtest equity by model", empty: "No backtest curves yet. Run the Backtest workflow."});
+  const S = D.summary || {}, C = S.chart || {};
+  const series = [
+    {name: "This program (current version)", color: "--s1", points: C.champion || [], bold: true},
+    {name: "Buy the market (SPY) and hold", color: "--s2", points: C.spy || []},
+    {name: "Cash at " + pct((S.benchmarks || {}).cash_rate, 0) + " a year", color: "--s3", points: C.cash || [], dash: true},
+    {name: "First version, before the AIs", color: "--neutral", points: C.starting_model || [], dash: true},
+  ].filter(s => s.points.length);
+  document.getElementById("eq-legend").innerHTML = series.map(s =>
+    `<span><i style="background:var(${s.color})${s.dash ? ";opacity:.7" : ""}"></i>${esc(s.name)}</span>`).join("");
+  const bt = S.backtest;
+  document.getElementById("chart-sub").textContent = bt ?
+    `What $100,000 would have been worth each day from ${bt.from} to ${bt.to}, for this program and for two simple alternatives.` +
+    (C.spy && C.spy.length ? "" : " The market (SPY) line appears after the next improvement run.") : "";
+  lineChart(document.getElementById("eq-chart"), series, {shade: D.locked_test_period, shadeLabel: "last 6 months",
+    baseline: 100000, height: 320, label: "Value of $100,000 over time", empty: "No simulation saved yet."});
   const live = (D.live || {}).equity || [];
-  lineChart(document.getElementById("live-chart"), live.length ? [{name: "Paper equity", color: "--s1", points: live, bold: true}] : [],
-    {label: "Live paper equity", baseline: live.length ? live[0][1] : null, empty: "The agent has not logged a live balance yet."});
-  const champ = (D.leaderboard || []).find(r => r.status === "champion") || {};
-  const lr = live.length > 1 ? live[live.length - 1][1] / live[0][1] - 1 : null;
-  document.getElementById("live-sub").textContent = live.length ?
-    `${live.length} trading day(s), ${(D.live || {}).trades} order/exit rows. Live return ${sgnPct(lr, 2)}; see the live-vs-backtest check below for the same days.` :
-    "Daily balances from logs/balances.csv appear here once the Daily trade workflow has run.";
+  lineChart(document.getElementById("live-chart"), live.length ? [{name: "Paper account", color: "--s1", points: live, bold: true}] : [],
+    {label: "Live paper account value", baseline: live.length ? live[0][1] : null, empty: "The program has not traded live yet."});
+  const L = S.live;
+  document.getElementById("live-sub").textContent = L ?
+    `The real practice account: ${money(L.start)} on ${L.from}, ${money(L.end)} on ${L.to} (${L.profit >= 0 ? "+" : "−"}${money(Math.abs(L.profit))}). Worst dip so far ${money(-L.worst_dip)}.` :
+    "The real practice account's value, one point per trading day. It appears here once the daily trading run has started.";
 }
 renderCharts();
 let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderCharts, 150); });
@@ -399,7 +509,7 @@ let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(ren
   table(document.getElementById("livecheck"), [
     {label: "Check", f: x => x.what, wrap: true}, {label: "Live", f: x => x.live ?? "–", num: true},
     {label: "Backtest", f: x => x.bt === "" ? "" : (x.bt ?? "–"), num: true}, {label: "Gap", f: x => x.gap, wrap: true},
-  ], rows, {empty: "Nothing to compare yet: the check fills in once the champion has traded live on days its backtest covers."});
+  ], rows, {empty: "Nothing to compare yet: this fills in once the program has traded live on days the simulation covers.", limit: 10});
   document.getElementById("livecheck-note").textContent = (L.notes || []).join(". ") + ((L.notes || []).length ? "." : "") +
     (L.champion ? ` Champion: ${L.champion}.` : "");
 })();

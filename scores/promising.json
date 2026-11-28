@@ -316,6 +316,27 @@
   "dev_return": 0.426915
  },
  {
+  "key": "c170_single_c040_trailing_volat_v1",
+  "attempt_id": "2026-11-28-170",
+  "title": "Champion forecasts traded as single bought options",
+  "change_type": "strategy",
+  "hypothesis": "Requested by Kirsten: the champion's own forecasts, traded as single instead of debit spreads, judged by the normal gate.",
+  "outcome": "failed_gate",
+  "why": "Failed the final test: its worst dip was more than 1 point bigger than the champion's.",
+  "strategy_changes": {
+   "structure": "single"
+  },
+  "strategy_text": "trades single options",
+  "code": "scores/attempts/code/c170_single_c040_trailing_volat_v1.py",
+  "return": 0.293921984010973,
+  "worst_dip": -0.144825352987493,
+  "trades": 180,
+  "win_rate": 0.4888888888888889,
+  "score": 0.009562,
+  "dev_score": 0.013424,
+  "dev_return": 0.276754
+ },
+ {
   "key": "c121_deep_otm_credit_spreads_co_v1",
   "attempt_id": "2026-11-28-121",
   "title": "Deep OTM credit spreads conservative sizing",

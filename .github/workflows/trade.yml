@@ -26,7 +26,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -47,6 +47,30 @@ jobs:
           FLAGS=""
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then FLAGS="--dry-run"; fi
           python -m agent.run_daily --mode "$MODE" $FLAGS
+      # Second free paper account: trades the runner-up (best version that is not the champion), to see
+      # whether backtest wins hold up with real fills. Skipped until the ALPACA_*_2 secrets exist.
+      - name: Run account 2 (runner-up)
+        if: always()
+        env:
+          ALPACA_API_KEY_2: ${{ secrets.ALPACA_API_KEY_2 }}
+          ALPACA_SECRET_KEY_2: ${{ secrets.ALPACA_SECRET_KEY_2 }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY_2 }}         # price data for this step
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY_2 }}
+          ALPACA_PAPER: "true"
+        run: |
+          MODE="${{ github.event.inputs.mode }}"
+          if [ -z "$MODE" ]; then
+            if [ "${{ github.event.schedule }}" = "45 14 * * 1-5" ]; then MODE=trade; else MODE=manage; fi
+          fi
+          FLAGS=""
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then FLAGS="--dry-run"; fi
+          python -m agent.run_daily --account 2 --mode "$MODE" $FLAGS
+      - name: Nightly calibration check
+        if: always() && (github.event.schedule == '30 19 * * 1-5' || github.event_name == 'workflow_dispatch')
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: python -m agent.calibration --source auto
       - name: Commit logs, state and dashboard
         if: always()
-        run: .github/scripts/commit_and_push.sh "Agent run $(date -u +'%F %H:%M') UTC" logs state
+        run: .github/scripts/commit_and_push.sh "Agent run $(date -u +'%F %H:%M') UTC" logs state scores/calibration.json

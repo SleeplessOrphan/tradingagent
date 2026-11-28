@@ -130,7 +130,8 @@ How they are used: if p_up >= up_threshold the trade is bullish, if p_up <= down
                     profit_take_pct is measured against the premium paid, e.g. 1.0 = take profit at +100%).
 Max loss = debit or premium paid, or width minus credit. Size = risk_per_trade_pct of equity / max loss (x 0.25..1 of
 |p_up-0.5|/0.2 if size_by_confidence). Exits: hold_days, profit_take_pct of max profit, stop_loss_pct of max loss,
-or 2 days before expiry. Option prices in the backtest: Black-Scholes with IV = 1.15 x 20-day realised vol,
+or 2 days before expiry. Credit spreads by default take profit at 50% of the credit (unless profit_take_pct is set,
+None included) and stop once the loss reaches credit_stop_multiple (default 2.0) times the credit. Option prices in the backtest: Black-Scholes with IV = 1.15 x 20-day realised vol,
 {BACKTEST.slippage_pct:.0%} slippage on entry and exit. Changing horizon_days changes the label y.
 
 IMPORTANT: `data` passed to fit() contains rows AFTER as_of (the backtest passes the whole table). You must:

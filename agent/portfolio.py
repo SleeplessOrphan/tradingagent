@@ -39,6 +39,7 @@ class Spread:
     hold_days: int = 0        # exit rules of the strategy that opened it (0 / None = current strategy's)
     profit_take_pct: float | None = None
     stop_loss_pct: float | None = None
+    credit_stop_multiple: float | None = None
     model_key: str = ""
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:10])
 
@@ -59,14 +60,16 @@ class Spread:
         return int(np.busday_count(date.fromisoformat(self.opened_on), today))
 
 
-def load(path: Path = PATH) -> list[Spread]:
+def load(path: Path | None = None) -> list[Spread]:
+    path = path or PATH
     if not path.exists():
         return []
     known = set(Spread.__dataclass_fields__)
     return [Spread(**{k: v for k, v in d.items() if k in known}) for d in json.loads(path.read_text())]
 
 
-def save(spreads: list[Spread], path: Path = PATH) -> None:
+def save(spreads: list[Spread], path: Path | None = None) -> None:
+    path = path or PATH
     path.parent.mkdir(parents=True, exist_ok=True)
     keep = [s for s in spreads if s.status in ("pending", "open", "closing")]
     path.write_text(json.dumps([asdict(s) for s in keep], indent=2))

@@ -168,7 +168,8 @@ def run_backtest(
             v = _value(t, float(bars[t.symbol]["open"]), day, vol_for(t.symbol), bt)
             reason = (must_close(dte, i - t.entry_idx, strategy.hold_days, risk)
                       or exit_reason(t.structure, t.entry_price, v, t.width,
-                                     strategy.profit_take_pct, strategy.stop_loss_pct))
+                                     strategy.profit_take_pct, strategy.stop_loss_pct,
+                                     strategy.credit_stop_multiple))
             if reason:
                 cash += _close(t, v, day, reason, bt)
                 closed.append(t)

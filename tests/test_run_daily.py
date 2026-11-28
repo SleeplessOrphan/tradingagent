@@ -91,3 +91,56 @@ def test_credit_spread_live_order_and_profit_take(monkeypatch):
 
 def test_dry_run_offline():
     assert run_daily.main(["--dry-run", "--source", "synthetic"]) == 0
+
+
+def test_every_skipped_forecast_gets_a_reason(monkeypatch, isolated_files):
+    import csv
+
+    fcs = [Forecast("UNSURE", pd.Timestamp.today(), 0.52)] + \
+          [Forecast(s, pd.Timestamp.today(), 0.7) for s in ["A", "B", "C", "D", "E", "F"]]
+    monkeypatch.setattr(run_daily, "forecasts",
+                        lambda src: (fcs, {f.symbol: 500.0 for f in fcs}, run_daily.STRATEGY, "logreg"))
+    b = FakeBroker()
+    run_daily.open_new(b, [], b.account(), "x", dry_run=False, today=date.today())
+    rows = list(csv.DictReader((isolated_files / "logs" / "skips.csv").open()))
+    why = {r["symbol"]: r["reason"] for r in rows}
+    assert why["UNSURE"].startswith("not sure enough")
+    assert any(r["stage"] in ("risk", "limit") for r in rows if r["symbol"] == "F")
+
+
+def test_second_account_trades_the_runner_up_in_its_own_files(monkeypatch, isolated_files):
+    from agent import config, runner_up
+
+    monkeypatch.setattr(run_daily, "RUNNER_UP", None)
+    monkeypatch.setattr(run_daily, "LOG_DIR", isolated_files / "logs")
+    monkeypatch.setattr(run_daily, "STATE_DIR", isolated_files / "state")
+    monkeypatch.setattr(runner_up, "pick", lambda today, refresh: {"model_key": "logreg", "file": None, "wf_score": 0.01})
+    monkeypatch.delenv("ALPACA_API_KEY_2", raising=False)
+    assert run_daily.main(["--account", "2", "--mode", "trade"]) == 0          # no keys yet: skipped quietly
+    assert run_daily.main(["--account", "2", "--dry-run", "--source", "synthetic"]) == 0
+    assert (isolated_files / "logs" / "account2" / "forecasts.csv").exists()
+    assert run_daily.portfolio.PATH == isolated_files / "state" / "account2" / "positions.json"
+
+
+def test_runner_up_pick_sticks_for_the_day(monkeypatch, tmp_path):
+    from agent import runner_up
+
+    c = [{"model_key": "x1", "file": None, "wf_score": 0.02}]
+    monkeypatch.setattr(runner_up, "candidates", lambda score_dir=None: c)
+    d1 = date(2026, 12, 1)
+    assert runner_up.pick(d1, tmp_path)["model_key"] == "x1"
+    c[0] = {"model_key": "x2", "file": None, "wf_score": 0.03}
+    assert runner_up.pick(d1, tmp_path)["model_key"] == "x1"                   # same day: kept
+    assert runner_up.pick(d1 + timedelta(days=1), tmp_path, refresh=False)["model_key"] == "x1"
+    assert runner_up.pick(d1 + timedelta(days=1), tmp_path)["model_key"] == "x2"
+
+
+def test_calibration_table():
+    from agent import calibration
+
+    p = pd.Series([0.7] * 10 + [0.3] * 10 + [0.5] * 5)
+    y = pd.Series([1] * 5 + [0] * 5 + [0] * 10 + [1] * 5)
+    t = calibration.table(p, y)
+    assert t["n"] == 20 and t["no_view"] == 5
+    assert t["claimed"] == 0.7 and t["actual"] == 0.75
+    assert "more often than it claims" in calibration.verdict(t)

@@ -80,8 +80,13 @@ def compare_structures(model_key: str, prices: dict, years: float | None, model_
     cls = load_file(model_file, model_key) if model_file else get_model(model_key)
     base = for_model(cls)
     out = {"model_key": model_key, "own_structure": base.structure, "results": {}}
+    from ..strategy import CREDIT_PROFIT_TAKE
+
     for st in STRUCTURES:
-        res = run_backtest(trade, model_factory=cls, strategy=replace(base, structure=st), bt=bt, train_prices=extra)
+        s = replace(base, structure=st)
+        if st == "credit" and base.structure != "credit" and s.profit_take_pct is None:
+            s = replace(s, profit_take_pct=CREDIT_PROFIT_TAKE)   # the credit default exits
+        res = run_backtest(trade, model_factory=cls, strategy=s, bt=bt, train_prices=extra)
         curve = res["_curve"]
         weekly = curve.iloc[::5]
         if weekly.index[-1] != curve.index[-1]:

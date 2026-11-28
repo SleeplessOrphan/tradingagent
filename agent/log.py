@@ -14,6 +14,7 @@ FILES = {
                "qty", "price", "order_id", "status", "reason", "structure", "spread_id", "model_key"],
     "balances": ["run_at", "equity", "cash", "last_equity", "day_pnl_pct", "open_positions"],
     "events": ["run_at", "level", "message"],
+    "skips": ["run_at", "date", "symbol", "p_up", "model_key", "stage", "reason"],
 }
 
 
@@ -21,7 +22,11 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
-def append(kind: str, row: dict, log_dir: Path = LOG_DIR) -> None:
+DIR = LOG_DIR   # the second paper account switches this to logs/account2
+
+
+def append(kind: str, row: dict, log_dir: Path | None = None) -> None:
+    log_dir = log_dir or DIR
     cols = FILES[kind]
     log_dir.mkdir(parents=True, exist_ok=True)
     path = log_dir / f"{kind}.csv"
@@ -38,6 +43,6 @@ def append(kind: str, row: dict, log_dir: Path = LOG_DIR) -> None:
         w.writerow({"run_at": now_iso(), **row})
 
 
-def event(message: str, level: str = "info", log_dir: Path = LOG_DIR) -> None:
+def event(message: str, level: str = "info", log_dir: Path | None = None) -> None:
     print(f"[{level}] {message}")
     append("events", {"level": level, "message": message}, log_dir)

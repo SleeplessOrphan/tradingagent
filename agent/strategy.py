@@ -33,6 +33,7 @@ BOUNDS: dict = {
     "hold_days": (1, 40),
     "profit_take_pct": (0.05, 1.0),      # or None
     "stop_loss_pct": (0.05, 1.0),        # or None
+    "credit_stop_multiple": (0.25, 10.0),  # or None (credit spreads only)
     "max_debit_to_width": (0.05, 0.95),
     "max_premium_pct": (0.002, 0.20),
     "min_credit_to_width": (0.05, 0.95),
@@ -42,7 +43,8 @@ BOUNDS: dict = {
     "max_new_trades_per_day": (1, 10),
     "daily_loss_stop_pct": (0.005, None),  # max from RISK
 }
-OPTIONAL = {"profit_take_pct", "stop_loss_pct"}
+OPTIONAL = {"profit_take_pct", "stop_loss_pct", "credit_stop_multiple"}
+CREDIT_PROFIT_TAKE = 0.5   # default profit-take for credit spreads: keep half the credit, then close
 _CEILING = {"risk_per_trade_pct": "max_risk_per_trade_pct", "max_open_positions": "max_open_positions",
             "daily_loss_stop_pct": "daily_loss_stop_pct"}
 
@@ -83,6 +85,8 @@ def resolve(overrides: dict | None, base: StrategyParams = STRATEGY,
                 problems.append(f"{k}={v} is outside [{lo}, {hi}], clamped to {c}")
             out[k] = int(round(c)) if isinstance(default, int) and not isinstance(default, bool) else float(c)
     p = replace(base, **out)
+    if p.structure == "credit" and "profit_take_pct" not in out and p.profit_take_pct is None:
+        p = replace(p, profit_take_pct=CREDIT_PROFIT_TAKE)
     # contest ceilings apply to the base too
     for k, ceiling in _CEILING.items():
         cap = getattr(risk, ceiling)
@@ -175,9 +179,10 @@ def max_loss_per_share(structure: str, price: float, width: float) -> float:
 
 
 def exit_reason(structure: str, entry: float, value: float, width: float, params_pt: float | None,
-                params_sl: float | None) -> str | None:
+                params_sl: float | None, credit_stop_x: float | None = None) -> str | None:
     """Profit-take / stop-loss on the position's current value (per share, before slippage).
-    For a single option the "max profit" used for profit_take_pct is the premium paid (0.5 = +50%)."""
+    For a single option the "max profit" used for profit_take_pct is the premium paid (0.5 = +50%).
+    credit_stop_x (credit spreads only): close once the loss reaches this many times the credit."""
     if structure == "single":
         gain, max_gain, max_loss = value - entry, entry, entry
     elif structure == "debit":
@@ -187,5 +192,7 @@ def exit_reason(structure: str, entry: float, value: float, width: float, params
     if params_pt is not None and max_gain > 0 and gain >= params_pt * max_gain:
         return "profit target"
     if params_sl is not None and max_loss > 0 and -gain >= params_sl * max_loss:
+        return "stop loss"
+    if structure == "credit" and credit_stop_x is not None and entry > 0 and -gain >= credit_stop_x * entry:
         return "stop loss"
     return None

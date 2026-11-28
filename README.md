@@ -150,3 +150,17 @@ It shows:
 - [ ] Trades on its own for 3 days without errors (`logs/events.csv` has no `error` rows)
 - [ ] Backtest produces a score
 - [ ] Score saved as `scores/champion_v1.json`
+
+### Second paper account, calibration and skip reasons
+
+- **Account 2 (runner-up):** a second free Alpaca paper account trades the best-scoring version that is not the
+  champion (`agent/runner_up.py`, picked once a day), with its own logs (`logs/account2/`) and state
+  (`state/account2/`). It needs repository secrets `ALPACA_API_KEY_2` and `ALPACA_SECRET_KEY_2`; until they exist the
+  step is skipped.
+- **Credit spread exits:** by default credit spreads take profit at 50% of the credit and stop once the loss reaches
+  2x the credit (`credit_stop_multiple`). A strategy can change or turn off both.
+- **Calibration:** `python -m agent.calibration` (run after the last trading run of each weekday) checks whether
+  forecasts that claimed X% were right X% of the time; `scores/calibration.json`.
+- **Skip reasons:** every forecast that did not become a trade is logged with its reason in `logs/skips.csv`.
+- **Cycle reports and market groups:** `scores/cycle_reports/`, `scores/promising.json`, and the manual
+  "Market groups" workflow (`python -m agent.groups`).

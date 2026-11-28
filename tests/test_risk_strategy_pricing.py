@@ -23,7 +23,7 @@ def test_sizing_caps_risk_at_two_percent():
 
 def test_strategy_cannot_exceed_contest_ceilings():
     from agent.config import STRATEGY
-    from agent.strategy import resolve
+    from agent.strategy import exit_reason, resolve
     p, problems = resolve({"risk_per_trade_pct": 0.5, "max_open_positions": 99, "daily_loss_stop_pct": 0.5,
                            "structure": "naked", "bogus": 1})
     assert p.risk_per_trade_pct == RISK.max_risk_per_trade_pct and p.max_open_positions == RISK.max_open_positions
@@ -85,3 +85,17 @@ def test_pricing_sane():
     v = vertical_price(100, 100, 105, 30 / 365, 0.04, 0.2, "call")
     assert 0 < v < 5
     assert vertical_price(120, 100, 105, 0, 0.04, 0.2, "call") == 5
+
+
+def test_credit_spreads_default_to_50pct_profit_take_and_2x_credit_stop():
+    from agent.strategy import exit_reason, resolve
+
+    p, _ = resolve({"structure": "credit"})
+    assert p.profit_take_pct == 0.5 and p.credit_stop_multiple == 2.0
+    assert resolve({"structure": "credit", "profit_take_pct": None})[0].profit_take_pct is None   # can be turned off
+    assert resolve({"structure": "debit"})[0].profit_take_pct is None                           # debit unchanged
+    # credit 1.00 on a 5-wide spread: stop once it costs 3.00 to buy back (loss = 2x credit)
+    assert exit_reason("credit", 1.0, 2.9, 5.0, 0.5, None, 2.0) is None
+    assert exit_reason("credit", 1.0, 3.0, 5.0, 0.5, None, 2.0) == "stop loss"
+    assert exit_reason("credit", 1.0, 0.5, 5.0, 0.5, None, 2.0) == "profit target"
+    assert exit_reason("debit", 1.0, 0.0, 5.0, None, None, 2.0) is None                        # credit-only rule

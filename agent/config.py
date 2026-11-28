@@ -64,6 +64,9 @@ class StrategyParams:
     hold_days: int = 5                     # exit after this many trading days
     profit_take_pct: float | None = None   # close once this fraction of the max profit is made (None = off)
     stop_loss_pct: float | None = None     # close once this fraction of the max loss is lost (None = off)
+    # Credit spreads only: unless a strategy sets profit_take_pct itself, take profit at 50% of the credit
+    # (strategy.CREDIT_PROFIT_TAKE), and close if the loss reaches this many times the credit received.
+    credit_stop_multiple: float | None = 2.0
     max_debit_to_width: float = 0.75       # debit: skip spreads that cost > 75% of their max value
     max_premium_pct: float = 0.05          # single: skip options costing more than 5% of the share price
     min_credit_to_width: float = 0.20      # credit: skip spreads that pay < 20% of their width

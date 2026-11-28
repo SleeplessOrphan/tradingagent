@@ -264,6 +264,8 @@ def describe_strategy(st: dict | None) -> list[str]:
         exits.append(f"once it has made {get('profit_take_pct'):.0%} of the most it could make")
     if get("stop_loss_pct"):
         exits.append(f"once it has lost {get('stop_loss_pct'):.0%} of the most it could lose")
+    if get("structure") == "credit" and get("credit_stop_multiple"):
+        exits.append(f"once its loss reaches {get('credit_stop_multiple'):g} times the money it collected")
     exits.append("or 2 days before the options expire")
     lines.append("It closes each trade " + ", ".join(exits[:-1]) + f", {exits[-1]}, whichever comes first.")
     lines.append(f"Safety limits: at most {get('risk_per_trade_pct'):.0%} of the account can be lost on any one trade"
@@ -277,6 +279,24 @@ def _watchlist() -> list[str]:
     from .config import WATCHLIST
 
     return list(WATCHLIST)
+
+
+def _account2(log_dir: Path) -> dict:
+    d = log_dir / "account2"
+    bal = _read_csv(d / "balances.csv")
+    by_day = {b["run_at"][:10]: round(float(b["equity"]), 2) for b in bal if b.get("equity")}
+    trades = _read_csv(d / "trades.csv")
+    return {"model": _read_json(STATE_DIR / "account2" / "model.json", None), "equity": sorted(by_day.items()),
+            "opened": sum(1 for t in trades if t.get("action") == "open"),
+            "closed": sum(1 for t in trades if t.get("action") == "closed")}
+
+
+def _skips(log_dir: Path, n: int = 60) -> list[dict]:
+    rows = []
+    for acct, d in (("1", log_dir), ("2", log_dir / "account2")):
+        rows += [{**r, "account": acct} for r in _read_csv(d / "skips.csv")]
+    rows.sort(key=lambda r: r.get("run_at") or "", reverse=True)
+    return rows[:n]
 
 
 def _cycle_reports(paths: Paths, n: int = 30) -> list[dict]:
@@ -438,6 +458,9 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "locked_test_period": lock_period,
         "locked_period_uses": sum(1 for a in attempts if a.get("gate")),
         "live": {"equity": sorted(by_day.items()), "trades": len(_read_csv(log_dir / "trades.csv"))},
+        "account2": _account2(log_dir),
+        "calibration": _read_json(score_dir / "calibration.json", {}),
+        "skips": _skips(log_dir),
         "live_check": lc,
         "cycle_reports": _cycle_reports(paths),
         "promising": _read_json(score_dir / "promising.json", [])[:40],

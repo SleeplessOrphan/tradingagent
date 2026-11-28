@@ -14,7 +14,7 @@ import traceback
 from datetime import date
 
 from . import log, portfolio
-from .config import LIVE_TRAIN_YEARS, RISK, STRATEGY, TRAIN_UNIVERSE, WATCHLIST
+from .config import LIVE_TRAIN_YEARS, LOG_DIR, RISK, STATE_DIR, STRATEGY, TRAIN_UNIVERSE, WATCHLIST
 from .data import load_prices
 from .model import build_dataset
 from .models import get_model, live_key, load_or_train
@@ -24,6 +24,36 @@ from .strategy import decide, exit_reason, for_model, max_loss_per_share, risk_f
 
 # the contest ceiling as a strategy, for the check made before any model is loaded
 RISK_CEILING = STRATEGY.__class__(daily_loss_stop_pct=RISK.daily_loss_stop_pct)
+
+# Account 1 trades the champion. Account 2 (a second free paper account) trades the runner-up,
+# to see whether backtest wins hold up with real fills. Set by main().
+RUNNER_UP: dict | None = None
+
+
+def model_key() -> str:
+    return RUNNER_UP["model_key"] if RUNNER_UP else live_key()
+
+
+def model_cls(key: str):
+    if RUNNER_UP:
+        from .runner_up import load
+        return load(RUNNER_UP)
+    return get_model(key)
+
+
+def skip(fc, reason: str, stage: str) -> None:
+    """Record why a forecast did not become a trade (shown on the dashboard)."""
+    log.append("skips", {"date": getattr(fc, "date", None) and fc.date.date(), "symbol": getattr(fc, "symbol", None),
+                         "p_up": None if fc is None else round(fc.p_up, 4), "model_key": model_key(),
+                         "stage": stage, "reason": reason})
+
+
+def why_no_idea(fc, params) -> str:
+    if params.down_threshold < fc.p_up < params.up_threshold:
+        return (f"not sure enough: {fc.p_up:.0%} chance of up, needs at least {params.up_threshold:.0%} "
+                f"or at most {params.down_threshold:.0%}")
+    return f"signal points the way this strategy does not trade ({params.direction.replace('_', ' ')})"
+
 
 DONE_FAILED = {"canceled", "cancelled", "expired", "rejected", "done_for_day", "suspended"}
 
@@ -59,7 +89,7 @@ def reconcile(broker, spreads: list[Spread], today: date) -> None:
 def live_strategy():
     """The strategy of the model that trades (its own `strategy` settings, within the contest ceilings)."""
     try:
-        return for_model(get_model(live_key()))
+        return for_model(model_cls(model_key()))
     except Exception as exc:  # never let a broken model file stop exits
         log.event(f"could not load the live model's strategy ({exc!r}); using defaults", "warn")
         return STRATEGY
@@ -71,14 +101,16 @@ def manage_exits(broker, spreads: list[Spread], today: date, dry_run: bool, para
         if s.status != "open":
             continue
         reason = must_close(s.days_to_expiry(today), s.trading_days_held(today), s.hold_days or params.hold_days, RISK)
-        if not reason and (s.profit_take_pct or s.stop_loss_pct) and hasattr(broker, "spread_value"):
+        credit_stop = s.credit_stop_multiple if s.structure == "credit" else None
+        if not reason and (s.profit_take_pct or s.stop_loss_pct or credit_stop) and hasattr(broker, "spread_value"):
             try:
                 v = broker.spread_value(s.long_symbol, s.short_symbol, s.structure)
             except Exception as exc:
                 v = None
                 log.event(f"no quote for {s.symbol} spread: {exc!r}", "warn")
             if v is not None:
-                reason = exit_reason(s.structure, s.entry_debit, v, s.width, s.profit_take_pct, s.stop_loss_pct)
+                reason = exit_reason(s.structure, s.entry_debit, v, s.width, s.profit_take_pct, s.stop_loss_pct,
+                                     credit_stop)
         if not reason:
             continue
         if dry_run:
@@ -96,11 +128,15 @@ def forecasts(source: str):
     if source != "synthetic":
         from .events import prefetch_earnings
         prefetch_earnings(list(prices))
-    key = live_key()
-    params = for_model(get_model(key))
+    key = model_key()
+    cls = model_cls(key)
+    params = for_model(cls)
     data = build_dataset(prices, params.horizon_days)
     last_date = data["date"].max()
-    model = load_or_train(key, data, as_of=last_date)
+    if RUNNER_UP and RUNNER_UP.get("file"):
+        model = cls().fit(data, as_of=last_date)
+    else:
+        model = load_or_train(key, data, as_of=last_date, store_dir=portfolio.PATH.parent)
     log.event(f"model: {model.name}/{model.version}")
     latest = data[data["symbol"].isin(WATCHLIST)].sort_values("date").groupby("symbol").tail(1)
     stale = latest[(last_date - latest["date"]).dt.days > 5]
@@ -119,18 +155,23 @@ def forecasts(source: str):
 def open_new(broker, spreads, acct, source: str, dry_run: bool, today: date) -> None:
     if daily_loss_hit(acct.equity, acct.last_equity, RISK, RISK_CEILING):
         log.event("daily loss stop hit: no new trades today", "warn")
+        skip(None, "the account lost the contest's daily maximum today, so no new trades", "account")
         return
     fcs, closes, params, key = forecasts(source)
     if daily_loss_hit(acct.equity, acct.last_equity, RISK, params):
         log.event("strategy's daily loss stop hit: no new trades today", "warn")
+        for fc in fcs:
+            skip(fc, f"the account is down {params.daily_loss_stop_pct:.0%} today (the strategy's daily stop)", "account")
         return
     opened = 0
     for fc in sorted(fcs, key=lambda f: -f.confidence):
-        if opened >= params.max_new_trades_per_day:
-            break
         spot = broker.latest_price(fc.symbol) if broker else closes[fc.symbol]
         idea = decide(fc, spot, params)
         if idea is None:
+            skip(fc, why_no_idea(fc, params), "signal")
+            continue
+        if opened >= params.max_new_trades_per_day:
+            skip(fc, f"already opened the most new trades allowed in a day ({params.max_new_trades_per_day})", "limit")
             continue
         act = portfolio.active(spreads)
         holding = any(s.symbol == fc.symbol for s in act)
@@ -141,6 +182,7 @@ def open_new(broker, spreads, acct, source: str, dry_run: bool, today: date) -> 
         q = broker.find_spread(idea, spot, params)
         if q is None:
             log.event(f"no usable option chain for {fc.symbol}", "warn")
+            skip(fc, "no suitable options found (strikes or expiry dates not available, or no prices)", "options")
             continue
         width = abs(q.short_strike - q.long_strike)
         limit = q.limit_price()
@@ -152,6 +194,10 @@ def open_new(broker, spreads, acct, source: str, dry_run: bool, today: date) -> 
             bad = limit <= 0 or limit < params.min_credit_to_width * width or limit >= width
         if bad:
             log.event(f"skip {fc.symbol}: {idea.structure} {limit} vs width {width}")
+            what = {"single": f"the option cost {limit:.2f}, more than {params.max_premium_pct:.0%} of the share price",
+                    "debit": f"the spread cost {limit:.2f}, too much for its {width:g} width",
+                    "credit": f"the spread paid only {limit:.2f} for its {width:g} width"}[idea.structure]
+            skip(fc, f"price not worth it: {what}", "price")
             continue
         gate = check_trade(acct.equity, acct.last_equity, len(act), max_loss_per_share(idea.structure, limit, width),
                            holding, params=params, risk_pct=risk_fraction(fc.p_up, params),
@@ -159,11 +205,13 @@ def open_new(broker, spreads, acct, source: str, dry_run: bool, today: date) -> 
         if not gate.allowed:
             log.append("trades", {"action": "blocked", "symbol": fc.symbol, "kind": idea.kind,
                                   "structure": idea.structure, "price": limit, "reason": gate.reason})
+            skip(fc, f"risk limits: {gate.reason}", "risk")
             continue
         s = Spread(fc.symbol, idea.kind, q.long_symbol, q.short_symbol, q.long_strike, q.short_strike,
                    q.expiry.isoformat(), gate.qty, limit, today.isoformat(), structure=idea.structure,
                    hold_days=params.hold_days, profit_take_pct=params.profit_take_pct,
-                   stop_loss_pct=params.stop_loss_pct, model_key=key)
+                   stop_loss_pct=params.stop_loss_pct, model_key=key,
+                   credit_stop_multiple=params.credit_stop_multiple if idea.structure == "credit" else None)
         if dry_run:
             log.event(f"[dry-run] would open {gate.qty}x {s.symbol} {s.structure} {s.kind} spread "
                       f"buy {s.long_strike} / sell {s.short_strike} exp {s.expiry} @ {limit}")
@@ -187,18 +235,35 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true", help="run even if the market is closed")
     ap.add_argument("--source", default="auto")
+    ap.add_argument("--account", type=int, choices=[1, 2], default=1,
+                    help="1 = champion (ALPACA_API_KEY), 2 = runner-up (ALPACA_API_KEY_2), logs/account2, state/account2")
     args = ap.parse_args(argv)
     today = date.today()
+    global RUNNER_UP
 
     try:
-        has_keys = bool(os.getenv("ALPACA_API_KEY") and os.getenv("ALPACA_SECRET_KEY"))
+        suffix = "" if args.account == 1 else "_2"
+        key_id, secret = os.getenv("ALPACA_API_KEY" + suffix), os.getenv("ALPACA_SECRET_KEY" + suffix)
+        has_keys = bool(key_id and secret)
+        if args.account == 2:
+            log.DIR = LOG_DIR / "account2"
+            portfolio.PATH = STATE_DIR / "account2" / "positions.json"
+            if not has_keys and not args.dry_run:
+                print("second paper account not set up (ALPACA_API_KEY_2 / ALPACA_SECRET_KEY_2): skipped")
+                return 0
+            from .runner_up import pick
+            RUNNER_UP = pick(today, refresh=args.mode == "trade" and not args.dry_run)
+            if RUNNER_UP is None:
+                log.event("no runner-up version yet: nothing to trade in account 2")
+                return 0
+            log.event(f"account 2 trades the runner-up {RUNNER_UP['model_key']} (score {RUNNER_UP.get('wf_score')})")
         if not has_keys and not args.dry_run:
             log.event("ALPACA_API_KEY / ALPACA_SECRET_KEY not set", "error")
             return 1
         broker = None
         if has_keys:
             from .broker import AlpacaBroker
-            broker = AlpacaBroker()
+            broker = AlpacaBroker(key_id, secret)
             if not args.force and not broker.market_open():
                 log.event("market closed, nothing to do")
                 return 0

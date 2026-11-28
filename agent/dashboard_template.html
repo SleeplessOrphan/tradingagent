@@ -174,7 +174,24 @@ details.help dd { margin: 0; }
   <section>
     <h2>Live paper account</h2>
     <p class="sub" id="live-sub"></p>
+    <div class="legend" id="live-legend"></div>
     <div class="chart" id="live-chart"></div>
+    <p class="small" id="acct2-note"></p>
+  </section>
+
+  <section>
+    <h2>When it says "70% sure", is it right 70% of the time?</h2>
+    <p class="sub">A nightly check of the forecasts. Each row groups forecasts by how sure the model said it was, and shows
+      how often it was actually right. If "right" is lower than "said", the model is overconfident and trades on
+      signals that are weaker than they look. Forecasts of exactly 50% (no opinion) are left out.</p>
+    <div id="calib"></div>
+  </section>
+
+  <section>
+    <h2>Trades it decided not to make</h2>
+    <p class="sub">Every forecast that did not become a trade, and the reason: not sure enough, price not worth it,
+      no suitable options, or a risk limit. Newest first.</p>
+    <div class="scroll"><table id="skips"></table></div>
   </section>
 
   <section>
@@ -537,6 +554,35 @@ table(document.getElementById("attempts"), [
     ((G.errors || []).length ? ` Not finished: ${G.errors.join("; ")}` : "") : "";
 })();
 
+
+(function account2() {
+  const A = D.account2 || {}, m = A.model, el = document.getElementById("acct2-note");
+  el.textContent = m ? `Account 2 is a second practice account trading the runner-up: "${m.title || m.model_key}" ` +
+    `(the best-scoring version that is not in charge, picked ${m.picked_on}). It has opened ${A.opened || 0} and closed ${A.closed || 0} trades. ` +
+    `If it keeps up with account 1 in real trading, its backtest lead is real.` :
+    "Account 2 (the runner-up's practice account) starts once its keys are added.";
+})();
+
+(function calibration() {
+  const C = D.calibration || {}, el = document.getElementById("calib");
+  const block = (title, t) => !t ? "" : `<h3 style="font-size:14px;margin:12px 0 4px">${title}</h3><p class="small">${esc(t.verdict || "")}` +
+    (t.waiting ? ` ${t.waiting} more are waiting for their 5 days to pass.` : "") + `</p>` +
+    ((t.bands || []).length ? `<div class="scroll"><table><thead><tr><th>How sure it said it was</th><th class="num">Forecasts</th><th class="num">Said</th><th class="num">Right</th><th class="num">Difference</th></tr></thead><tbody>` +
+      t.bands.map(b => `<tr><td>${esc(b.band)}</td><td class="num">${b.n}</td><td class="num">${pct(b.claimed, 0)}</td><td class="num">${pct(b.actual, 0)}</td><td class="num ${cls(b.actual - b.claimed)}">${sgnPct(b.actual - b.claimed, 0)}</td></tr>`).join("") +
+      "</tbody></table></div>" : "");
+  const html = block("Live paper trading", C.live) + block("Account 2 (runner-up)", C.live_account2) +
+    block("Simulation of the current version (3 years)", C.backtest);
+  el.innerHTML = html || `<p class="empty">The first check runs after the last trading run of a weekday.</p>`;
+})();
+
+table(document.getElementById("skips"), [
+  {label: "When", f: r => day(r.run_at), sort: "run_at"},
+  {label: "Account", f: r => r.account === "2" ? "2 (runner-up)" : "1"},
+  {label: "Stock", f: r => esc(r.symbol || "all")},
+  {label: "Chance of up", f: r => r.p_up ? pct(+r.p_up, 0) : "–", num: true},
+  {label: "Why not", f: r => esc(r.reason), wrap: true},
+], D.skips || [], {empty: "No skipped trades logged yet. They appear after the next entry run.", noun: "skips", limit: 5});
+
 (function cycles() {
   const C = D.cycle_reports || [], el = document.getElementById("cycles");
   if (!C.length) { el.innerHTML = `<p class="empty">No cycles written up yet.</p>`; return; }
@@ -582,7 +628,11 @@ function renderCharts() {
   lineChart(document.getElementById("eq-chart"), series, {shade: D.locked_test_period, shadeLabel: "last 6 months",
     baseline: 100000, height: 320, label: "Value of $100,000 over time", empty: "No simulation saved yet."});
   const live = (D.live || {}).equity || [];
-  lineChart(document.getElementById("live-chart"), live.length ? [{name: "Paper account", color: "--s1", points: live, bold: true}] : [],
+  const live2 = (D.account2 || {}).equity || [];
+  const ls = [{name: "Account 1: current version", color: "--s1", points: live, bold: true},
+              {name: "Account 2: runner-up", color: "--s7", points: live2}].filter(s => s.points.length);
+  document.getElementById("live-legend").innerHTML = ls.length > 1 ? ls.map(s => `<span><i style="background:var(${s.color})"></i>${esc(s.name)}</span>`).join("") : "";
+  lineChart(document.getElementById("live-chart"), ls,
     {label: "Live paper account value", baseline: live.length ? live[0][1] : null, empty: "The program has not traded live yet."});
   const ST = S.structures || [], names = {debit: "Debit spread", credit: "Credit spread", single: "Single option"};
   const scol = {debit: "--s1", credit: "--s7", single: "--s4"};

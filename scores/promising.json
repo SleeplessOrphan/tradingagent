@@ -51,6 +51,36 @@
   "dev_return": 0.631405
  },
  {
+  "key": "c199_volatility_scaled_position_v3",
+  "attempt_id": "2026-11-28-199",
+  "title": "Volatility-scaled position sizing (1.4% to 2.4%)",
+  "change_type": "sizing",
+  "hypothesis": "Attempts 173, 179, 180, and 187 all proved that flat sizing increases (e.g. 2.5% to 4%) fail the gate on drawdown_not_bigger due to outsized losses on high-beta single stocks during market pullbacks. Fixed 2% risk over-allocates risk to volatile stocks that gap down past stops and under-allocates to steady trending large caps. Sizing inversely to underlying 20-day historical volatility stabilizes dollar drawdown across symbols, maintaining a safe risk profile in turbulent periods while slightly increasing size on lower-volatility trending assets.",
+  "outcome": "failed_gate",
+  "why": "Failed the final test: it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
+  "strategy_changes": {
+   "up_threshold": 0.5001,
+   "down_threshold": 0.4999,
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.028,
+   "size_by_confidence": true
+  },
+  "strategy_text": "trades single options, enters at 50% up / 50% down confidence, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.8% per trade, bets more when more confident",
+  "code": "scores/attempts/code/c199_volatility_scaled_position_v3.py",
+  "return": 0.7145671894491823,
+  "worst_dip": -0.1062971462373774,
+  "trades": 87,
+  "win_rate": 0.45977011494252873,
+  "score": 0.078653,
+  "dev_score": 0.08167,
+  "dev_return": 0.598561
+ },
+ {
   "key": "c187_risk25_c178_exits_c177_nos_v1",
   "attempt_id": "2026-11-28-187",
   "title": "v7 with 2.5% per trade",
@@ -76,6 +106,36 @@
   "score": 0.069573,
   "dev_score": 0.077322,
   "dev_return": 0.58317
+ },
+ {
+  "key": "c199_volatility_scaled_position_v1",
+  "attempt_id": "2026-11-28-199",
+  "title": "Volatility-scaled position sizing (1.4% to 2.4%)",
+  "change_type": "sizing",
+  "hypothesis": "Attempts 173, 179, 180, and 187 all proved that flat sizing increases (e.g. 2.5% to 4%) fail the gate on drawdown_not_bigger due to outsized losses on high-beta single stocks during market pullbacks. Fixed 2% risk over-allocates risk to volatile stocks that gap down past stops and under-allocates to steady trending large caps. Sizing inversely to underlying 20-day historical volatility stabilizes dollar drawdown across symbols, maintaining a safe risk profile in turbulent periods while slightly increasing size on lower-volatility trending assets.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "up_threshold": 0.5001,
+   "down_threshold": 0.4999,
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.024,
+   "size_by_confidence": true
+  },
+  "strategy_text": "trades single options, enters at 50% up / 50% down confidence, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.4% per trade, bets more when more confident",
+  "code": "scores/attempts/code/c199_volatility_scaled_position_v1.py",
+  "return": 0.6061213428275791,
+  "worst_dip": -0.1021958960338335,
+  "trades": 87,
+  "win_rate": 0.4482758620689655,
+  "score": 0.066949,
+  "dev_score": 0.070327,
+  "dev_return": 0.517193
  },
  {
   "key": "c181_fallback_c178_exits_c177_n_v1",
@@ -156,6 +216,36 @@
   "dev_return": 0.503887
  },
  {
+  "key": "c199_volatility_scaled_position_v2",
+  "attempt_id": "2026-11-28-199",
+  "title": "Volatility-scaled position sizing (1.4% to 2.4%)",
+  "change_type": "sizing",
+  "hypothesis": "Attempts 173, 179, 180, and 187 all proved that flat sizing increases (e.g. 2.5% to 4%) fail the gate on drawdown_not_bigger due to outsized losses on high-beta single stocks during market pullbacks. Fixed 2% risk over-allocates risk to volatile stocks that gap down past stops and under-allocates to steady trending large caps. Sizing inversely to underlying 20-day historical volatility stabilizes dollar drawdown across symbols, maintaining a safe risk profile in turbulent periods while slightly increasing size on lower-volatility trending assets.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "up_threshold": 0.5001,
+   "down_threshold": 0.4999,
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.022,
+   "size_by_confidence": true
+  },
+  "strategy_text": "trades single options, enters at 50% up / 50% down confidence, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.2% per trade, bets more when more confident",
+  "code": "scores/attempts/code/c199_volatility_scaled_position_v2.py",
+  "return": 0.5453049049345511,
+  "worst_dip": -0.09730041931039579,
+  "trades": 88,
+  "win_rate": 0.45454545454545453,
+  "score": 0.061989,
+  "dev_score": 0.06395,
+  "dev_return": 0.456376
+ },
+ {
   "key": "c173_bigger_c171_single_c040_tr_v1",
   "attempt_id": "2026-11-28-173",
   "title": "Put more money to work (4% per trade, up to 8 open)",
@@ -177,6 +267,32 @@
   "score": 0.054747,
   "dev_score": 0.062643,
   "dev_return": 0.545468
+ },
+ {
+  "key": "c198_ratchet_stop_to_breakeven_v2",
+  "attempt_id": "2026-11-28-198",
+  "title": "Ratchet stop to breakeven after +50% gain",
+  "change_type": "strategy",
+  "hypothesis": "Attempt 192 showed that a hard profit-take at +100% collapsed Window 5 score from 0.108 to -0.015 because champion performance is driven by large multi-bagger runners. However, holding up to 15 days with only a -50% stop loss allows positions up 50% to 80% to reverse completely into maximum losses when momentum stalls. Ratcheting the stop to breakeven (+5% to cover bid-ask slippage) once an option achieves +50% unrealized gain protects accumulated profits while keeping upside completely uncapped for major runners.",
+  "outcome": "not_selected",
+  "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.4
+  },
+  "strategy_text": "trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 40% of max loss",
+  "code": "scores/attempts/code/c198_ratchet_stop_to_breakeven_v2.py",
+  "return": 0.5063215660509375,
+  "worst_dip": -0.11036406590842596,
+  "trades": 95,
+  "win_rate": 0.37894736842105264,
+  "score": 0.05712,
+  "dev_score": 0.055599,
+  "dev_return": 0.403295
  },
  {
   "key": "c197_add_market_relative_streng_v1",
@@ -388,6 +504,32 @@
   "score": 0.038398,
   "dev_score": 0.049418,
   "dev_return": 0.335112
+ },
+ {
+  "key": "c198_ratchet_stop_to_breakeven_v1",
+  "attempt_id": "2026-11-28-198",
+  "title": "Ratchet stop to breakeven after +50% gain",
+  "change_type": "strategy",
+  "hypothesis": "Attempt 192 showed that a hard profit-take at +100% collapsed Window 5 score from 0.108 to -0.015 because champion performance is driven by large multi-bagger runners. However, holding up to 15 days with only a -50% stop loss allows positions up 50% to 80% to reverse completely into maximum losses when momentum stalls. Ratcheting the stop to breakeven (+5% to cover bid-ask slippage) once an option achieves +50% unrealized gain protects accumulated profits while keeping upside completely uncapped for major runners.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 10,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, options ~35 days to expiry, holds up to 10 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c198_ratchet_stop_to_breakeven_v1.py",
+  "return": 0.36389395972065386,
+  "worst_dip": -0.0918054556102691,
+  "trades": 107,
+  "win_rate": 0.4766355140186916,
+  "score": 0.042065,
+  "dev_score": 0.046768,
+  "dev_return": 0.329319
  },
  {
   "key": "c192_add_100_profit_take_to_cha_v2",
@@ -634,6 +776,32 @@
   "dev_return": 0.271276
  },
  {
+  "key": "c200_add_parkinson_volatility_r_v5",
+  "attempt_id": "2026-11-28-200",
+  "title": "Add Parkinson volatility ratio to LightGBM",
+  "change_type": "new_signal",
+  "hypothesis": "The human analysis noted that model directional accuracy dropped from 59-64% down to ~54% in later windows, leading to theta bleed on choppy stocks. Close-to-close returns ignore intraday price extremes. Parkinson high-low volatility is substantially more statistically efficient at capturing real price dispersion. Adding Parkinson volatility and a short-vs-long term Parkinson ratio (5d / 20d) allows LightGBM to identify volatility compression regimes (pre-breakout squeezes) where single calls have the highest asymmetric win rate.",
+  "outcome": "not_selected",
+  "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c200_add_parkinson_volatility_r_v5.py",
+  "return": 0.2679737217853466,
+  "worst_dip": -0.10297937888523279,
+  "trades": 85,
+  "win_rate": 0.38823529411764707,
+  "score": 0.024814,
+  "dev_score": 0.035785,
+  "dev_return": 0.287822
+ },
+ {
   "key": "c175_retrain_c171_single_c040_t_v1",
   "attempt_id": "2026-11-28-175",
   "title": "Retrain weekly instead of monthly",
@@ -746,6 +914,59 @@
   "score": 0.028343,
   "dev_score": 0.03016,
   "dev_return": 0.238152
+ },
+ {
+  "key": "c198_ratchet_stop_to_breakeven_v3",
+  "attempt_id": "2026-11-28-198",
+  "title": "Ratchet stop to breakeven after +50% gain",
+  "change_type": "strategy",
+  "hypothesis": "Attempt 192 showed that a hard profit-take at +100% collapsed Window 5 score from 0.108 to -0.015 because champion performance is driven by large multi-bagger runners. However, holding up to 15 days with only a -50% stop loss allows positions up 50% to 80% to reverse completely into maximum losses when momentum stalls. Ratcheting the stop to breakeven (+5% to cover bid-ask slippage) once an option achieves +50% unrealized gain protects accumulated profits while keeping upside completely uncapped for major runners.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 8,
+   "profit_take_pct": 1.0,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, options ~35 days to expiry, holds up to 8 days, takes profit at 100%, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c198_ratchet_stop_to_breakeven_v3.py",
+  "return": 0.23876589425456896,
+  "worst_dip": -0.07326375330815837,
+  "trades": 117,
+  "win_rate": 0.47863247863247865,
+  "score": 0.024924,
+  "dev_score": 0.026308,
+  "dev_return": 0.20679
+ },
+ {
+  "key": "c200_add_parkinson_volatility_r_v4",
+  "attempt_id": "2026-11-28-200",
+  "title": "Add Parkinson volatility ratio to LightGBM",
+  "change_type": "new_signal",
+  "hypothesis": "The human analysis noted that model directional accuracy dropped from 59-64% down to ~54% in later windows, leading to theta bleed on choppy stocks. Close-to-close returns ignore intraday price extremes. Parkinson high-low volatility is substantially more statistically efficient at capturing real price dispersion. Adding Parkinson volatility and a short-vs-long term Parkinson ratio (5d / 20d) allows LightGBM to identify volatility compression regimes (pre-breakout squeezes) where single calls have the highest asymmetric win rate.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c200_add_parkinson_volatility_r_v4.py",
+  "return": 0.2564423279732586,
+  "worst_dip": -0.13581767885747142,
+  "trades": 93,
+  "win_rate": 0.3870967741935484,
+  "score": 0.020323,
+  "dev_score": 0.025802,
+  "dev_return": 0.245315
  },
  {
   "key": "c197_add_market_relative_streng_v3",
@@ -1481,6 +1702,33 @@
   "score": 0.005035,
   "dev_score": 0.006426,
   "dev_return": 0.116225
+ },
+ {
+  "key": "c200_add_parkinson_volatility_r_v6",
+  "attempt_id": "2026-11-28-200",
+  "title": "Add Parkinson volatility ratio to LightGBM",
+  "change_type": "new_signal",
+  "hypothesis": "The human analysis noted that model directional accuracy dropped from 59-64% down to ~54% in later windows, leading to theta bleed on choppy stocks. Close-to-close returns ignore intraday price extremes. Parkinson high-low volatility is substantially more statistically efficient at capturing real price dispersion. Adding Parkinson volatility and a short-vs-long term Parkinson ratio (5d / 20d) allows LightGBM to identify volatility compression regimes (pre-breakout squeezes) where single calls have the highest asymmetric win rate.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "up_threshold": 0.6,
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, enters at 60% up / 58% down confidence, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c200_add_parkinson_volatility_r_v6.py",
+  "return": 0.05917332692764621,
+  "worst_dip": -0.08940090918514842,
+  "trades": 19,
+  "win_rate": 0.3157894736842105,
+  "score": 0.004753,
+  "dev_score": 0.005704,
+  "dev_return": 0.059173
  },
  {
   "key": "c128_deep_otm_credit_spreads_wi_v1",

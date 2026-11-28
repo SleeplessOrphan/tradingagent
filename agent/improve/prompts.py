@@ -111,8 +111,9 @@ Write the complete file."""
 def adversary_prompt(plan: dict, code: str, evaluation: dict, protected_diff: list[str]) -> str:
     summary = {
         "runtime_checks": evaluation.get("checks"),
-        "champion": {k: evaluation.get("champion", {}).get(k) for k in ("model_key", "full", "prelock", "locked")},
-        "challenger": {k: evaluation.get("challenger", {}).get(k) for k in ("full", "prelock", "locked")},
+        "champion": {k: evaluation.get("champion", {}).get(k)
+                     for k in ("model_key", "full", "prelock", "locked", "locked_thirds")},
+        "challenger": {k: evaluation.get("challenger", {}).get(k) for k in ("full", "prelock", "locked", "locked_thirds")},
         "protected_files_changed": protected_diff,
     }
     return f"""{RULES}

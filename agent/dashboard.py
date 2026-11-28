@@ -318,9 +318,23 @@ def _account2(log_dir: Path) -> dict:
             if r[k] is not None:
                 prev[k] = r[k]
         rows.append(r)
+    spy = sorted({b["run_at"][:10]: float(b["spy"]) for b in _read_csv(log_dir / "benchmark.csv") if b.get("spy")}.items())
+    start = a1["equity"][0][1] if a1["equity"] else 100_000.0
+    spy_curve = [[d, round(start * v / spy[0][1], 2)] for d, v in spy] if spy else []
+    vals = [v for _, v in spy_curve]
+    peak, dip = -1e18, 0.0
+    for v in vals:
+        peak = max(peak, v)
+        dip = min(dip, v / peak - 1)
+    spy_stats = {"equity": spy_curve, "profit": round(vals[-1] - vals[0], 2) if len(vals) > 1 else None,
+                 "return": round(vals[-1] / vals[0] - 1, 5) if len(vals) > 1 else None,
+                 "worst_dip": round(dip, 5) if vals else None}
     judged = _read_csv(log_dir / "account2" / "judgements.csv")
     cost = sum(float(j.get("cost_usd") or 0) for j in judged)
-    return {"account1": a1, "account2": a2, "days": list(reversed(rows)),
+    spy_by_day = dict(spy_curve)
+    for r in rows:
+        r["spy"] = spy_by_day.get(r["date"])
+    return {"account1": a1, "account2": a2, "spy": spy_stats, "days": list(reversed(rows)),
             "judgements": list(reversed(judged))[:60], "judge_calls": len(judged), "judge_cost": round(cost, 4),
             "judge_skipped": sum(1 for j in judged if float(j.get("multiplier") or 0) <= 0)}
 

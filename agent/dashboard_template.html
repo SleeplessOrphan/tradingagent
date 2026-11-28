@@ -462,7 +462,8 @@ document.getElementById("updated").textContent = "Updated " + (D.generated_at ||
   const names = {debit: "Debit spread", credit: "Credit spread", single: "Single option"};
   document.getElementById("struct-cards").innerHTML = (S.structures || []).map(r =>
     card(names[r.structure] + (r.own ? " (what it uses now)" : ""), r.money,
-      `${r.trades ?? "–"} trades, ${pct(r.win_rate, 0)} won`, r.own)).join("") ||
+      `${r.trades ?? "–"} trades, ${pct(r.win_rate, 0)} won`, r.own)).join("") +
+    ((S.structures || []).length && B.spy ? card("S&P 500 (SPY), bought and held", B.spy, "no options: just owning the market") : "") ||
     `<p class="empty">The comparison appears after the next improvement run.</p>`;
   document.getElementById("verdict").innerHTML = v.join(" ") || "Numbers appear once the first simulation is saved.";
 })();
@@ -573,11 +574,15 @@ table(document.getElementById("attempts"), [
     "Account 2 (the same version plus an AI check on each trade) starts once its keys are added.";
   const card = (name, a) => `<div class="card"><div class="small">${name}</div><div class="big ${cls(a.profit)}">${a.profit == null ? "–" : (a.profit >= 0 ? "+" : "−") + money(Math.abs(a.profit))}</div>` +
     `<div class="small">${a.return == null ? "" : sgnPct(a.return) + " · "}worst dip ${pct(a.worst_dip)} · won ${a.win_rate == null ? "–" : pct(a.win_rate, 0)} of ${a.closed || 0} closed trades</div></div>`;
-  document.getElementById("acct-cards").innerHTML = card("Account 1: current version", a1) + card("Account 2: with AI check", a2);
+  const sp = A.spy || {};
+  const spyCard = `<div class="card"><div class="small">S&P 500 (SPY), bought and held</div><div class="big ${cls(sp.profit)}">${sp.profit == null ? "–" : (sp.profit >= 0 ? "+" : "−") + money(Math.abs(sp.profit))}</div>` +
+    `<div class="small">${sp.return == null ? "" : sgnPct(sp.return) + " · "}worst dip ${pct(sp.worst_dip)}</div></div>`;
+  document.getElementById("acct-cards").innerHTML = card("Account 1: current version", a1) + card("Account 2: with AI check", a2) + spyCard;
   table(document.getElementById("acct-days"), [
     {label: "Day", f: r => esc(r.date), sort: "date"},
     {label: "Account 1", f: r => money(r.a1) + (r.a1_day != null ? `<div class="small ${cls(r.a1_day)}">${sgnPct(r.a1_day, 2)}</div>` : ""), num: true},
     {label: "Account 2 (AI check)", f: r => money(r.a2) + (r.a2_day != null ? `<div class="small ${cls(r.a2_day)}">${sgnPct(r.a2_day, 2)}</div>` : ""), num: true},
+    {label: "S&P 500 (same start)", f: r => money(r.spy), num: true},
   ], A.days || [], {empty: "No trading days yet.", noun: "days", limit: 5});
   table(document.getElementById("judge"), [
     {label: "When", f: r => day(r.run_at), sort: "run_at"},
@@ -656,13 +661,15 @@ function renderCharts() {
   const live = (D.live || {}).equity || [];
   const live2 = ((D.account2 || {}).account2 || {}).equity || [];
   const ls = [{name: "Account 1: current version", color: "--s1", points: live, bold: true},
-              {name: "Account 2: current version + AI check", color: "--s7", points: live2}].filter(s => s.points.length);
+              {name: "Account 2: current version + AI check", color: "--s7", points: live2},
+              {name: "S&P 500 (SPY), same starting money", color: "--s2", points: ((D.account2 || {}).spy || {}).equity || []}].filter(s => s.points.length);
   document.getElementById("live-legend").innerHTML = ls.length > 1 ? ls.map(s => `<span><i style="background:var(${s.color})"></i>${esc(s.name)}</span>`).join("") : "";
   lineChart(document.getElementById("live-chart"), ls,
     {label: "Live paper account value", baseline: live.length ? live[0][1] : null, empty: "The program has not traded live yet."});
   const ST = S.structures || [], names = {debit: "Debit spread", credit: "Credit spread", single: "Single option"};
   const scol = {debit: "--s1", credit: "--s7", single: "--s4"};
   const ss = ST.map(r => ({name: names[r.structure] + (r.own ? " (what it uses now)" : ""), color: scol[r.structure], points: r.curve || [], bold: r.own}));
+  if (ST.length && (C.spy || []).length) ss.push({name: "S&P 500 (SPY), bought and held", color: "--s2", points: C.spy.filter((_, i) => i % 5 === 0 || i === C.spy.length - 1), dash: true});
   document.getElementById("struct-legend").innerHTML = ss.map(s => `<span><i style="background:var(${s.color})"></i>${esc(s.name)}</span>`).join("");
   lineChart(document.getElementById("struct-chart"), ss, {baseline: 100000, height: 240, label: "Value of $100,000 by trade type",
     empty: "The comparison appears after the next improvement run."});

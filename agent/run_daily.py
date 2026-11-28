@@ -293,6 +293,11 @@ def main(argv: list[str] | None = None) -> int:
         log.append("balances", {"equity": acct.equity, "cash": acct.cash, "last_equity": acct.last_equity,
                                 "day_pnl_pct": round(day_pnl * 100, 3),
                                 "open_positions": len(portfolio.active(spreads))})
+        if broker and args.account == 1:
+            try:  # the S&P 500 (SPY) alongside the account, for the dashboard
+                log.append("benchmark", {"spy": round(float(broker.latest_price("SPY")), 2)})
+            except Exception as exc:
+                log.event(f"no SPY price: {exc!r}", "warn")
         marker = portfolio.PATH.with_name("last_trade_run.txt")
         if args.mode == "trade":
             already = marker.exists() and marker.read_text().strip() == today.isoformat()

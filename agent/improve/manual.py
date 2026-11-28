@@ -31,6 +31,18 @@ TITLES = {"credit": "Champion forecasts traded as credit spreads (50% profit-tak
 
 def structure_variant(code: str, structure: str) -> str:
     """The champion's code with a literal `strategy` setting the trade structure (other settings kept)."""
+    return variant_code(code, {"structure": structure})
+
+
+def variant_code(code: str, strategy: dict | None = None, replace_text: list | None = None) -> str:
+    """The champion's code with strategy settings merged into its literal `strategy` and exact text replaced
+    (each [old, new] pair must match exactly once)."""
+    for old, new in replace_text or []:
+        if code.count(old) != 1:
+            raise ValueError(f"text to replace must occur exactly once: {old!r}")
+        code = code.replace(old, new)
+    if not strategy:
+        return code
     import ast
     import re
 
@@ -39,15 +51,15 @@ def structure_variant(code: str, structure: str) -> str:
     for node in cls.body:
         if isinstance(node, ast.Assign) and any(getattr(t, "id", None) == "strategy" for t in node.targets):
             st = ast.literal_eval(node.value)
-            st["structure"] = structure
+            st.update(strategy)
             lines = code.splitlines()
             lines[node.lineno - 1:node.end_lineno] = [f"    strategy = {st!r}"]
             return "\n".join(lines) + "\n"
-    return re.sub(r"^class Challenger(\(.*?\))?:\n", lambda m: m.group(0) + f"    strategy = {{'structure': {structure!r}}}\n",
+    return re.sub(r"^class Challenger(\(.*?\))?:\n", lambda m: m.group(0) + f"    strategy = {strategy!r}\n",
                   code, count=1, flags=re.M)
 
 
-def run(structures: list[str], paths: Paths = Paths(), source: str = "auto", years: float | None = None,
+def run(variants: list, paths: Paths = Paths(), source: str = "auto", years: float | None = None,
         prices: dict | None = None) -> list[dict]:
     champ_key, champ_file = current_champion(paths)
     if champ_file is None:
@@ -68,19 +80,26 @@ def run(structures: list[str], paths: Paths = Paths(), source: str = "auto", yea
     with tempfile.TemporaryDirectory() as tmp:
         prices_file = Path(tmp) / "prices.pkl"
         prices_file.write_bytes(pickle.dumps(prices))
-        for st in structures:
+        for spec in variants:
+            if isinstance(spec, str):   # a trade structure name
+                spec = {"name": spec, "title": TITLES.get(spec, spec), "strategy": {"structure": spec},
+                        "why": f"the champion's own forecasts, traded as {spec}"}
+            st = spec["name"]
             n = len(attempts) + len(records) + 1
-            title = TITLES.get(st, st)
+            title = spec.get("title") or st
             rec = {"id": f"{started.date().isoformat()}-{n:03d}", "number": n, "cycle": cycle_id,
                    "started_at": started.isoformat(), "roles": {r: who for r in ("planner", "coder", "adversary")},
                    "tier": "none (no AI)", "calls": [], "coder_rounds": 0, "static_problems": [], "checks": {},
                    "plan": {"title": title, "change_type": "strategy",
-                            "rationale": f"Requested by Kirsten: the champion's own forecasts, traded as {st} instead of "
-                                         f"debit spreads, judged by the normal gate."},
+                            "rationale": f"Requested by Kirsten: {spec.get('why') or title}, judged by the normal gate."},
                    "challenger_key": f"c{n:03d}_{slug(st + ' ' + champ_key, 26)}", "outcome": None, "reason": None,
-                   "adversary": {"verdict": "skipped", "summary": "manual test of a structure switch; no AI review"}}
+                   "adversary": {"verdict": "skipped", "summary": "manual test requested by Kirsten; no AI review"}}
             records.append(rec)
-            code = structure_variant(base_code, st)
+            try:
+                code = variant_code(base_code, spec.get("strategy"), spec.get("replace"))
+            except ValueError as e:
+                rec.update(outcome="build_failed", reason=str(e)[:500])
+                continue
             vkey = f"{rec['challenger_key']}_v1"
             paths.code_dir.mkdir(parents=True, exist_ok=True)
             code_file = paths.code_dir / f"{vkey}.py"
@@ -140,10 +159,13 @@ def run(structures: list[str], paths: Paths = Paths(), source: str = "auto", yea
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Gate the champion traded with other structures (no AI)")
     ap.add_argument("--structures", default="credit,single")
+    ap.add_argument("--spec", default=None, help="JSON file: list of {name, title, why, strategy, replace}")
     ap.add_argument("--source", default="auto")
     ap.add_argument("--years", type=float, default=None)
     a = ap.parse_args(argv)
-    recs = run([s.strip() for s in a.structures.split(",") if s.strip()], source=a.source, years=a.years)
+    variants = (json.loads(Path(a.spec).read_text()) if a.spec else
+                [s.strip() for s in a.structures.split(",") if s.strip()])
+    recs = run(variants, source=a.source, years=a.years)
     for r in recs:
         g = r.get("gate") or {}
         print(json.dumps({"structure": r["challenger_key"], "outcome": r["outcome"], "reason": r["reason"],

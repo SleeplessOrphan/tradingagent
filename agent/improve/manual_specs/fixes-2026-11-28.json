@@ -1,0 +1,22 @@
+[
+ {"name": "exits", "title": "Let winners run, cut losers (hold up to 15 days, stop at -50%)",
+  "why": "the 10 best trades made more than the whole profit while every trade was closed after 5 days; hold winners longer on 25-50 day options and cut a loser once it has lost half its premium",
+  "strategy": {"hold_days": 15, "stop_loss_pct": 0.5, "target_dte": 35, "min_dte": 25, "max_dte": 50}},
+ {"name": "bigger", "title": "Put more money to work (4% per trade, up to 8 open)",
+  "why": "only ~2% at risk per trade and at most 5 open, so most money sat idle; the contest allows 5% per trade and 25% in total",
+  "strategy": {"risk_per_trade_pct": 0.04, "max_open_positions": 8}},
+ {"name": "volfilter", "title": "Looser volatility filter (stand aside only above the 90th percentile)",
+  "why": "after the April 2025 crash the filter sat out a third of days and missed the rebound",
+  "replace": [["    PCT_Q = 0.75 ", "    PCT_Q = 0.90 "]]},
+ {"name": "retrain", "title": "Retrain weekly instead of monthly",
+  "why": "accuracy fell from ~62% to 45-54% after mid 2025; refitting every 5 trading days adapts faster",
+  "replace": [["    retrain_every = 21", "    retrain_every = 5"]]},
+ {"name": "puts", "title": "Centre the forecasts so it can also bet on falls (puts)",
+  "why": "it never predicted below 47% up, so all 180 trades were calls; subtracting the training base rate centres P(up) at 50% and thresholds of 53%/47% allow puts",
+  "replace": [["        self.clf.fit(train[FEATURES], train[\"y\"].astype(int))", "        self.clf.fit(train[FEATURES], train[\"y\"].astype(int))\n        self.base_rate = float(train[\"y\"].mean())"],
+              ["        p = self.clf.predict_proba(rows[FEATURES])[:, 1].astype(float).copy()", "        p = self.clf.predict_proba(rows[FEATURES])[:, 1].astype(float).copy()\n        p = np.clip(p - self.base_rate + 0.5, 0.0, 1.0)"]],
+  "strategy": {"up_threshold": 0.53, "down_threshold": 0.47}},
+ {"name": "nospy", "title": "Stop trading SPY options (they lost $10,800)",
+  "why": "SPY single options lost money overall while the stocks made it; SPY moves too little for bought options to beat their cost",
+  "replace": [["            if self._stand_aside(syms[i], dates[i]):", "            if syms[i] == \"SPY\" or self._stand_aside(syms[i], dates[i]):"]]}
+]

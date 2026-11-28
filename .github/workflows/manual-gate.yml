@@ -10,6 +10,9 @@ on:
       structures:
         description: "comma-separated: credit, single, debit"
         default: "credit,single"
+      spec:
+        description: "or a JSON file of variants (e.g. agent/improve/manual_specs/fixes-2026-11-28.json)"
+        default: ""
 
 permissions:
   contents: write
@@ -21,7 +24,7 @@ concurrency:
 jobs:
   gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,6 +36,9 @@ jobs:
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-        run: python -m agent.improve.manual --source auto --structures "${{ github.event.inputs.structures }}"
+        run: |
+          SPEC="${{ github.event.inputs.spec }}"
+          if [ -n "$SPEC" ]; then python -m agent.improve.manual --source auto --spec "$SPEC"
+          else python -m agent.improve.manual --source auto --structures "${{ github.event.inputs.structures }}"; fi
       - name: Commit results and dashboard
         run: .github/scripts/commit_and_push.sh "Structure test $(date -u +'%F %H:%M') UTC" scores agent/models/challengers

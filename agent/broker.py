@@ -1,0 +1,170 @@
+"""Alpaca paper-trading wrapper. PAPER ONLY: live trading is refused."""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from datetime import date, timedelta
+
+from .config import STRATEGY, StrategyParams
+from .strategy import TradeIdea
+
+
+class LiveTradingRefused(RuntimeError):
+    pass
+
+
+@dataclass
+class SpreadQuote:
+    long_symbol: str
+    short_symbol: str
+    long_strike: float
+    short_strike: float
+    expiry: date
+    mid: float       # net debit at mid, per share
+    natural: float   # net debit paying the ask / hitting the bid
+
+
+@dataclass
+class Account:
+    equity: float
+    cash: float
+    last_equity: float   # equity at the previous close (start of today)
+    buying_power: float
+
+
+class AlpacaBroker:
+    def __init__(self, key: str | None = None, secret: str | None = None):
+        from alpaca.data.historical.option import OptionHistoricalDataClient
+        from alpaca.trading.client import TradingClient
+
+        key = key or os.environ["ALPACA_API_KEY"]
+        secret = secret or os.environ["ALPACA_SECRET_KEY"]
+        if os.getenv("ALPACA_PAPER", "true").lower() != "true":
+            raise LiveTradingRefused("ALPACA_PAPER must be 'true'. This agent only trades paper accounts.")
+        self.trading = TradingClient(key, secret, paper=True)
+        base = str(getattr(self.trading._base_url, "value", self.trading._base_url))
+        if "paper-api" not in base:
+            raise LiveTradingRefused(f"not a paper endpoint: {base}")
+        self.options = OptionHistoricalDataClient(key, secret)
+
+    # ---------- account and calendar
+    def market_open(self) -> bool:
+        return bool(self.trading.get_clock().is_open)
+
+    def account(self) -> Account:
+        a = self.trading.get_account()
+        return Account(float(a.equity), float(a.cash), float(a.last_equity), float(a.buying_power))
+
+    def option_position_symbols(self) -> set[str]:
+        return {p.symbol for p in self.trading.get_all_positions()
+                if str(getattr(p.asset_class, "value", p.asset_class)) == "us_option"}
+
+    def order_status(self, order_id: str) -> str:
+        o = self.trading.get_order_by_id(order_id)
+        return str(getattr(o.status, "value", o.status))
+
+    def order_fill_price(self, order_id: str) -> float | None:
+        o = self.trading.get_order_by_id(order_id)
+        return float(o.filled_avg_price) if o.filled_avg_price else None
+
+    def cancel(self, order_id: str) -> None:
+        self.trading.cancel_order_by_id(order_id)
+
+    def latest_price(self, symbol: str) -> float:
+        from alpaca.data.enums import DataFeed
+        from alpaca.data.historical import StockHistoricalDataClient
+        from alpaca.data.requests import StockLatestTradeRequest
+
+        client = StockHistoricalDataClient(os.environ["ALPACA_API_KEY"], os.environ["ALPACA_SECRET_KEY"])
+        t = client.get_stock_latest_trade(StockLatestTradeRequest(symbol_or_symbols=symbol, feed=DataFeed.IEX))
+        return float(t[symbol].price)
+
+    # ---------- option chain
+    def _contracts(self, symbol: str, kind: str, params: StrategyParams, lo: float, hi: float):
+        from alpaca.trading.enums import ContractType
+        from alpaca.trading.requests import GetOptionContractsRequest
+
+        today = date.today()
+        out, token = [], None
+        while True:
+            req = GetOptionContractsRequest(
+                underlying_symbols=[symbol],
+                type=ContractType.CALL if kind == "call" else ContractType.PUT,
+                expiration_date_gte=today + timedelta(days=params.min_dte),
+                expiration_date_lte=today + timedelta(days=params.max_dte),
+                strike_price_gte=f"{lo:.2f}",
+                strike_price_lte=f"{hi:.2f}",
+                limit=1000,
+                page_token=token,
+            )
+            resp = self.trading.get_option_contracts(req)
+            out += [c for c in resp.option_contracts or [] if c.tradable]
+            token = resp.next_page_token
+            if not token:
+                return out
+
+    def find_spread(self, idea: TradeIdea, spot: float, params: StrategyParams = STRATEGY) -> SpreadQuote | None:
+        from alpaca.data.requests import OptionLatestQuoteRequest
+
+        lo = min(idea.long_strike_target, idea.short_strike_target) * 0.97
+        hi = max(idea.long_strike_target, idea.short_strike_target) * 1.03
+        contracts = self._contracts(idea.symbol, idea.kind, params, lo, hi)
+        if not contracts:
+            return None
+        target = date.today() + timedelta(days=params.target_dte)
+        expiry = min({c.expiration_date for c in contracts}, key=lambda d: abs((d - target).days))
+        chain = sorted((c for c in contracts if c.expiration_date == expiry), key=lambda c: float(c.strike_price))
+        long_c = min(chain, key=lambda c: abs(float(c.strike_price) - idea.long_strike_target))
+        lk = float(long_c.strike_price)
+        side = [c for c in chain if (float(c.strike_price) > lk if idea.kind == "call" else float(c.strike_price) < lk)]
+        if not side:
+            return None
+        short_c = min(side, key=lambda c: abs(float(c.strike_price) - idea.short_strike_target))
+        quotes = self.options.get_option_latest_quote(
+            OptionLatestQuoteRequest(symbol_or_symbols=[long_c.symbol, short_c.symbol])
+        )
+        ql, qs = quotes.get(long_c.symbol), quotes.get(short_c.symbol)
+        if not ql or not qs or not ql.ask_price or not qs.bid_price:
+            return None
+        mid = (ql.bid_price + ql.ask_price) / 2 - (qs.bid_price + qs.ask_price) / 2
+        natural = ql.ask_price - qs.bid_price
+        return SpreadQuote(long_c.symbol, short_c.symbol, lk, float(short_c.strike_price),
+                           expiry, float(mid), float(natural))
+
+    # ---------- orders
+    def open_spread(self, q: SpreadQuote, qty: int, limit_price: float, client_id: str) -> str:
+        from alpaca.trading.enums import OrderClass, OrderSide, PositionIntent, TimeInForce
+        from alpaca.trading.requests import LimitOrderRequest, OptionLegRequest
+
+        order = self.trading.submit_order(LimitOrderRequest(
+            qty=qty,
+            order_class=OrderClass.MLEG,
+            time_in_force=TimeInForce.DAY,
+            limit_price=round(limit_price, 2),
+            client_order_id=client_id,
+            legs=[
+                OptionLegRequest(symbol=q.long_symbol, ratio_qty=1, side=OrderSide.BUY,
+                                 position_intent=PositionIntent.BUY_TO_OPEN),
+                OptionLegRequest(symbol=q.short_symbol, ratio_qty=1, side=OrderSide.SELL,
+                                 position_intent=PositionIntent.SELL_TO_OPEN),
+            ],
+        ))
+        return str(order.id)
+
+    def close_spread(self, long_symbol: str, short_symbol: str, qty: int, client_id: str) -> str:
+        from alpaca.trading.enums import OrderClass, OrderSide, PositionIntent, TimeInForce
+        from alpaca.trading.requests import MarketOrderRequest, OptionLegRequest
+
+        order = self.trading.submit_order(MarketOrderRequest(
+            qty=qty,
+            order_class=OrderClass.MLEG,
+            time_in_force=TimeInForce.DAY,
+            client_order_id=client_id,
+            legs=[
+                OptionLegRequest(symbol=long_symbol, ratio_qty=1, side=OrderSide.SELL,
+                                 position_intent=PositionIntent.SELL_TO_CLOSE),
+                OptionLegRequest(symbol=short_symbol, ratio_qty=1, side=OrderSide.BUY,
+                                 position_intent=PositionIntent.BUY_TO_CLOSE),
+            ],
+        ))
+        return str(order.id)

@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trading Agent Scoreboard</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f7f5; --surface: #ffffff; --border: #e4e4e0; --grid: #ececea;
+  --text: #191919; --text-2: #666666; --text-3: #8a8a86;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+  --shade: rgba(37,125,224,0.07);
+  --good: #0aac23; --warn: #fbb315; --serious: #f18a59; --critical: #dc3c3d; --neutral: #9c9c9c;
+  --good-text: #006c10; --critical-text: #b3261e;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111111; --surface: #191919; --border: #2c2c2c; --grid: #262626;
+    --text: #efefef; --text-2: #9c9c9c; --text-3: #7a7a7a;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+    --shade: rgba(51,140,237,0.10);
+    --good-text: #4fd36a; --critical-text: #ff8a84;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111111; --surface: #191919; --border: #2c2c2c; --grid: #262626;
+  --text: #efefef; --text-2: #9c9c9c; --text-3: #7a7a7a;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+  --shade: rgba(51,140,237,0.10);
+  --good-text: #4fd36a; --critical-text: #ff8a84;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 0 0 4px; }
+.sub { color: var(--text-2); margin: 0 0 12px; }
+.small { font-size: 12px; color: var(--text-2); }
+section { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-top: 16px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 16px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.tile .label { font-size: 12px; color: var(--text-2); }
+.tile .value { font-size: 22px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tile .value.long { font-size: 15px; line-height: 1.3; padding-top: 4px; }
+.tile .note { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+th { font-size: 12px; font-weight: 600; color: var(--text-2); cursor: default; }
+th.sortable { cursor: pointer; }
+th.sortable:hover { color: var(--text); }
+td.num, th.num { text-align: right; }
+td.wrap { white-space: normal; min-width: 220px; }
+tr.is-champion td { font-weight: 600; }
+.pos { color: var(--good-text); } .neg { color: var(--critical-text); }
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 1px 8px; border-radius: 999px;
+  border: 1px solid var(--border); color: var(--text); }
+.pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--neutral)); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--text-2); margin: 4px 0 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; z-index: 2; min-width: 150px; }
+.tip b { display: block; margin-bottom: 4px; }
+.tip div { display: flex; justify-content: space-between; gap: 12px; }
+.funnel { display: grid; gap: 8px; }
+.funnel .row { display: grid; grid-template-columns: 170px 1fr 48px; align-items: center; gap: 10px; }
+.funnel .bar { height: 18px; background: var(--grid); border-radius: 4px; overflow: hidden; }
+.funnel .bar > div { height: 100%; background: var(--s1); border-radius: 0 4px 4px 0; }
+.funnel .n { text-align: right; font-variant-numeric: tabular-nums; }
+.empty { color: var(--text-3); padding: 12px 0; }
+.theme { float: right; font: inherit; font-size: 12px; background: var(--surface); color: var(--text-2);
+  border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <button class="theme" id="theme" type="button">Theme</button>
+  <h1>Trading agent scoreboard</h1>
+  <p class="sub" id="updated"></p>
+
+  <div class="tiles" id="tiles"></div>
+
+  <section>
+    <h2>Model leaderboard</h2>
+    <p class="sub">Every model and challenger, ranked by score on the locked test period
+      (score = return − 0.5 × |max drawdown|; ties go to the smaller drawdown). Click a column to sort.</p>
+    <div class="scroll"><table id="leaderboard"></table></div>
+    <p class="small" id="lb-note"></p>
+  </section>
+
+  <section>
+    <h2>Backtest equity</h2>
+    <p class="sub">Walk-forward backtest from $100,000. The shaded band is the locked test period.</p>
+    <div class="legend" id="eq-legend"></div>
+    <div class="chart" id="eq-chart"></div>
+  </section>
+
+  <section>
+    <h2>Champion history</h2>
+    <p class="sub">Each version that went live, what changed, and its locked-period result when it was promoted.</p>
+    <div class="scroll"><table id="champions"></table></div>
+  </section>
+
+  <section>
+    <h2>How the AIs are doing</h2>
+    <p class="sub">Planner proposes, coder builds, adversary tries to break it, the gate decides.</p>
+    <div class="grid2">
+      <div>
+        <h2 style="font-size:14px">Idea funnel</h2>
+        <div class="funnel" id="funnel"></div>
+      </div>
+      <div>
+        <h2 style="font-size:14px">AI spend this month</h2>
+        <div id="spend"></div>
+      </div>
+    </div>
+    <div class="scroll" style="margin-top:16px"><table id="roles"></table></div>
+  </section>
+
+  <section>
+    <h2>Every attempt</h2>
+    <p class="sub">Newest first, including failures. The planner reads this list before proposing the next idea.</p>
+    <div class="scroll"><table id="attempts"></table></div>
+  </section>
+
+  <section>
+    <h2>Live paper account</h2>
+    <p class="sub" id="live-sub"></p>
+    <div class="chart" id="live-chart"></div>
+  </section>
+
+  <p class="small" id="rules"></p>
+</main>
+
+<script>
+const DATA = {"generated_at": "2026-11-28T06:12:31+00:00", "champion": {"key": null, "version": null, "locked": null, "locked_score": null}, "leaderboard": [], "champion_history": [], "attempts": [], "stats": {"funnel": {"proposed": 0, "built": 0, "approved": 0, "passed_gate": 0, "promoted": 0}, "roles": {"planner": {}, "coder": {}, "adversary": {}}, "outcomes": {}}, "curves": {}, "locked_test_period": null, "locked_period_uses": 0, "live": {"equity": [], "trades": 0}, "spend": {"month": "2026-11", "this_month": {}, "cap_usd": 25.0, "history": {}}, "rules": {"gate_margin": 0.01, "prelock_tolerance": 0.02, "locked_test_days": 126, "years": 3.0}};
+
+// ---------------------------------------------------------------- theme toggle (per viewer only)
+(function () {
+  const root = document.documentElement, btn = document.getElementById("theme");
+  try { const t = localStorage.getItem("theme"); if (t) root.dataset.theme = t; } catch (e) {}
+  btn.onclick = () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+    renderCharts();
+  };
+})();
+
+// ---------------------------------------------------------------- formatting
+const pct = (v, d = 1) => v == null ? "–" : (v * 100).toFixed(d) + "%";
+const sgnPct = (v, d = 1) => v == null ? "–" : (v > 0 ? "+" : "") + (v * 100).toFixed(d) + "%";
+const num = (v, d = 3) => v == null ? "–" : Number(v).toFixed(d);
+const money = v => v == null ? "–" : "$" + Number(v).toLocaleString(undefined, {maximumFractionDigits: 0});
+const usd = v => v == null ? "–" : "$" + Number(v).toFixed(2);
+const day = s => s ? String(s).slice(0, 10) : "–";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const cls = v => v == null ? "" : v > 0 ? "pos" : v < 0 ? "neg" : "";
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+const STATUS_DOT = {
+  "champion": "--good", "former champion": "--s1", "Promoted": "--good", "base model": "--neutral",
+  "Failed gate": "--warn", "Passed gate, waited (1 per day)": "--s1",
+  "Rejected by adversary": "--critical", "Look-ahead caught": "--critical", "Protected file changed": "--critical",
+  "Build failed": "--serious", "Failed runtime check": "--serious", "No usable idea": "--serious",
+  "Error": "--serious", "Skipped: budget": "--neutral",
+};
+const pill = label => `<span class="pill" style="--dot:var(${STATUS_DOT[label] || "--neutral"})">${esc(label)}</span>`;
+
+// ---------------------------------------------------------------- sortable table
+function table(el, cols, rows, opts = {}) {
+  if (!rows.length) { el.outerHTML = `<p class="empty">${opts.empty || "Nothing yet."}</p>`; return; }
+  let sortKey = opts.sortKey, dir = -1;
+  const draw = () => {
+    const rs = sortKey ? [...rows].sort((a, b) => {
+      const x = a[sortKey], y = b[sortKey];
+      if (x == null) return 1; if (y == null) return -1;
+      return (x > y ? 1 : x < y ? -1 : 0) * dir;
+    }) : rows;
+    el.innerHTML = "<thead><tr>" + cols.map(c =>
+      `<th class="${c.num ? "num" : ""} ${c.sort ? "sortable" : ""}" data-k="${c.sort || ""}" title="${esc(c.help || "")}">${c.label}${sortKey && c.sort === sortKey ? (dir < 0 ? " ↓" : " ↑") : ""}</th>`).join("") +
+      "</tr></thead><tbody>" + rs.map(r => `<tr class="${opts.rowClass ? opts.rowClass(r) : ""}">` + cols.map(c =>
+      `<td class="${c.num ? "num" : ""} ${c.wrap ? "wrap" : ""} ${c.color ? cls(r[c.sort]) : ""}">${c.f(r)}</td>`).join("") + "</tr>").join("") + "</tbody>";
+    el.querySelectorAll("th.sortable").forEach(th => th.onclick = () => {
+      const k = th.dataset.k; dir = sortKey === k ? -dir : -1; sortKey = k; draw();
+    });
+  };
+  draw();
+}
+
+// ---------------------------------------------------------------- line chart with crosshair tooltip
+function lineChart(el, series, opts = {}) {
+  el.innerHTML = "";
+  const all = series.flatMap(s => s.points);
+  if (!all.length) { el.innerHTML = `<p class="empty">${opts.empty || "No data yet."}</p>`; return; }
+  const W = Math.max(320, el.clientWidth || 800), H = opts.height || 280, m = {l: 64, r: 12, t: 10, b: 28};
+  const dates = [...new Set(all.map(p => p[0]))].sort();
+  const t = d => new Date(d + "T00:00:00Z").getTime();
+  const x0 = t(dates[0]), x1 = t(dates[dates.length - 1]) || x0 + 1;
+  let lo = Math.min(...all.map(p => p[1])), hi = Math.max(...all.map(p => p[1]));
+  if (opts.baseline != null) { lo = Math.min(lo, opts.baseline); hi = Math.max(hi, opts.baseline); }
+  const pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.02 || 1; lo -= pad; hi += pad;
+  const X = d => m.l + (t(d) - x0) / ((x1 - x0) || 1) * (W - m.l - m.r);
+  const Y = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", opts.label || "line chart");
+  let g = "";
+  if (opts.shade && opts.shade[0]) {
+    const a = X(opts.shade[0]), b = X(opts.shade[1] || dates[dates.length - 1]);
+    g += `<rect x="${a}" y="${m.t}" width="${Math.max(0, b - a)}" height="${H - m.t - m.b}" fill="${css("--shade")}"/>`;
+    g += `<text x="${a + 6}" y="${m.t + 14}" font-size="11" fill="${css("--text-2")}">locked test period</text>`;
+  }
+  for (let i = 0; i <= 4; i++) {
+    const v = lo + (hi - lo) * i / 4, y = Y(v);
+    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}" stroke="${css("--grid")}"/>`;
+    g += `<text x="${m.l - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="${css("--text-2")}">${(opts.yFmt || money)(v)}</text>`;
+  }
+  const ticks = Math.min(6, dates.length);
+  for (let i = 0; i < ticks; i++) {
+    const d = dates[Math.round(i * (dates.length - 1) / Math.max(1, ticks - 1))];
+    g += `<text x="${X(d)}" y="${H - 8}" text-anchor="${i === 0 ? "start" : i === ticks - 1 ? "end" : "middle"}" font-size="11" fill="${css("--text-2")}">${d.slice(0, 7)}</text>`;
+  }
+  if (opts.baseline != null) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(opts.baseline)}" y2="${Y(opts.baseline)}" stroke="${css("--text-3")}" stroke-dasharray="3 3"/>`;
+  for (const s of series) {
+    if (!s.points.length) continue;
+    const d = s.points.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
+    g += `<path d="${d}" fill="none" stroke="${css(s.color)}" stroke-width="${s.bold ? 2.5 : 2}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  g += `<line id="xh" y1="${m.t}" y2="${H - m.b}" stroke="${css("--text-3")}" visibility="hidden"/>`;
+  svg.innerHTML = g;
+  el.appendChild(svg);
+  const tip = document.createElement("div"); tip.className = "tip"; el.appendChild(tip);
+  const maps = series.map(s => new Map(s.points));
+  const xh = svg.querySelector("#xh");
+  svg.addEventListener("mousemove", ev => {
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    let best = dates[0], bd = Infinity;
+    for (const d of dates) { const dd = Math.abs(X(d) - px); if (dd < bd) { bd = dd; best = d; } }
+    xh.setAttribute("x1", X(best)); xh.setAttribute("x2", X(best)); xh.setAttribute("visibility", "visible");
+    tip.innerHTML = `<b>${best}</b>` + series.map((s, i) => maps[i].has(best) ?
+      `<div><span><i style="display:inline-block;width:10px;height:3px;background:${css(s.color)};margin-right:6px;vertical-align:middle"></i>${esc(s.name)}</span><span>${(opts.yFmt || money)(maps[i].get(best))}</span></div>` : "").join("");
+    tip.style.display = "block";
+    const left = (ev.clientX - r.left) + 14;
+    tip.style.left = Math.min(left, r.width - tip.offsetWidth - 4) + "px";
+    tip.style.top = Math.max(0, ev.clientY - r.top - 20) + "px";
+  });
+  svg.addEventListener("mouseleave", () => { tip.style.display = "none"; xh.setAttribute("visibility", "hidden"); });
+}
+
+// ---------------------------------------------------------------- page
+const D = DATA || {};
+document.getElementById("updated").textContent = "Updated " + (D.generated_at || "").replace("T", " ").slice(0, 16) + " UTC";
+
+(function tiles() {
+  const lb = D.leaderboard || [], champ = lb.find(r => r.status === "champion") || {};
+  const st = (D.stats || {}).funnel || {};
+  const live = (D.live || {}).equity || [];
+  const liveRet = live.length > 1 ? live[live.length - 1][1] / live[0][1] - 1 : null;
+  const sp = D.spend || {};
+  const T = [
+    ["Champion", D.champion && D.champion.key ? esc(D.champion.key) : "logreg (default)", D.champion && D.champion.version ? "version " + esc(D.champion.version) : "no champion saved yet"],
+    ["Champion locked score", num(champ.locked_score), champ.locked_return != null ? `return ${sgnPct(champ.locked_return)}, drawdown ${pct(champ.locked_drawdown)}` : "run the Backtest workflow"],
+    ["Live paper P&L", liveRet == null ? "–" : `<span class="${cls(liveRet)}">${sgnPct(liveRet, 2)}</span>`, live.length ? `equity ${money(live[live.length - 1][1])}` : "not trading yet"],
+    ["Improvement attempts", (D.attempts || []).length, `${st.promoted || 0} promoted, ${st.passed_gate || 0} passed the gate`],
+    ["AI spend this month", usd((sp.this_month || {}).total_usd || 0), `cap ${usd(sp.cap_usd)}`],
+  ];
+  document.getElementById("tiles").innerHTML = T.map(([l, v, n]) =>
+    `<div class="tile"><div class="label">${l}</div><div class="value${String(v).length > 14 ? " long" : ""}">${v}</div><div class="note">${n}</div></div>`).join("");
+})();
+
+table(document.getElementById("leaderboard"), [
+  {label: "#", f: r => r.rank, num: true, sort: "rank"},
+  {label: "Model", f: r => `${esc(r.key)}${r.title ? `<div class="small">${esc(r.title)}</div>` : ""}`, sort: "key"},
+  {label: "Status", f: r => pill(r.status), sort: "status"},
+  {label: "Locked score", f: r => num(r.locked_score), num: true, sort: "locked_score", color: true, help: "return − 0.5 × |max drawdown| on the locked test period"},
+  {label: "Return", f: r => sgnPct(r.locked_return), num: true, sort: "locked_return", color: true, help: "locked period"},
+  {label: "Max drawdown", f: r => pct(r.locked_drawdown), num: true, sort: "locked_drawdown", help: "locked period"},
+  {label: "Sharpe", f: r => num(r.locked_sharpe, 2), num: true, sort: "locked_sharpe", help: "locked period, annualised"},
+  {label: "Win rate", f: r => pct(r.locked_win_rate, 0), num: true, sort: "locked_win_rate", help: "locked period"},
+  {label: "Trades", f: r => r.locked_trades ?? "–", num: true, sort: "locked_trades", help: "locked period"},
+  {label: "Accuracy", f: r => pct(r.locked_accuracy), num: true, sort: "locked_accuracy", help: "direction accuracy, locked period"},
+  {label: "Pre-lock score", f: r => num(r.prelock_score), num: true, sort: "prelock_score", help: "same score before the locked period (overfitting check)"},
+  {label: "Full-period return", f: r => sgnPct(r.full_return), num: true, sort: "full_return", color: true},
+  {label: "Made by", f: r => esc(r.origin), sort: "origin"},
+  {label: "Data through", f: r => day(r.data_through), sort: "data_through"},
+], D.leaderboard || [], {empty: "No scores yet. Run the Backtest workflow to score the base models.",
+  rowClass: r => r.status === "champion" ? "is-champion" : ""});
+document.getElementById("lb-note").textContent = (D.leaderboard || []).length ?
+  `Locked test period ${(D.locked_test_period || []).join(" to ") || "not set yet"}. ` +
+  `It has been used to judge ${D.locked_period_uses || 0} challenger(s); the more it is reused, the more a lucky winner is possible, which is why the gate also needs a margin and no worse pre-lock score.` : "";
+
+table(document.getElementById("champions"), [
+  {label: "Version", f: r => esc(r.version)},
+  {label: "Model", f: r => esc(r.model_key)},
+  {label: "Went live", f: r => day(r.promoted_at)},
+  {label: "What changed", f: r => esc(r.change), wrap: true},
+  {label: "Locked score", f: r => num(r.locked_score), num: true},
+  {label: "Return", f: r => sgnPct((r.locked || {}).total_return), num: true},
+  {label: "Max drawdown", f: r => pct((r.locked || {}).max_drawdown), num: true},
+  {label: "Sharpe", f: r => num((r.locked || {}).sharpe, 2), num: true},
+], [...(D.champion_history || [])].reverse(), {empty: "No champion saved yet. Run the Backtest workflow with “save champion” ticked."});
+
+(function funnel() {
+  const f = (D.stats || {}).funnel || {}, top = Math.max(1, f.proposed || 0);
+  const rows = [["Ideas proposed", f.proposed], ["Built and passed checks", f.built], ["Approved by adversary", f.approved],
+                ["Passed the gate", f.passed_gate], ["Promoted to champion", f.promoted]];
+  document.getElementById("funnel").innerHTML = rows.map(([l, n]) =>
+    `<div class="row"><span>${l}</span><div class="bar"><div style="width:${(n || 0) / top * 100}%"></div></div><span class="n">${n || 0}</span></div>`).join("");
+})();
+
+(function spend() {
+  const sp = D.spend || {}, m = sp.this_month || {}, by = m.by_vendor || {};
+  const used = m.total_usd || 0, cap = sp.cap_usd || 1;
+  document.getElementById("spend").innerHTML =
+    `<div class="funnel"><div class="row"><span>${usd(used)} of ${usd(cap)}</span><div class="bar"><div style="width:${Math.min(100, used / cap * 100)}%;background:var(${used / cap > 0.8 ? "--critical" : "--s1"})"></div></div><span class="n">${Math.round(used / cap * 100)}%</span></div></div>` +
+    (Object.keys(by).length ? `<table style="margin-top:8px"><thead><tr><th>Vendor</th><th class="num">Calls</th><th class="num">Tokens</th><th class="num">Cost</th></tr></thead><tbody>` +
+      Object.entries(by).map(([v, b]) => `<tr><td>${esc(v)}</td><td class="num">${b.calls}</td><td class="num">${(b.input_tokens + b.output_tokens).toLocaleString()}</td><td class="num">${usd(b.usd)}</td></tr>`).join("") + "</tbody></table>"
+      : `<p class="empty">No AI calls this month.</p>`);
+})();
+
+(function roles() {
+  const R = (D.stats || {}).roles || {}, rows = [];
+  const rate = (a, b) => b ? Math.round(a / b * 100) + "%" : "–";
+  for (const [v, c] of Object.entries(R.planner || {})) rows.push({role: "Planner", vendor: v, did: `${c.ideas || 0} ideas`,
+    good: `${c.passed_gate || 0} passed gate, ${c.promoted || 0} promoted`, rate: rate(c.promoted || 0, c.ideas || 0), help: "ideas promoted", cost: c.cost_usd});
+  for (const [v, c] of Object.entries(R.coder || {})) rows.push({role: "Coder", vendor: v, did: `${c.builds || 0} builds`,
+    good: `${c.built_ok || 0} passed checks (${c.first_try || 0} first try); ${c.static_fail || 0} build failures, ${c.lookahead || 0} look-ahead caught`,
+    rate: rate(c.built_ok || 0, c.builds || 0), help: "builds passing checks", cost: c.cost_usd});
+  for (const [v, c] of Object.entries(R.adversary || {})) rows.push({role: "Adversary", vendor: v, did: `${c.reviews || 0} reviews`,
+    good: `${c.rejected || 0} rejected (${c.vetoed_gate_pass || 0} of them would have passed the gate); ${c.approved_failed_gate || 0} approved but failed the gate`,
+    rate: rate(c.rejected || 0, c.reviews || 0), help: "rejection rate", cost: c.cost_usd});
+  table(document.getElementById("roles"), [
+    {label: "Role", f: r => r.role}, {label: "AI", f: r => esc(r.vendor)}, {label: "Work", f: r => r.did},
+    {label: "Results", f: r => r.good, wrap: true}, {label: "Rate", f: r => `${r.rate}<div class="small">${r.help}</div>`, num: true},
+    {label: "Cost", f: r => usd(r.cost), num: true},
+  ], rows, {empty: "No attempts yet. The Improve workflow runs one a day once the AI keys are set."});
+})();
+
+table(document.getElementById("attempts"), [
+  {label: "When", f: r => day(r.started_at), sort: "started_at"},
+  {label: "Idea", f: r => `${esc(r.title || "–")}${r.change_type ? `<div class="small">${esc(r.change_type)}</div>` : ""}`, wrap: true},
+  {label: "Planner / coder / adversary", f: r => esc([r.roles.planner, r.roles.coder, r.roles.adversary].join(" / "))},
+  {label: "Outcome", f: r => pill(r.outcome_label || "–"), sort: "outcome"},
+  {label: "Why", f: r => esc(r.reason || "") + (r.adversary ? `<div class="small">Adversary: ${esc(r.adversary)}</div>` : ""), wrap: true},
+  {label: "Δ locked score", f: r => r.delta == null ? "–" : (r.delta > 0 ? "+" : "") + num(r.delta, 4), num: true, sort: "delta", color: true},
+  {label: "Cost", f: r => usd(r.cost_usd), num: true, sort: "cost_usd"},
+], D.attempts || [], {empty: "No improvement attempts yet."});
+
+function renderCharts() {
+  const C = D.curves || {}, champKey = (D.champion || {}).key;
+  const keys = Object.keys(C).sort((a, b) => (a === champKey ? -1 : b === champKey ? 1 : a.localeCompare(b))).slice(0, 8);
+  const slots = ["--s1", "--s2", "--s3", "--s4", "--s5", "--s6", "--s7", "--s8"];
+  const series = keys.map((k, i) => ({name: k + (k === champKey ? " (champion)" : ""), color: slots[i], points: C[k], bold: k === champKey}));
+  document.getElementById("eq-legend").innerHTML = series.map(s => `<span><i style="background:var(${s.color})"></i>${esc(s.name)}</span>`).join("");
+  lineChart(document.getElementById("eq-chart"), series, {shade: D.locked_test_period, baseline: 100000,
+    label: "Backtest equity by model", empty: "No backtest curves yet. Run the Backtest workflow."});
+  const live = (D.live || {}).equity || [];
+  lineChart(document.getElementById("live-chart"), live.length ? [{name: "Paper equity", color: "--s1", points: live, bold: true}] : [],
+    {label: "Live paper equity", baseline: live.length ? live[0][1] : null, empty: "The agent has not logged a live balance yet."});
+  const champ = (D.leaderboard || []).find(r => r.status === "champion") || {};
+  const lr = live.length > 1 ? live[live.length - 1][1] / live[0][1] - 1 : null;
+  document.getElementById("live-sub").textContent = live.length ?
+    `${live.length} trading day(s), ${(D.live || {}).trades} order/exit rows. Live return ${sgnPct(lr, 2)} versus the champion's backtest return of ${sgnPct(champ.locked_return)} over its ${(D.rules || {}).locked_test_days}-day locked period.` :
+    "Daily balances from logs/balances.csv appear here once the Daily trade workflow has run.";
+}
+renderCharts();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderCharts, 150); });
+
+const ru = D.rules || {};
+document.getElementById("rules").textContent =
+  `Gate: a challenger replaces the champion only if its locked score beats the champion's by at least ${ru.gate_margin}, its drawdown is not bigger, and it is not worse than ${ru.prelock_tolerance} before the lock. At most one new champion a day. Option prices in the backtest are estimated (Black-Scholes), not historical quotes.`;
+</script>
+</body>
+</html>

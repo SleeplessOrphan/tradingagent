@@ -1,0 +1,153 @@
+"""Deterministic checks that do not depend on any AI's judgement.
+
+1. Static check of challenger code: allowed imports only, no file/network/process access,
+   no dynamic code execution, and the required class and methods.
+2. Protected-file fingerprint: hashes of every path listed in .github/CODEOWNERS, taken before
+   and after an attempt. Any difference aborts the attempt.
+3. Runtime checks (run inside the sandboxed evaluation subprocess): the model is deterministic,
+   and its predictions up to a date do not change when everything after that date is altered
+   (labels flipped, features scrambled). That catches look-ahead through labels *or* features.
+"""
+from __future__ import annotations
+
+import ast
+import hashlib
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from ..config import ROOT
+
+ALLOWED_IMPORTS = {
+    "numpy", "pandas", "sklearn", "lightgbm", "torch", "scipy", "math", "statistics",
+    "dataclasses", "typing", "functools", "itertools", "collections", "__future__",
+    "agent.model",
+}
+BANNED_NAMES = {
+    "open", "exec", "eval", "compile", "__import__", "input", "globals", "locals", "vars",
+    "getattr", "setattr", "delattr", "breakpoint", "memoryview",
+}
+BANNED_ATTRS = {
+    "to_csv", "to_pickle", "to_parquet", "to_json", "to_excel", "to_hdf", "to_sql", "to_feather",
+    "read_csv", "read_pickle", "read_parquet", "read_json", "read_excel", "read_html", "read_sql",
+    "save", "load", "savetxt", "loadtxt", "tofile", "fromfile", "system", "popen",
+    "__subclasses__", "__globals__", "__builtins__", "__code__", "__dict__", "__class__",
+}
+REQUIRED_METHODS = ("fit", "predict_proba", "forecast")
+
+
+def static_check(code: str) -> list[str]:
+    """Return a list of problems; empty means the code passed."""
+    try:
+        tree = ast.parse(code)
+    except SyntaxError as e:
+        return [f"syntax error: {e}"]
+    problems: list[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for n in node.names:
+                if not _allowed(n.name):
+                    problems.append(f"import not allowed: {n.name}")
+        elif isinstance(node, ast.ImportFrom):
+            mod = ("." * node.level) + (node.module or "")
+            if node.level or not _allowed(mod):
+                problems.append(f"import not allowed: {mod}")
+        elif isinstance(node, ast.Name) and node.id in BANNED_NAMES:
+            problems.append(f"name not allowed: {node.id}")
+        elif isinstance(node, ast.Attribute) and node.attr in BANNED_ATTRS:
+            problems.append(f"attribute not allowed: .{node.attr}")
+        elif isinstance(node, (ast.Global, ast.Nonlocal)):
+            problems.append("global/nonlocal not allowed")
+    cls = [n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "Challenger"]
+    if not cls:
+        problems.append("no top-level class named Challenger")
+    else:
+        methods = {n.name for n in cls[0].body if isinstance(n, ast.FunctionDef)}
+        for m in REQUIRED_METHODS:
+            if m not in methods:
+                problems.append(f"Challenger is missing {m}()")
+    for n in tree.body:
+        if isinstance(n, (ast.Expr, ast.Assign, ast.AugAssign, ast.AnnAssign, ast.If, ast.For,
+                          ast.While, ast.With, ast.Try)):
+            if isinstance(n, ast.Expr) and isinstance(getattr(n, "value", None), ast.Constant):
+                continue  # docstring
+            if isinstance(n, (ast.Assign, ast.AnnAssign)) and _is_constant(n.value):
+                continue  # module-level constants are fine
+            problems.append(f"top-level statement not allowed (line {n.lineno}); put logic inside the class")
+    return sorted(set(problems))
+
+
+def _allowed(mod: str) -> bool:
+    return any(mod == a or mod.startswith(a + ".") for a in ALLOWED_IMPORTS)
+
+
+def _is_constant(v) -> bool:
+    try:
+        ast.literal_eval(v)
+        return True
+    except Exception:
+        return False
+
+
+def protected_paths(root: Path = ROOT) -> list[Path]:
+    """Every file under the paths listed in .github/CODEOWNERS."""
+    owners = root / ".github" / "CODEOWNERS"
+    out: list[Path] = []
+    for line in owners.read_text().splitlines():
+        line = line.split("#", 1)[0].strip()
+        if not line:
+            continue
+        p = root / line.split()[0].lstrip("/")
+        if p.is_dir():
+            out += sorted(f for f in p.rglob("*") if f.is_file() and "__pycache__" not in f.parts)
+        elif p.exists():
+            out.append(p)
+    return out
+
+
+def fingerprint(root: Path = ROOT) -> dict[str, str]:
+    return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest() for p in protected_paths(root)}
+
+
+def changed(before: dict[str, str], after: dict[str, str]) -> list[str]:
+    keys = set(before) | set(after)
+    return sorted(k for k in keys if before.get(k) != after.get(k))
+
+
+# ----------------------------------------------------------------------------- runtime checks
+def _rows_at(data: pd.DataFrame, date) -> pd.DataFrame:
+    return data[data["date"] == date]
+
+
+def determinism_check(cls, data: pd.DataFrame, as_of) -> str | None:
+    rows = _rows_at(data, as_of)
+    p1 = cls().fit(data, as_of=as_of).predict_proba(rows)
+    p2 = cls().fit(data, as_of=as_of).predict_proba(rows)
+    if not np.allclose(p1, p2, atol=1e-6):
+        return "model is not deterministic (two fits on the same data disagree); fix the random seeds"
+    if not ((np.asarray(p1) >= 0) & (np.asarray(p1) <= 1)).all():
+        return "predict_proba returned values outside [0, 1]"
+    return None
+
+
+def lookahead_check(cls, data: pd.DataFrame, as_of, seed: int = 0) -> str | None:
+    """Predictions for dates <= as_of must not change when the future is rewritten."""
+    from ..model import FEATURES
+
+    rng = np.random.default_rng(seed)
+    tampered = data.copy()
+    fut_label = tampered["label_date"] > as_of
+    tampered.loc[fut_label & tampered["y"].notna(), "y"] = 1 - tampered.loc[fut_label & tampered["y"].notna(), "y"]
+    fut_rows = tampered["date"] > as_of
+    for f in FEATURES:
+        vals = tampered.loc[fut_rows, f].to_numpy()
+        tampered.loc[fut_rows, f] = rng.permutation(vals) * rng.uniform(0.5, 1.5, len(vals))
+    dates = sorted(data.loc[data["date"] <= as_of, "date"].unique())[-3:]
+    rows = data[data["date"].isin(dates)]
+    p_real = cls().fit(data, as_of=as_of).predict_proba(rows)
+    p_tamp = cls().fit(tampered, as_of=as_of).predict_proba(tampered[tampered["date"].isin(dates)])
+    if not np.allclose(p_real, p_tamp, atol=1e-6):
+        worst = float(np.max(np.abs(np.asarray(p_real) - np.asarray(p_tamp))))
+        return f"look-ahead: predictions on or before {pd.Timestamp(as_of).date()} changed by up to {worst:.4f} when later data was altered"
+    return None

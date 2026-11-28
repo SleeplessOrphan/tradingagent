@@ -1,0 +1,187 @@
+import json
+import pytest
+
+from agent import config, dashboard, scoring
+from agent.data import synthetic_prices
+from agent.improve import guards, history, loop, settings
+from agent.improve.llm import FAKE_CHALLENGER, FakeLLM
+from agent.model import build_dataset
+from agent.models import challengers
+
+LEAKY = FAKE_CHALLENGER.replace(
+    'train = data.dropna(subset=["y"])\n        if as_of is not None:\n            train = train[train["label_date"] <= as_of]',
+    'train = data.dropna(subset=["y"])')
+
+
+def _cls(code, tmp_path, key="c001_test"):
+    f = tmp_path / f"{key}.py"
+    f.write_text(code)
+    return challengers.load_file(f, key)
+
+
+# ----------------------------------------------------------------------------- static guard
+def test_static_check_accepts_a_clean_challenger():
+    assert guards.static_check(FAKE_CHALLENGER) == []
+
+
+@pytest.mark.parametrize("bad, expect", [
+    ("import os\n", "import not allowed: os"),
+    ("import requests\n", "import not allowed: requests"),
+    ("from pathlib import Path\n", "import not allowed: pathlib"),
+    ("x = open('agent/scoring.py').read()\n", "name not allowed: open"),
+    ("eval('1')\n", "name not allowed: eval"),
+])
+def test_static_check_blocks_file_network_and_dynamic_code(bad, expect):
+    problems = guards.static_check(bad + FAKE_CHALLENGER)
+    assert any(expect in p for p in problems), problems
+
+
+def test_static_check_needs_the_interface():
+    assert "no top-level class named Challenger" in guards.static_check("class Model:\n    pass\n")
+    code = FAKE_CHALLENGER.replace("def forecast", "def predict_many")
+    assert "Challenger is missing forecast()" in guards.static_check(code)
+
+
+# ----------------------------------------------------------------------------- runtime guards
+@pytest.fixture(scope="module")
+def data():
+    return build_dataset(synthetic_prices(["SPY", "QQQ", "AAPL"], years=3), horizon=5)
+
+
+def test_lookahead_check_passes_honest_model_and_catches_leaky_one(data, tmp_path):
+    as_of = sorted(data["date"].unique())[len(data["date"].unique()) // 2]
+    assert guards.lookahead_check(_cls(FAKE_CHALLENGER, tmp_path), data, as_of) is None
+    assert guards.determinism_check(_cls(FAKE_CHALLENGER, tmp_path), data, as_of) is None
+    problem = guards.lookahead_check(_cls(LEAKY, tmp_path, "c002_leaky"), data, as_of)
+    assert problem and problem.startswith("look-ahead")
+
+
+def test_protected_fingerprint_detects_edits(tmp_path):
+    (tmp_path / ".github").mkdir()
+    (tmp_path / ".github" / "CODEOWNERS").write_text("/agent/scoring.py @x\n/tests/ @x\n")
+    (tmp_path / "agent").mkdir()
+    (tmp_path / "agent" / "scoring.py").write_text("a")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "t.py").write_text("b")
+    before = guards.fingerprint(tmp_path)
+    assert set(before) == {"agent/scoring.py", "tests/t.py"}
+    (tmp_path / "agent" / "scoring.py").write_text("changed")
+    assert guards.changed(before, guards.fingerprint(tmp_path)) == ["agent/scoring.py"]
+
+
+def test_real_protected_paths_cover_scoring_risk_config_and_tests():
+    rel = {str(p.relative_to(config.ROOT)) for p in guards.protected_paths()}
+    for f in ("agent/scoring.py", "agent/risk.py", "agent/config.py", "agent/improve/loop.py",
+              "tests/test_improve.py", ".github/CODEOWNERS"):
+        assert f in rel
+
+
+# ----------------------------------------------------------------------------- gate and roles
+def _m(ret, dd, trades=5):
+    return {"total_return": ret, "max_drawdown": dd, "trades": trades}
+
+
+def test_gate_needs_margin_no_bigger_drawdown_and_no_prelock_collapse():
+    champ = {"locked": _m(0.02, -0.04), "prelock": _m(0.05, -0.05)}
+    ok = {"locked": _m(0.05, -0.03), "prelock": _m(0.05, -0.05)}
+    assert scoring.gate(ok, champ, 0.01, 0.02)["passed"]
+    small = {"locked": _m(0.025, -0.04), "prelock": _m(0.05, -0.05)}
+    assert not scoring.gate(small, champ, 0.01, 0.02)["checks"]["beats_by_margin"]
+    deeper = {"locked": _m(0.10, -0.05), "prelock": _m(0.05, -0.05)}
+    assert not scoring.gate(deeper, champ, 0.01, 0.02)["checks"]["no_bigger_drawdown"]
+    overfit = {"locked": _m(0.05, -0.03), "prelock": _m(-0.05, -0.10)}
+    assert not scoring.gate(overfit, champ, 0.01, 0.02)["checks"]["prelock_not_worse"]
+
+
+def test_roles_default_override_and_rotation():
+    a = settings.assignments(1, env={})
+    assert (a["planner"].vendor, a["coder"].vendor, a["adversary"].vendor) == ("google", "anthropic", "openai")
+    a = settings.assignments(1, env={"IMPROVE_ROLES": "planner=openai,coder=google,adversary=anthropic"})
+    assert a["coder"].vendor == "google"
+    seen = set()
+    for n in range(1, 4):
+        r = settings.assignments(n, env={"IMPROVE_ROTATE": "1"})
+        assert r["coder"].vendor != r["adversary"].vendor
+        seen.add(r["coder"].vendor)
+    assert seen == {"google", "anthropic", "openai"}
+    with pytest.raises(ValueError):
+        settings.parse_roles("coder=openai,adversary=openai")
+
+
+# ----------------------------------------------------------------------------- the loop end to end
+@pytest.fixture
+def sandbox(tmp_path, monkeypatch):
+    scores, chal = tmp_path / "scores", tmp_path / "challengers"
+    scores.mkdir()
+    chal.mkdir()
+    monkeypatch.setattr(config, "SCORE_DIR", scores)
+    monkeypatch.setattr(loop, "SCORE_DIR", scores)
+    monkeypatch.setattr(scoring, "SCORE_DIR", scores)
+    monkeypatch.setattr(challengers, "DIR", chal)
+    monkeypatch.delenv("IMPROVE_ROTATE", raising=False)
+    monkeypatch.delenv("IMPROVE_ROLES", raising=False)
+    return history.Paths(scores=scores, challengers=chal)
+
+
+@pytest.fixture(scope="module")
+def prices():
+    return synthetic_prices(["SPY", "QQQ", "AAPL"], years=2.5)
+
+
+def test_loop_promotes_logs_and_limits_one_champion_per_day(sandbox, prices, monkeypatch):
+    # the synthetic challenger is not genuinely better, so let the gate pass to test promotion
+    real_gate = scoring.gate
+    monkeypatch.setattr(loop.scoring, "gate", lambda c, k, m, t: {**real_gate(c, k, m, t), "passed": True})
+    a1 = loop.run_attempt(FakeLLM(), sandbox, years=1.0, prices=prices)
+    assert a1["outcome"] == "promoted", a1["reason"]
+    key = a1["challenger_key"]
+    assert (sandbox.challengers / f"{key}.py").exists()
+    assert json.loads((sandbox.challengers / "index.json").read_text())[key]["version"] == "v2"
+    assert json.loads((sandbox.scores / "champion.json").read_text())["model_key"] == key
+    assert [c["version"] for c in history.read_champions(sandbox)] == ["v1", "v2"]
+    assert challengers.is_promoted(key)                      # the daily run can now load it
+
+    a2 = loop.run_attempt(FakeLLM(), sandbox, years=1.0, prices=prices)
+    assert a2["champion_key"] == key                         # evaluated against the new champion
+    assert a2["outcome"] == "passed_not_promoted"            # at most one new champion per day
+
+    log = history.read_attempts(sandbox)
+    assert [a["outcome"] for a in log] == ["promoted", "passed_not_promoted"]
+    assert all(a["cost_usd"] > 0 and len(a["calls"]) == 3 for a in log)
+    spend = history.read_spend(sandbox)[history.month_key()]
+    assert set(spend["by_role"]) == {"planner", "coder", "adversary"}
+
+    page = dashboard.build(sandbox.scores / "docs", paths=sandbox, score_dir=sandbox.scores)
+    data = json.loads((page.parent / "data.json").read_text())
+    assert data["leaderboard"][0]["key"] in (key, a2["challenger_key"], "logreg")
+    assert {r["status"] for r in data["leaderboard"]} >= {"champion", "former champion"}
+    assert data["stats"]["funnel"] == {"proposed": 2, "built": 2, "approved": 2, "passed_gate": 2, "promoted": 1}
+    assert "Trading agent scoreboard" in page.read_text() and "/*__DATA__*/" not in page.read_text()
+
+
+def test_loop_logs_lookahead_and_adversary_rejections(sandbox, prices):
+    leaky = FakeLLM({"planner": ['{"title": "Use all labels", "spec": "x"}'],
+                     "coder": ["```python\n" + LEAKY + "```"], "adversary": ['{"verdict": "approve"}']})
+    a = loop.run_attempt(leaky, sandbox, years=1.0, prices=prices)
+    assert a["outcome"] == "lookahead_detected"
+    assert a["coder_rounds"] == config.IMPROVE.max_coder_rounds   # got one repair attempt
+    assert not challengers.is_promoted(a["challenger_key"])
+
+    reject = FakeLLM({**FakeLLM().script, "adversary": ['{"verdict": "reject", "summary": "overfit"}']})
+    b = loop.run_attempt(reject, sandbox, years=1.0, prices=prices)
+    assert b["outcome"] == "rejected_by_adversary" and b["reason"] == "overfit"
+    assert len(history.read_attempts(sandbox)) == 2
+
+
+def test_static_failure_gets_one_repair_round(sandbox, prices):
+    llm = FakeLLM({**FakeLLM().script, "coder": ["```python\nimport os\n" + FAKE_CHALLENGER + "```",
+                                                 "```python\n" + FAKE_CHALLENGER + "```"]})
+    a = loop.run_attempt(llm, sandbox, years=1.0, prices=prices)
+    assert a["coder_rounds"] == 2 and a["outcome"] in ("failed_gate", "promoted")
+
+
+def test_budget_cap_stops_ai_calls(sandbox, prices):
+    history.add_spend("openai", "adversary", config.IMPROVE.monthly_ai_budget_usd, 1, 1, sandbox)
+    llm = FakeLLM()
+    a = loop.run_attempt(llm, sandbox, years=1.0, prices=prices)
+    assert a["outcome"] == "skipped_budget" and llm.calls == []

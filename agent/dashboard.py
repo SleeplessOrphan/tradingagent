@@ -1,0 +1,228 @@
+"""Build the performance dashboard: docs/index.html (one self-contained page) and docs/data.json.
+
+Reads only files already in the repo (scores/, logs/), so it can run at the end of any workflow
+and be served by GitHub Pages (Settings -> Pages -> Deploy from branch -> main, /docs).
+
+    python -m agent.dashboard
+"""
+from __future__ import annotations
+
+import csv
+import json
+from collections import Counter, defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .config import BACKTEST, IMPROVE, LOG_DIR, ROOT, SCORE_DIR
+from .improve.history import Paths, month_key, read_attempts, read_champions, read_spend
+
+DOCS = ROOT / "docs"
+TEMPLATE = Path(__file__).resolve().parent / "dashboard_template.html"
+
+OUTCOME_LABELS = {
+    "promoted": "Promoted",
+    "passed_not_promoted": "Passed gate, waited (1 per day)",
+    "failed_gate": "Failed gate",
+    "rejected_by_adversary": "Rejected by adversary",
+    "lookahead_detected": "Look-ahead caught",
+    "check_failed": "Failed runtime check",
+    "build_failed": "Build failed",
+    "planner_failed": "No usable idea",
+    "protected_change": "Protected file changed",
+    "skipped_budget": "Skipped: budget",
+    "error": "Error",
+}
+BUILT = {"promoted", "passed_not_promoted", "failed_gate", "rejected_by_adversary", "protected_change"}
+
+
+def _read_json(path: Path, default):
+    return json.loads(path.read_text()) if path.exists() else default
+
+
+def _read_csv(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    with path.open() as fh:
+        return list(csv.DictReader(fh))
+
+
+def _row(key: str, res: dict, origin: str, evaluated: str | None, attempt: dict | None = None) -> dict:
+    locked, full, pre = res.get("locked") or {}, res.get("full") or {}, res.get("prelock") or {}
+    from .scoring import score
+
+    return {
+        "key": key,
+        "model": res.get("model") or key,
+        "origin": origin,
+        "evaluated": evaluated,
+        "data_through": (res.get("period") or [None, None])[1],
+        "locked_score": res.get("locked_score", score(locked) if locked else None),
+        "locked_return": locked.get("total_return"),
+        "locked_drawdown": locked.get("max_drawdown"),
+        "locked_sharpe": locked.get("sharpe"),
+        "locked_win_rate": locked.get("win_rate"),
+        "locked_trades": locked.get("trades"),
+        "locked_accuracy": locked.get("accuracy"),
+        "full_return": full.get("total_return"),
+        "full_drawdown": full.get("max_drawdown"),
+        "full_sharpe": full.get("sharpe"),
+        "prelock_score": score(pre) if pre else None,
+        "attempt_id": (attempt or {}).get("id"),
+        "outcome": (attempt or {}).get("outcome"),
+    }
+
+
+def leaderboard(comparison: dict, attempts: list[dict], champion_key: str | None, champions: list[dict]) -> list[dict]:
+    rows: dict[str, dict] = {}
+    for key, res in (comparison.get("results") or {}).items():
+        rows[key] = _row(key, res, "base model", comparison.get("generated_at"))
+    for a in attempts:  # later evaluations replace earlier ones for the same model
+        m = a.get("metrics") or {}
+        if m.get("champion"):
+            k = m["champion"].get("model_key") or a.get("champion_key")
+            prev = rows.get(k, {})
+            rows[k] = {**_row(k, m["champion"], prev.get("origin") or "champion", a.get("finished_at")),
+                       "attempt_id": prev.get("attempt_id"), "outcome": prev.get("outcome")}
+        if m.get("challenger") and a.get("challenger_key"):
+            r = a.get("roles", {})
+            origin = (f"idea {r.get('planner', {}).get('vendor', '?')}, "
+                      f"code {r.get('coder', {}).get('vendor', '?')}")
+            rows[a["challenger_key"]] = {**_row(a["challenger_key"], m["challenger"], origin,
+                                                a.get("finished_at"), a),
+                                         "title": (a.get("plan") or {}).get("title")}
+    former = {c.get("model_key") for c in champions}
+    for k, r in rows.items():
+        if k == champion_key:
+            r["status"] = "champion"
+        elif k in former:
+            r["status"] = "former champion"
+        elif r.get("outcome"):
+            r["status"] = OUTCOME_LABELS.get(r["outcome"], r["outcome"])
+        else:
+            r["status"] = "base model"
+    ordered = sorted(rows.values(), key=lambda r: (r["locked_score"] if r["locked_score"] is not None else -9,
+                                                   r["locked_drawdown"] or 0), reverse=True)
+    for i, r in enumerate(ordered, 1):
+        r["rank"] = i
+    return ordered
+
+
+def role_stats(attempts: list[dict]) -> dict:
+    """Outcome funnel and per-role / per-vendor counts."""
+    real = [a for a in attempts if a.get("outcome") not in ("skipped_budget",)]
+    funnel = {
+        "proposed": sum(1 for a in real if (a.get("plan") or {}).get("title")),
+        "built": sum(1 for a in real if a.get("outcome") in BUILT),
+        "approved": sum(1 for a in real if (a.get("adversary") or {}).get("verdict") == "approve"),
+        "passed_gate": sum(1 for a in real if (a.get("gate") or {}).get("passed")),
+        "promoted": sum(1 for a in real if a.get("outcome") == "promoted"),
+    }
+    roles: dict[str, dict] = {}
+    for role in ("planner", "coder", "adversary"):
+        by_vendor: dict[str, Counter] = defaultdict(Counter)
+        for a in real:
+            v = (a.get("roles") or {}).get(role, {}).get("vendor", "?")
+            c = by_vendor[v]
+            c["attempts"] += 1
+            calls = [x for x in a.get("calls", []) if x["role"] == role]
+            c["calls"] += len(calls)
+            c["cost_usd"] += sum(x["cost_usd"] for x in calls)
+            c["tokens"] += sum(x["input_tokens"] + x["output_tokens"] for x in calls)
+            out = a.get("outcome")
+            if role == "planner":
+                c["ideas"] += bool((a.get("plan") or {}).get("title"))
+                c["passed_gate"] += bool((a.get("gate") or {}).get("passed"))
+                c["promoted"] += out == "promoted"
+            elif role == "coder":
+                if (a.get("plan") or {}).get("title"):
+                    c["builds"] += 1
+                    c["built_ok"] += out in BUILT
+                    c["first_try"] += out in BUILT and a.get("coder_rounds") == 1
+                    c["static_fail"] += out == "build_failed"
+                    c["lookahead"] += out == "lookahead_detected"
+                    c["promoted"] += out == "promoted"
+            else:
+                adv = a.get("adversary") or {}
+                if adv:
+                    c["reviews"] += 1
+                    c["rejected"] += adv.get("verdict") != "approve"
+                    c["vetoed_gate_pass"] += adv.get("verdict") != "approve" and bool((a.get("gate") or {}).get("passed"))
+                    c["approved_failed_gate"] += adv.get("verdict") == "approve" and not (a.get("gate") or {}).get("passed")
+        roles[role] = {v: {k: (round(x, 4) if isinstance(x, float) else x) for k, x in c.items()}
+                       for v, c in by_vendor.items()}
+    return {"funnel": funnel, "roles": roles,
+            "outcomes": dict(Counter(a.get("outcome") for a in attempts))}
+
+
+def _curve(path: Path, step: int = 1) -> list[list]:
+    rows = _read_csv(path)
+    return [[r["date"][:10], round(float(r["equity"]), 2)] for r in rows[::step]] if rows else []
+
+
+def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path = SCORE_DIR) -> dict:
+    comparison = _read_json(score_dir / "comparison.json", {})
+    champion = _read_json(score_dir / "champion.json", {})
+    attempts = read_attempts(paths)
+    champions = read_champions(paths)
+    champ_key = champion.get("model_key") or (champions[-1]["model_key"] if champions else None)
+    if not champ_key and attempts:
+        champ_key = attempts[-1].get("champion_key")
+
+    curves = {}
+    for f in sorted(score_dir.glob("backtest_equity_*.csv")):
+        curves[f.stem.replace("backtest_equity_", "")] = _curve(f)
+    last = next((a for a in reversed(attempts) if a.get("metrics")), None)
+    if last:
+        d = paths.results_dir / last["id"]
+        if (d / "challenger_equity.csv").exists():
+            curves[last["challenger_key"]] = _curve(d / "challenger_equity.csv")
+        if (d / "champion_equity.csv").exists():
+            curves[last["metrics"]["champion"].get("model_key") or last["champion_key"]] = _curve(d / "champion_equity.csv")
+
+    lock_period = champion.get("locked_test_period") or (
+        (last or {}).get("metrics", {}).get("champion", {}).get("locked_test_period"))
+    spend = read_spend(paths)
+    balances = _read_csv(log_dir / "balances.csv")
+    live = [[b["run_at"][:10], round(float(b["equity"]), 2)] for b in balances if b.get("equity")]
+    by_day = {d: e for d, e in live}  # last balance per day
+    return {
+        "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+        "champion": {"key": champ_key, "version": champion.get("champion"),
+                     "locked": champion.get("locked"), "locked_score": champion.get("locked_score")},
+        "leaderboard": leaderboard(comparison, attempts, champ_key, champions),
+        "champion_history": champions,
+        "attempts": [
+            {"id": a.get("id"), "started_at": a.get("started_at"), "title": (a.get("plan") or {}).get("title"),
+             "change_type": (a.get("plan") or {}).get("change_type"),
+             "roles": {r: v.get("vendor") for r, v in (a.get("roles") or {}).items()},
+             "outcome": a.get("outcome"), "outcome_label": OUTCOME_LABELS.get(a.get("outcome"), a.get("outcome")),
+             "reason": a.get("reason"), "delta": (a.get("gate") or {}).get("delta"),
+             "adversary": (a.get("adversary") or {}).get("summary"), "cost_usd": a.get("cost_usd"),
+             "coder_rounds": a.get("coder_rounds")}
+            for a in reversed(attempts)
+        ],
+        "stats": role_stats(attempts),
+        "curves": curves,
+        "locked_test_period": lock_period,
+        "locked_period_uses": sum(1 for a in attempts if a.get("gate")),
+        "live": {"equity": sorted(by_day.items()), "trades": len(_read_csv(log_dir / "trades.csv"))},
+        "spend": {"month": month_key(), "this_month": spend.get(month_key(), {}),
+                  "cap_usd": IMPROVE.monthly_ai_budget_usd, "history": spend},
+        "rules": {"gate_margin": IMPROVE.gate_margin, "prelock_tolerance": IMPROVE.prelock_tolerance,
+                  "locked_test_days": BACKTEST.locked_test_days, "years": BACKTEST.years},
+    }
+
+
+def build(out_dir: Path = DOCS, **kw) -> Path:
+    data = build_data(**kw)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    blob = json.dumps(data, default=str)
+    (out_dir / "data.json").write_text(json.dumps(data, indent=1, default=str))
+    html = TEMPLATE.read_text().replace("/*__DATA__*/null", blob.replace("</", "<\\/"))
+    (out_dir / "index.html").write_text(html)
+    (out_dir / ".nojekyll").write_text("")
+    return out_dir / "index.html"
+
+
+if __name__ == "__main__":
+    print(build())

@@ -1,0 +1,165 @@
+"""One small wrapper per AI vendor, all returning the same Reply.
+
+Each call reports tokens and an estimated cost so the loop can enforce the monthly cap.
+`FakeLLM` stands in for all three vendors in tests and offline dry runs (--fake).
+"""
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+
+from .settings import API_KEY_ENV, MAX_OUTPUT_TOKENS, RoleAssignment, price_for
+
+
+class LLMError(RuntimeError):
+    pass
+
+
+@dataclass
+class Reply:
+    text: str
+    vendor: str
+    model: str
+    input_tokens: int
+    output_tokens: int
+
+    @property
+    def cost_usd(self) -> float:
+        pin, pout = price_for(self.vendor)
+        return round(self.input_tokens / 1e6 * pin + self.output_tokens / 1e6 * pout, 6)
+
+
+def _key(vendor: str) -> str:
+    key = os.environ.get(API_KEY_ENV[vendor])
+    if not key:
+        raise LLMError(f"{API_KEY_ENV[vendor]} is not set (needed for the {vendor} role)")
+    return key
+
+
+def _anthropic(a: RoleAssignment, system: str, prompt: str, max_tokens: int) -> Reply:
+    import anthropic
+
+    client = anthropic.Anthropic(api_key=_key("anthropic"), max_retries=3)
+    try:
+        # streaming: coder replies can be long. Server-side fallback covers safety-classifier declines.
+        with client.beta.messages.stream(
+            model=a.model,
+            max_tokens=max_tokens,
+            system=system,
+            messages=[{"role": "user", "content": prompt}],
+            output_config={"effort": "high"},
+            betas=["server-side-fallback-2026-07-01"],
+            fallbacks="default",
+        ) as stream:
+            msg = stream.get_final_message()
+    except anthropic.APIStatusError as e:
+        raise LLMError(f"anthropic {e.status_code}: {e.message}") from e
+    except anthropic.APIConnectionError as e:
+        raise LLMError(f"anthropic connection error: {e}") from e
+    if msg.stop_reason == "refusal":
+        raise LLMError("anthropic declined the request")
+    text = "".join(b.text for b in msg.content if b.type == "text")
+    if msg.stop_reason == "max_tokens":
+        raise LLMError("anthropic reply hit max_tokens")
+    return Reply(text, "anthropic", a.model, msg.usage.input_tokens, msg.usage.output_tokens)
+
+
+def _openai(a: RoleAssignment, system: str, prompt: str, max_tokens: int) -> Reply:
+    import openai
+
+    client = openai.OpenAI(api_key=_key("openai"), max_retries=3)
+    try:
+        resp = client.responses.create(
+            model=a.model, instructions=system, input=prompt, max_output_tokens=max_tokens,
+        )
+    except openai.APIStatusError as e:
+        raise LLMError(f"openai {e.status_code}: {e.message}") from e
+    except openai.APIConnectionError as e:
+        raise LLMError(f"openai connection error: {e}") from e
+    u = resp.usage
+    return Reply(resp.output_text or "", "openai", a.model,
+                 getattr(u, "input_tokens", 0) or 0, getattr(u, "output_tokens", 0) or 0)
+
+
+def _google(a: RoleAssignment, system: str, prompt: str, max_tokens: int) -> Reply:
+    from google import genai
+    from google.genai import errors, types
+
+    client = genai.Client(api_key=_key("google"))
+    try:
+        resp = client.models.generate_content(
+            model=a.model,
+            contents=prompt,
+            config=types.GenerateContentConfig(system_instruction=system, max_output_tokens=max_tokens),
+        )
+    except errors.APIError as e:
+        raise LLMError(f"google {getattr(e, 'code', '')}: {e}") from e
+    u = resp.usage_metadata
+    out = (getattr(u, "candidates_token_count", 0) or 0) + (getattr(u, "thoughts_token_count", 0) or 0)
+    return Reply(resp.text or "", "google", a.model, getattr(u, "prompt_token_count", 0) or 0, out)
+
+
+CALLERS = {"anthropic": _anthropic, "openai": _openai, "google": _google}
+
+
+class LLM:
+    """Routes a role's request to its vendor."""
+
+    def ask(self, a: RoleAssignment, system: str, prompt: str) -> Reply:
+        return CALLERS[a.vendor](a, system, prompt, MAX_OUTPUT_TOKENS[a.role])
+
+
+FAKE_CHALLENGER = '''
+"""Calibrated logistic regression: stronger regularisation (offline dry-run challenger)."""
+import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+from agent.model import FEATURES, Forecast
+
+
+class Challenger:
+    name = "logreg_strong_l2"
+    version = "v1"
+    retrain_every = 21
+
+    def __init__(self):
+        self.pipe = make_pipeline(StandardScaler(), LogisticRegression(C=0.05, max_iter=1000))
+
+    def fit(self, data, as_of=None):
+        train = data.dropna(subset=["y"])
+        if as_of is not None:
+            train = train[train["label_date"] <= as_of]
+        self.pipe.fit(train[FEATURES].values, train["y"].values.astype(int))
+        return self
+
+    def predict_proba(self, rows):
+        return self.pipe.predict_proba(rows[FEATURES].values)[:, 1]
+
+    def forecast(self, rows):
+        p = self.predict_proba(rows)
+        return [Forecast(s, d, float(x)) for s, d, x in zip(rows["symbol"], rows["date"], p)]
+'''
+
+
+class FakeLLM:
+    """Scripted stand-in for all vendors. `script` maps role -> list of replies (used in order)."""
+
+    def __init__(self, script: dict[str, list[str]] | None = None):
+        self.script = script or {
+            "planner": ['{"title": "Stronger L2 on the baseline", "change_type": "regularisation", '
+                        '"rationale": "Daily returns are noisy; a smaller C may generalise better.", '
+                        '"spec": "Logistic regression with C=0.05 on the existing features."}'],
+            "coder": ["```python\n" + FAKE_CHALLENGER + "\n```"],
+            "adversary": ['{"verdict": "approve", "lookahead_risk": "low", "overfitting_risk": "low", '
+                          '"protected_changes": false, "issues": [], "summary": "Simple and leak-free."}'],
+        }
+        self.calls: list[tuple[str, str]] = []
+
+    def ask(self, a: RoleAssignment, system: str, prompt: str) -> Reply:
+        replies = self.script[a.role]
+        n = sum(1 for r, _ in self.calls if r == a.role)
+        text = replies[min(n, len(replies) - 1)]
+        self.calls.append((a.role, prompt))
+        return Reply(text, a.vendor, a.model, len(prompt) // 4, len(text) // 4)

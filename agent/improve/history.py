@@ -1,0 +1,111 @@
+"""The loop's records, all plain files in scores/ so they are committed with everything else.
+
+scores/attempts.jsonl         one line per attempt (successes and failures), the planner's memory
+scores/champion_history.json  every champion version: when, what changed, its locked-period metrics
+scores/ai_spend.json          AI cost per month, per vendor and per role (enforces the monthly cap)
+scores/attempts/code/         the code of every challenger, kept as evidence
+scores/attempts/results/      evaluation output (metrics, equity curves) per attempt
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+from ..config import ROOT, SCORE_DIR
+
+
+@dataclass
+class Paths:
+    scores: Path = SCORE_DIR
+    challengers: Path = ROOT / "agent" / "models" / "challengers"
+
+    @property
+    def attempts(self) -> Path:
+        return self.scores / "attempts.jsonl"
+
+    @property
+    def champions(self) -> Path:
+        return self.scores / "champion_history.json"
+
+    @property
+    def spend(self) -> Path:
+        return self.scores / "ai_spend.json"
+
+    @property
+    def code_dir(self) -> Path:
+        return self.scores / "attempts" / "code"
+
+    @property
+    def results_dir(self) -> Path:
+        return self.scores / "attempts" / "results"
+
+
+def now() -> datetime:
+    return datetime.now(timezone.utc).replace(microsecond=0)
+
+
+def read_attempts(paths: Paths = Paths()) -> list[dict]:
+    if not paths.attempts.exists():
+        return []
+    return [json.loads(line) for line in paths.attempts.read_text().splitlines() if line.strip()]
+
+
+def append_attempt(record: dict, paths: Paths = Paths()) -> None:
+    paths.attempts.parent.mkdir(parents=True, exist_ok=True)
+    with paths.attempts.open("a") as fh:
+        fh.write(json.dumps(record, default=str) + "\n")
+
+
+def read_champions(paths: Paths = Paths()) -> list[dict]:
+    return json.loads(paths.champions.read_text()) if paths.champions.exists() else []
+
+
+def record_champion(report: dict, version: str, change: str, attempt_id: str | None = None,
+                    paths: Paths = Paths()) -> dict:
+    hist = read_champions(paths)
+    entry = {
+        "version": version,
+        "model_key": report.get("model_key"),
+        "model": report.get("model"),
+        "promoted_at": now().isoformat(),
+        "attempt_id": attempt_id,
+        "change": change,
+        "locked_score": report.get("locked_score"),
+        "locked": report.get("locked"),
+        "full": report.get("full"),
+        "period": report.get("period"),
+        "locked_test_period": report.get("locked_test_period"),
+    }
+    hist.append(entry)
+    paths.champions.parent.mkdir(parents=True, exist_ok=True)
+    paths.champions.write_text(json.dumps(hist, indent=2, default=str))
+    return entry
+
+
+def read_spend(paths: Paths = Paths()) -> dict:
+    return json.loads(paths.spend.read_text()) if paths.spend.exists() else {}
+
+
+def month_key(t: datetime | None = None) -> str:
+    return (t or now()).strftime("%Y-%m")
+
+
+def month_spend(paths: Paths = Paths(), month: str | None = None) -> float:
+    return float(read_spend(paths).get(month or month_key(), {}).get("total_usd", 0.0))
+
+
+def add_spend(vendor: str, role: str, cost: float, tokens_in: int, tokens_out: int,
+              paths: Paths = Paths()) -> None:
+    s = read_spend(paths)
+    m = s.setdefault(month_key(), {"total_usd": 0.0, "by_vendor": {}, "by_role": {}})
+    m["total_usd"] = round(m["total_usd"] + cost, 6)
+    for bucket, name in (("by_vendor", vendor), ("by_role", role)):
+        b = m[bucket].setdefault(name, {"usd": 0.0, "calls": 0, "input_tokens": 0, "output_tokens": 0})
+        b["usd"] = round(b["usd"] + cost, 6)
+        b["calls"] += 1
+        b["input_tokens"] += tokens_in
+        b["output_tokens"] += tokens_out
+    paths.spend.parent.mkdir(parents=True, exist_ok=True)
+    paths.spend.write_text(json.dumps(s, indent=2))

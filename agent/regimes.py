@@ -182,6 +182,7 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
         if not r.get("error"):
             f = r["full"]
             row.update({"return": f.get("total_return"), "worst_dip": f.get("max_drawdown"), "trades": f.get("trades"),
+                        "accuracy": f.get("accuracy"), "accuracy_on_trades": f.get("accuracy_on_trades"),
                         "win_rate": f.get("win_rate"), "score": r.get("wf_score"),
                         "periods": [{"start": w["start"], "end": w["end"], "return": w["total_return"],
                                      "dip": w["max_drawdown"], "score": w["score"], "holdout": w["holdout"]} for w in r["windows"]]})

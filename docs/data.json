@@ -9186,7 +9186,7 @@
   "live_days": 0,
   "live_first_equity": null
  },
- "generated_at": "2026-11-28T18:32:33+00:00",
+ "generated_at": "2026-11-28T18:34:35+00:00",
  "live_model": null,
  "champion": {
   "key": "c040_trailing_volatility_percen",
@@ -14108,6 +14108,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-28-150",
+   "started_at": "2026-11-28T18:33:32+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "planner_failed",
+   "outcome_label": "No usable idea",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "planner reply had no usable idea",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.044365,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-28-149",
    "started_at": "2026-11-28T18:27:02+00:00",
    "title": "Circuit-breaker protected ATM debit spreads with cost-cap",
@@ -17397,10 +17419,10 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 149,
-     "calls": 53,
-     "cost_usd": 1.9455,
-     "tokens": 825537,
+     "attempts": 150,
+     "calls": 54,
+     "cost_usd": 1.9899,
+     "tokens": 852706,
      "ideas": 147,
      "passed_gate": 4,
      "promoted": 1
@@ -17408,7 +17430,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 149,
+     "attempts": 150,
      "calls": 154,
      "cost_usd": 0.7106,
      "tokens": 1546596,
@@ -17422,7 +17444,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 149,
+     "attempts": 150,
      "calls": 51,
      "cost_usd": 0.1648,
      "tokens": 219039,
@@ -17437,7 +17459,7 @@
    "rejected_by_adversary": 50,
    "not_selected": 96,
    "promoted": 1,
-   "planner_failed": 2
+   "planner_failed": 3
   }
  },
  "curves": {
@@ -29586,13 +29608,13 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 2.82095,
+   "total_usd": 2.865315,
    "by_vendor": {
     "google": {
-     "usd": 1.945521,
-     "calls": 53,
-     "input_tokens": 602829,
-     "output_tokens": 222708
+     "usd": 1.989886,
+     "calls": 54,
+     "input_tokens": 622002,
+     "output_tokens": 230704
     },
     "anthropic": {
      "usd": 0.71061,
@@ -29609,10 +29631,10 @@
    },
    "by_role": {
     "planner": {
-     "usd": 1.945521,
-     "calls": 53,
-     "input_tokens": 602829,
-     "output_tokens": 222708
+     "usd": 1.989886,
+     "calls": 54,
+     "input_tokens": 622002,
+     "output_tokens": 230704
     },
     "coder": {
      "usd": 0.71061,
@@ -29628,21 +29650,21 @@
     }
    },
    "by_day": {
-    "2026-11-28": 2.551176
+    "2026-11-28": 2.595541
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 2.82095,
+  "total_usd": 2.865315,
   "total_cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 2.82095,
+    "total_usd": 2.865315,
     "by_vendor": {
      "google": {
-      "usd": 1.945521,
-      "calls": 53,
-      "input_tokens": 602829,
-      "output_tokens": 222708
+      "usd": 1.989886,
+      "calls": 54,
+      "input_tokens": 622002,
+      "output_tokens": 230704
      },
      "anthropic": {
       "usd": 0.71061,
@@ -29659,10 +29681,10 @@
     },
     "by_role": {
      "planner": {
-      "usd": 1.945521,
-      "calls": 53,
-      "input_tokens": 602829,
-      "output_tokens": 222708
+      "usd": 1.989886,
+      "calls": 54,
+      "input_tokens": 622002,
+      "output_tokens": 230704
      },
      "coder": {
       "usd": 0.71061,
@@ -29678,7 +29700,7 @@
      }
     },
     "by_day": {
-     "2026-11-28": 2.551176
+     "2026-11-28": 2.595541
     }
    }
   }

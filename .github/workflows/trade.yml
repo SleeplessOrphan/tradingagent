@@ -46,14 +46,6 @@ jobs:
           FLAGS=""
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then FLAGS="--dry-run"; fi
           python -m agent.run_daily --mode "$MODE" $FLAGS
-      - name: Rebuild dashboard
+      - name: Commit logs, state and dashboard
         if: always()
-        run: python -m agent.dashboard || echo "dashboard build failed (trading unaffected)"
-      - name: Commit logs and state
-        if: always()
-        run: |
-          git config user.name "trading-agent-bot"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add logs state docs
-          git diff --cached --quiet || git commit -m "Agent run $(date -u +%F' '%H:%M) UTC"
-          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+        run: .github/scripts/commit_and_push.sh "Agent run $(date -u +'%F %H:%M') UTC" logs state

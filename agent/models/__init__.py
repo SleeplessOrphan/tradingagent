@@ -50,6 +50,39 @@ def champion_key() -> str:
     return DEFAULT_MODEL
 
 
+def live_key(today=None, state_dir=None) -> str:
+    """The model that trades today: follows the champion, but switches at most once per (UTC) day.
+
+    The loop can raise the champion many times a day; trading only picks up the latest champion
+    on the first run of a new day. Recorded in state/live_model.json.
+    """
+    import json
+    from datetime import date
+
+    from ..config import STATE_DIR
+
+    today = (today or date.today()).isoformat()
+    path = (state_dir or STATE_DIR) / "live_model.json"
+    champ = champion_key()
+    live = json.loads(path.read_text()) if path.exists() else {}
+    key = live.get("model_key")
+    if key == champ:
+        return key
+    if key and live.get("switched_on") == today and (key in MODEL_KEYS or _promoted(key)):
+        return key  # already switched today: keep trading the same model until tomorrow
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # the very first assignment is not a switch, so it does not use up the day's change
+    path.write_text(json.dumps({"model_key": champ, "switched_on": today if key else None, "previous": key},
+                               indent=2))
+    return champ
+
+
+def _promoted(key: str) -> bool:
+    from .challengers import is_promoted
+
+    return is_promoted(key)
+
+
 def load_or_train(key: str, data, as_of, store_dir=None, max_age_days: int = 7):
     """Fit fast models every run. TFT is cached in state/ and retrained when older than a week."""
     import pandas as pd

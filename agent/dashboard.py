@@ -13,7 +13,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .config import BACKTEST, IMPROVE, LOG_DIR, ROOT, SCORE_DIR
+from .config import BACKTEST, IMPROVE, LOG_DIR, ROOT, SCORE_DIR, STATE_DIR
 from .improve.history import Paths, month_key, read_attempts, read_champions, read_spend
 
 DOCS = ROOT / "docs"
@@ -21,7 +21,7 @@ TEMPLATE = Path(__file__).resolve().parent / "dashboard_template.html"
 
 OUTCOME_LABELS = {
     "promoted": "Promoted",
-    "passed_not_promoted": "Passed gate, waited (1 per day)",
+    "passed_not_promoted": "Passed gate, not promoted",
     "failed_gate": "Failed gate",
     "rejected_by_adversary": "Rejected by adversary",
     "lookahead_detected": "Look-ahead caught",
@@ -187,6 +187,7 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
     by_day = {d: e for d, e in live}  # last balance per day
     return {
         "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+        "live_model": _read_json(STATE_DIR / "live_model.json", {}).get("model_key"),
         "champion": {"key": champ_key, "version": champion.get("champion"),
                      "locked": champion.get("locked"), "locked_score": champion.get("locked_score")},
         "leaderboard": leaderboard(comparison, attempts, champ_key, champions),
@@ -197,6 +198,7 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
              "roles": {r: v.get("vendor") for r, v in (a.get("roles") or {}).items()},
              "outcome": a.get("outcome"), "outcome_label": OUTCOME_LABELS.get(a.get("outcome"), a.get("outcome")),
              "reason": a.get("reason"), "delta": (a.get("gate") or {}).get("delta"),
+             "margin": (a.get("gate") or {}).get("margin"),
              "adversary": (a.get("adversary") or {}).get("summary"), "cost_usd": a.get("cost_usd"),
              "coder_rounds": a.get("coder_rounds")}
             for a in reversed(attempts)
@@ -208,7 +210,8 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "live": {"equity": sorted(by_day.items()), "trades": len(_read_csv(log_dir / "trades.csv"))},
         "spend": {"month": month_key(), "this_month": spend.get(month_key(), {}),
                   "cap_usd": IMPROVE.monthly_ai_budget_usd, "history": spend},
-        "rules": {"gate_margin": IMPROVE.gate_margin, "prelock_tolerance": IMPROVE.prelock_tolerance,
+        "rules": {"gate_margin": IMPROVE.gate_margin, "margin_growth": IMPROVE.margin_growth,
+                  "min_thirds_won": IMPROVE.min_thirds_won, "prelock_tolerance": IMPROVE.prelock_tolerance,
                   "locked_test_days": BACKTEST.locked_test_days, "years": BACKTEST.years},
     }
 

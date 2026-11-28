@@ -93,7 +93,7 @@ logs/ state/ scores/ docs/   written by the agent and committed by the workflows
 
 ## Phase 2: self-improvement loop
 
-Once a day (`.github/workflows/improve.yml`, 12:00 UTC weekdays) the agent tries to improve its own forecast model:
+Every hour (`.github/workflows/improve.yml`, at :07 past, every day) the agent tries to improve its own forecast model. Runs never overlap, and they use a separate queue from trading so they never delay a trade run:
 
 1. **Planner** (Google Gemini by default) reads the champion's scores, the base-model comparison, the live log summary and every past attempt, and proposes **one** small idea as JSON.
 2. **Coder** (Anthropic Claude) writes it as a challenger: one file defining `class Challenger` with the usual `fit` / `predict_proba` / `forecast` interface.
@@ -106,12 +106,17 @@ Once a day (`.github/workflows/improve.yml`, 12:00 UTC weekdays) the agent tries
    A failed check gets one repair round with the coder, then the attempt is logged as failed.
 4. The challenger and the champion are **backtested on the same data**.
 5. **Adversary** (OpenAI) sees the idea, the code and the results and tries to break it (look-ahead, overfitting, protected changes). It must approve.
-6. **Gate** (`scoring.gate`, protected): on the locked test period the challenger must beat the champion's score by **0.01**, with **no bigger drawdown**, and must not be more than 0.02 worse on the period **before** the lock (an overfitting guard). At most **one new champion a day**.
-7. A winner is saved to `agent/models/challengers/<key>.py`, becomes `scores/champion.json` (next version number) and trades from the next daily run.
+6. **Gate** (`scoring.gate`, protected). On the locked test period the challenger must:
+   - beat the champion's score by the **required margin**: 0.01 × (1 + 0.25 × ln(1 + challengers judged since the last promotion)). Every look at the locked period is another chance of a lucky winner, so the bar rises the more it is reused (0.01 after a promotion, about 0.016 after 10 failures, 0.021 after 100);
+   - have **no bigger drawdown**;
+   - win in at least **2 of the 3 thirds** of the locked period, so one lucky stretch cannot carry it;
+   - not be more than 0.02 worse on the period **before** the lock.
+7. A winner is saved to `agent/models/challengers/<key>.py` and **immediately becomes the champion** (`scores/champion.json`, next version number), so every later cycle has to beat the best model so far: the score can only ratchet up.
+8. The model that **trades** follows the champion but switches **at most once a day** (`state/live_model.json`): the first trade run of a new day picks up the latest champion.
 
 Every attempt, including failures, is appended to `scores/attempts.jsonl`; challenger code is kept in `scores/attempts/code/`, results and equity curves in `scores/attempts/results/`.
 
-**Limits** (in `agent/config.py`, protected): monthly AI budget **$25** (checked before every AI call; spend is tracked in `scores/ai_spend.json` using the per-token prices in `agent/improve/settings.py`), gate margin, pre-lock tolerance, one champion a day.
+**Limits** (in `agent/config.py`, protected): monthly AI budget **$25** (checked before every AI call; spend is tracked in `scores/ai_spend.json` using the per-token prices in `agent/improve/settings.py`; once it is reached, hourly runs skip without calling any AI), gate margin and its growth, thirds rule, pre-lock tolerance, one live switch a day.
 
 **Setup**
 - Secrets: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` (plus the Alpaca keys already there).

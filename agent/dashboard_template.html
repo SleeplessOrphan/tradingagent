@@ -169,7 +169,7 @@ const css = name => getComputedStyle(document.documentElement).getPropertyValue(
 
 const STATUS_DOT = {
   "champion": "--good", "former champion": "--s1", "Promoted": "--good", "base model": "--neutral",
-  "Failed gate": "--warn", "Passed gate, waited (1 per day)": "--s1",
+  "Failed gate": "--warn", "Passed gate, not promoted": "--s1",
   "Rejected by adversary": "--critical", "Look-ahead caught": "--critical", "Protected file changed": "--critical",
   "Build failed": "--serious", "Failed runtime check": "--serious", "No usable idea": "--serious",
   "Error": "--serious", "Skipped: budget": "--neutral",
@@ -269,7 +269,8 @@ document.getElementById("updated").textContent = "Updated " + (D.generated_at ||
   const liveRet = live.length > 1 ? live[live.length - 1][1] / live[0][1] - 1 : null;
   const sp = D.spend || {};
   const T = [
-    ["Champion", D.champion && D.champion.key ? esc(D.champion.key) : "logreg (default)", D.champion && D.champion.version ? "version " + esc(D.champion.version) : "no champion saved yet"],
+    ["Champion", D.champion && D.champion.key ? esc(D.champion.key) : "logreg (default)", (D.champion && D.champion.version ? "version " + esc(D.champion.version) : "no champion saved yet") +
+      (D.live_model && D.champion && D.live_model !== D.champion.key ? `; trading ${esc(D.live_model)} until tomorrow` : "")],
     ["Champion locked score", num(champ.locked_score), champ.locked_return != null ? `return ${sgnPct(champ.locked_return)}, drawdown ${pct(champ.locked_drawdown)}` : "run the Backtest workflow"],
     ["Live paper P&L", liveRet == null ? "–" : `<span class="${cls(liveRet)}">${sgnPct(liveRet, 2)}</span>`, live.length ? `equity ${money(live[live.length - 1][1])}` : "not trading yet"],
     ["Improvement attempts", (D.attempts || []).length, `${st.promoted || 0} promoted, ${st.passed_gate || 0} passed the gate`],
@@ -353,7 +354,7 @@ table(document.getElementById("attempts"), [
   {label: "Planner / coder / adversary", f: r => esc([r.roles.planner, r.roles.coder, r.roles.adversary].join(" / "))},
   {label: "Outcome", f: r => pill(r.outcome_label || "–"), sort: "outcome"},
   {label: "Why", f: r => esc(r.reason || "") + (r.adversary ? `<div class="small">Adversary: ${esc(r.adversary)}</div>` : ""), wrap: true},
-  {label: "Δ locked score", f: r => r.delta == null ? "–" : (r.delta > 0 ? "+" : "") + num(r.delta, 4), num: true, sort: "delta", color: true},
+  {label: "Δ locked score", f: r => r.delta == null ? "–" : (r.delta > 0 ? "+" : "") + num(r.delta, 4) + (r.margin != null ? `<div class="small">needed +${num(r.margin, 4)}</div>` : ""), num: true, sort: "delta", color: true},
   {label: "Cost", f: r => usd(r.cost_usd), num: true, sort: "cost_usd"},
 ], D.attempts || [], {empty: "No improvement attempts yet."});
 
@@ -379,7 +380,7 @@ let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(ren
 
 const ru = D.rules || {};
 document.getElementById("rules").textContent =
-  `Gate: a challenger replaces the champion only if its locked score beats the champion's by at least ${ru.gate_margin}, its drawdown is not bigger, and it is not worse than ${ru.prelock_tolerance} before the lock. At most one new champion a day. Option prices in the backtest are estimated (Black-Scholes), not historical quotes.`;
+  `Gate: a challenger replaces the champion only if its locked score beats the champion's by the required margin (${ru.gate_margin}, growing each time the locked period is reused without a promotion), its drawdown is not bigger, it wins at least ${ru.min_thirds_won} of the 3 thirds of the locked period, and it is not worse than ${ru.prelock_tolerance} before the lock. Every promotion raises the bar at once; the traded model follows the champion at most once a day. Option prices in the backtest are estimated (Black-Scholes), not historical quotes.`;
 </script>
 </body>
 </html>

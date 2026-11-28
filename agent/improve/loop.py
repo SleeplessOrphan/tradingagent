@@ -3,8 +3,11 @@
     planner (idea) -> coder (challenger code) -> automatic checks -> backtest vs champion
         -> adversary (tries to break it) -> gate (scoring.gate on the locked test period) -> promote or not
 
+A promoted challenger immediately becomes the champion, so every cycle is judged against the best
+model found so far. The model that actually trades follows the champion at most once a day.
+
 Every attempt is appended to scores/attempts.jsonl, whatever happens, so the planner learns from
-failures as well as successes. Run once a day by .github/workflows/improve.yml.
+failures as well as successes. Run every hour by .github/workflows/improve.yml.
 
     python -m agent.improve.loop [--source auto|alpaca|yfinance|synthetic] [--years N] [--fake]
 
@@ -181,10 +184,15 @@ def promote(key: str, code: str, attempt: dict, evaluation: dict, paths: Paths) 
     return version
 
 
-def champions_today(paths: Paths) -> int:
-    today = now().date().isoformat()
-    return sum(1 for c in read_champions(paths) if str(c.get("promoted_at", "")).startswith(today)
-               and c.get("attempt_id"))
+def judged_since_promotion(attempts: list[dict]) -> int:
+    """Challengers that reached the gate since the last promotion (how often the locked period was reused)."""
+    n = 0
+    for a in reversed(attempts):
+        if a.get("outcome") == "promoted":
+            break
+        if a.get("gate") is not None:
+            n += 1
+    return n
 
 
 # ----------------------------------------------------------------------------- the attempt
@@ -275,7 +283,7 @@ def run_attempt(llm, paths: Paths = Paths(), source: str = "auto", years: float 
             return attempt
 
         attempt["metrics"] = {
-            role: {k: evaluation[role].get(k) for k in ("model_key", "full", "prelock", "locked",
+            role: {k: evaluation[role].get(k) for k in ("model_key", "full", "prelock", "locked", "locked_thirds",
                                                         "locked_score", "period", "locked_test_period")}
             for role in ("champion", "challenger")
         }
@@ -294,8 +302,10 @@ def run_attempt(llm, paths: Paths = Paths(), source: str = "auto", years: float 
                                                            "protected_changes", "issues", "summary")}
 
         # 5. gate (protected scoring code)
-        gate = scoring.gate(evaluation["challenger"], evaluation["champion"],
-                            IMPROVE.gate_margin, IMPROVE.prelock_tolerance)
+        margin = scoring.required_margin(IMPROVE.gate_margin, IMPROVE.margin_growth,
+                                         judged_since_promotion(attempts))
+        gate = scoring.gate(evaluation["challenger"], evaluation["champion"], margin,
+                            IMPROVE.prelock_tolerance, IMPROVE.min_thirds_won)
         attempt["gate"] = gate
 
         if diff:
@@ -305,9 +315,7 @@ def run_attempt(llm, paths: Paths = Paths(), source: str = "auto", years: float 
         elif not gate["passed"]:
             failed = [k for k, ok in gate["checks"].items() if not ok]
             attempt.update(outcome="failed_gate", reason=f"failed: {', '.join(failed)} (delta {gate['delta']:+.4f})")
-        elif champions_today(paths) >= IMPROVE.max_champions_per_day:
-            attempt.update(outcome="passed_not_promoted", reason="already promoted a champion today")
-        else:
+        else:  # the bar rises now; the traded model follows at most once a day (models.live_key)
             version = promote(key, code, attempt, evaluation, paths)
             attempt.update(outcome="promoted", reason=f"new champion {version} (delta {gate['delta']:+.4f})",
                            champion_version=version)

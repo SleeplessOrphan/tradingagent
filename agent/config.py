@@ -76,10 +76,13 @@ class BacktestParams:
 class ImproveLimits:
     """Phase 2 self-improvement loop limits. PROTECTED: human-only."""
 
-    gate_margin: float = 0.01              # challenger locked score must beat champion by this much
+    gate_margin: float = 0.01              # challenger locked score must beat champion by at least this much
+    margin_growth: float = 0.25            # ...times (1 + margin_growth x ln(1 + challengers judged since the last
+                                           # promotion)): the more often the locked period is reused, the higher the bar
     prelock_tolerance: float = 0.02        # and may not be worse than this on the pre-lock period (overfit guard)
+    min_thirds_won: int = 2                # and must beat the champion in at least 2 of the 3 thirds of the locked period
     monthly_ai_budget_usd: float = 25.0    # hard monthly AI spending cap for the loop
-    max_champions_per_day: int = 1         # at most one new champion goes live per day
+    max_live_switches_per_day: int = 1     # the TRADED model changes at most once a day (the loop's bar can rise more often)
     max_coder_rounds: int = 2              # first build + one repair after a failed check
     eval_timeout_seconds: int = 3600       # challenger evaluation subprocess time limit
 

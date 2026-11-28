@@ -14,6 +14,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: improve            # don't change the champion underneath a running Improve attempt
+  cancel-in-progress: false
+
 jobs:
   backtest:
     runs-on: ubuntu-latest
@@ -39,12 +43,5 @@ jobs:
           path: |
             backtest.txt
             scores/
-      - name: Rebuild dashboard
-        run: python -m agent.dashboard
-      - name: Commit scores
-        run: |
-          git config user.name "trading-agent-bot"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add scores docs
-          git diff --cached --quiet || git commit -m "Backtest $(date -u +%F)"
-          git pull --rebase && git push
+      - name: Commit scores and dashboard
+        run: .github/scripts/commit_and_push.sh "Backtest $(date -u +%F)" scores

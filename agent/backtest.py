@@ -204,6 +204,10 @@ def run_backtest(
         fc_df[fc_df["date"] < lock_start] if len(fc_df) else fc_df,
         tr_df[pd.to_datetime(tr_df["entry_date"]) < lock_start] if len(tr_df) else tr_df,
     )
+    # return in each third of the locked period (consistency check in the gate)
+    lc = curve_s[curve_s.index >= lock_start]
+    cuts = [lc.iloc[int(len(lc) * k / 3)] if k < 3 else lc.iloc[-1] for k in range(4)] if len(lc) >= 6 else []
+    locked_thirds = [round(float(cuts[k + 1] / cuts[k] - 1), 6) for k in range(3)] if cuts else []
     return {
         "model": f"{model_factory.name}/{model_factory.version}",
         "model_key": getattr(model_factory, "key", model_factory.name),
@@ -214,6 +218,7 @@ def run_backtest(
         "full": full,
         "locked": locked,
         "prelock": prelock,
+        "locked_thirds": locked_thirds,
         "score": scoring.score(full),
         "locked_score": scoring.score(locked),
         "_curve": curve_s,

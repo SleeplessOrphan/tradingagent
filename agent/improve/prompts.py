@@ -15,8 +15,10 @@ RULES = f"""Fixed rules (cannot be changed by you or any other AI):
   Those thresholds are fixed, but a model can shift or calibrate its probabilities.
 - A challenger replaces the champion only if, on the locked test period (last {BACKTEST.locked_test_days} trading days of
   a {BACKTEST.years:g}-year walk-forward backtest), its score (total return - 0.5 x |max drawdown|) beats the
-  champion's by at least {IMPROVE.gate_margin}, its drawdown is not bigger, and it is not worse by more than
-  {IMPROVE.prelock_tolerance} on the period before the lock (overfitting guard).
+  champion's by a margin (at least {IMPROVE.gate_margin}, growing each time the locked period is reused without
+  a promotion), its drawdown is not bigger, it beats the champion in at least {IMPROVE.min_thirds_won} of the 3 thirds of
+  the locked period, and it is not worse by more than {IMPROVE.prelock_tolerance} on the period before the lock.
+  Ideas that only help in one stretch of the locked period will fail.
 """
 
 PLANNER_SYSTEM = """You are the planner in a self-improvement loop for an options trading agent.

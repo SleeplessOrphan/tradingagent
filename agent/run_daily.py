@@ -17,7 +17,7 @@ from . import log, portfolio
 from .config import LIVE_TRAIN_YEARS, RISK, STRATEGY, TRAIN_UNIVERSE, WATCHLIST
 from .data import load_prices
 from .model import build_dataset
-from .models import champion_key, load_or_train
+from .models import live_key, load_or_train
 from .portfolio import Spread
 from .risk import check_trade, daily_loss_hit, must_close
 from .strategy import decide
@@ -74,7 +74,7 @@ def forecasts(source: str):
     prices = load_prices(universe, years=LIVE_TRAIN_YEARS, source=source)
     data = build_dataset(prices, STRATEGY.horizon_days)
     last_date = data["date"].max()
-    key = champion_key()
+    key = live_key()
     model = load_or_train(key, data, as_of=last_date)
     log.event(f"model: {model.name}/{model.version}")
     latest = data[data["symbol"].isin(WATCHLIST)].sort_values("date").groupby("symbol").tail(1)

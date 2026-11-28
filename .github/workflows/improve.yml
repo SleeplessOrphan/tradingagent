@@ -1,12 +1,13 @@
 name: Improve
 
-# Phase 2: one self-improvement attempt a day (planner -> coder -> adversary -> gate).
+# Phase 2: one self-improvement attempt every hour (planner -> coder -> adversary -> gate).
+# Runs never overlap: a run that starts while another is going waits for it (at most one waiting).
 # Pause it (e.g. for the contest's trading week, when code must not change) by setting the
 # repository variable IMPROVE_PAUSED to "true" (Settings -> Secrets and variables -> Actions -> Variables).
 
 on:
   schedule:
-    - cron: "0 12 * * 1-5"   # 12:00 UTC weekdays, before the daily trade run
+    - cron: "7 * * * *"      # every hour at :07, every day
   workflow_dispatch:
     inputs:
       years:
@@ -17,7 +18,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: trading            # never overlaps a trade run, so commits don't collide
+  group: improve            # separate from trading, so hourly runs never delay or cancel a trade run
   cancel-in-progress: false
 
 jobs:
@@ -56,12 +57,5 @@ jobs:
             echo "::error::the loop changed a protected file; nothing will be committed"
             exit 1
           fi
-      - name: Rebuild dashboard
-        run: python -m agent.dashboard
       - name: Commit attempt, challenger and dashboard
-        run: |
-          git config user.name "trading-agent-bot"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add scores agent/models/challengers docs
-          git diff --cached --quiet || git commit -m "Improve attempt $(date -u +%F)"
-          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+        run: .github/scripts/commit_and_push.sh "Improve attempt $(date -u +'%F %H:%M') UTC" scores agent/models/challengers

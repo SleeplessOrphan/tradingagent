@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 import pytest
 
 from agent import config, dashboard, scoring
@@ -128,10 +129,10 @@ def prices():
     return synthetic_prices(["SPY", "QQQ", "AAPL"], years=2.5)
 
 
-def test_loop_promotes_logs_and_limits_one_champion_per_day(sandbox, prices, monkeypatch):
+def test_loop_promotes_and_every_pass_raises_the_bar(sandbox, prices, monkeypatch):
     # the synthetic challenger is not genuinely better, so let the gate pass to test promotion
     real_gate = scoring.gate
-    monkeypatch.setattr(loop.scoring, "gate", lambda c, k, m, t: {**real_gate(c, k, m, t), "passed": True})
+    monkeypatch.setattr(loop.scoring, "gate", lambda *a: {**real_gate(*a), "passed": True})
     a1 = loop.run_attempt(FakeLLM(), sandbox, years=1.0, prices=prices)
     assert a1["outcome"] == "promoted", a1["reason"]
     key = a1["challenger_key"]
@@ -143,10 +144,11 @@ def test_loop_promotes_logs_and_limits_one_champion_per_day(sandbox, prices, mon
 
     a2 = loop.run_attempt(FakeLLM(), sandbox, years=1.0, prices=prices)
     assert a2["champion_key"] == key                         # evaluated against the new champion
-    assert a2["outcome"] == "passed_not_promoted"            # at most one new champion per day
+    assert a2["outcome"] == "promoted"                       # the bar can rise again the same day
+    assert [c["version"] for c in history.read_champions(sandbox)] == ["v1", "v2", "v3"]
 
     log = history.read_attempts(sandbox)
-    assert [a["outcome"] for a in log] == ["promoted", "passed_not_promoted"]
+    assert [a["outcome"] for a in log] == ["promoted", "promoted"]
     assert all(a["cost_usd"] > 0 and len(a["calls"]) == 3 for a in log)
     spend = history.read_spend(sandbox)[history.month_key()]
     assert set(spend["by_role"]) == {"planner", "coder", "adversary"}
@@ -155,7 +157,7 @@ def test_loop_promotes_logs_and_limits_one_champion_per_day(sandbox, prices, mon
     data = json.loads((page.parent / "data.json").read_text())
     assert data["leaderboard"][0]["key"] in (key, a2["challenger_key"], "logreg")
     assert {r["status"] for r in data["leaderboard"]} >= {"champion", "former champion"}
-    assert data["stats"]["funnel"] == {"proposed": 2, "built": 2, "approved": 2, "passed_gate": 2, "promoted": 1}
+    assert data["stats"]["funnel"] == {"proposed": 2, "built": 2, "approved": 2, "passed_gate": 2, "promoted": 2}
     assert "Trading agent scoreboard" in page.read_text() and "/*__DATA__*/" not in page.read_text()
 
 
@@ -185,3 +187,40 @@ def test_budget_cap_stops_ai_calls(sandbox, prices):
     llm = FakeLLM()
     a = loop.run_attempt(llm, sandbox, years=1.0, prices=prices)
     assert a["outcome"] == "skipped_budget" and llm.calls == []
+
+
+def test_margin_grows_with_reuse_of_the_locked_period():
+    assert scoring.required_margin(0.01, 0.25, 0) == 0.01
+    assert scoring.required_margin(0.01, 0.25, 10) > scoring.required_margin(0.01, 0.25, 3) > 0.01
+    attempts = [{"outcome": "failed_gate", "gate": {}}, {"outcome": "promoted", "gate": {}},
+                {"outcome": "failed_gate", "gate": {}}, {"outcome": "build_failed"},
+                {"outcome": "rejected_by_adversary", "gate": {}}]
+    assert loop.judged_since_promotion(attempts) == 2
+
+
+def test_gate_needs_wins_in_most_thirds_of_the_locked_period():
+    champ = {"locked": _m(0.02, -0.04), "prelock": _m(0.05, -0.05), "locked_thirds": [0.01, 0.01, 0.0]}
+    lucky = {"locked": _m(0.06, -0.03), "prelock": _m(0.05, -0.05), "locked_thirds": [0.06, 0.0, -0.01]}
+    steady = {"locked": _m(0.06, -0.03), "prelock": _m(0.05, -0.05), "locked_thirds": [0.02, 0.02, 0.01]}
+    assert not scoring.gate(lucky, champ, 0.01, 0.02, 2)["passed"]
+    assert scoring.gate(steady, champ, 0.01, 0.02, 2)["passed"]
+
+
+def test_backtest_reports_locked_thirds(prices):
+    from agent.backtest import run_backtest
+    res = run_backtest(prices, bt=replace(config.BACKTEST, years=1.0))
+    assert len(res["locked_thirds"]) == 3
+
+
+def test_live_model_switches_at_most_once_a_day(monkeypatch, tmp_path):
+    from datetime import date
+    from agent import models
+    champ = ["logreg"]
+    monkeypatch.setattr(models, "champion_key", lambda: champ[0])
+    d1, d2 = date(2026, 12, 1), date(2026, 12, 2)
+    assert models.live_key(d1, tmp_path) == "logreg"
+    champ[0] = "lightgbm"
+    assert models.live_key(d1, tmp_path) == "lightgbm"   # first switch of the day
+    champ[0] = "tft"
+    assert models.live_key(d1, tmp_path) == "lightgbm"   # second change waits
+    assert models.live_key(d2, tmp_path) == "tft"        # picked up the next day

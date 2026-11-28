@@ -51,12 +51,20 @@ def score(m: dict) -> float:
     return round(tr - 0.5 * dd, 6)
 
 
-def gate(challenger: dict, champion: dict, margin: float, prelock_tolerance: float) -> dict:
+def required_margin(base: float, growth: float, judged_since_promotion: int) -> float:
+    """The margin grows with every challenger judged on the same locked period (multiple-testing guard)."""
+    return round(base * (1 + growth * np.log1p(max(judged_since_promotion, 0))), 6)
+
+
+def gate(challenger: dict, champion: dict, margin: float, prelock_tolerance: float,
+         min_thirds_won: int = 0) -> dict:
     """Champion/challenger gate on the LOCKED test period.
 
-    challenger / champion: {"locked": metrics, "prelock": metrics} from the same data.
-    Passes only if the challenger beats the champion's locked score by `margin`, has no bigger
-    locked drawdown, and is not worse than `prelock_tolerance` on the pre-lock period.
+    challenger / champion: {"locked": metrics, "prelock": metrics, "locked_thirds": [r1, r2, r3]}
+    from the same data. Passes only if the challenger beats the champion's locked score by `margin`,
+    has no bigger locked drawdown, is not worse than `prelock_tolerance` on the pre-lock period,
+    and (if min_thirds_won) has a higher return in at least that many thirds of the locked period,
+    so one lucky stretch cannot carry it.
     """
     c_l, k_l = challenger["locked"], champion["locked"]
     c_s, k_s = score(c_l), score(k_l)
@@ -68,6 +76,10 @@ def gate(challenger: dict, champion: dict, margin: float, prelock_tolerance: flo
         "prelock_not_worse": c_p >= k_p - prelock_tolerance,
         "has_trades": (c_l.get("trades") or 0) > 0,
     }
+    c_t, k_t = challenger.get("locked_thirds") or [], champion.get("locked_thirds") or []
+    thirds_won = sum(1 for a, b in zip(c_t, k_t) if a > b)
+    if min_thirds_won:
+        checks["consistent_across_thirds"] = thirds_won >= min_thirds_won
     return {
         "passed": all(checks.values()),
         "checks": checks,
@@ -77,6 +89,7 @@ def gate(challenger: dict, champion: dict, margin: float, prelock_tolerance: flo
         "margin": margin,
         "challenger_prelock_score": c_p,
         "champion_prelock_score": k_p,
+        "thirds_won": thirds_won,
     }
 
 

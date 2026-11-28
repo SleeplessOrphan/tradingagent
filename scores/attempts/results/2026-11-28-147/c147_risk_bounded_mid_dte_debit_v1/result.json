@@ -1,0 +1,5 @@
+{
+  "key": "c147_risk_bounded_mid_dte_debit_v1",
+  "error": "ValueError: assignment destination is read-only",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/tradingagent/tradingagent/agent/improve/evaluate.py\", line 79, in main\n    result = evaluate(args.challenger_file, args.key, args.champion_key, prices, args.years,\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/tradingagent/tradingagent/agent/improve/evaluate.py\", line 49, in evaluate\n    problem = fn(cls, data, as_of)\n              ^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/tradingagent/tradingagent/agent/improve/guards.py\", line 143, in determinism_check\n    p1 = cls().fit(data, as_of=as_of).predict_proba(rows)\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/tradingagent/tradingagent/scores/attempts/code/c147_risk_bounded_mid_dte_debit_v1.py\", line 58, in fit\n    sd[sd == 0] = 1.0\n    ~~^^^^^^^^^\nValueError: assignment destination is read-only\n"
+}

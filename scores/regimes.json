@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-28T20:49:28+00:00",
+ "generated_at": "2026-11-28T21:05:01+00:00",
  "base": "v7",
  "years": 3.0,
  "results": [
@@ -1445,6 +1445,454 @@
     ],
     "worst_window_gap": -0.160783,
     "windows_won": 2
+   }
+  },
+  {
+   "id": "worst_skip60",
+   "kind": "overlay",
+   "name": "Skip trades a small model expects the current version to get wrong (over 60% likely)",
+   "strategy": null,
+   "error": null,
+   "chosen": {
+    "skipped": 25,
+    "flipped": 0
+   },
+   "return": 0.4935982991828105,
+   "worst_dip": -0.09560003585105414,
+   "trades": 86,
+   "win_rate": 0.4418604651162791,
+   "score": 0.055776,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.030879326621563452,
+     "dip": -0.07227717137658829,
+     "score": 0.01281,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.10164483176540773,
+     "dip": -0.06643210840385194,
+     "score": 0.085037,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.036478767513775656,
+     "dip": -0.04099564403617517,
+     "score": 0.02623,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": 0.05878221278007967,
+     "dip": -0.026862727410182363,
+     "score": 0.052067,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.12708789748621818,
+     "dip": -0.09082364192394232,
+     "score": 0.104382,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.06330913687365003,
+     "dip": -0.036709540970959575,
+     "score": 0.054132,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "beats_by_margin",
+     "wins_enough_windows",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.043052,
+    "windows_won": 2
+   }
+  },
+  {
+   "id": "worst_skip55",
+   "kind": "overlay",
+   "name": "Skip trades the small model thinks are more likely wrong than right (over 55%)",
+   "strategy": null,
+   "error": null,
+   "chosen": {
+    "skipped": 102,
+    "flipped": 0
+   },
+   "return": 0.5121784204087834,
+   "worst_dip": -0.09526635376590131,
+   "trades": 85,
+   "win_rate": 0.4470588235294118,
+   "score": 0.058451,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.035324404792915765,
+     "dip": -0.06800549211936147,
+     "score": 0.018323,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.10120842823737375,
+     "dip": -0.0661790350245337,
+     "score": 0.084664,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.03633654328694047,
+     "dip": -0.04084546316199078,
+     "score": 0.026125,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": 0.05856106705789643,
+     "dip": -0.026768965825102242,
+     "score": 0.051869,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.12663622785578355,
+     "dip": -0.09050496300144684,
+     "score": 0.10401,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.07314057687298248,
+     "dip": -0.029688593838149924,
+     "score": 0.065718,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "beats_by_margin",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.043425,
+    "windows_won": 3
+   }
+  },
+  {
+   "id": "worst_flip",
+   "kind": "overlay",
+   "name": "Skip when 55-65% likely wrong, trade the opposite way when over 65%",
+   "strategy": null,
+   "error": null,
+   "chosen": {
+    "skipped": 86,
+    "flipped": 16
+   },
+   "return": 0.4455121817969405,
+   "worst_dip": -0.08893747037790001,
+   "trades": 87,
+   "win_rate": 0.4367816091954023,
+   "score": 0.04971,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.035324404792915765,
+     "dip": -0.06800549211936147,
+     "score": 0.018323,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.07658891889224306,
+     "dip": -0.08375090775597516,
+     "score": 0.055651,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.037167489854682545,
+     "dip": -0.04172189342592025,
+     "score": 0.026737,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": 0.05025450995523162,
+     "dip": -0.027560709016587692,
+     "score": 0.043364,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.11879228251715657,
+     "dip": -0.08400019140236581,
+     "score": 0.097792,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.06414911166002435,
+     "dip": -0.031015348806346155,
+     "score": 0.056395,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "beats_by_margin",
+     "wins_enough_windows",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.072438,
+    "windows_won": 2
+   }
+  },
+  {
+   "id": "earn_075",
+   "kind": "overlay",
+   "name": "Current version + earnings lottery tickets (0.75% each)",
+   "strategy": null,
+   "error": null,
+   "chosen": {
+    "tickets": 24
+   },
+   "return": 1.4248466210021755,
+   "worst_dip": -0.31402527237157507,
+   "trades": 111,
+   "win_rate": 0.44144144144144143,
+   "score": 0.142169,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.1579277445618843,
+     "dip": -0.057284786862573545,
+     "score": 0.143607,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.14892403484213013,
+     "dip": -0.06263424766727954,
+     "score": 0.133265,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.03508936867821144,
+     "dip": -0.052278649728129345,
+     "score": 0.02202,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": 0.13915307467332116,
+     "dip": -0.24877403729462622,
+     "score": 0.07696,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.07865926051786354,
+     "dip": -0.0992034157039059,
+     "score": 0.053858,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.4330696141263153,
+     "dip": -0.039066513723846286,
+     "score": 0.423303,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "drawdown_not_bigger",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.053902,
+    "windows_won": 4
+   }
+  },
+  {
+   "id": "earn_1",
+   "kind": "overlay",
+   "name": "Current version + earnings lottery tickets (1% each, bought 2 days before)",
+   "strategy": null,
+   "error": null,
+   "chosen": {
+    "tickets": 26
+   },
+   "return": 2.459347777341295,
+   "worst_dip": -0.1428098455406711,
+   "trades": 114,
+   "win_rate": 0.4298245614035088,
+   "score": 0.227836,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.3064688709574579,
+     "dip": -0.05218688552567641,
+     "score": 0.293422,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.12740034492945784,
+     "dip": -0.06697026000082407,
+     "score": 0.110658,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.047943495292551264,
+     "dip": -0.05247350221430247,
+     "score": 0.034825,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": 0.6343065137193711,
+     "dip": -0.04155588168165203,
+     "score": 0.623918,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.08687414768703783,
+     "dip": -0.11693140172743921,
+     "score": 0.057641,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.26172979444406974,
+     "dip": -0.06070291175418552,
+     "score": 0.246554,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "drawdown_not_bigger",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.050119,
+    "windows_won": 4
+   }
+  },
+  {
+   "id": "earn_only",
+   "kind": "overlay",
+   "name": "Earnings lottery tickets only (1% each)",
+   "strategy": null,
+   "error": null,
+   "chosen": {
+    "tickets": 26
+   },
+   "return": 1.225059959922767,
+   "worst_dip": -0.04949158302394108,
+   "trades": 26,
+   "win_rate": 0.34615384615384615,
+   "score": 0.154167,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.26246006248157205,
+     "dip": -0.026966322702422607,
+     "score": 0.255718,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": -0.03193345676069703,
+     "dip": -0.03330269656270213,
+     "score": -0.040259,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": -0.00262132212218269,
+     "dip": -0.004166849173542486,
+     "score": -0.003663,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": 0.5596976270850651,
+     "dip": -0.029300014694813914,
+     "score": 0.552373,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": -0.0177811635319004,
+     "dip": -0.02827689778576703,
+     "score": -0.02485,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.19154407069363355,
+     "dip": -0.02343457362298429,
+     "score": 0.185685,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.168348,
+    "windows_won": 3
    }
   }
  ]

@@ -484,6 +484,8 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
     summary = {
         "upcoming": coming,
         "structures": struct_rows,
+        "versions": [{"id": v.get("id"), "name": v.get("name"), "curve": v.get("curve"), "dash": v.get("dash")}
+                     for v in _read_json(score_dir / "versions.json", {}).get("versions", []) if v.get("curve")],
         "benchmarks": {"spy": _money_path(spy_curve), "cash": _money_path(cash_curve),
                        "spy_recent": _money_path(recent_of(spy_curve)), "cash_recent": _money_path(recent_of(cash_curve)),
                        "cash_rate": BACKTEST.risk_free_rate},

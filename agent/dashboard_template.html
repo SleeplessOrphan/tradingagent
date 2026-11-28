@@ -67,6 +67,13 @@ tr.is-champion td { font-weight: 600; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--text-2); margin: 4px 0 8px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.toggles { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+.toggles button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 12px;
+  font: inherit; font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 20px; cursor: pointer; }
+.toggles button[aria-pressed="false"] { color: var(--text-3); opacity: .6; }
+.toggles button[aria-pressed="false"] i { opacity: .35; }
+.toggles i { width: 16px; height: 4px; border-radius: 2px; display: inline-block; }
 .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border);
   border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; z-index: 2; min-width: 150px; }
 .tip b { display: block; margin-bottom: 4px; }
@@ -107,6 +114,25 @@ details.help dd { margin: 0; }
   <h1>Trading agent scoreboard</h1>
   <p class="sub" id="updated"></p>
 
+  <section>
+    <h2>Money over time</h2>
+    <p class="sub" id="chart-sub"></p>
+    <p class="small">Tap a name to show or hide its line.</p>
+    <div class="toggles" id="eq-legend"></div>
+    <div class="chart" id="eq-chart"></div>
+    <details class="help"><summary>How to read this chart</summary>
+      <p>Each line starts at $100,000 on the left and shows what that money would have been worth on each day, if it had
+        followed that approach the whole time. Above the dotted $100,000 line means a profit; below means a loss. A steep
+        drop is a losing stretch. A smoother line means fewer scary drops, which the contest also rewards.
+        Move your mouse over the chart to see the values on any day.</p>
+      <p>These are <b>simulations</b>: the program replays the past day by day. It only uses information it would have had
+        on each day, and it estimates option prices with a standard formula because real historical option prices are not
+        freely available. Real trading can turn out differently. The live section below shows how it is doing for real.</p>
+      <p>The shaded band is the most recent six months. The AIs never see results from that stretch while they work, so it
+        is the fairest test of whether a new version really is better.</p>
+    </details>
+  </section>
+
   <section class="plain">
     <h2>What this is</h2>
     <p>This is an automatic trading program for the options contest. It practises with pretend money (a $100,000 Alpaca
@@ -129,23 +155,6 @@ details.help dd { margin: 0; }
     <p class="verdict" id="verdict"></p>
   </section>
 
-  <section>
-    <h2>Money over time</h2>
-    <p class="sub" id="chart-sub"></p>
-    <div class="legend" id="eq-legend"></div>
-    <div class="chart" id="eq-chart"></div>
-    <details class="help"><summary>How to read this chart</summary>
-      <p>Each line starts at $100,000 on the left and shows what that money would have been worth on each day, if it had
-        followed that approach the whole time. Above the dotted $100,000 line means a profit; below means a loss. A steep
-        drop is a losing stretch. A smoother line means fewer scary drops, which the contest also rewards.
-        Move your mouse over the chart to see the values on any day.</p>
-      <p>These are <b>simulations</b>: the program replays the past day by day. It only uses information it would have had
-        on each day, and it estimates option prices with a standard formula because real historical option prices are not
-        freely available. Real trading can turn out differently. The live section below shows how it is doing for real.</p>
-      <p>The shaded band is the most recent six months. The AIs never see results from that stretch while they work, so it
-        is the fairest test of whether a new version really is better.</p>
-    </details>
-  </section>
 
   <section>
     <h2>Spreads or single options?</h2>
@@ -644,17 +653,33 @@ table(document.getElementById("promising"), [
 
 function renderCharts() {
   const S = D.summary || {}, C = S.chart || {};
-  const series = [
-    {name: "This program (current version)", color: "--s1", points: C.champion || [], bold: true},
-    {name: "Buy the market (SPY) and hold", color: "--s2", points: C.spy || []},
-    {name: "Cash at " + pct((S.benchmarks || {}).cash_rate, 0) + " a year", color: "--s3", points: C.cash || [], dash: true},
-    {name: "First version, before the AIs", color: "--neutral", points: C.starting_model || [], dash: true},
+  const snames = {debit: "Debit spreads", credit: "Credit spreads", single: "Single options"};
+  const scolor = {debit: "--s5", credit: "--s7", single: "--s4"};
+  const VC = ["--s6", "--s8", "--s4", "--s5", "--s7", "--s6", "--s8"];
+  const all = [
+    {id: "champion", name: "This program (current version)", color: "--s1", points: C.champion || [], bold: true, on: true},
+    {id: "spy", name: "S&P 500 (SPY), bought and held", color: "--s2", points: C.spy || [], on: true},
+    {id: "cash", name: "Cash at " + pct((S.benchmarks || {}).cash_rate, 0) + " a year", color: "--s3", points: C.cash || [], dash: true, on: true},
+    ...(S.versions || []).map((v, i) => ({id: "ver_" + v.id, name: v.name, color: VC[i % VC.length], points: v.curve || [], dash: !!v.dash, on: false})),
+    ...(S.structures || []).filter(r => !r.own).map(r => ({id: "st_" + r.structure, name: "Current version as " + snames[r.structure].toLowerCase(), color: scolor[r.structure], points: r.curve || [], dash: true, on: false})),
+    {id: "first", name: "First version, before the AIs", color: "--neutral", points: C.starting_model || [], dash: true, on: false},
   ].filter(s => s.points.length);
-  document.getElementById("eq-legend").innerHTML = series.map(s =>
-    `<span><i style="background:var(${s.color})${s.dash ? ";opacity:.7" : ""}"></i>${esc(s.name)}</span>`).join("");
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem("eq-toggles") || "{}"); } catch (e) { saved = {}; }
+  const isOn = s => saved[s.id] ?? s.on;
+  const series = all.filter(isOn);
+  const leg = document.getElementById("eq-legend");
+  leg.innerHTML = all.map(s =>
+    `<button type="button" data-id="${esc(s.id)}" aria-pressed="${isOn(s)}"><i style="background:var(${s.color})"></i>${esc(s.name)}</button>`).join("");
+  leg.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+    const s = all.find(x => x.id === b.dataset.id);
+    saved[s.id] = !isOn(s);
+    try { localStorage.setItem("eq-toggles", JSON.stringify(saved)); } catch (e) {}
+    renderCharts();
+  }));
   const bt = S.backtest;
   document.getElementById("chart-sub").textContent = bt ?
-    `What $100,000 would have been worth each day from ${bt.from} to ${bt.to}, for this program and for two simple alternatives.` +
+    `What $100,000 would have been worth each day from ${bt.from} to ${bt.to}, for this program and the lines switched on below.` +
     (C.spy && C.spy.length ? "" : " The market (SPY) line appears after the next improvement run.") +
     (S.backtest_invested ? ` Flat stretches of the blue line are days with no trade open: ${S.backtest_invested.idle_days} of ${S.backtest_invested.days} days (${pct(1 - S.backtest_invested.share, 0)}).` : "") : "";
   lineChart(document.getElementById("eq-chart"), series, {shade: D.locked_test_period, shadeLabel: "last 6 months",

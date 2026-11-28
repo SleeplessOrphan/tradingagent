@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-28T21:08:02+00:00",
+ "generated_at": "2026-11-28T21:19:18+00:00",
  "base": "v7",
  "years": 3.0,
  "results": [
@@ -286,6 +286,225 @@
     ],
     "worst_window_gap": -0.02117,
     "windows_won": 3
+   }
+  },
+  {
+   "id": "risk3",
+   "kind": "brake",
+   "name": "v7 with 3% per trade (no brake)",
+   "strategy": {
+    "risk_per_trade_pct": 0.03
+   },
+   "error": null,
+   "chosen": null,
+   "return": 0.8290528905520593,
+   "worst_dip": -0.15491308280233052,
+   "trades": 87,
+   "win_rate": 0.4482758620689655,
+   "score": 0.084834,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.04551015483083254,
+     "dip": -0.12159890566196585,
+     "score": 0.01511,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.2433468325836483,
+     "dip": -0.07835687990511009,
+     "score": 0.223758,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.037109462130045845,
+     "dip": -0.1045137038067937,
+     "score": 0.010981,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": 0.09610629615595623,
+     "dip": -0.03973819252186073,
+     "score": 0.086172,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.1633472972477965,
+     "dip": -0.15382511836002644,
+     "score": 0.124891,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.0639447164489717,
+     "dip": -0.06340346207244552,
+     "score": 0.048094,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "drawdown_not_bigger"
+    ],
+    "worst_window_gap": -0.019211,
+    "windows_won": 4
+   }
+  },
+  {
+   "id": "risk4",
+   "kind": "brake",
+   "name": "v7 with 4% per trade (no brake)",
+   "strategy": {
+    "risk_per_trade_pct": 0.04
+   },
+   "error": null,
+   "chosen": null,
+   "return": 1.2738108756385484,
+   "worst_dip": -0.21191945614433383,
+   "trades": 87,
+   "win_rate": 0.4482758620689655,
+   "score": 0.118681,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.07367337445256217,
+     "dip": -0.15585820532436556,
+     "score": 0.034709,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.31331506892416217,
+     "dip": -0.10203993745158035,
+     "score": 0.287805,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.052423851126425225,
+     "dip": -0.1413774157667428,
+     "score": 0.017079,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": 0.13030098836969417,
+     "dip": -0.06051712348233018,
+     "score": 0.115172,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.22536422538426915,
+     "dip": -0.20428911523649207,
+     "score": 0.174292,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.10627536744661903,
+     "dip": -0.09299551305757714,
+     "score": 0.083026,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "drawdown_not_bigger"
+    ],
+    "worst_window_gap": -0.013113,
+    "windows_won": 5
+   }
+  },
+  {
+   "id": "risk5",
+   "kind": "brake",
+   "name": "v7 with 5% per trade, the contest maximum (no brake)",
+   "strategy": {
+    "risk_per_trade_pct": 0.05
+   },
+   "error": null,
+   "chosen": null,
+   "return": 1.749654089106921,
+   "worst_dip": -0.25936024439069416,
+   "trades": 87,
+   "win_rate": 0.4482758620689655,
+   "score": 0.149255,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.09600974190224054,
+     "dip": -0.20526587553110565,
+     "score": 0.044693,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.4133507417647806,
+     "dip": -0.1267650868978928,
+     "score": 0.381659,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.058044733131673576,
+     "dip": -0.18456244409548095,
+     "score": 0.011904,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": 0.17632768485081418,
+     "dip": -0.07501569833621258,
+     "score": 0.157574,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.26698992232348995,
+     "dip": -0.2520594870507681,
+     "score": 0.203975,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.12566247403245367,
+     "dip": -0.11975603385931421,
+     "score": 0.095723,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "drawdown_not_bigger"
+    ],
+    "worst_window_gap": -0.018288,
+    "windows_won": 5
    }
   },
   {
@@ -1991,6 +2210,161 @@
    }
   },
   {
+   "id": "cut60_skip55",
+   "kind": "switch",
+   "name": "Breadth over 60% rule + skip likely-wrong calls",
+   "strategy": null,
+   "error": null,
+   "chosen": {
+    "short": 2468,
+    "long": 1205
+   },
+   "return": 0.5626699372245492,
+   "worst_dip": -0.10389380011075067,
+   "trades": 126,
+   "win_rate": 0.5079365079365079,
+   "score": 0.064501,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.10128536514871778,
+     "dip": -0.05610336538930838,
+     "score": 0.08726,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.15259913003767966,
+     "dip": -0.056368425275099,
+     "score": 0.138507,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.04398434829766695,
+     "dip": -0.041915068545343104,
+     "score": 0.033506,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": -0.0006290930405737916,
+     "dip": -0.06013976664876519,
+     "score": -0.015664,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.128939297480823,
+     "dip": -0.0843359437539214,
+     "score": 0.107855,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.04519619741292913,
+     "dip": -0.038623889999210737,
+     "score": 0.03554,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "beats_by_margin",
+     "holdout_not_worse",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.065696,
+    "windows_won": 4
+   }
+  },
+  {
+   "id": "cut60_soft",
+   "kind": "switch",
+   "name": "Breadth over 60% rule + soft brake",
+   "strategy": {
+    "dd_brake_pct": 0.04,
+    "dd_brake_size": 0.75
+   },
+   "error": null,
+   "chosen": {
+    "short": 2490,
+    "long": 1285
+   },
+   "return": 0.5085640456804068,
+   "worst_dip": -0.0916434104920627,
+   "trades": 131,
+   "win_rate": 0.5190839694656488,
+   "score": 0.05891,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.09397406101440375,
+     "dip": -0.05231802807472008,
+     "score": 0.080895,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.18944074304888314,
+     "dip": -0.05601996234086093,
+     "score": 0.175436,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.04388356784654324,
+     "dip": -0.04091349146297951,
+     "score": 0.033655,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": 0.001205189253285388,
+     "dip": -0.057932804682905625,
+     "score": -0.013278,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.0783452853903317,
+     "dip": -0.06902412092757293,
+     "score": 0.061089,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.028681478356960666,
+     "dip": -0.05206018813731039,
+     "score": 0.015666,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "beats_by_margin",
+     "holdout_not_worse",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.06331,
+    "windows_won": 3
+   }
+  },
+  {
    "id": "worst_skip60",
    "kind": "overlay",
    "name": "Skip trades a small model expects the current version to get wrong (over 60% likely)",
@@ -2226,69 +2600,68 @@
    "chosen": {
     "tickets": 24
    },
-   "return": 1.4248466210021755,
-   "worst_dip": -0.31402527237157507,
-   "trades": 111,
-   "win_rate": 0.44144144144144143,
-   "score": 0.142169,
+   "return": 0.6488456703815415,
+   "worst_dip": -0.10235810049410432,
+   "trades": 112,
+   "win_rate": 0.41964285714285715,
+   "score": 0.075372,
    "periods": [
     {
      "start": "2023-11-22",
      "end": "2024-05-23",
-     "return": 0.1579277445618843,
-     "dip": -0.057284786862573545,
-     "score": 0.143607,
+     "return": 0.057068221287359666,
+     "dip": -0.0549630807470437,
+     "score": 0.043327,
      "holdout": false
     },
     {
      "start": "2024-05-24",
      "end": "2024-11-21",
-     "return": 0.14892403484213013,
-     "dip": -0.06263424766727954,
-     "score": 0.133265,
+     "return": 0.11460257570841392,
+     "dip": -0.05950757926390482,
+     "score": 0.099726,
      "holdout": false
     },
     {
      "start": "2024-11-22",
      "end": "2025-05-28",
-     "return": 0.03508936867821144,
-     "dip": -0.052278649728129345,
-     "score": 0.02202,
+     "return": 0.03662885088896184,
+     "dip": -0.04729484079120727,
+     "score": 0.024805,
      "holdout": false
     },
     {
      "start": "2025-05-29",
      "end": "2025-11-25",
-     "return": 0.13915307467332116,
-     "dip": -0.24877403729462622,
-     "score": 0.07696,
+     "return": 0.02432233189294819,
+     "dip": -0.033701856274551245,
+     "score": 0.015897,
      "holdout": false
     },
     {
      "start": "2025-11-26",
      "end": "2026-05-29",
-     "return": 0.07865926051786354,
-     "dip": -0.0992034157039059,
-     "score": 0.053858,
+     "return": 0.12864984482014585,
+     "dip": -0.08286929538170074,
+     "score": 0.107933,
      "holdout": false
     },
     {
      "start": "2026-06-01",
      "end": "2026-11-27",
-     "return": 0.4330696141263153,
-     "dip": -0.039066513723846286,
-     "score": 0.423303,
+     "return": 0.16771750321788859,
+     "dip": -0.028703456716756448,
+     "score": 0.160542,
      "holdout": true
     }
    ],
    "gate_vs_v7": {
     "passed": false,
     "failed": [
-     "drawdown_not_bigger",
      "no_window_much_worse"
     ],
-    "worst_window_gap": -0.053902,
-    "windows_won": 4
+    "worst_window_gap": -0.034135,
+    "windows_won": 3
    }
   },
   {
@@ -2300,69 +2673,70 @@
    "chosen": {
     "tickets": 26
    },
-   "return": 2.459347777341295,
-   "worst_dip": -0.1428098455406711,
+   "return": 0.5542263822644629,
+   "worst_dip": -0.12772088996753705,
    "trades": 114,
-   "win_rate": 0.4298245614035088,
-   "score": 0.227836,
+   "win_rate": 0.41228070175438597,
+   "score": 0.062138,
    "periods": [
     {
      "start": "2023-11-22",
      "end": "2024-05-23",
-     "return": 0.3064688709574579,
-     "dip": -0.05218688552567641,
-     "score": 0.293422,
+     "return": 0.091957693943993,
+     "dip": -0.051676913050546114,
+     "score": 0.079038,
      "holdout": false
     },
     {
      "start": "2024-05-24",
      "end": "2024-11-21",
-     "return": 0.12740034492945784,
-     "dip": -0.06697026000082407,
-     "score": 0.110658,
+     "return": 0.10241424395389598,
+     "dip": -0.05950784796618436,
+     "score": 0.087537,
      "holdout": false
     },
     {
      "start": "2024-11-22",
      "end": "2025-05-28",
-     "return": 0.047943495292551264,
-     "dip": -0.05247350221430247,
-     "score": 0.034825,
+     "return": 0.028980836381790276,
+     "dip": -0.04632349031591376,
+     "score": 0.0174,
      "holdout": false
     },
     {
      "start": "2025-05-29",
      "end": "2025-11-25",
-     "return": 0.6343065137193711,
-     "dip": -0.04155588168165203,
-     "score": 0.623918,
+     "return": 0.027201376628673835,
+     "dip": -0.03885835622882439,
+     "score": 0.017487,
      "holdout": false
     },
     {
      "start": "2025-11-26",
      "end": "2026-05-29",
-     "return": 0.08687414768703783,
-     "dip": -0.11693140172743921,
-     "score": 0.057641,
+     "return": 0.1016763979881472,
+     "dip": -0.10381054565370018,
+     "score": 0.075724,
      "holdout": false
     },
     {
      "start": "2026-06-01",
      "end": "2026-11-27",
-     "return": 0.26172979444406974,
-     "dip": -0.06070291175418552,
-     "score": 0.246554,
+     "return": 0.10878342030449861,
+     "dip": -0.05256887414972389,
+     "score": 0.095641,
      "holdout": true
     }
    ],
    "gate_vs_v7": {
     "passed": false,
     "failed": [
-     "drawdown_not_bigger",
+     "beats_by_margin",
+     "wins_enough_windows",
      "no_window_much_worse"
     ],
-    "worst_window_gap": -0.050119,
-    "windows_won": 4
+    "worst_window_gap": -0.040552,
+    "windows_won": 2
    }
   },
   {
@@ -2374,70 +2748,72 @@
    "chosen": {
     "tickets": 26
    },
-   "return": 1.225059959922767,
-   "worst_dip": -0.04949158302394108,
+   "return": 0.004692865292482695,
+   "worst_dip": -0.09112786246956195,
    "trades": 26,
-   "win_rate": 0.34615384615384615,
-   "score": 0.154167,
+   "win_rate": 0.2692307692307692,
+   "score": -0.003918,
    "periods": [
     {
      "start": "2023-11-22",
      "end": "2024-05-23",
-     "return": 0.26246006248157205,
-     "dip": -0.026966322702422607,
-     "score": 0.255718,
+     "return": 0.06291490415551126,
+     "dip": -0.012763691850646963,
+     "score": 0.059724,
      "holdout": false
     },
     {
      "start": "2024-05-24",
      "end": "2024-11-21",
-     "return": -0.03193345676069703,
-     "dip": -0.03330269656270213,
-     "score": -0.040259,
+     "return": -0.03180828965621196,
+     "dip": -0.03200774430742015,
+     "score": -0.03981,
      "holdout": false
     },
     {
      "start": "2024-11-22",
      "end": "2025-05-28",
-     "return": -0.00262132212218269,
-     "dip": -0.004166849173542486,
-     "score": -0.003663,
+     "return": -0.009398605254510306,
+     "dip": -0.009398605254510306,
+     "score": -0.011748,
      "holdout": false
     },
     {
      "start": "2025-05-29",
      "end": "2025-11-25",
-     "return": 0.5596976270850651,
-     "dip": -0.029300014694813914,
-     "score": 0.552373,
+     "return": -0.02779565793241212,
+     "dip": -0.03274909936457626,
+     "score": -0.035983,
      "holdout": false
     },
     {
      "start": "2025-11-26",
      "end": "2026-05-29",
-     "return": -0.0177811635319004,
-     "dip": -0.02827689778576703,
-     "score": -0.02485,
+     "return": -0.018662968067840735,
+     "dip": -0.020018251140744625,
+     "score": -0.023668,
      "holdout": false
     },
     {
      "start": "2026-06-01",
      "end": "2026-11-27",
-     "return": 0.19154407069363355,
-     "dip": -0.02343457362298429,
-     "score": 0.185685,
+     "return": 0.032996338710107764,
+     "dip": -0.02008725724729965,
+     "score": 0.027975,
      "holdout": true
     }
    ],
    "gate_vs_v7": {
     "passed": false,
     "failed": [
+     "beats_by_margin",
+     "wins_enough_windows",
+     "holdout_not_worse",
      "no_window_much_worse"
     ],
-    "worst_window_gap": -0.168348,
-    "windows_won": 3
+    "worst_window_gap": -0.167899,
+    "windows_won": 1
    }
   }
- ],
- "regated_at": "2026-11-28T21:12:57+00:00"
+ ]
 }

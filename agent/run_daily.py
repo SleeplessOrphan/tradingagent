@@ -33,6 +33,8 @@ RUNNER_UP: dict | None = None
 JUDGE = False
 DEBATE = False   # account 3: three AIs vote on each trade (agent/debate.py)
 PRICES: dict = {}     # the latest daily bars, for the judge's briefing
+# Account 1 records each trade it places in today's plan (agent/plan.py); account 2 copies only those.
+PLAN_ENTRIES: list | None = None
 SAVE_AS_WE_GO = False  # set by main() for real runs: write positions.json after every order, not only at the end
 # The most an AI review can scale a bet by (judge 1.5x; debate 1.25x), for the size check made before paying for it
 AI_MAX_MULT = 1.5
@@ -273,6 +275,25 @@ def _equity_history() -> list[float]:
 
 
 def open_new(broker, spreads, acct, source: str, dry_run: bool, today: date) -> None:
+    """Find and open today's new trades. Account 1 also writes them to today's plan, for account 2."""
+    global PLAN_ENTRIES
+    record = not (JUDGE or DEBATE)
+    PLAN_ENTRIES = [] if record else None
+    complete = False
+    try:
+        _open_new(broker, spreads, acct, source, dry_run, today)
+        complete = True
+    finally:
+        if record:
+            try:
+                from . import plan
+                plan.write(today, PLAN_ENTRIES or [], complete, dry_run)
+            except Exception as exc:
+                log.event(f"could not write today's trade plan: {exc!r}", "error")
+            PLAN_ENTRIES = None
+
+
+def _open_new(broker, spreads, acct, source: str, dry_run: bool, today: date) -> None:
     if daily_loss_hit(acct.equity, acct.last_equity, RISK, RISK_CEILING):
         log.event("daily loss stop hit: no new trades today", "warn")
         skip(None, "the account lost the contest's daily maximum today, so no new trades", "account")
@@ -330,7 +351,7 @@ def _open_one(broker, spreads, acct, fc, closes, params, key, dry_run, today, st
         skip(fc, f"price not worth it: {what}", "price")
         return
     risk_pct = risk_fraction(fc.p_up, params, *peak_and_bounce(_equity_history(), acct.equity))
-    if JUDGE or DEBATE:
+    if DEBATE:   # account 3 (account 2 never gets here: it copies the plan, see open_from_plan)
         if holding or len(act) >= min(params.max_open_positions, RISK.max_open_positions):
             skip(fc, "risk limits: already holding this symbol or the maximum number of positions", "risk")
             return   # no point paying for an AI check on a trade the limits would block
@@ -340,13 +361,10 @@ def _open_one(broker, spreads, acct, fc, closes, params, key, dry_run, today, st
         if not pre.allowed:   # too small (or too much risk) even at the largest size the AI could give
             skip(fc, f"risk limits: {pre.reason}", "risk")
             return
-        if DEBATE:
-            from .debate import review
-        else:
-            from .judge import review
+        from .debate import review
         mult, why = review(fc, idea, q, spot, PRICES, broker, params)
         if mult <= 0:
-            skip(fc, f"{'AI debate' if DEBATE else 'AI judge'}: {why}"[:400], "judge")
+            skip(fc, f"AI debate: {why}"[:400], "judge")
             return
         risk_pct *= mult
     gate = check_trade(acct.equity, acct.last_equity, len(act), max_loss_per_share(idea.structure, limit, width),
@@ -362,16 +380,157 @@ def _open_one(broker, spreads, acct, fc, closes, params, key, dry_run, today, st
                hold_days=params.hold_days, profit_take_pct=params.profit_take_pct,
                stop_loss_pct=params.stop_loss_pct, model_key=key,
                credit_stop_multiple=params.credit_stop_multiple if idea.structure == "credit" else None)
+    entry = None
+    if PLAN_ENTRIES is not None:
+        entry = _plan_entry(s, fc, idea, spot, limit, width, risk_pct, params)
+        PLAN_ENTRIES.append(entry)
     if dry_run:
         log.event(f"[dry-run] would open {gate.qty}x {s.symbol} {s.structure} {s.kind} spread "
                   f"buy {s.long_strike} / sell {s.short_strike} exp {s.expiry} @ {limit}")
         return
     s.order_id = broker.open_spread(q, gate.qty, limit, f"open-{s.id}")
+    if entry is not None:
+        entry.update(placed=True, order_id=s.order_id)
     spreads.append(s)
     persist(spreads)
     state["opened"] = opened + 1
     log.append("trades", {**_row(s), "action": "open", "price": limit, "status": "submitted",
                           "reason": f"p_up={fc.p_up:.3f}"})
+
+
+def _plan_entry(s: Spread, fc, idea, spot, limit, width, risk_pct, params) -> dict:
+    """One planned trade, with everything account 2 needs to copy it exactly."""
+    try:
+        from .judge import price_summary
+        recent = price_summary(PRICES.get(fc.symbol))
+    except Exception:
+        recent = {}
+    return {"symbol": s.symbol, "p_up": round(float(fc.p_up), 6), "bullish": bool(idea.bullish), "kind": s.kind,
+            "structure": s.structure, "long_symbol": s.long_symbol, "short_symbol": s.short_symbol,
+            "long_strike": s.long_strike, "short_strike": s.short_strike, "expiry": s.expiry, "limit": limit,
+            "width": width, "max_loss_per_share": max_loss_per_share(s.structure, limit, width),
+            "risk_pct": round(float(risk_pct), 6), "qty": s.qty, "spot": round(float(spot), 4),
+            "hold_days": s.hold_days, "horizon_days": getattr(params, "horizon_days", None),
+            "profit_take_pct": s.profit_take_pct, "stop_loss_pct": s.stop_loss_pct,
+            "credit_stop_multiple": s.credit_stop_multiple, "model_key": s.model_key,
+            "account1_spread_id": s.id, "order_id": "", "placed": False, "recent_prices": recent}
+
+
+def open_from_plan(broker, spreads, acct, dry_run: bool, today: date) -> None:
+    """Account 2: copy account 1's planned trades, each resized by the AI Judge panel. Nothing else."""
+    from . import ledger
+    from . import plan as planmod
+
+    try:
+        p = planmod.load(today)
+    except planmod.PlanError as exc:
+        log.event(f"account 2: {exc}; no new trades today", "error")
+        skip(None, f"trade plan refused: {exc}"[:300], "plan")
+        return
+    if p is None:
+        log.event("account 2: no trade plan from account 1 today, so no new trades", "warn")
+        skip(None, "no trade plan from account 1 today (account 2 only copies account 1's trades)", "plan")
+        return
+    mine = planmod.code_version()
+    if p.get("code_version") != mine:
+        log.event(f"account 2: the plan was made by code {p.get('code_version')}, this is {mine}; no new trades", "error")
+        skip(None, "the trade plan was made by a different code version", "plan")
+        return
+    entries = [e for e in p.get("entries", []) if e.get("placed") or dry_run]
+    log.event(f"account 2: copying {len(entries)} planned trade(s) from plan {p['fingerprint'][:12]}")
+    if not entries:
+        return
+    if daily_loss_hit(acct.equity, acct.last_equity, RISK, RISK_CEILING):
+        for e in entries:
+            ledger.append("skip", {"date": today.isoformat(), "plan_fingerprint": p["fingerprint"], "plan_entry": e,
+                                   "reason": "contest daily loss stop on account 2"})
+        skip(None, "the account lost the contest's daily maximum today, so no new trades", "account")
+        return
+    try:
+        from .judge_score import briefing_extras
+        extras = briefing_extras()
+    except Exception as exc:
+        log.event(f"no track record for the judge: {exc!r}", "warn")
+        extras = {}
+    for e in entries:
+        try:
+            _copy_one(broker, spreads, acct, e, p, dry_run, today, extras)
+        except Exception as exc:
+            log.event(f"{e.get('symbol')}: account 2 copy failed: {exc!r}", "error")
+            skip(None, f"error: {exc!r}"[:300], "error")
+        persist(spreads)
+
+
+def _copy_one(broker, spreads, acct, e: dict, p: dict, dry_run: bool, today: date, extras: dict) -> None:
+    from types import SimpleNamespace
+
+    import pandas as pd
+
+    from . import judge, ledger
+    from .broker import SpreadQuote
+    from .model import Forecast
+    from .plan import sized_qty
+
+    fc = Forecast(e["symbol"], pd.Timestamp(today), float(e["p_up"]))
+    idea = SimpleNamespace(symbol=e["symbol"], kind=e["kind"], structure=e["structure"], bullish=e["bullish"])
+    q = SpreadQuote(e["long_symbol"], e["short_symbol"], e["long_strike"], e["short_strike"],
+                    date.fromisoformat(e["expiry"]), mid=e["limit"], natural=e["limit"], structure=e["structure"])
+    params = SimpleNamespace(horizon_days=e.get("horizon_days"), hold_days=e.get("hold_days"))
+    base = {"date": today.isoformat(), "plan_fingerprint": p["fingerprint"], "code_version": p.get("code_version"),
+            "plan_entry": e, "dry_run": dry_run}
+    act = portfolio.active(spreads)
+    holding = any(x.symbol == e["symbol"] for x in act)
+    open_risk = sum(x.max_loss for x in act)
+
+    def gate():   # contest ceilings only: account 1's strategy settings and brakes are already in the plan
+        return check_trade(acct.equity, acct.last_equity, len(act), e["max_loss_per_share"], holding,
+                           params=RISK_CEILING, risk_pct=RISK.max_risk_per_trade_pct, open_risk=open_risk)
+
+    pre = gate()
+    if not pre.allowed:   # no point paying for the AI on a trade the contest limits block anyway
+        ledger.append("skip", {**base, "reason": f"contest limit: {pre.reason}"})
+        skip(fc, f"risk limits: {pre.reason}", "risk")
+        return
+    size, why, jrec = judge.review(fc, idea, q, e["spot"], None, broker, params,
+                                   extras={**extras, "recent_prices": e.get("recent_prices")},
+                                   seed=p["fingerprint"] + e["symbol"])
+    target = sized_qty(int(e["qty"]), size)
+    rec = {**base, "judge": jrec, "size": size, "reason": why, "qty_plan": int(e["qty"]), "qty_asked": target,
+           "qty_used": 0, "limited_by": None, "order_id": None, "account2_spread_id": None}
+    if target == 0:
+        ledger.append("decision", rec)
+        skip(fc, f"AI judge: {why}"[:400], "judge")
+        return
+    g = gate()
+    qty = min(target, g.qty)
+    rec.update(qty_used=qty, limited_by=None if qty == target else f"contest limit: {g.reason if not g.allowed else 'risk per trade'}")
+    if qty < 1:
+        rec["qty_used"] = 0
+        ledger.append("decision", rec)
+        skip(fc, f"risk limits: {g.reason}", "risk")
+        return
+    s = Spread(e["symbol"], e["kind"], e["long_symbol"], e["short_symbol"], e["long_strike"], e["short_strike"],
+               e["expiry"], qty, e["limit"], today.isoformat(), structure=e["structure"],
+               hold_days=e.get("hold_days") or 0, profit_take_pct=e.get("profit_take_pct"),
+               stop_loss_pct=e.get("stop_loss_pct"), model_key=e.get("model_key") or "",
+               credit_stop_multiple=e.get("credit_stop_multiple"))
+    rec["account2_spread_id"] = s.id
+    if dry_run:
+        log.event(f"[dry-run] account 2 would open {qty}x {s.symbol} ({e['qty']} planned, judge size {size:g}): {why}")
+        ledger.append("decision", rec)
+        return
+    try:
+        s.order_id = broker.open_spread(q, qty, e["limit"], f"open-{s.id}")
+        rec["order_id"] = s.order_id
+    except Exception as exc:
+        rec["order_error"] = repr(exc)[:300]
+        ledger.append("decision", rec)
+        raise
+    spreads.append(s)
+    persist(spreads)
+    ledger.append("decision", rec)
+    log.append("trades", {**_row(s), "action": "open", "price": e["limit"], "status": "submitted",
+                          "reason": f"plan {p['fingerprint'][:8]}, judge size {size:g}: {why}"[:300]})
 
 
 def probe_chains(broker, params=None) -> list[dict]:
@@ -438,7 +597,7 @@ def main(argv: list[str] | None = None) -> int:
                 print("second paper account not set up (ALPACA_API_KEY_2 / ALPACA_SECRET_KEY_2): skipped")
                 return 0
             JUDGE = True
-            log.event("account 2: the champion's trades, each checked by the AI judge first")
+            log.event("account 2: account 1's planned trades, each resized by the AI judge panel")
         if args.account == 3:
             log.DIR = LOG_DIR / "account3"
             portfolio.PATH = STATE_DIR / "account3" / "positions.json"
@@ -484,7 +643,10 @@ def main(argv: list[str] | None = None) -> int:
             if already and not args.force:
                 log.event("entries already ran today; only exits were checked")
             else:
-                open_new(broker, spreads, acct, args.source, args.dry_run, today)
+                if JUDGE:   # account 2 copies account 1's plan; the AI Judge only resizes
+                    open_from_plan(broker, spreads, acct, args.dry_run, today)
+                else:
+                    open_new(broker, spreads, acct, args.source, args.dry_run, today)
                 if not args.dry_run:
                     marker.parent.mkdir(parents=True, exist_ok=True)
                     marker.write_text(today.isoformat())

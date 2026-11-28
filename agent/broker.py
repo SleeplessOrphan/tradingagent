@@ -199,7 +199,8 @@ class AlpacaBroker:
         start = datetime.now(timezone.utc) - timedelta(days=3)
         res = client.get_news(NewsRequest(symbols=symbol, start=start, limit=limit))
         items = res.data.get("news", []) if hasattr(res, "data") else getattr(res, "news", [])
-        return [{"time": str(getattr(n, "created_at", ""))[:16], "headline": getattr(n, "headline", "")}
+        return [{"time": str(getattr(n, "created_at", ""))[:16], "headline": getattr(n, "headline", ""),
+                 **({"summary": str(n.summary)[:300]} if getattr(n, "summary", None) else {})}
                 for n in items][:limit]
 
     def spread_value(self, long_symbol: str, short_symbol: str, structure: str = "debit") -> float | None:

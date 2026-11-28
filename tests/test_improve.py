@@ -335,11 +335,15 @@ def test_prices_follow_model_and_date():
 
 
 def test_budget_never_goes_over_the_cap(sandbox, prices):
-    # $24.96 already spent: the planner's worst-case cost + reserve no longer fits under $25
-    history.add_spend("google", "planner", 24.96, 1, 1, sandbox)
+    # $19.96 already spent: the planner's worst-case cost + reserve no longer fits under the loop's $20
+    # (the $25 cap minus the $5 kept for the live AI Judges)
+    history.add_spend("google", "planner", 19.96, 1, 1, sandbox)
     recs = loop.run_cycle(FakeLLM(), sandbox, years=1.0, prices=prices)
     assert recs and recs[0]["outcome"] == "skipped_budget"
-    assert history.total_spend(sandbox) == 24.96
+    assert history.total_spend(sandbox) == 19.96
+    # at $20 the loop does not even start a cycle: the rest is the Judges'
+    history.add_spend("google", "planner", 0.04, 1, 1, sandbox)
+    assert loop.run_cycle(FakeLLM(), sandbox, years=1.0, prices=prices) == []
 
 
 def test_static_check_validates_strategy_settings():

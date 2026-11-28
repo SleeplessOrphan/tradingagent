@@ -360,8 +360,11 @@ def _account2(log_dir: Path) -> dict:
         r["spy"] = spy_by_day.get(r["date"])
     debate = _read_csv(log_dir / "account3" / "judgements.csv")
     return {"account1": a1, "account2": a2, "account3": a3, "spy": spy_stats, "days": list(reversed(rows)),
-            "judgements": list(reversed(judged))[:60], "judge_calls": len(judged), "judge_cost": round(cost, 4),
-            "judge_skipped": sum(1 for j in judged if float(j.get("multiplier") or 0) <= 0),
+            "judgements": list(reversed(judged))[:60],
+            # the panel logs one row per model call plus a "final" row per trade (older rows have no persona)
+            "judge_calls": sum(1 for j in judged if j.get("persona") != "final"), "judge_cost": round(cost, 4),
+            "judge_skipped": sum(1 for j in judged if (j.get("persona") or "final") == "final"
+                                 and float(j.get("multiplier") or 0) <= 0),
             "debate": list(reversed(debate))[:60], "debate_calls": len(debate),
             "debate_cost": round(sum(float(j.get("cost_usd") or 0) for j in debate), 4)}
 

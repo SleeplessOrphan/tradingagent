@@ -476,12 +476,28 @@ def confirm_longer(rec: dict, paths: Paths, champ_key: str, champ_file, tmp: Pat
     return g
 
 
+def loop_caps(paths: Paths = Paths()) -> tuple[float, float]:
+    """(monthly, total) caps for the LOOP: the full caps minus what is left of the Judges' reserve, so the
+    loop can never use the money kept for the live AI Judges. The Judges themselves use the full caps."""
+    from .history import judge_spend
+    held = max(IMPROVE.judge_reserve_usd - judge_spend(paths), 0.0)
+    return IMPROVE.monthly_ai_budget_usd - held, IMPROVE.total_ai_budget_usd - held
+
+
+def loop_budget(paths: Paths = Paths()) -> dict:
+    monthly, total = loop_caps(paths)
+    b = budget_status(monthly, total, paths)
+    if not b["ok"] and total < IMPROVE.total_ai_budget_usd:
+        b["reason"] += f" (the loop's share; ${IMPROVE.total_ai_budget_usd - total:.2f} is kept for the live AI Judges)"
+    return b
+
+
 def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | None = None,
               prices: dict | None = None) -> list[dict]:
     """One cycle: up to IDEAS_PER_CYCLE ideas x VARIANTS_PER_IDEA variants. Only the single best candidate
     (by dev-window score) goes to the adversary and the gate, so the holdout window is used once per
     cycle however many models were built."""
-    budget = budget_status(IMPROVE.monthly_ai_budget_usd, IMPROVE.total_ai_budget_usd, paths)
+    budget = loop_budget(paths)
     if not budget["ok"]:
         print("skipping cycle:", budget["reason"])
         return []
@@ -489,7 +505,7 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
     cycle_no = len({a.get("cycle") for a in attempts if a.get("cycle")}) + 1
     started = now()
     cycle_id = started.strftime("%Y-%m-%dT%H%M")
-    tier = current_tier(TIER_NAMES, IMPROVE.tier_hours, IMPROVE.total_ai_budget_usd, paths,
+    tier = current_tier(TIER_NAMES, IMPROVE.tier_hours, loop_caps(paths)[1], paths,
                         forced=os.environ.get("IMPROVE_TIER") or None)
     roles = assignments(cycle_no, tier=tier["tier"])
     role_info = {r: {"vendor": a.vendor, "model": a.model} for r, a in roles.items()}
@@ -508,13 +524,15 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
     current = {"rec": None}
 
     def ask(role: str, system: str, prompt: str):
-        b = budget_status(IMPROVE.monthly_ai_budget_usd, IMPROVE.total_ai_budget_usd, paths)
+        cap_month, cap_total = loop_caps(paths)
+        b = budget_status(cap_month, cap_total, paths)
         if not b["ok"]:
             raise BudgetExceeded(b["reason"])
         worst = worst_case_cost(roles[role], system, prompt) + IMPROVE.budget_reserve_usd
-        if b["spent_total"] + worst > IMPROVE.total_ai_budget_usd or b["spent_month"] + worst > IMPROVE.monthly_ai_budget_usd:
-            raise BudgetExceeded(f"next {role} call could cost up to ${worst:.2f}, which would go over the "
-                                 f"${IMPROVE.total_ai_budget_usd:g} budget (spent ${b['spent_total']:.2f})")
+        if b["spent_total"] + worst > cap_total or b["spent_month"] + worst > cap_month:
+            raise BudgetExceeded(f"next {role} call could cost up to ${worst:.2f}, which would go over the loop's "
+                                 f"${cap_total:.2f} share of the ${IMPROVE.total_ai_budget_usd:g} budget "
+                                 f"(spent ${b['spent_total']:.2f}; the rest is kept for the AI Judges)")
         try:
             reply = llm.ask(roles[role], system, prompt)
         except Exception as exc:   # still billed (refusal, cut off at max_tokens): count it before giving up
@@ -667,7 +685,7 @@ def main(argv: list[str] | None = None) -> int:
     print(json.dumps([{k: r.get(k) for k in ("id", "plan", "best_variant", "outcome", "reason", "gate", "cost_usd")}
                       for r in records], indent=2, default=str))
     # tell the workflow whether to start the next cycle straight away
-    more = budget_status(IMPROVE.monthly_ai_budget_usd, IMPROVE.total_ai_budget_usd, paths)
+    more = loop_budget(paths)
     out = os.environ.get("GITHUB_OUTPUT")
     if out:
         with open(out, "a") as fh:

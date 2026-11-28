@@ -111,6 +111,8 @@ class ImproveLimits:
     total_ai_budget_usd: float = 25.0      # all-time cap: cycles run back to back until it is used, then STOP
     budget_reserve_usd: float = 1.00       # a call is only made if its worst-case cost plus $1 still fits under the cap
                                            # ($1 covers what the loop and the trading runs spend at the same time)
+    judge_reserve_usd: float = 5.00        # kept back for the live AI Judges (accounts 2 and 3): the loop stops this far
+                                           # short of the caps, less what the Judges have already spent (Kirsten, 2026-11-28)
     tier_hours: float = 24.0               # model tier steps up (cheap -> mid -> strong) every 24 hours
     max_live_switches_per_day: int = 4     # how often per day the TRADED model may follow a new champion
     max_coder_rounds: int = 2              # first build + one repair after a failed check

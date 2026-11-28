@@ -61,7 +61,10 @@ API_KEY_ENV = {
     "google": "GEMINI_API_KEY",
 }
 
-MAX_OUTPUT_TOKENS = {"planner": 8000, "coder": 32000, "adversary": 4000, "judge": 1500}
+# judge = each account 2 advisor (and each account 3 debater); judge_chair = Claude deciding between the two
+# advisors; judge_review = the weekly self-review. Stronger models think before answering, hence the room.
+MAX_OUTPUT_TOKENS = {"planner": 8000, "coder": 32000, "adversary": 4000, "judge": 4000, "judge_chair": 6000,
+                     "judge_review": 8000}
 
 IDEAS_PER_CYCLE = 3      # the planner proposes up to this many ideas per cycle
 VARIANTS_PER_IDEA = 3    # the coder writes this many variants of each idea; all are tested

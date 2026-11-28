@@ -128,14 +128,14 @@ def test_stops_ignore_zero_bids_and_very_wide_quotes():
 
 
 def test_ai_is_not_paid_for_a_trade_too_small_to_place(monkeypatch, isolated_files):
-    from agent import judge
+    from agent import debate
 
     fcs = [Forecast("A", pd.Timestamp.today(), 0.8)]
     params = _single_params()
     monkeypatch.setattr(run_daily, "forecasts", lambda src: (fcs, {"A": 500.0}, params, "logreg"))
-    monkeypatch.setattr(run_daily, "JUDGE", True)
+    monkeypatch.setattr(run_daily, "DEBATE", True)   # account 3; account 2's panel has the same pre-check (test_judge_panel)
     calls = []
-    monkeypatch.setattr(judge, "review", lambda *a, **k: calls.append(1) or (1.0, "ok"))
+    monkeypatch.setattr(debate, "review", lambda *a, **k: calls.append(1) or (1.0, "ok"))
 
     class Tiny(SingleBroker):
         def account(self):

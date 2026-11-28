@@ -1,5 +1,56 @@
 [
  {
+  "key": "c179_exits3pct_c177_nospy_c171_v1",
+  "attempt_id": "2026-11-28-179",
+  "title": "No SPY + longer holds with a stop + 3% per trade, up to 7 open",
+  "change_type": "strategy",
+  "hypothesis": "Requested by Kirsten: adds a moderate step up in money at work (4% per trade made +61% but its dip was too big), judged by the normal gate.",
+  "outcome": "failed_gate",
+  "why": "Failed the final test: its worst dip was more than 3 points bigger than the champion's.",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.03,
+   "max_open_positions": 7
+  },
+  "strategy_text": "trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 3% per trade, max 7 open",
+  "code": "scores/attempts/code/c179_exits3pct_c177_nospy_c171_v1.py",
+  "return": 0.8290528905520593,
+  "worst_dip": -0.15491308280233052,
+  "trades": 87,
+  "win_rate": 0.4482758620689655,
+  "score": 0.084834,
+  "dev_score": 0.092182,
+  "dev_return": 0.719124
+ },
+ {
+  "key": "c180_size3pct_c177_nospy_c171_s_v1",
+  "attempt_id": "2026-11-28-180",
+  "title": "No SPY + 3% per trade, up to 7 open",
+  "change_type": "strategy",
+  "hypothesis": "Requested by Kirsten: more money at work on its own, a smaller step than the 4% that failed on drawdown, judged by the normal gate.",
+  "outcome": "failed_gate",
+  "why": "Failed the final test: its worst dip was more than 3 points bigger than the champion's.",
+  "strategy_changes": {
+   "structure": "single",
+   "risk_per_trade_pct": 0.03,
+   "max_open_positions": 7
+  },
+  "strategy_text": "trades single options, risks 3% per trade, max 7 open",
+  "code": "scores/attempts/code/c180_size3pct_c177_nospy_c171_s_v1.py",
+  "return": 0.6775324849019706,
+  "worst_dip": -0.16760911569522674,
+  "trades": 141,
+  "win_rate": 0.5319148936170213,
+  "score": 0.071545,
+  "dev_score": 0.084298,
+  "dev_return": 0.631405
+ },
+ {
   "key": "c173_bigger_c171_single_c040_tr_v1",
   "attempt_id": "2026-11-28-173",
   "title": "Put more money to work (4% per trade, up to 8 open)",

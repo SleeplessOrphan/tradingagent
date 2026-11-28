@@ -1,0 +1,627 @@
+{
+ "generated_at": "2026-11-28T21:04:18+00:00",
+ "champion": "c040_trailing_volatility_percen",
+ "years": 3.0,
+ "traded_now": [
+  "SPY",
+  "QQQ",
+  "AAPL",
+  "MSFT",
+  "NVDA"
+ ],
+ "groups": {
+  "index_funds": {
+   "name": "Broad index funds",
+   "symbols": [
+    "SPY",
+    "QQQ",
+    "IWM",
+    "DIA"
+   ],
+   "about": "the whole market in one trade: S&P 500, Nasdaq 100, small companies, Dow",
+   "buy_and_hold": 0.614031
+  },
+  "mega_tech": {
+   "name": "Mega-cap tech",
+   "symbols": [
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "AMZN",
+    "GOOGL",
+    "META"
+   ],
+   "about": "the six biggest tech companies",
+   "buy_and_hold": 0.988683
+  },
+  "sectors": {
+   "name": "Sector funds",
+   "symbols": [
+    "XLK",
+    "XLF",
+    "XLE",
+    "XLV",
+    "XLY",
+    "XLI"
+   ],
+   "about": "one fund per industry: tech, banks, energy, health care, shops, industry",
+   "buy_and_hold": 0.607287
+  },
+  "other_stocks": {
+   "name": "Other big single stocks",
+   "symbols": [
+    "JPM",
+    "COST",
+    "NFLX",
+    "ORCL",
+    "AMD",
+    "AVGO",
+    "TSLA"
+   ],
+   "about": "large, well-known companies outside the mega-cap six",
+   "buy_and_hold": 1.136903
+  },
+  "defensive": {
+   "name": "Defensive and alternative funds",
+   "symbols": [
+    "GLD",
+    "TLT",
+    "XLU",
+    "XLP"
+   ],
+   "about": "gold, long-term government bonds, utilities, everyday goods: often move differently from tech",
+   "buy_and_hold": 0.448366
+  }
+ },
+ "results": [
+  {
+   "group": "index_funds",
+   "model": "c040_trailing_volatility_percen",
+   "symbols": [
+    "SPY",
+    "QQQ",
+    "IWM",
+    "DIA"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": -0.13240158945907732,
+   "worst_dip": -0.1881839292641393,
+   "trades": 107,
+   "win_rate": 0.4392523364485981,
+   "accuracy": 0.5739014647137151,
+   "score": -0.050034,
+   "dev_score": -0.058202,
+   "dev_return": -0.134135,
+   "dev_trades": 100,
+   "dev_win_rate": 0.44,
+   "dev_accuracy": 0.602,
+   "is_champion": true
+  },
+  {
+   "group": "index_funds",
+   "model": "logreg",
+   "symbols": [
+    "SPY",
+    "QQQ",
+    "IWM",
+    "DIA"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": -0.07615254657838522,
+   "worst_dip": -0.15370355226845578,
+   "trades": 120,
+   "win_rate": 0.5,
+   "accuracy": 0.5772303595206392,
+   "score": -0.04211,
+   "dev_score": -0.053279,
+   "dev_return": -0.101811,
+   "dev_trades": 113,
+   "dev_win_rate": 0.4779,
+   "dev_accuracy": 0.606,
+   "is_champion": false
+  },
+  {
+   "group": "index_funds",
+   "model": "lightgbm",
+   "symbols": [
+    "SPY",
+    "QQQ",
+    "IWM",
+    "DIA"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": -0.3830372776984323,
+   "worst_dip": -0.43471219500410374,
+   "trades": 336,
+   "win_rate": 0.40476190476190477,
+   "accuracy": 0.5436085219707057,
+   "score": -0.151793,
+   "dev_score": -0.140922,
+   "dev_return": -0.294157,
+   "dev_trades": 293,
+   "dev_win_rate": 0.4334,
+   "dev_accuracy": 0.5635,
+   "is_champion": false
+  },
+  {
+   "group": "index_funds",
+   "model": "tft",
+   "symbols": [
+    "SPY",
+    "QQQ",
+    "IWM",
+    "DIA"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": -0.13223479151799356,
+   "worst_dip": -0.259080876296619,
+   "trades": 352,
+   "win_rate": 0.45738636363636365,
+   "accuracy": 0.5376165113182424,
+   "score": -0.083904,
+   "dev_score": -0.049143,
+   "dev_return": 0.035399,
+   "dev_trades": 305,
+   "dev_win_rate": 0.482,
+   "dev_accuracy": 0.5687,
+   "is_champion": false
+  },
+  {
+   "group": "mega_tech",
+   "model": "c040_trailing_volatility_percen",
+   "symbols": [
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "AMZN",
+    "GOOGL",
+    "META"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": -0.05183210258417181,
+   "worst_dip": -0.18641895844220246,
+   "trades": 166,
+   "win_rate": 0.4578313253012048,
+   "accuracy": 0.5561235830184486,
+   "score": -0.04323,
+   "dev_score": -0.045873,
+   "dev_return": -0.043612,
+   "dev_trades": 151,
+   "dev_win_rate": 0.457,
+   "dev_accuracy": 0.5698,
+   "is_champion": true
+  },
+  {
+   "group": "mega_tech",
+   "model": "logreg",
+   "symbols": [
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "AMZN",
+    "GOOGL",
+    "META"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": -0.09391030103436293,
+   "worst_dip": -0.1351717095113535,
+   "trades": 119,
+   "win_rate": 0.42857142857142855,
+   "accuracy": 0.5412313847521671,
+   "score": -0.044773,
+   "dev_score": -0.054637,
+   "dev_return": -0.113104,
+   "dev_trades": 109,
+   "dev_win_rate": 0.4128,
+   "dev_accuracy": 0.5523,
+   "is_champion": false
+  },
+  {
+   "group": "mega_tech",
+   "model": "lightgbm",
+   "symbols": [
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "AMZN",
+    "GOOGL",
+    "META"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": -0.17215943869475758,
+   "worst_dip": -0.29834594665040204,
+   "trades": 517,
+   "win_rate": 0.4584139264990329,
+   "accuracy": 0.5298955323405201,
+   "score": -0.093449,
+   "dev_score": -0.09367,
+   "dev_return": -0.142676,
+   "dev_trades": 437,
+   "dev_win_rate": 0.4485,
+   "dev_accuracy": 0.5367,
+   "is_champion": false
+  },
+  {
+   "group": "mega_tech",
+   "model": "tft",
+   "symbols": [
+    "AAPL",
+    "MSFT",
+    "NVDA",
+    "AMZN",
+    "GOOGL",
+    "META"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": -0.2507708966580783,
+   "worst_dip": -0.3362734264442516,
+   "trades": 487,
+   "win_rate": 0.44353182751540043,
+   "accuracy": 0.5127806179150922,
+   "score": -0.116769,
+   "dev_score": -0.10851,
+   "dev_return": -0.174084,
+   "dev_trades": 400,
+   "dev_win_rate": 0.4575,
+   "dev_accuracy": 0.524,
+   "is_champion": false
+  },
+  {
+   "group": "sectors",
+   "model": "c040_trailing_volatility_percen",
+   "symbols": [
+    "XLK",
+    "XLF",
+    "XLE",
+    "XLV",
+    "XLY",
+    "XLI"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": -0.06018360144009671,
+   "worst_dip": -0.19113101729154736,
+   "trades": 135,
+   "win_rate": 0.4074074074074074,
+   "accuracy": 0.5658449922274039,
+   "score": -0.045268,
+   "dev_score": -0.050475,
+   "dev_return": -0.066906,
+   "dev_trades": 125,
+   "dev_win_rate": 0.4,
+   "dev_accuracy": 0.5743,
+   "is_champion": true
+  },
+  {
+   "group": "sectors",
+   "model": "logreg",
+   "symbols": [
+    "XLK",
+    "XLF",
+    "XLE",
+    "XLV",
+    "XLY",
+    "XLI"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": -0.16030480541953462,
+   "worst_dip": -0.23519164751977084,
+   "trades": 167,
+   "win_rate": 0.4431137724550898,
+   "accuracy": 0.569620253164557,
+   "score": -0.068605,
+   "dev_score": -0.085293,
+   "dev_return": -0.185001,
+   "dev_trades": 160,
+   "dev_win_rate": 0.425,
+   "dev_accuracy": 0.5788,
+   "is_champion": false
+  },
+  {
+   "group": "sectors",
+   "model": "lightgbm",
+   "symbols": [
+    "XLK",
+    "XLF",
+    "XLE",
+    "XLV",
+    "XLY",
+    "XLI"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": -0.34053452444229104,
+   "worst_dip": -0.4167788636624752,
+   "trades": 488,
+   "win_rate": 0.45491803278688525,
+   "accuracy": 0.534088385520764,
+   "score": -0.135858,
+   "dev_score": -0.13525,
+   "dev_return": -0.284604,
+   "dev_trades": 414,
+   "dev_win_rate": 0.4589,
+   "dev_accuracy": 0.5367,
+   "is_champion": false
+  },
+  {
+   "group": "sectors",
+   "model": "tft",
+   "symbols": [
+    "XLK",
+    "XLF",
+    "XLE",
+    "XLV",
+    "XLY",
+    "XLI"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": -0.23996868467788735,
+   "worst_dip": -0.37400218893766946,
+   "trades": 484,
+   "win_rate": 0.4318181818181818,
+   "accuracy": 0.5465245391960915,
+   "score": -0.115777,
+   "dev_score": -0.106206,
+   "dev_return": -0.17376,
+   "dev_trades": 410,
+   "dev_win_rate": 0.4366,
+   "dev_accuracy": 0.5544,
+   "is_champion": false
+  },
+  {
+   "group": "other_stocks",
+   "model": "c040_trailing_volatility_percen",
+   "symbols": [
+    "JPM",
+    "COST",
+    "NFLX",
+    "ORCL",
+    "AMD",
+    "AVGO",
+    "TSLA"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": 0.03610522657178361,
+   "worst_dip": -0.09011659203370015,
+   "trades": 137,
+   "win_rate": 0.45255474452554745,
+   "accuracy": 0.5350960623929998,
+   "score": -0.016773,
+   "dev_score": -0.011956,
+   "dev_return": 0.058889,
+   "dev_trades": 123,
+   "dev_win_rate": 0.4553,
+   "dev_accuracy": 0.5488,
+   "is_champion": true
+  },
+  {
+   "group": "other_stocks",
+   "model": "logreg",
+   "symbols": [
+    "JPM",
+    "COST",
+    "NFLX",
+    "ORCL",
+    "AMD",
+    "AVGO",
+    "TSLA"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": -0.06944475583643928,
+   "worst_dip": -0.1756392919116656,
+   "trades": 170,
+   "win_rate": 0.4588235294117647,
+   "accuracy": 0.5210195929237208,
+   "score": -0.042703,
+   "dev_score": -0.052397,
+   "dev_return": -0.090374,
+   "dev_trades": 145,
+   "dev_win_rate": 0.4345,
+   "dev_accuracy": 0.5265,
+   "is_champion": false
+  },
+  {
+   "group": "other_stocks",
+   "model": "lightgbm",
+   "symbols": [
+    "JPM",
+    "COST",
+    "NFLX",
+    "ORCL",
+    "AMD",
+    "AVGO",
+    "TSLA"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": -0.24849397168897325,
+   "worst_dip": -0.3704153318786818,
+   "trades": 540,
+   "win_rate": 0.42777777777777776,
+   "accuracy": 0.5204489252425337,
+   "score": -0.097675,
+   "dev_score": -0.069415,
+   "dev_return": -0.111333,
+   "dev_trades": 451,
+   "dev_win_rate": 0.4368,
+   "dev_accuracy": 0.5211,
+   "is_champion": false
+  },
+  {
+   "group": "other_stocks",
+   "model": "tft",
+   "symbols": [
+    "JPM",
+    "COST",
+    "NFLX",
+    "ORCL",
+    "AMD",
+    "AVGO",
+    "TSLA"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": -0.41165419490092825,
+   "worst_dip": -0.4449398554292302,
+   "trades": 514,
+   "win_rate": 0.42217898832684825,
+   "accuracy": 0.5094160167395854,
+   "score": -0.150827,
+   "dev_score": -0.121277,
+   "dev_return": -0.270328,
+   "dev_trades": 426,
+   "dev_win_rate": 0.4319,
+   "dev_accuracy": 0.5188,
+   "is_champion": false
+  },
+  {
+   "group": "defensive",
+   "model": "c040_trailing_volatility_percen",
+   "symbols": [
+    "GLD",
+    "TLT",
+    "XLU",
+    "XLP"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": 0.02702521994219209,
+   "worst_dip": -0.11994424311811391,
+   "trades": 92,
+   "win_rate": 0.43478260869565216,
+   "accuracy": 0.5505992010652463,
+   "score": -0.01967,
+   "dev_score": -0.019476,
+   "dev_return": 0.027555,
+   "dev_trades": 84,
+   "dev_win_rate": 0.4286,
+   "dev_accuracy": 0.5623,
+   "is_champion": true
+  },
+  {
+   "group": "defensive",
+   "model": "logreg",
+   "symbols": [
+    "GLD",
+    "TLT",
+    "XLU",
+    "XLP"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": 0.009378688791277456,
+   "worst_dip": -0.16270712015440403,
+   "trades": 143,
+   "win_rate": 0.48951048951048953,
+   "accuracy": 0.5549267643142477,
+   "score": -0.025093,
+   "dev_score": -0.031841,
+   "dev_return": -0.008912,
+   "dev_trades": 133,
+   "dev_win_rate": 0.4737,
+   "dev_accuracy": 0.5675,
+   "is_champion": false
+  },
+  {
+   "group": "defensive",
+   "model": "lightgbm",
+   "symbols": [
+    "GLD",
+    "TLT",
+    "XLU",
+    "XLP"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": -0.012436956075820293,
+   "worst_dip": -0.18796342193408,
+   "trades": 313,
+   "win_rate": 0.45686900958466453,
+   "accuracy": 0.5472703062583223,
+   "score": -0.047816,
+   "dev_score": -0.04612,
+   "dev_return": -0.002171,
+   "dev_trades": 268,
+   "dev_win_rate": 0.4515,
+   "dev_accuracy": 0.5536,
+   "is_champion": false
+  },
+  {
+   "group": "defensive",
+   "model": "tft",
+   "symbols": [
+    "GLD",
+    "TLT",
+    "XLU",
+    "XLP"
+   ],
+   "period": [
+    "2023-11-22",
+    "2026-11-27"
+   ],
+   "return": 0.07036787310377646,
+   "worst_dip": -0.14519514302576386,
+   "trades": 326,
+   "win_rate": 0.4386503067484663,
+   "accuracy": 0.551930758988016,
+   "score": -0.032579,
+   "dev_score": -0.027877,
+   "dev_return": 0.079726,
+   "dev_trades": 266,
+   "dev_win_rate": 0.4248,
+   "dev_accuracy": 0.5552,
+   "is_champion": false
+  }
+ ],
+ "verdict": "Defensive and alternative funds suit these models best: on average the models made +2.4% there over the test period, and the best was tft at +7.0%. Sector funds suit them least (-20.0% on average)."
+}

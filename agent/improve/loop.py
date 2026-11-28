@@ -90,7 +90,7 @@ def _feedback(a: dict) -> dict:
     out = {"n": a.get("number"), "title": (a.get("plan") or {}).get("title"),
            "change_type": (a.get("plan") or {}).get("change_type"), "outcome": a.get("outcome")}
     if g:
-        out["gate_checks_failed"] = [k for k, ok in (g.get("checks") or {}).items() if not ok]
+        out["gate_checks_failed"] = [k for k, ok in (g.get("checks") or {}).items() if ok in (False, "False")]
         out["prelock_score_vs_champion"] = round((g.get("challenger_prelock_score") or 0)
                                                  - (g.get("champion_prelock_score") or 0), 4)
     if adv:

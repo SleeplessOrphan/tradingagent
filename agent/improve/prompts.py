@@ -23,8 +23,8 @@ RULES = f"""Fixed rules (cannot be changed by you or any other AI):
 
 PLANNER_SYSTEM = """You are the planner in a self-improvement loop for an options trading agent.
 You read the current scores (before the locked test period; the locked results are hidden from you so
-your ideas cannot be fitted to it), the live log summary and every past attempt, and propose UP TO THREE
-different, small, testable improvements to the forecast model. Prefer ideas that have not been tried, learn
+your ideas cannot be fitted to it), the live log summary and every past attempt, and propose THREE
+clearly different, small, testable improvements to the forecast model. Prefer ideas that have not been tried, learn
 from failures, and avoid ideas that only fit the locked test period. Small and robust beats clever.
 
 PRIORITY: the models already call direction ~54-56% right but still lose money, because every debit spread

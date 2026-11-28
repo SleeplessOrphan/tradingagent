@@ -80,6 +80,7 @@ def gate(challenger: dict, champion: dict, margin: float, prelock_tolerance: flo
     thirds_won = sum(1 for a, b in zip(c_t, k_t) if a > b)
     if min_thirds_won:
         checks["consistent_across_thirds"] = thirds_won >= min_thirds_won
+    checks = {k: bool(v) for k, v in checks.items()}  # plain bools (numpy bools serialise as strings)
     return {
         "passed": all(checks.values()),
         "checks": checks,

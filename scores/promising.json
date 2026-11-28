@@ -51,6 +51,58 @@
   "dev_return": 0.631405
  },
  {
+  "key": "c181_fallback_c178_exits_c177_n_v1",
+  "attempt_id": "2026-11-28-181",
+  "title": "Never sit idle: if nothing is confident, buy a call on the strongest uptrend",
+  "change_type": "strategy",
+  "hypothesis": "Requested by Kirsten: flat stretches are days with nothing open; on days with no confident signal it takes the stock with the best 20-day trend (if its 10-day average is above its 50-day), skipping SPY and days the volatility filter stands aside, judged by the normal gate.",
+  "outcome": "failed_gate",
+  "why": "Failed the final test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in the most recent six months.",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c181_fallback_c178_exits_c177_n_v1.py",
+  "return": 0.4402703277484663,
+  "worst_dip": -0.11094817625121267,
+  "trades": 133,
+  "win_rate": 0.38345864661654133,
+  "score": 0.043518,
+  "dev_score": 0.065076,
+  "dev_return": 0.503844
+ },
+ {
+  "key": "c182_fallbackall_c178_exits_c17_v1",
+  "attempt_id": "2026-11-28-182",
+  "title": "Never sit idle, even when markets are jumpy",
+  "change_type": "strategy",
+  "hypothesis": "Requested by Kirsten: as the fallback above, but also on days the volatility filter would stand aside, judged by the normal gate.",
+  "outcome": "failed_gate",
+  "why": "Failed the final test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in the most recent six months; its worst dip was more than 3 points bigger than the champion's.",
+  "strategy_changes": {
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c182_fallbackall_c178_exits_c17_v1.py",
+  "return": 0.4829777514104383,
+  "worst_dip": -0.13143648949963782,
+  "trades": 135,
+  "win_rate": 0.3851851851851852,
+  "score": 0.047609,
+  "dev_score": 0.064195,
+  "dev_return": 0.503887
+ },
+ {
   "key": "c173_bigger_c171_single_c040_tr_v1",
   "attempt_id": "2026-11-28-173",
   "title": "Put more money to work (4% per trade, up to 8 open)",
@@ -72,6 +124,34 @@
   "score": 0.054747,
   "dev_score": 0.062643,
   "dev_return": 0.545468
+ },
+ {
+  "key": "c183_thr56_c178_exits_c177_nosp_v1",
+  "attempt_id": "2026-11-28-183",
+  "title": "Trade at 56% confidence instead of 58%",
+  "change_type": "strategy",
+  "hypothesis": "Requested by Kirsten: more trades, fewer idle days, with a slightly weaker signal, judged by the normal gate.",
+  "outcome": "failed_gate",
+  "why": "Failed the final test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in the most recent six months; its worst dip was more than 3 points bigger than the champion's.",
+  "strategy_changes": {
+   "up_threshold": 0.56,
+   "down_threshold": 0.44,
+   "structure": "single",
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5
+  },
+  "strategy_text": "trades single options, enters at 56% up / 56% down confidence, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss",
+  "code": "scores/attempts/code/c183_thr56_c178_exits_c177_nosp_v1.py",
+  "return": 0.5054093908489163,
+  "worst_dip": -0.17176411466321173,
+  "trades": 152,
+  "win_rate": 0.40131578947368424,
+  "score": 0.047124,
+  "dev_score": 0.052644,
+  "dev_return": 0.448329
  },
  {
   "key": "c172_exits_c171_single_c040_tra_v1",

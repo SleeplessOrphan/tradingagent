@@ -441,6 +441,10 @@ OVERLAYS: dict[str, tuple] = {
     "sectors_quiet12": ("Also trade XLE, XLF and XLV on the calmest quiet days only (daily moves under 12% a year)",
                         lambda: QuietSectors(max_vol=0.12)),
     "sectors_always": ("Also trade XLE, XLF and XLV on every day (for comparison)", lambda: QuietSectors(always=True)),
+    "fix_streak_idleqqq": ("Pause 5 days after 2 stops in a row + QQQ call when idle in calm rallies",
+                           lambda: Chain(StopStreak(2, 5), IdleIndexCall("QQQ"))),
+    "fix_streak_qqq70": ("Pause 5 days after 2 stops in a row + QQQ call in very broad calm rallies",
+                         lambda: Chain(StopStreak(2, 5), IndexCalls("QQQ", breadth_min=0.7, vix_max=18.0))),
     "fix_qqq70_trend": ("QQQ call in very broad calm rallies + trend check",
                         lambda: Chain(TrendCheck(), IndexCalls("QQQ", breadth_min=0.7, vix_max=18.0))),
 }

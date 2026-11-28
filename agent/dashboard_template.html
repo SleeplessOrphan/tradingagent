@@ -180,6 +180,16 @@ details.help dd { margin: 0; }
   </section>
 
   <section>
+    <h2>Does the AI check help? Account 1 vs account 2</h2>
+    <p class="sub">Both practice accounts follow the same version. Account 2 also asks a cheap AI about each new trade
+      (news, upcoming events, option prices) and lets it skip the trade or change its size. The contest limits apply to both.</p>
+    <div class="cards" id="acct-cards"></div>
+    <div class="scroll" style="margin-top:12px"><table id="acct-days"></table></div>
+    <h3 style="font-size:14px;margin:14px 0 4px">What the AI said, and why</h3>
+    <div class="scroll"><table id="judge"></table></div>
+  </section>
+
+  <section>
     <h2>When it says "70% sure", is it right 70% of the time?</h2>
     <p class="sub">A nightly check of the forecasts. Each row groups forecasts by how sure the model said it was, and shows
       how often it was actually right. If "right" is lower than "said", the model is overconfident and trades on
@@ -556,11 +566,27 @@ table(document.getElementById("attempts"), [
 
 
 (function account2() {
-  const A = D.account2 || {}, m = A.model, el = document.getElementById("acct2-note");
-  el.textContent = m ? `Account 2 is a second practice account trading the runner-up: "${m.title || m.model_key}" ` +
-    `(the best-scoring version that is not in charge, picked ${m.picked_on}). It has opened ${A.opened || 0} and closed ${A.closed || 0} trades. ` +
-    `If it keeps up with account 1 in real trading, its backtest lead is real.` :
-    "Account 2 (the runner-up's practice account) starts once its keys are added.";
+  const A = D.account2 || {}, a1 = A.account1 || {}, a2 = A.account2 || {};
+  document.getElementById("acct2-note").textContent = (a2.equity || []).length ?
+    `Account 2 trades the same version, but a cheap AI reads the news, events and option prices before each trade and can skip it or make it up to 1.5 times bigger. ` +
+    `So far it has been asked ${A.judge_calls || 0} times, skipped ${A.judge_skipped || 0} trades and cost $${Number(A.judge_cost || 0).toFixed(3)} (counted in the AI budget).` :
+    "Account 2 (the same version plus an AI check on each trade) starts once its keys are added.";
+  const card = (name, a) => `<div class="card"><div class="small">${name}</div><div class="big ${cls(a.profit)}">${a.profit == null ? "–" : (a.profit >= 0 ? "+" : "−") + money(Math.abs(a.profit))}</div>` +
+    `<div class="small">${a.return == null ? "" : sgnPct(a.return) + " · "}worst dip ${pct(a.worst_dip)} · won ${a.win_rate == null ? "–" : pct(a.win_rate, 0)} of ${a.closed || 0} closed trades</div></div>`;
+  document.getElementById("acct-cards").innerHTML = card("Account 1: current version", a1) + card("Account 2: with AI check", a2);
+  table(document.getElementById("acct-days"), [
+    {label: "Day", f: r => esc(r.date), sort: "date"},
+    {label: "Account 1", f: r => money(r.a1) + (r.a1_day != null ? `<div class="small ${cls(r.a1_day)}">${sgnPct(r.a1_day, 2)}</div>` : ""), num: true},
+    {label: "Account 2 (AI check)", f: r => money(r.a2) + (r.a2_day != null ? `<div class="small ${cls(r.a2_day)}">${sgnPct(r.a2_day, 2)}</div>` : ""), num: true},
+  ], A.days || [], {empty: "No trading days yet.", noun: "days", limit: 5});
+  table(document.getElementById("judge"), [
+    {label: "When", f: r => day(r.run_at), sort: "run_at"},
+    {label: "Trade", f: r => `${esc(r.symbol)} ${esc(r.structure)} ${r.bullish === "True" ? "up" : "down"}<div class="small">model ${pct(+r.p_up, 0)} up</div>`},
+    {label: "AI said", f: r => esc(r.decision) + (r.size ? `<div class="small">size ×${num(+r.size, 1)}</div>` : "")},
+    {label: "Result", f: r => +r.multiplier > 0 ? `traded at ×${num(+r.multiplier, 1)}` : "skipped"},
+    {label: "Reason", f: r => esc(r.reason), wrap: true},
+    {label: "Cost", f: r => "$" + Number(r.cost_usd || 0).toFixed(4), num: true},
+  ], A.judgements || [], {empty: "No AI checks yet.", noun: "checks", limit: 3});
 })();
 
 (function calibration() {
@@ -570,14 +596,14 @@ table(document.getElementById("attempts"), [
     ((t.bands || []).length ? `<div class="scroll"><table><thead><tr><th>How sure it said it was</th><th class="num">Forecasts</th><th class="num">Said</th><th class="num">Right</th><th class="num">Difference</th></tr></thead><tbody>` +
       t.bands.map(b => `<tr><td>${esc(b.band)}</td><td class="num">${b.n}</td><td class="num">${pct(b.claimed, 0)}</td><td class="num">${pct(b.actual, 0)}</td><td class="num ${cls(b.actual - b.claimed)}">${sgnPct(b.actual - b.claimed, 0)}</td></tr>`).join("") +
       "</tbody></table></div>" : "");
-  const html = block("Live paper trading", C.live) + block("Account 2 (runner-up)", C.live_account2) +
+  const html = block("Live paper trading", C.live) + block("Account 2 (with AI check)", C.live_account2) +
     block("Simulation of the current version (3 years)", C.backtest);
   el.innerHTML = html || `<p class="empty">The first check runs after the last trading run of a weekday.</p>`;
 })();
 
 table(document.getElementById("skips"), [
   {label: "When", f: r => day(r.run_at), sort: "run_at"},
-  {label: "Account", f: r => r.account === "2" ? "2 (runner-up)" : "1"},
+  {label: "Account", f: r => r.account === "2" ? "2 (AI check)" : "1"},
   {label: "Stock", f: r => esc(r.symbol || "all")},
   {label: "Chance of up", f: r => r.p_up ? pct(+r.p_up, 0) : "–", num: true},
   {label: "Why not", f: r => esc(r.reason), wrap: true},
@@ -628,9 +654,9 @@ function renderCharts() {
   lineChart(document.getElementById("eq-chart"), series, {shade: D.locked_test_period, shadeLabel: "last 6 months",
     baseline: 100000, height: 320, label: "Value of $100,000 over time", empty: "No simulation saved yet."});
   const live = (D.live || {}).equity || [];
-  const live2 = (D.account2 || {}).equity || [];
+  const live2 = ((D.account2 || {}).account2 || {}).equity || [];
   const ls = [{name: "Account 1: current version", color: "--s1", points: live, bold: true},
-              {name: "Account 2: runner-up", color: "--s7", points: live2}].filter(s => s.points.length);
+              {name: "Account 2: current version + AI check", color: "--s7", points: live2}].filter(s => s.points.length);
   document.getElementById("live-legend").innerHTML = ls.length > 1 ? ls.map(s => `<span><i style="background:var(${s.color})"></i>${esc(s.name)}</span>`).join("") : "";
   lineChart(document.getElementById("live-chart"), ls,
     {label: "Live paper account value", baseline: live.length ? live[0][1] : null, empty: "The program has not traded live yet."});

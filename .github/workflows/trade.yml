@@ -47,9 +47,9 @@ jobs:
           FLAGS=""
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then FLAGS="--dry-run"; fi
           python -m agent.run_daily --mode "$MODE" $FLAGS
-      # Second free paper account: trades the runner-up (best version that is not the champion), to see
-      # whether backtest wins hold up with real fills. Skipped until the ALPACA_*_2 secrets exist.
-      - name: Run account 2 (runner-up)
+      # Second free paper account: the same champion, with a cheap AI judging each new trade first
+      # (agent/judge.py; its cost counts against the AI budget). Skipped until the ALPACA_*_2 secrets exist.
+      - name: Run account 2 (champion + AI check)
         if: always()
         env:
           ALPACA_API_KEY_2: ${{ secrets.ALPACA_API_KEY_2 }}
@@ -57,6 +57,8 @@ jobs:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY_2 }}         # price data for this step
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY_2 }}
           ALPACA_PAPER: "true"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           MODE="${{ github.event.inputs.mode }}"
           if [ -z "$MODE" ]; then

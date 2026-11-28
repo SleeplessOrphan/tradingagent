@@ -35,6 +35,11 @@ class Paths:
         return self.scores / "ai_spend.json"
 
     @property
+    def judge_log(self) -> Path:
+        """Account 2's AI trade-judge calls (logged by the trading runs, cost column cost_usd)."""
+        return self.scores.parent / "logs" / "account2" / "judgements.csv"
+
+    @property
     def escalation(self) -> Path:
         return self.scores / "escalation.json"
 
@@ -118,15 +123,36 @@ def add_spend(vendor: str, role: str, cost: float, tokens_in: int, tokens_out: i
     paths.spend.write_text(json.dumps(s, indent=2))
 
 
+def judge_spend(paths: Paths = Paths(), month: str | None = None) -> float:
+    """What account 2's AI trade judge has cost (all time, or one month "YYYY-MM")."""
+    import csv
+
+    f = paths.judge_log
+    if not f.exists():
+        return 0.0
+    total = 0.0
+    with f.open() as fh:
+        for r in csv.DictReader(fh):
+            if month and not (r.get("run_at") or "").startswith(month):
+                continue
+            try:
+                total += float(r.get("cost_usd") or 0)
+            except ValueError:
+                pass
+    return round(total, 6)
+
+
 def total_spend(paths: Paths = Paths()) -> float:
-    return round(sum(float(m.get("total_usd", 0.0)) for m in read_spend(paths).values()), 6)
+    """Everything the AIs have cost: the improvement loop plus account 2's trade judge."""
+    loop = sum(float(m.get("total_usd", 0.0)) for m in read_spend(paths).values())
+    return round(loop + judge_spend(paths), 6)
 
 
 def budget_status(monthly_cap: float, total_cap: float, paths: Paths = Paths(), t: datetime | None = None) -> dict:
     """Cycles run back to back until a cap is hit. `total_cap` counts every month, so the loop does not
     quietly start spending again on the 1st: a human raises it to continue."""
     t = t or now()
-    spent_month = float(read_spend(paths).get(month_key(t), {}).get("total_usd", 0.0))
+    spent_month = float(read_spend(paths).get(month_key(t), {}).get("total_usd", 0.0)) + judge_spend(paths, month_key(t))
     spent_total = total_spend(paths)
     reason = None
     if spent_total >= total_cap:

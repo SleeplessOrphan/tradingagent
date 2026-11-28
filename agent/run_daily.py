@@ -25,9 +25,12 @@ from .strategy import decide, exit_reason, for_model, max_loss_per_share, risk_f
 # the contest ceiling as a strategy, for the check made before any model is loaded
 RISK_CEILING = STRATEGY.__class__(daily_loss_stop_pct=RISK.daily_loss_stop_pct)
 
-# Account 1 trades the champion. Account 2 (a second free paper account) trades the runner-up,
-# to see whether backtest wins hold up with real fills. Set by main().
+# Account 1 trades the plain champion. Account 2 (a second free paper account) trades the same champion
+# with an AI judge checking each new trade first (agent/judge.py). Set by main().
+# RUNNER_UP (agent/runner_up.py) can make an account trade the runner-up instead; not used at the moment.
 RUNNER_UP: dict | None = None
+JUDGE = False
+PRICES: dict = {}     # the latest daily bars, for the judge's briefing
 
 
 def model_key() -> str:
@@ -149,6 +152,8 @@ def forecasts(source: str):
                                  "direction": fc.direction, "confidence": round(fc.confidence, 4),
                                  "model": f"{model.name}/{model.version}", "model_key": key})
     closes = {s: float(prices[s]["close"].iloc[-1]) for s in WATCHLIST if s in prices}
+    PRICES.clear()
+    PRICES.update({s: prices[s] for s in WATCHLIST if s in prices})
     return fcs, closes, params, key
 
 
@@ -199,8 +204,19 @@ def open_new(broker, spreads, acct, source: str, dry_run: bool, today: date) -> 
                     "credit": f"the spread paid only {limit:.2f} for its {width:g} width"}[idea.structure]
             skip(fc, f"price not worth it: {what}", "price")
             continue
+        risk_pct = risk_fraction(fc.p_up, params)
+        if JUDGE:
+            if holding or len(act) >= min(params.max_open_positions, RISK.max_open_positions):
+                skip(fc, "risk limits: already holding this symbol or the maximum number of positions", "risk")
+                continue   # no point paying for an AI check on a trade the limits would block
+            from .judge import review
+            mult, why = review(fc, idea, q, spot, PRICES, broker, params)
+            if mult <= 0:
+                skip(fc, f"AI judge: {why}", "judge")
+                continue
+            risk_pct *= mult
         gate = check_trade(acct.equity, acct.last_equity, len(act), max_loss_per_share(idea.structure, limit, width),
-                           holding, params=params, risk_pct=risk_fraction(fc.p_up, params),
+                           holding, params=params, risk_pct=risk_pct,
                            open_risk=sum(s.max_loss for s in act))
         if not gate.allowed:
             log.append("trades", {"action": "blocked", "symbol": fc.symbol, "kind": idea.kind,
@@ -236,10 +252,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--force", action="store_true", help="run even if the market is closed")
     ap.add_argument("--source", default="auto")
     ap.add_argument("--account", type=int, choices=[1, 2], default=1,
-                    help="1 = champion (ALPACA_API_KEY), 2 = runner-up (ALPACA_API_KEY_2), logs/account2, state/account2")
+                    help="1 = champion (ALPACA_API_KEY); 2 = champion + AI judge (ALPACA_API_KEY_2, logs/account2, state/account2)")
     args = ap.parse_args(argv)
     today = date.today()
-    global RUNNER_UP
+    global JUDGE
 
     try:
         suffix = "" if args.account == 1 else "_2"
@@ -251,12 +267,8 @@ def main(argv: list[str] | None = None) -> int:
             if not has_keys and not args.dry_run:
                 print("second paper account not set up (ALPACA_API_KEY_2 / ALPACA_SECRET_KEY_2): skipped")
                 return 0
-            from .runner_up import pick
-            RUNNER_UP = pick(today, refresh=args.mode == "trade" and not args.dry_run)
-            if RUNNER_UP is None:
-                log.event("no runner-up version yet: nothing to trade in account 2")
-                return 0
-            log.event(f"account 2 trades the runner-up {RUNNER_UP['model_key']} (score {RUNNER_UP.get('wf_score')})")
+            JUDGE = True
+            log.event("account 2: the champion's trades, each checked by the AI judge first")
         if not has_keys and not args.dry_run:
             log.event("ALPACA_API_KEY / ALPACA_SECRET_KEY not set", "error")
             return 1

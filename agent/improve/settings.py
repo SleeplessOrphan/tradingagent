@@ -61,7 +61,7 @@ API_KEY_ENV = {
     "google": "GEMINI_API_KEY",
 }
 
-MAX_OUTPUT_TOKENS = {"planner": 8000, "coder": 32000, "adversary": 4000}
+MAX_OUTPUT_TOKENS = {"planner": 8000, "coder": 32000, "adversary": 4000, "judge": 1500}
 
 IDEAS_PER_CYCLE = 3      # the planner proposes up to this many ideas per cycle
 VARIANTS_PER_IDEA = 3    # the coder writes this many variants of each idea; all are tested

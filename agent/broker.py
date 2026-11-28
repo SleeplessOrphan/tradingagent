@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 from .config import STRATEGY, StrategyParams
 from .strategy import TradeIdea
@@ -53,6 +53,7 @@ class AlpacaBroker:
         if "paper-api" not in base:
             raise LiveTradingRefused(f"not a paper endpoint: {base}")
         self.options = OptionHistoricalDataClient(key, secret)
+        self._key, self._secret = key, secret
 
     # ---------- account and calendar
     def market_open(self) -> bool:
@@ -148,6 +149,27 @@ class AlpacaBroker:
             mid, natural = smid - lmid, qs.bid_price - ql.ask_price
         return SpreadQuote(long_c.symbol, short_c.symbol, lk, float(short_c.strike_price),
                            expiry, float(mid), float(natural), idea.structure)
+
+    def implied_vol(self, option_symbol: str) -> float | None:
+        """Implied volatility of one option from Alpaca's snapshot (annual, e.g. 0.25), if available."""
+        from alpaca.data.requests import OptionSnapshotRequest
+
+        snap = self.options.get_option_snapshot(OptionSnapshotRequest(symbol_or_symbols=[option_symbol]))
+        s = snap.get(option_symbol) if snap else None
+        iv = getattr(s, "implied_volatility", None)
+        return round(float(iv), 4) if iv else None
+
+    def news(self, symbol: str, limit: int = 6) -> list[dict]:
+        """Recent headlines for a symbol from Alpaca's free news feed (last 3 days)."""
+        from alpaca.data.historical.news import NewsClient
+        from alpaca.data.requests import NewsRequest
+
+        client = NewsClient(self._key, self._secret)
+        start = datetime.now(timezone.utc) - timedelta(days=3)
+        res = client.get_news(NewsRequest(symbols=symbol, start=start, limit=limit))
+        items = res.data.get("news", []) if hasattr(res, "data") else getattr(res, "news", [])
+        return [{"time": str(getattr(n, "created_at", ""))[:16], "headline": getattr(n, "headline", "")}
+                for n in items][:limit]
 
     def spread_value(self, long_symbol: str, short_symbol: str, structure: str = "debit") -> float | None:
         """Current mid value per share: what a debit spread is worth / what closing a credit spread costs."""

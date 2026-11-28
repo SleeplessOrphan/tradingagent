@@ -281,14 +281,48 @@ def _watchlist() -> list[str]:
     return list(WATCHLIST)
 
 
-def _account2(log_dir: Path) -> dict:
-    d = log_dir / "account2"
+def _account_stats(d: Path) -> dict:
+    """Profit, worst dip and win rate of one paper account, from its logs."""
     bal = _read_csv(d / "balances.csv")
-    by_day = {b["run_at"][:10]: round(float(b["equity"]), 2) for b in bal if b.get("equity")}
+    eq = sorted({b["run_at"][:10]: round(float(b["equity"]), 2) for b in bal if b.get("equity")}.items())
     trades = _read_csv(d / "trades.csv")
-    return {"model": _read_json(STATE_DIR / "account2" / "model.json", None), "equity": sorted(by_day.items()),
-            "opened": sum(1 for t in trades if t.get("action") == "open"),
-            "closed": sum(1 for t in trades if t.get("action") == "closed")}
+    entry = {t.get("spread_id"): t for t in trades if t.get("action") == "filled" and t.get("price")}
+    wins = n = 0
+    for t in trades:
+        e = entry.get(t.get("spread_id"))
+        if t.get("action") != "closed" or not e or not t.get("price"):
+            continue
+        n += 1
+        gain = float(t["price"]) - float(e["price"])
+        wins += (gain < 0) if (t.get("structure") or e.get("structure")) == "credit" else (gain > 0)
+    vals = [v for _, v in eq]
+    peak, dip = -1e18, 0.0
+    for v in vals:
+        peak = max(peak, v)
+        dip = min(dip, v / peak - 1)
+    return {"equity": eq, "profit": round(vals[-1] - vals[0], 2) if len(vals) > 1 else None,
+            "return": round(vals[-1] / vals[0] - 1, 5) if len(vals) > 1 else None,
+            "worst_dip": round(dip, 5) if vals else None, "closed": n, "win_rate": round(wins / n, 4) if n else None,
+            "opened": sum(1 for t in trades if t.get("action") == "open")}
+
+
+def _account2(log_dir: Path) -> dict:
+    a1, a2 = _account_stats(log_dir), _account_stats(log_dir / "account2")
+    e1, e2 = dict(a1["equity"]), dict(a2["equity"])
+    days, rows, prev = sorted(set(e1) | set(e2)), [], {}
+    for d in days:
+        r = {"date": d, "a1": e1.get(d), "a2": e2.get(d)}
+        for k in ("a1", "a2"):
+            if r[k] is not None and prev.get(k):
+                r[k + "_day"] = round(r[k] / prev[k] - 1, 5)
+            if r[k] is not None:
+                prev[k] = r[k]
+        rows.append(r)
+    judged = _read_csv(log_dir / "account2" / "judgements.csv")
+    cost = sum(float(j.get("cost_usd") or 0) for j in judged)
+    return {"account1": a1, "account2": a2, "days": list(reversed(rows)),
+            "judgements": list(reversed(judged))[:60], "judge_calls": len(judged), "judge_cost": round(cost, 4),
+            "judge_skipped": sum(1 for j in judged if float(j.get("multiplier") or 0) <= 0)}
 
 
 def _skips(log_dir: Path, n: int = 60) -> list[dict]:

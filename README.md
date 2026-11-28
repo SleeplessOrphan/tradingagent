@@ -153,10 +153,14 @@ It shows:
 
 ### Second paper account, calibration and skip reasons
 
-- **Account 2 (runner-up):** a second free Alpaca paper account trades the best-scoring version that is not the
-  champion (`agent/runner_up.py`, picked once a day), with its own logs (`logs/account2/`) and state
-  (`state/account2/`). It needs repository secrets `ALPACA_API_KEY_2` and `ALPACA_SECRET_KEY_2`; until they exist the
-  step is skipped.
+- **Account 2 (champion + AI check):** a second free Alpaca paper account trades the same champion, but a cheap
+  model (Gemini Flash, else Claude Haiku) reviews each new trade first: forecast, recent prices, option prices and
+  implied volatility, upcoming events and Alpaca news headlines (`agent/judge.py`). It returns up/down/skip, a
+  confidence, a size (0-1.5x) and a reason as fixed JSON; code skips the trade or scales its risk, the contest limits
+  still apply, and any failure means no trade. Calls and reasons: `logs/account2/judgements.csv`; their cost counts
+  against the AI budget. Own logs (`logs/account2/`) and state (`state/account2/`). Needs repository secrets
+  `ALPACA_API_KEY_2` and `ALPACA_SECRET_KEY_2`; until they exist the step is skipped. (`agent/runner_up.py` can
+  pick the best non-champion version for a future account; not used now.)
 - **Credit spread exits:** by default credit spreads take profit at 50% of the credit and stop once the loss reaches
   2x the credit (`credit_stop_multiple`). A strategy can change or turn off both.
 - **Calibration:** `python -m agent.calibration` (run after the last trading run of each weekday) checks whether

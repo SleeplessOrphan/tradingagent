@@ -1,0 +1,12 @@
+[
+ {"name": "exits", "title": "No SPY + let winners run, cut losers (hold up to 15 days, stop at -50%)",
+  "why": "both 'skip SPY' and 'longer holds with a stop' passed the gate on their own; this combines them",
+  "strategy": {"hold_days": 15, "stop_loss_pct": 0.5, "target_dte": 35, "min_dte": 25, "max_dte": 50}},
+ {"name": "exits3pct", "title": "No SPY + longer holds with a stop + 3% per trade, up to 7 open",
+  "why": "adds a moderate step up in money at work (4% per trade made +61% but its dip was too big)",
+  "strategy": {"hold_days": 15, "stop_loss_pct": 0.5, "target_dte": 35, "min_dte": 25, "max_dte": 50,
+               "risk_per_trade_pct": 0.03, "max_open_positions": 7}},
+ {"name": "size3pct", "title": "No SPY + 3% per trade, up to 7 open",
+  "why": "more money at work on its own, a smaller step than the 4% that failed on drawdown",
+  "strategy": {"risk_per_trade_pct": 0.03, "max_open_positions": 7}}
+]

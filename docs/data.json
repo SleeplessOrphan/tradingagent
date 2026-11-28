@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-28T13:01:19+00:00",
+ "generated_at": "2026-11-28T13:06:36+00:00",
  "live_model": null,
  "champion": {
   "key": "logreg",
@@ -46,7 +46,7 @@
    "key": "logreg",
    "model": "logreg",
    "origin": "base model",
-   "evaluated": "2026-11-28T13:01:18+00:00",
+   "evaluated": "2026-11-28T13:06:35+00:00",
    "data_through": "2026-11-27",
    "locked_score": -0.028816,
    "locked_return": -0.008285333481074741,
@@ -111,6 +111,29 @@
    "rank": 4
   },
   {
+   "key": "c012_conservative_lightgbm_with",
+   "model": "c012_conservative_lightgbm_with",
+   "origin": "idea google, code anthropic",
+   "evaluated": "2026-11-28T13:06:35+00:00",
+   "data_through": "2026-11-27",
+   "locked_score": -0.090947,
+   "locked_return": -0.0357998358608298,
+   "locked_drawdown": -0.1102951138793874,
+   "locked_sharpe": -0.7752273090955256,
+   "locked_win_rate": 0.41379310344827586,
+   "locked_trades": 29,
+   "locked_accuracy": 0.4677685950413223,
+   "full_return": 0.05050901661950169,
+   "full_drawdown": -0.18939478509940533,
+   "full_sharpe": 0.19235793845989707,
+   "prelock_score": -0.006776,
+   "attempt_id": "2026-11-28-012",
+   "outcome": "not_selected",
+   "title": "Conservative LightGBM with heavy leaf regularisation",
+   "status": "Built, not picked this cycle",
+   "rank": 5
+  },
+  {
    "key": "c006_lightgbm_and_tft_direction",
    "model": "c006_lightgbm_and_tft_direction",
    "origin": "idea google, code anthropic",
@@ -131,7 +154,7 @@
    "outcome": "not_selected",
    "title": "LightGBM and TFT directional agreement filter",
    "status": "Built, not picked this cycle",
-   "rank": 5
+   "rank": 6
   },
   {
    "key": "c003_lightgbm_with_high_volatil",
@@ -154,7 +177,30 @@
    "outcome": "rejected_by_adversary",
    "title": "LightGBM with high volatility regime filter",
    "status": "Rejected by adversary",
-   "rank": 6
+   "rank": 7
+  },
+  {
+   "key": "c010_trend_aligned_directional",
+   "model": "c010_trend_aligned_directional",
+   "origin": "idea google, code anthropic",
+   "evaluated": "2026-11-28T13:06:35+00:00",
+   "data_through": "2026-11-27",
+   "locked_score": -0.102036,
+   "locked_return": -0.06552592625610576,
+   "locked_drawdown": -0.07302096683947001,
+   "locked_sharpe": -1.5331423370699337,
+   "locked_win_rate": 0.4523809523809524,
+   "locked_trades": 42,
+   "locked_accuracy": 0.45950413223140496,
+   "full_return": 0.011896706508584876,
+   "full_drawdown": -0.1762138747982389,
+   "full_sharpe": 0.09500017851756272,
+   "prelock_score": -0.002574,
+   "attempt_id": "2026-11-28-010",
+   "outcome": "rejected_by_adversary",
+   "title": "Trend-aligned directional filter on LightGBM predictions",
+   "status": "Rejected by adversary",
+   "rank": 8
   },
   {
    "key": "c007_trend_filter_using_rolling",
@@ -177,7 +223,7 @@
    "outcome": "not_selected",
    "title": "Trend filter using rolling 50 SMA on LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 7
+   "rank": 9
   },
   {
    "key": "c005_lightgbm_probability_shrin",
@@ -200,7 +246,7 @@
    "outcome": "rejected_by_adversary",
    "title": "LightGBM probability shrinkage toward 0.5",
    "status": "Rejected by adversary",
-   "rank": 8
+   "rank": 10
   },
   {
    "key": "c009_stand_aside_during_high_at",
@@ -223,7 +269,30 @@
    "outcome": "not_selected",
    "title": "Stand aside during high ATR volatility regimes",
    "status": "Built, not picked this cycle",
-   "rank": 9
+   "rank": 11
+  },
+  {
+   "key": "c011_strict_consensus_filter_be",
+   "model": "c011_strict_consensus_filter_be",
+   "origin": "idea google, code anthropic",
+   "evaluated": "2026-11-28T13:06:35+00:00",
+   "data_through": "2026-11-27",
+   "locked_score": -0.124742,
+   "locked_return": -0.062427974587572654,
+   "locked_drawdown": -0.12462725848602252,
+   "locked_sharpe": -1.1426202368821834,
+   "locked_win_rate": 0.34782608695652173,
+   "locked_trades": 46,
+   "locked_accuracy": 0.4743801652892562,
+   "full_return": -0.056950606692837025,
+   "full_drawdown": -0.2753685357850105,
+   "full_sharpe": -0.04781019189564121,
+   "prelock_score": -0.132638,
+   "attempt_id": "2026-11-28-011",
+   "outcome": "not_selected",
+   "title": "Strict consensus filter between LightGBM and LogReg",
+   "status": "Built, not picked this cycle",
+   "rank": 12
   },
   {
    "key": "c004_trend_aligned_trade_filter",
@@ -246,7 +315,7 @@
    "outcome": "not_selected",
    "title": "Trend-aligned trade filter on LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 10
+   "rank": 13
   },
   {
    "key": "lightgbm",
@@ -268,7 +337,7 @@
    "attempt_id": null,
    "outcome": null,
    "status": "base model",
-   "rank": 11
+   "rank": 14
   },
   {
    "key": "tft",
@@ -290,7 +359,7 @@
    "attempt_id": null,
    "outcome": null,
    "status": "base model",
-   "rank": 12
+   "rank": 15
   }
  ],
  "champion_history": [
@@ -337,6 +406,63 @@
   }
  ],
  "attempts": [
+  {
+   "id": "2026-11-28-012",
+   "started_at": "2026-11-28T13:02:11+00:00",
+   "title": "Conservative LightGBM with heavy leaf regularisation",
+   "change_type": "regularisation",
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "not_selected",
+   "outcome_label": "Built, not picked this cycle",
+   "reason": "another idea this cycle scored higher before the locked period",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.001861,
+   "coder_rounds": 1
+  },
+  {
+   "id": "2026-11-28-011",
+   "started_at": "2026-11-28T13:02:11+00:00",
+   "title": "Strict consensus filter between LightGBM and LogReg",
+   "change_type": "ensemble",
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "not_selected",
+   "outcome_label": "Built, not picked this cycle",
+   "reason": "another idea this cycle scored higher before the locked period",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.003132,
+   "coder_rounds": 1
+  },
+  {
+   "id": "2026-11-28-010",
+   "started_at": "2026-11-28T13:02:11+00:00",
+   "title": "Trend-aligned directional filter on LightGBM predictions",
+   "change_type": "trade_filter",
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "rejected_by_adversary",
+   "outcome_label": "Rejected by adversary",
+   "reason": "Reject: the challenger adds an unsubstantiated SMA10 filter and shows a prelock-only gain that reverses across every locked third. No protected-file changes are reported, and the lag lookup itself selects strictly earlier observations, but the optional as_of handling leaves a conditional label-leakage risk.",
+   "delta": -0.07322,
+   "margin": 0.005,
+   "adversary": "Reject: the challenger adds an unsubstantiated SMA10 filter and shows a prelock-only gain that reverses across every locked third. No protected-file changes are reported, and the lag lookup itself selects strictly earlier observations, but the optional as_of handling leaves a conditional label-leakage risk.",
+   "cost_usd": 0.044542,
+   "coder_rounds": 1
+  },
   {
    "id": "2026-11-28-009",
    "started_at": "2026-11-28T12:55:29+00:00",
@@ -511,8 +637,8 @@
  ],
  "stats": {
   "funnel": {
-   "proposed": 9,
-   "built": 9,
+   "proposed": 12,
+   "built": 12,
    "approved": 0,
    "passed_gate": 1,
    "promoted": 0
@@ -520,24 +646,24 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 9,
-     "calls": 5,
-     "cost_usd": 0.1671,
-     "tokens": 25567,
-     "ideas": 9,
+     "attempts": 12,
+     "calls": 6,
+     "cost_usd": 0.2041,
+     "tokens": 34449,
+     "ideas": 12,
      "passed_gate": 1,
      "promoted": 0
     }
    },
    "coder": {
     "anthropic": {
-     "attempts": 9,
-     "calls": 9,
-     "cost_usd": 0.1483,
-     "tokens": 73021,
-     "builds": 9,
-     "built_ok": 9,
-     "first_try": 9,
+     "attempts": 12,
+     "calls": 12,
+     "cost_usd": 0.1593,
+     "tokens": 100680,
+     "builds": 12,
+     "built_ok": 12,
+     "first_try": 12,
      "static_fail": 0,
      "lookahead": 0,
      "promoted": 0
@@ -545,20 +671,20 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 9,
-     "calls": 5,
-     "cost_usd": 0.0781,
-     "tokens": 17848,
-     "reviews": 5,
-     "rejected": 5,
+     "attempts": 12,
+     "calls": 6,
+     "cost_usd": 0.0796,
+     "tokens": 21581,
+     "reviews": 6,
+     "rejected": 6,
      "vetoed_gate_pass": 1,
      "approved_failed_gate": 0
     }
    }
   },
   "outcomes": {
-   "rejected_by_adversary": 5,
-   "not_selected": 4
+   "rejected_by_adversary": 6,
+   "not_selected": 6
   }
  },
  "curves": {
@@ -9645,7 +9771,7 @@
   "2026-06-01",
   "2026-11-27"
  ],
- "locked_period_uses": 5,
+ "locked_period_uses": 6,
  "live": {
   "equity": [],
   "trades": 0
@@ -9653,97 +9779,97 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 0.393501,
+   "total_usd": 0.443036,
    "by_vendor": {
     "google": {
-     "usd": 0.167104,
-     "calls": 5,
-     "input_tokens": 14351,
-     "output_tokens": 11216
+     "usd": 0.204133,
+     "calls": 6,
+     "input_tokens": 19282,
+     "output_tokens": 15167
     },
     "anthropic": {
-     "usd": 0.148346,
-     "calls": 9,
-     "input_tokens": 21667,
-     "output_tokens": 51354
+     "usd": 0.159307,
+     "calls": 12,
+     "input_tokens": 28835,
+     "output_tokens": 71845
     },
     "openai": {
-     "usd": 0.078051,
-     "calls": 5,
-     "input_tokens": 13316,
-     "output_tokens": 4532
+     "usd": 0.079596,
+     "calls": 6,
+     "input_tokens": 16051,
+     "output_tokens": 5530
     }
    },
    "by_role": {
     "planner": {
-     "usd": 0.167104,
-     "calls": 5,
-     "input_tokens": 14351,
-     "output_tokens": 11216
+     "usd": 0.204133,
+     "calls": 6,
+     "input_tokens": 19282,
+     "output_tokens": 15167
     },
     "coder": {
-     "usd": 0.148346,
-     "calls": 9,
-     "input_tokens": 21667,
-     "output_tokens": 51354
+     "usd": 0.159307,
+     "calls": 12,
+     "input_tokens": 28835,
+     "output_tokens": 71845
     },
     "adversary": {
-     "usd": 0.078051,
-     "calls": 5,
-     "input_tokens": 13316,
-     "output_tokens": 4532
+     "usd": 0.079596,
+     "calls": 6,
+     "input_tokens": 16051,
+     "output_tokens": 5530
     }
    },
    "by_day": {
-    "2026-11-28": 0.123727
+    "2026-11-28": 0.173262
    }
   },
   "cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 0.393501,
+    "total_usd": 0.443036,
     "by_vendor": {
      "google": {
-      "usd": 0.167104,
-      "calls": 5,
-      "input_tokens": 14351,
-      "output_tokens": 11216
+      "usd": 0.204133,
+      "calls": 6,
+      "input_tokens": 19282,
+      "output_tokens": 15167
      },
      "anthropic": {
-      "usd": 0.148346,
-      "calls": 9,
-      "input_tokens": 21667,
-      "output_tokens": 51354
+      "usd": 0.159307,
+      "calls": 12,
+      "input_tokens": 28835,
+      "output_tokens": 71845
      },
      "openai": {
-      "usd": 0.078051,
-      "calls": 5,
-      "input_tokens": 13316,
-      "output_tokens": 4532
+      "usd": 0.079596,
+      "calls": 6,
+      "input_tokens": 16051,
+      "output_tokens": 5530
      }
     },
     "by_role": {
      "planner": {
-      "usd": 0.167104,
-      "calls": 5,
-      "input_tokens": 14351,
-      "output_tokens": 11216
+      "usd": 0.204133,
+      "calls": 6,
+      "input_tokens": 19282,
+      "output_tokens": 15167
      },
      "coder": {
-      "usd": 0.148346,
-      "calls": 9,
-      "input_tokens": 21667,
-      "output_tokens": 51354
+      "usd": 0.159307,
+      "calls": 12,
+      "input_tokens": 28835,
+      "output_tokens": 71845
      },
      "adversary": {
-      "usd": 0.078051,
-      "calls": 5,
-      "input_tokens": 13316,
-      "output_tokens": 4532
+      "usd": 0.079596,
+      "calls": 6,
+      "input_tokens": 16051,
+      "output_tokens": 5530
      }
     },
     "by_day": {
-     "2026-11-28": 0.123727
+     "2026-11-28": 0.173262
     }
    }
   }

@@ -281,6 +281,27 @@ def _watchlist() -> list[str]:
     return list(WATCHLIST)
 
 
+def days_invested(trades: list[dict], dates: list[str]) -> dict | None:
+    """Share of trading days with at least one position open (entry day through exit day)."""
+    if not dates:
+        return None
+    held = set()
+    ds = sorted(dates)
+    for t in trades:
+        a, b = (t.get("entry_date") or "")[:10], (t.get("exit_date") or ds[-1])[:10]
+        if a:
+            held.update(d for d in ds if a <= d <= b)
+    idle, longest, run = 0, 0, 0
+    for d in ds:
+        if d in held:
+            run = 0
+        else:
+            idle += 1
+            run += 1
+            longest = max(longest, run)
+    return {"share": round(1 - idle / len(ds), 4), "idle_days": idle, "days": len(ds), "longest_idle": longest}
+
+
 def _account_stats(d: Path) -> dict:
     """Profit, worst dip and win rate of one paper account, from its logs."""
     bal = _read_csv(d / "balances.csv")
@@ -474,6 +495,8 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "backtest": _money_path(champ_curve),
         "backtest_recent": _money_path(recent) if len(recent) > 1 else None,
         "backtest_dip_pct": _dip_pct(champ_curve),
+        "backtest_invested": days_invested(_read_csv(score_dir / "champion_backtest" / "trades.csv"),
+                                           [d for d, _ in champ_curve]),
         "starting_model": _money_path(curves.get("logreg", [])),
         "live": _money_path(sorted(by_day.items()), float(sorted(by_day.items())[0][1])) if len(by_day) > 1 else None,
         "live_dip_pct": _dip_pct(sorted(by_day.items())),

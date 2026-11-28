@@ -439,7 +439,7 @@ document.getElementById("updated").textContent = "Updated " + (D.generated_at ||
   const bt = S.backtest, live = S.live;
   const yrs = bt ? `${bt.from} to ${bt.to}` : "";
   document.getElementById("money-cards").innerHTML =
-    card("This program, past 3 years (simulated)", bt, bt ? yrs : "No simulation saved yet.", true) +
+    card("This program, past 3 years (simulated)", bt, bt ? yrs + (S.backtest_invested ? `. Money in a trade on ${pct(S.backtest_invested.share, 0)} of days (longest idle spell: ${S.backtest_invested.longest_idle} trading days).` : "") : "No simulation saved yet.", true) +
     card("Buying the US market (SPY) and holding", B.spy, B.spy ? `Same dates. Share price only, dividends not included.` : "Appears after the next improvement run (needs SPY prices).") +
     card(`Leaving it in cash (${pct(B.cash_rate, 0)} a year)`, B.cash, B.cash ? "Same dates. No risk, no dips." : "") +
     card("The first version, before the AIs", S.starting_model, S.starting_model ? "Same dates, simple statistics model." : "") +
@@ -655,7 +655,8 @@ function renderCharts() {
   const bt = S.backtest;
   document.getElementById("chart-sub").textContent = bt ?
     `What $100,000 would have been worth each day from ${bt.from} to ${bt.to}, for this program and for two simple alternatives.` +
-    (C.spy && C.spy.length ? "" : " The market (SPY) line appears after the next improvement run.") : "";
+    (C.spy && C.spy.length ? "" : " The market (SPY) line appears after the next improvement run.") +
+    (S.backtest_invested ? ` Flat stretches of the blue line are days with no trade open: ${S.backtest_invested.idle_days} of ${S.backtest_invested.days} days (${pct(1 - S.backtest_invested.share, 0)}).` : "") : "";
   lineChart(document.getElementById("eq-chart"), series, {shade: D.locked_test_period, shadeLabel: "last 6 months",
     baseline: 100000, height: 320, label: "Value of $100,000 over time", empty: "No simulation saved yet."});
   const live = (D.live || {}).equity || [];

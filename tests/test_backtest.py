@@ -21,7 +21,7 @@ def test_style_switching_runs_every_selector(prices):
     from agent import styles
 
     bt = replace(BACKTEST, years=1.0)
-    for name in ("fixed_short", "rule_trend", "trailing_20", "learned", "struct_trailing"):
+    for name in ("fixed_short", "rule_trend", "trend_smooth_calm", "trend_cut60", "trailing_20", "learned", "struct_trailing"):
         sw = styles.make(name)
         sw.selector = {**sw.selector, "min_trades": 1, "min_samples": 10}
         res = run_backtest(prices, bt=bt, switch=sw)

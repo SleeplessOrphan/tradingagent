@@ -56,17 +56,31 @@ class StyleSwitch:
         self.chosen[pick] = self.chosen.get(pick, 0) + 1
         return pick
 
-    def _rule(self, i, fc, hist):
-        col = self.selector["input"]
+    @staticmethod
+    def _above(hist, col: str, cut=None, smooth: int = 1) -> bool | None:
+        """Is `col` (optionally its `smooth`-day average) above `cut`, or above its own trailing 1-year median?"""
         if col not in hist or not len(hist):
             return None
         s = hist[col].astype(float).dropna()
         if not len(s) or hist.index[-1] != s.index[-1]:
             return None
-        cut = float(s.iloc[-253:-1].median()) if len(s) > 20 else None
+        if smooth > 1:
+            s = s.rolling(smooth, min_periods=1).mean()
         if cut is None:
+            if len(s) <= 20:
+                return None
+            cut = float(s.iloc[-253:-1].median())
+        return bool(s.iloc[-1] > cut)
+
+    def _rule(self, i, fc, hist):
+        sel = self.selector
+        up = self._above(hist, sel["input"], sel.get("cut"), sel.get("smooth", 1))
+        if up is None:
             return None
-        return self.selector["above"] if s.iloc[-1] > cut else self.selector["below"]
+        if up and sel.get("and_below"):   # e.g. short holds only in a broad AND calm market
+            calm = self._above(hist, sel["and_below"], None, sel.get("smooth", 1))
+            up = calm is False
+        return sel["above"] if up else sel["below"]
 
     def _trailing(self, i, fc, hist):
         n, need = self.selector.get("days", 30), self.selector.get("min_trades", 5)
@@ -128,6 +142,18 @@ SWITCHES: dict[str, tuple] = {
                     {"type": "trailing", "days": 40}, "long"),
     "learned": ("A small model learns which exit style suits today's market", EXIT_STYLES,
                 {"type": "learned"}, "long"),
+    # refinements of rule_trend (Kirsten liked its chart, 2026-11-28)
+    "trend_smooth10": ("Breadth rule, smoothed over 10 days so it switches less", EXIT_STYLES,
+                       {"type": "rule", "input": "mk_breadth", "smooth": 10, "above": "short", "below": "long"}, "long"),
+    "trend_cut60": ("Breadth rule: short holds only when over 60% of stocks are above their 50-day average", EXIT_STYLES,
+                    {"type": "rule", "input": "mk_breadth", "cut": 0.6, "above": "short", "below": "long"}, "long"),
+    "trend_cut50": ("Breadth rule: short holds when over half of stocks are above their 50-day average", EXIT_STYLES,
+                    {"type": "rule", "input": "mk_breadth", "cut": 0.5, "above": "short", "below": "long"}, "long"),
+    "trend_calm": ("Breadth rule, but short holds only when the market is also calm (VIX below its median)", EXIT_STYLES,
+                   {"type": "rule", "input": "mk_breadth", "and_below": "mk_vix", "above": "short", "below": "long"}, "long"),
+    "trend_smooth_calm": ("Smoothed breadth rule + calm market", EXIT_STYLES,
+                          {"type": "rule", "input": "mk_breadth", "smooth": 10, "and_below": "mk_vix",
+                           "above": "short", "below": "long"}, "long"),
     "struct_rule": ("Rule: single options when options look cheap, credit spreads when dear", STRUCT_STYLES,
                     {"type": "rule", "input": "mk_rv_iv", "above": "single", "below": "credit"}, "single"),
     "struct_trailing": ("Whichever trade type did best over the last 6 weeks", STRUCT_STYLES,

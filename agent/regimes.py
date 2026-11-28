@@ -56,6 +56,10 @@ def jobs() -> dict[str, dict]:
     base_file = VERSIONS[BASE][1]
     out.update({k: {"kind": "brake", "name": n, "file": base_file, "strategy": s} for k, (n, s) in BRAKES.items()})
     out.update({k: {"kind": "switch", "name": v[0], "file": base_file, "switch": k} for k, v in SWITCHES.items()})
+    out["trend_quick3"] = {"kind": "switch", "name": "Breadth rule + 3% bets with the quick brake", "file": base_file,
+                           "switch": "rule_trend", "strategy": BRAKES["brake_quick3"][1]}
+    out["trend_smooth_quick3"] = {"kind": "switch", "name": "Smoothed breadth rule + 3% bets with the quick brake",
+                                  "file": base_file, "switch": "trend_smooth10", "strategy": BRAKES["brake_quick3"][1]}
     from .overlays import OVERLAYS
     out.update({k: {"kind": "overlay", "name": v[0], "file": base_file, "overlay": k} for k, v in OVERLAYS.items()})
     return out

@@ -870,6 +870,7 @@ function renderCharts() {
     {id: "champion", name: "This program (current version)", short: "This program" + (D.champion && D.champion.version ? " (" + D.champion.version + ")" : ""), tiny: "Program" + (D.champion && D.champion.version ? " " + D.champion.version : ""), color: "--s1", points: C.champion || [], bold: true, on: true},
     {id: "spy", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: C.spy || [], on: true},
     {id: "cash", name: "Cash at " + pct((S.benchmarks || {}).cash_rate, 0) + " a year", short: "Cash", color: "--s3", points: C.cash || [], dash: true, on: true},
+    ...(S.addons || []).map((v, i) => ({id: "add_" + v.id, name: v.name, short: ({earn_075: "v8 + earnings tickets", earn_1: "v8 + tickets 1%", index_qqq_70: "v8 + QQQ call", trend_cut60: "v8 + breadth rule"})[v.id] || v.id, tiny: ({earn_075: "+tickets", earn_1: "+tickets 1%", index_qqq_70: "+QQQ", trend_cut60: "+breadth"})[v.id], color: ["--s5", "--s7", "--s4", "--s6"][i % 4], points: v.curve || [], dash: true, on: false})),
     ...(S.versions || []).map((v, i) => ({id: "ver_" + v.id, name: v.name, short: /^v\d+:/.test(v.name || "") ? v.name.split(":")[0] : v.name, color: VC[i % VC.length], points: v.curve || [], dash: !!v.dash, on: false})),
     ...(S.structures || []).filter(r => !r.own).map(r => ({id: "st_" + r.structure, name: "Current version as " + snames[r.structure].toLowerCase(), color: scolor[r.structure], points: r.curve || [], dash: true, on: false})),
     {id: "first", name: "First version, before the AIs", short: "First version", color: "--neutral", points: C.starting_model || [], dash: true, on: false},
@@ -880,7 +881,7 @@ function renderCharts() {
   const series = all.filter(isOn);
   const leg = document.getElementById("eq-legend"), more = document.getElementById("eq-more");
   const btn = s => `<button type="button" data-id="${esc(s.id)}" aria-pressed="${isOn(s)}"><i style="background:var(${s.color})"></i>${esc(s.name)}</button>`;
-  const main = ["champion", "spy", "cash"];
+  const main = ["champion", "spy", "cash", "add_earn_075", "add_index_qqq_70"];
   const extra = all.filter(s => !main.includes(s.id));
   leg.innerHTML = all.filter(s => main.includes(s.id) || (isOn(s) && !s.on)).map(btn).join("");   // switched-on extras stay in view
   more.innerHTML = extra.map(btn).join("");
@@ -904,14 +905,14 @@ function renderCharts() {
   const live2 = since(((D.account2 || {}).account2 || {}).equity || []);
   const live3 = since(((D.account2 || {}).account3 || {}).equity || []);
   const base0 = live.length ? live[0][1] : 100000;
-  const shadowCols = ["--s6", "--s8", "--s5", "--s3", "--neutral", "--s7"];
+  const shadowCols = ["--s6", "--s8", "--s5", "--s3", "--neutral", "--s7", "--s4"];
   const tracks = (SH.tracks || []).filter(t => (t.curve || []).length);
   const scaled = t => since(t.curve).map(([d, v]) => [d, v / 100000 * base0]);
   const cash = live.map(([d]) => [d, base0 * Math.pow(1 + ((S.benchmarks || {}).cash_rate || 0.04), (new Date(d) - new Date(live[0][0])) / 31557600000)]);
   const ls = [{id: "a1", name: "Account 1: current version", short: "Account 1", color: "--s1", points: live, bold: true, sim: "v8"},
               {id: "a2", name: "Account 2: current version + AI check", short: "Account 2 (AI check)", color: "--s7", points: live2, sim: "v8"},
               {id: "a3", name: "Account 3: current version + AI debate", short: "Account 3 (AI debate)", color: "--s4", points: live3, sim: "v8"},
-              ...tracks.map((t, i) => ({id: "sh_" + t.id, name: "Simulated on live prices: " + t.name, short: ({v8: "Sim: v8 alone", v7: "Sim: v7", index_qqq_70: "Sim: v8 + QQQ call", risk3: "Sim: v8 at 3%", risk5: "Sim: v8 at 5%", trend_cut60: "Sim: breadth 60%"})[t.id] || "Sim: " + t.id, tiny: ({v8: "Sim v8", v7: "Sim v7", index_qqq_70: "Sim +QQQ", risk3: "Sim 3%", risk5: "Sim 5%", trend_cut60: "Sim breadth"})[t.id], color: shadowCols[i % shadowCols.length], dash: true, points: scaled(t)})),
+              ...tracks.map((t, i) => ({id: "sh_" + t.id, name: "Simulated on live prices: " + t.name, short: ({v8: "Sim: v8 alone", v7: "Sim: v7", index_qqq_70: "Sim: v8 + QQQ call", earn_075: "Sim: v8 + earnings tickets", risk3: "Sim: v8 at 3%", risk5: "Sim: v8 at 5%", trend_cut60: "Sim: breadth 60%"})[t.id] || "Sim: " + t.id, tiny: ({v8: "Sim v8", v7: "Sim v7", index_qqq_70: "Sim +QQQ", earn_075: "Sim +tickets", risk3: "Sim 3%", risk5: "Sim 5%", trend_cut60: "Sim breadth"})[t.id], color: shadowCols[i % shadowCols.length], dash: true, points: scaled(t)})),
               {id: "spy", name: "S&P 500 (SPY), same starting money", short: "S&P 500", color: "--s2", points: since(((D.account2 || {}).spy || {}).equity || [])},
               {id: "cash", name: "Cash at " + pct((S.benchmarks || {}).cash_rate, 0) + " a year", short: "Cash", color: "--s3", dash: true, points: cash}].filter(s => s.points.length);
   document.getElementById("live-legend").innerHTML = "";

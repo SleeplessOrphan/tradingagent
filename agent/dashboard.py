@@ -403,6 +403,16 @@ def _groups(score_dir: Path) -> dict:
             "errors": [f"{r.get('group')}/{r.get('model')}: {r.get('error')}" for r in d["results"] if r.get("error")]}
 
 
+ADDON_LINES = {"earn_075": "v8 + earnings lottery tickets (0.75% each)",
+               "earn_1": "v8 + earnings lottery tickets (1% each, bought 2 days before)",
+               "index_qqq_70": "v8 + QQQ call in very broad, calm rallies",
+               "trend_cut60": "v8 + breadth 60% rule (short holds in broad rallies)"}
+
+
+def _addon_name(key, name):
+    return ADDON_LINES.get(key, name)
+
+
 def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path = SCORE_DIR) -> dict:
     comparison = _read_json(score_dir / "comparison.json", {})
     champion = _read_json(score_dir / "champion.json", {})
@@ -489,6 +499,10 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "structures": struct_rows,
         "versions": [{"id": v.get("id"), "name": v.get("name"), "curve": v.get("curve"), "dash": v.get("dash")}
                      for v in _read_json(score_dir / "versions.json", {}).get("versions", []) if v.get("curve")],
+        # add-ons rebuilt on the current champion (regimes --base v8 --tag addons), shown as their own lines
+        "addons": [{"id": v.get("id"), "name": _addon_name(v.get("id"), v.get("name")), "curve": v.get("curve")}
+                   for v in _read_json(score_dir / "versions_addons.json", {}).get("versions", [])
+                   if v.get("curve") and v.get("id") in ADDON_LINES],
         "benchmarks": {"spy": _money_path(spy_curve), "cash": _money_path(cash_curve),
                        "spy_recent": _money_path(recent_of(spy_curve)), "cash_recent": _money_path(recent_of(cash_curve)),
                        "cash_rate": BACKTEST.risk_free_rate},

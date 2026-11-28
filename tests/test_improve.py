@@ -129,11 +129,17 @@ def prices():
     return synthetic_prices(["SPY", "QQQ", "AAPL"], years=2.5)
 
 
+def run1(llm, paths, **kw):
+    records = loop.run_cycle(llm, paths, **kw)
+    assert len(records) == 1, records
+    return records[0]
+
+
 def test_loop_promotes_and_every_pass_raises_the_bar(sandbox, prices, monkeypatch):
     # the synthetic challenger is not genuinely better, so let the gate pass to test promotion
     real_gate = scoring.gate
     monkeypatch.setattr(loop.scoring, "gate", lambda *a: {**real_gate(*a), "passed": True})
-    a1 = loop.run_attempt(FakeLLM(), sandbox, years=1.0, prices=prices)
+    a1 = run1(FakeLLM(), sandbox, years=1.0, prices=prices)
     assert a1["outcome"] == "promoted", a1["reason"]
     key = a1["challenger_key"]
     assert (sandbox.challengers / f"{key}.py").exists()
@@ -142,7 +148,7 @@ def test_loop_promotes_and_every_pass_raises_the_bar(sandbox, prices, monkeypatc
     assert [c["version"] for c in history.read_champions(sandbox)] == ["v1", "v2"]
     assert challengers.is_promoted(key)                      # the daily run can now load it
 
-    a2 = loop.run_attempt(FakeLLM(), sandbox, years=1.0, prices=prices)
+    a2 = run1(FakeLLM(), sandbox, years=1.0, prices=prices)
     assert a2["champion_key"] == key                         # evaluated against the new champion
     assert a2["outcome"] == "promoted"                       # the bar can rise again the same day
     assert [c["version"] for c in history.read_champions(sandbox)] == ["v1", "v2", "v3"]
@@ -164,13 +170,13 @@ def test_loop_promotes_and_every_pass_raises_the_bar(sandbox, prices, monkeypatc
 def test_loop_logs_lookahead_and_adversary_rejections(sandbox, prices):
     leaky = FakeLLM({"planner": ['{"title": "Use all labels", "spec": "x"}'],
                      "coder": ["```python\n" + LEAKY + "```"], "adversary": ['{"verdict": "approve"}']})
-    a = loop.run_attempt(leaky, sandbox, years=1.0, prices=prices)
+    a = run1(leaky, sandbox, years=1.0, prices=prices)
     assert a["outcome"] == "lookahead_detected"
     assert a["coder_rounds"] == config.IMPROVE.max_coder_rounds   # got one repair attempt
     assert not challengers.is_promoted(a["challenger_key"])
 
     reject = FakeLLM({**FakeLLM().script, "adversary": ['{"verdict": "reject", "summary": "overfit"}']})
-    b = loop.run_attempt(reject, sandbox, years=1.0, prices=prices)
+    b = run1(reject, sandbox, years=1.0, prices=prices)
     assert b["outcome"] == "rejected_by_adversary" and b["reason"] == "overfit"
     assert len(history.read_attempts(sandbox)) == 2
 
@@ -178,15 +184,44 @@ def test_loop_logs_lookahead_and_adversary_rejections(sandbox, prices):
 def test_static_failure_gets_one_repair_round(sandbox, prices):
     llm = FakeLLM({**FakeLLM().script, "coder": ["```python\nimport os\n" + FAKE_CHALLENGER + "```",
                                                  "```python\n" + FAKE_CHALLENGER + "```"]})
-    a = loop.run_attempt(llm, sandbox, years=1.0, prices=prices)
+    a = run1(llm, sandbox, years=1.0, prices=prices)
     assert a["coder_rounds"] == 2 and a["outcome"] in ("failed_gate", "promoted")
 
 
-def test_budget_cap_stops_ai_calls(sandbox, prices):
-    history.add_spend("openai", "adversary", config.IMPROVE.monthly_ai_budget_usd, 1, 1, sandbox)
+def test_budget_cap_stops_ai_calls_and_does_not_restart_next_month(sandbox, prices):
+    history.add_spend("openai", "adversary", config.IMPROVE.total_ai_budget_usd, 1, 1, sandbox)
     llm = FakeLLM()
-    a = loop.run_attempt(llm, sandbox, years=1.0, prices=prices)
-    assert a["outcome"] == "skipped_budget" and llm.calls == []
+    assert loop.run_cycle(llm, sandbox, years=1.0, prices=prices) == [] and llm.calls == []
+    # move that spend to last month: the monthly cap resets but the all-time cap still stops the loop
+    s = history.read_spend(sandbox)
+    s["2000-01"] = s.pop(history.month_key())
+    sandbox.spend.write_text(json.dumps(s))
+    st = history.budget_status(config.IMPROVE.monthly_ai_budget_usd, config.IMPROVE.total_ai_budget_usd, sandbox)
+    assert not st["ok"] and "total" in st["reason"]
+
+
+def test_cycle_tries_several_ideas_and_variants_but_gates_one(sandbox, prices):
+    weak = FAKE_CHALLENGER.replace("C=0.05", "C=0.001")
+    strong = FAKE_CHALLENGER.replace("C=0.05", "C=5.0")
+    ideas = json.dumps({"ideas": [{"title": "Idea one", "spec": "a"}, {"title": "Idea two", "spec": "b"},
+                                  {"title": "Idea three", "spec": "c"}, {"title": "Idea four", "spec": "d"}]})
+    code3 = "".join(f"```python\n{c}```\n" for c in (FAKE_CHALLENGER, weak, strong))
+    llm = FakeLLM({"planner": [ideas], "coder": [code3, code3, "```python\nimport os\n" + FAKE_CHALLENGER + "```"],
+                   "adversary": ['{"verdict": "reject", "summary": "no"}']})
+    recs = loop.run_cycle(llm, sandbox, years=1.0, prices=prices)
+    assert len(recs) == 3                                         # at most 3 ideas per cycle
+    assert len(recs[0]["variants"]) == 3                          # 3 variants of the first idea
+    assert sum(1 for r in recs if r.get("adversary")) == 1        # only one candidate is judged
+    assert sum(1 for r in recs if r.get("gate")) == 1
+    assert sum(1 for r in recs if r["outcome"] == "not_selected") == 1
+    assert recs[2]["outcome"] == "build_failed" and recs[2]["coder_rounds"] == 2   # repair round used
+    built = [r for r in recs if r.get("best_variant")]
+    chosen = next(r for r in recs if r.get("gate"))
+    assert chosen["metrics"]["challenger"]["prelock"] is not None
+    assert all(loop.scoring.score(chosen["metrics"]["challenger"]["prelock"])
+               >= loop.scoring.score(r["metrics"]["challenger"]["prelock"]) for r in built)
+    assert sum(1 for c in llm.calls if c[0] == "planner") == 1
+    assert sum(r["cost_usd"] for r in recs) > 0
 
 
 def test_margin_grows_with_reuse_of_the_locked_period():
@@ -212,9 +247,10 @@ def test_backtest_reports_locked_thirds(prices):
     assert len(res["locked_thirds"]) == 3
 
 
-def test_live_model_switches_at_most_once_a_day(monkeypatch, tmp_path):
+def test_live_model_switches_at_most_n_times_a_day(monkeypatch, tmp_path):
     from datetime import date
     from agent import models
+    monkeypatch.setattr(config, "IMPROVE", replace(config.IMPROVE, max_live_switches_per_day=1))
     champ = ["logreg"]
     monkeypatch.setattr(models, "champion_key", lambda: champ[0])
     d1, d2 = date(2026, 12, 1), date(2026, 12, 2)
@@ -229,6 +265,6 @@ def test_live_model_switches_at_most_once_a_day(monkeypatch, tmp_path):
 def test_planner_never_sees_locked_period_numbers(sandbox, prices, monkeypatch):
     real_gate = scoring.gate
     monkeypatch.setattr(loop.scoring, "gate", lambda *a: {**real_gate(*a), "passed": False})
-    loop.run_attempt(FakeLLM(), sandbox, years=1.0, prices=prices)
+    run1(FakeLLM(), sandbox, years=1.0, prices=prices)
     ctx = json.dumps(loop.planner_context(sandbox, "logreg"))
     assert '"locked' not in ctx and "delta" not in ctx and "gate_checks_failed" in ctx

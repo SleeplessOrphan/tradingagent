@@ -3,11 +3,12 @@
     planner (idea) -> coder (challenger code) -> automatic checks -> backtest vs champion
         -> adversary (tries to break it) -> gate (scoring.gate on the locked test period) -> promote or not
 
+Cycles run back to back (each workflow run starts the next) until the AI budget is used.
 A promoted challenger immediately becomes the champion, so every cycle is judged against the best
 model found so far. The model that actually trades follows the champion at most once a day.
 
 Every attempt is appended to scores/attempts.jsonl, whatever happens, so the planner learns from
-failures as well as successes. Run every hour by .github/workflows/improve.yml.
+failures as well as successes. Run by .github/workflows/improve.yml.
 
     python -m agent.improve.loop [--source auto|alpaca|yfinance|synthetic] [--years N] [--fake]
 
@@ -32,10 +33,11 @@ from .. import scoring
 from ..config import BACKTEST, CACHE_DIR, IMPROVE, LOG_DIR, ROOT, SCORE_DIR, TRAIN_UNIVERSE, WATCHLIST
 from ..models import champion_key
 from . import guards, prompts
-from .history import (Paths, add_spend, append_attempt, month_spend, now, read_attempts, read_champions,
+from .history import (Paths, add_spend, append_attempt, budget_status, month_spend, now, read_attempts,
+                      read_champions,
                       record_champion)
 from .llm import LLM, FakeLLM, LLMError
-from .settings import assignments
+from .settings import IDEAS_PER_CYCLE, VARIANTS_PER_IDEA, assignments
 
 
 class BudgetExceeded(RuntimeError):
@@ -210,49 +212,145 @@ def judged_since_promotion(attempts: list[dict]) -> int:
     return n
 
 
-# ----------------------------------------------------------------------------- the attempt
-def run_attempt(llm, paths: Paths = Paths(), source: str = "auto", years: float | None = None,
-                prices: dict | None = None) -> dict:
-    attempts = read_attempts(paths)
-    n = len(attempts) + 1
-    started = now()
-    roles = assignments(n)
-    attempt: dict = {
-        "id": f"{started.date().isoformat()}-{n:03d}", "number": n, "started_at": started.isoformat(),
-        "roles": {r: {"vendor": a.vendor, "model": a.model} for r, a in roles.items()},
-        "calls": [], "plan": {}, "coder_rounds": 0, "static_problems": [], "checks": {},
-        "outcome": None, "reason": None,
+# ----------------------------------------------------------------------------- one cycle
+def extract_codes(text: str, limit: int) -> list[str]:
+    blocks = re.findall(r"```(?:python|py)?\s*\n(.*?)```", text, re.S)
+    codes = [b.strip() + "\n" for b in blocks if "class Challenger" in b]
+    return codes[:limit] or [extract_code(text)]
+
+
+def parse_ideas(text: str, limit: int) -> list[dict]:
+    obj = parse_json(text)
+    ideas = obj.get("ideas") if isinstance(obj.get("ideas"), list) else [obj]
+    ideas = [i for i in ideas if isinstance(i, dict) and i.get("title") and i.get("spec")]
+    if not ideas:
+        raise ValueError("no usable idea")
+    return [{k: i.get(k) for k in ("title", "change_type", "rationale", "spec")} for i in ideas[:limit]]
+
+
+def _prelock(ev: dict) -> float:
+    return scoring.score((ev.get("challenger") or {}).get("prelock") or {})
+
+
+def _fail_outcome(variants: list[dict]) -> tuple[str, str]:
+    kinds = [v.get("failed") for v in variants]
+    for kind, outcome in (("lookahead", "lookahead_detected"), ("determinism", "check_failed")):
+        if kind in kinds:
+            v = variants[kinds.index(kind)]
+            return outcome, v["detail"]
+    return "build_failed", (variants[-1].get("detail") or "no variant built") if variants else "no code"
+
+
+def build_idea(attempt: dict, ask, champ_key: str, champ_file, prices_file: Path, paths: Paths,
+               years: float | None) -> dict | None:
+    """Coder writes VARIANTS_PER_IDEA versions; every one is checked and backtested. Returns the best
+    evaluation by PRE-LOCK score (the locked period is not used to choose), or None if none survived."""
+    key = attempt["challenger_key"]
+    feedback, tried = None, []
+    for rnd in range(1, IMPROVE.max_coder_rounds + 1):
+        attempt["coder_rounds"] = rnd
+        codes = extract_codes(ask("coder", prompts.CODER_SYSTEM,
+                                  prompts.coder_prompt(attempt["plan"], feedback, VARIANTS_PER_IDEA)),
+                              VARIANTS_PER_IDEA)
+        good = []
+        for j, code in enumerate(codes, 1):
+            vkey = f"{key}_v{len(tried) + 1}"
+            paths.code_dir.mkdir(parents=True, exist_ok=True)
+            code_file = paths.code_dir / f"{vkey}.py"
+            code_file.write_text(code)
+            v = {"key": vkey, "round": rnd}
+            problems = guards.static_check(code)
+            if problems:
+                v.update(failed="static", detail="Static check failed: " + "; ".join(problems))
+            else:
+                ev = run_evaluation(code_file, vkey, champ_key, prices_file,
+                                    paths.results_dir / attempt["id"] / vkey, years, champ_file)
+                v["checks"] = ev.get("checks", {})
+                if ev.get("error"):
+                    v.update(failed="error", detail=f"Evaluation error: {ev['error']}\n{ev.get('traceback', '')[-800:]}")
+                elif ev.get("failed_check"):
+                    v.update(failed=ev["failed_check"], detail=ev["checks"][ev["failed_check"]]["detail"])
+                else:
+                    v["prelock_score"] = _prelock(ev)
+                    good.append((v, code, ev))
+            tried.append(v)
+        if good:
+            break
+        feedback = "\n".join(f"- variant {t['key']}: {t['detail'][:600]}" for t in tried if t["round"] == rnd)
+    attempt["variants"] = tried
+    attempt["static_problems"] = [t["detail"] for t in tried if t.get("failed") == "static"]
+    if not good:
+        attempt["outcome"], reason = _fail_outcome(tried)
+        attempt["reason"] = (reason or "")[:500]
+        return None
+    v, code, ev = max(good, key=lambda g: g[0]["prelock_score"])
+    attempt["best_variant"] = v["key"]
+    attempt["checks"] = v["checks"]
+    attempt["metrics"] = {
+        role: {k: ev[role].get(k) for k in ("model_key", "full", "prelock", "locked", "locked_thirds",
+                                            "locked_score", "period", "locked_test_period")}
+        for role in ("champion", "challenger")
     }
+    return {"attempt": attempt, "code": code, "evaluation": ev, "prelock_score": v["prelock_score"]}
+
+
+def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | None = None,
+              prices: dict | None = None) -> list[dict]:
+    """One cycle: up to IDEAS_PER_CYCLE ideas x VARIANTS_PER_IDEA variants. Only the single best candidate
+    (by pre-lock score) goes to the adversary and the locked-period gate, so the locked period is used
+    once per cycle however many models were built."""
+    budget = budget_status(IMPROVE.monthly_ai_budget_usd, IMPROVE.total_ai_budget_usd, paths)
+    if not budget["ok"]:
+        print("skipping cycle:", budget["reason"])
+        return []
+    attempts = read_attempts(paths)
+    cycle_no = len({a.get("cycle") for a in attempts if a.get("cycle")}) + 1
+    started = now()
+    cycle_id = started.strftime("%Y-%m-%dT%H%M")
+    roles = assignments(cycle_no)
+    role_info = {r: {"vendor": a.vendor, "model": a.model} for r, a in roles.items()}
+    records: list[dict] = []
+
+    def new_record(plan: dict) -> dict:
+        n = len(attempts) + len(records) + 1
+        rec = {"id": f"{started.date().isoformat()}-{n:03d}", "number": n, "cycle": cycle_id,
+               "started_at": started.isoformat(), "roles": role_info, "calls": [], "plan": plan,
+               "coder_rounds": 0, "static_problems": [], "checks": {}, "outcome": None, "reason": None}
+        if plan.get("title"):
+            rec["challenger_key"] = f"c{n:03d}_{slug(plan['title'], 26)}"
+        records.append(rec)
+        return rec
+
+    current = {"rec": None}
 
     def ask(role: str, system: str, prompt: str):
-        if month_spend(paths) >= IMPROVE.monthly_ai_budget_usd:
-            raise BudgetExceeded(f"monthly AI budget of ${IMPROVE.monthly_ai_budget_usd:g} reached")
+        b = budget_status(IMPROVE.monthly_ai_budget_usd, IMPROVE.total_ai_budget_usd, paths)
+        if not b["ok"]:
+            raise BudgetExceeded(b["reason"])
         reply = llm.ask(roles[role], system, prompt)
         add_spend(reply.vendor, role, reply.cost_usd, reply.input_tokens, reply.output_tokens, paths)
-        attempt["calls"].append({"role": role, "vendor": reply.vendor, "model": reply.model,
-                                 "input_tokens": reply.input_tokens, "output_tokens": reply.output_tokens,
-                                 "cost_usd": reply.cost_usd})
+        current["rec"]["calls"].append({"role": role, "vendor": reply.vendor, "model": reply.model,
+                                        "input_tokens": reply.input_tokens, "output_tokens": reply.output_tokens,
+                                        "cost_usd": reply.cost_usd})
         return reply.text
 
     before = guards.fingerprint()
     champ_key, champ_file = current_champion(paths)
-    attempt["champion_key"] = champ_key
     tmp = Path(tempfile.mkdtemp(prefix="improve_"))
+    planner_calls: list = []
     try:
-        # 1. planner
+        # 1. planner (its cost is booked on the first idea)
+        holder = {"calls": planner_calls}
+        current["rec"] = holder
         text = ask("planner", prompts.PLANNER_SYSTEM, prompts.planner_prompt(planner_context(paths, champ_key)))
         try:
-            plan = parse_json(text)
-            assert plan.get("title") and plan.get("spec")
+            ideas = parse_ideas(text, IDEAS_PER_CYCLE)
         except Exception:
-            attempt.update(outcome="planner_failed", reason="planner reply was not a valid plan",
-                           planner_reply=text[:2000])
-            return attempt
-        attempt["plan"] = {k: plan.get(k) for k in ("title", "change_type", "rationale", "spec")}
-        key = f"c{n:03d}_{slug(plan['title'])}"
-        attempt["challenger_key"] = key
+            rec = new_record({})
+            rec["calls"] = planner_calls
+            rec.update(outcome="planner_failed", reason="planner reply had no usable idea", planner_reply=text[:2000])
+            return records
 
-        # data for the evaluation subprocess (loaded here, so the child needs no keys or network)
         if prices is None:
             from ..data import load_prices
             bt = replace(BACKTEST, years=years) if years else BACKTEST
@@ -261,97 +359,87 @@ def run_attempt(llm, paths: Paths = Paths(), source: str = "auto", years: float 
         prices_file = tmp / "prices.pkl"
         prices_file.write_bytes(pickle.dumps(prices))
 
-        # 2. coder, with one repair round after a failed check
-        feedback, code, evaluation = None, "", None
-        result_dir = paths.results_dir / attempt["id"]
-        for rnd in range(1, IMPROVE.max_coder_rounds + 1):
-            attempt["coder_rounds"] = rnd
-            code = extract_code(ask("coder", prompts.CODER_SYSTEM, prompts.coder_prompt(attempt["plan"], feedback)))
-            paths.code_dir.mkdir(parents=True, exist_ok=True)
-            code_file = paths.code_dir / f"{key}.py"
-            code_file.write_text(code)
-            problems = guards.static_check(code)
-            attempt["static_problems"] = problems
-            if problems:
-                feedback = "Static check failed:\n- " + "\n- ".join(problems)
-                evaluation = None
-                continue
-            evaluation = run_evaluation(code_file, key, champ_key, prices_file, result_dir, years, champ_file)
-            attempt["checks"] = evaluation.get("checks", {})
-            if evaluation.get("error"):
-                feedback = f"Evaluation error:\n{evaluation['error']}\n{evaluation.get('traceback', '')[-1500:]}"
-                continue
-            if evaluation.get("failed_check"):
-                feedback = f"Runtime check failed: {attempt['checks'][evaluation['failed_check']]['detail']}"
-                continue
-            feedback = None
-            break
-        if feedback:
-            if attempt["static_problems"]:
-                attempt.update(outcome="build_failed", reason=feedback[:500])
-            elif evaluation and evaluation.get("failed_check") == "lookahead":
-                attempt.update(outcome="lookahead_detected", reason=feedback[:500])
-            elif evaluation and evaluation.get("failed_check"):
-                attempt.update(outcome="check_failed", reason=feedback[:500])
-            else:
-                attempt.update(outcome="build_failed", reason=feedback[:500])
-            return attempt
+        # 2. coder: variants of every idea, all checked and backtested
+        candidates = []
+        for k, plan in enumerate(ideas):
+            rec = new_record(plan)
+            rec["champion_key"] = champ_key
+            if k == 0:
+                rec["calls"] = planner_calls
+            current["rec"] = rec
+            cand = build_idea(rec, ask, champ_key, champ_file, prices_file, paths, years)
+            if cand:
+                candidates.append(cand)
+        if not candidates:
+            return records
 
-        attempt["metrics"] = {
-            role: {k: evaluation[role].get(k) for k in ("model_key", "full", "prelock", "locked", "locked_thirds",
-                                                        "locked_score", "period", "locked_test_period")}
-            for role in ("champion", "challenger")
-        }
+        # 3. pick ONE candidate by pre-lock score; the others are logged as not selected
+        best = max(candidates, key=lambda c: c["prelock_score"])
+        for c in candidates:
+            if c is not best:
+                c["attempt"].update(outcome="not_selected",
+                                    reason="another idea this cycle scored higher before the locked period")
+        rec, code, evaluation = best["attempt"], best["code"], best["evaluation"]
+        current["rec"] = rec
 
-        # 3. protected files must be untouched
+        # 4. protected files must be untouched
         diff = guards.changed(before, guards.fingerprint())
-        attempt["protected_changed"] = diff
+        rec["protected_changed"] = diff
 
-        # 4. adversary
+        # 5. adversary
         try:
             review = parse_json(ask("adversary", prompts.ADVERSARY_SYSTEM,
-                                    prompts.adversary_prompt(attempt["plan"], code, evaluation, diff)))
+                                    prompts.adversary_prompt(rec["plan"], code, evaluation, diff)))
         except (ValueError, json.JSONDecodeError):
             review = {"verdict": "reject", "issues": ["adversary reply was not valid JSON"], "summary": "unreadable"}
-        attempt["adversary"] = {k: review.get(k) for k in ("verdict", "lookahead_risk", "overfitting_risk",
-                                                           "protected_changes", "issues", "summary")}
+        rec["adversary"] = {k: review.get(k) for k in ("verdict", "lookahead_risk", "overfitting_risk",
+                                                       "protected_changes", "issues", "summary")}
 
-        # 5. gate (protected scoring code)
+        # 6. gate (protected scoring code)
         margin = scoring.required_margin(IMPROVE.gate_margin, IMPROVE.margin_growth,
                                          judged_since_promotion(attempts))
         gate = scoring.gate(evaluation["challenger"], evaluation["champion"], margin,
                             IMPROVE.prelock_tolerance, IMPROVE.min_thirds_won)
-        attempt["gate"] = gate
+        rec["gate"] = gate
 
         if diff:
-            attempt.update(outcome="protected_change", reason=f"protected files changed: {diff}")
+            rec.update(outcome="protected_change", reason=f"protected files changed: {diff}")
         elif str(review.get("verdict", "")).lower() != "approve":
-            attempt.update(outcome="rejected_by_adversary", reason=review.get("summary") or "; ".join(review.get("issues") or []))
+            rec.update(outcome="rejected_by_adversary", reason=review.get("summary") or "; ".join(review.get("issues") or []))
         elif not gate["passed"]:
             failed = [k for k, ok in gate["checks"].items() if not ok]
-            attempt.update(outcome="failed_gate", reason=f"failed: {', '.join(failed)} (delta {gate['delta']:+.4f})")
-        else:  # the bar rises now; the traded model follows at most once a day (models.live_key)
-            version = promote(key, code, attempt, evaluation, paths)
-            attempt.update(outcome="promoted", reason=f"new champion {version} (delta {gate['delta']:+.4f})",
-                           champion_version=version)
-        return attempt
+            rec.update(outcome="failed_gate", reason=f"failed: {', '.join(failed)} (delta {gate['delta']:+.4f})")
+        else:  # the bar rises now; the traded model follows (models.live_key)
+            key = rec["challenger_key"]
+            evaluation["challenger"]["model_key"] = key
+            version = promote(key, code, rec, evaluation, paths)
+            rec.update(outcome="promoted", reason=f"new champion {version} (delta {gate['delta']:+.4f})",
+                       champion_version=version)
+        return records
     except BudgetExceeded as e:
-        attempt.update(outcome="skipped_budget", reason=str(e))
-        return attempt
+        (records[-1] if records else new_record({})).update(outcome="skipped_budget", reason=str(e))
+        return records
     except LLMError as e:
-        attempt.update(outcome="error", reason=str(e)[:500])
-        return attempt
+        rec = records[-1] if records else new_record({})
+        if not rec.get("calls"):
+            rec["calls"] = planner_calls
+        if not rec.get("outcome"):
+            rec.update(outcome="error", reason=str(e)[:500])
+        return records
     finally:
-        attempt["finished_at"] = now().isoformat()
-        attempt["cost_usd"] = round(sum(c["cost_usd"] for c in attempt["calls"]), 6)
-        append_attempt(attempt, paths)
+        for rec in records:
+            if rec.get("outcome") is None:
+                rec.update(outcome="error", reason="cycle ended early")
+            rec["finished_at"] = now().isoformat()
+            rec["cost_usd"] = round(sum(c["cost_usd"] for c in rec["calls"]), 6)
+            append_attempt(rec, paths)
         for f in tmp.glob("*"):
             f.unlink()
         tmp.rmdir()
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Run one self-improvement attempt")
+    ap = argparse.ArgumentParser(description="Run one self-improvement cycle")
     ap.add_argument("--source", default="auto")
     ap.add_argument("--years", type=float, default=None, help="shorter backtest (quick checks only)")
     ap.add_argument("--fake", action="store_true", help="scripted AIs, writes to data/cache/fake_improve/")
@@ -362,11 +450,18 @@ def main(argv: list[str] | None = None) -> int:
         llm = FakeLLM()
     else:
         paths, llm = Paths(), LLM()
-    attempt = run_attempt(llm, paths, source=args.source, years=args.years)
-    print(json.dumps({k: attempt.get(k) for k in ("id", "roles", "plan", "outcome", "reason", "gate", "cost_usd")},
-                     indent=2, default=str))
+    records = run_cycle(llm, paths, source=args.source, years=args.years)
+    print(json.dumps([{k: r.get(k) for k in ("id", "plan", "best_variant", "outcome", "reason", "gate", "cost_usd")}
+                      for r in records], indent=2, default=str))
+    # tell the workflow whether to start the next cycle straight away
+    more = budget_status(IMPROVE.monthly_ai_budget_usd, IMPROVE.total_ai_budget_usd, paths)
+    out = os.environ.get("GITHUB_OUTPUT")
+    if out:
+        with open(out, "a") as fh:
+            fh.write(f"continue={'true' if more['ok'] and records else 'false'}\n")
+    print("budget:", more)
     # a protected-file change is a hard failure so the workflow does not commit anything
-    return 2 if attempt["outcome"] == "protected_change" else 0
+    return 2 if any(r["outcome"] == "protected_change" for r in records) else 0
 
 
 if __name__ == "__main__":

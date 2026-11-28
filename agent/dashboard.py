@@ -22,6 +22,7 @@ TEMPLATE = Path(__file__).resolve().parent / "dashboard_template.html"
 OUTCOME_LABELS = {
     "promoted": "Promoted",
     "passed_not_promoted": "Passed gate, not promoted",
+    "not_selected": "Built, not picked this cycle",
     "failed_gate": "Failed gate",
     "rejected_by_adversary": "Rejected by adversary",
     "lookahead_detected": "Look-ahead caught",
@@ -32,7 +33,7 @@ OUTCOME_LABELS = {
     "skipped_budget": "Skipped: budget",
     "error": "Error",
 }
-BUILT = {"promoted", "passed_not_promoted", "failed_gate", "rejected_by_adversary", "protected_change"}
+BUILT = {"promoted", "passed_not_promoted", "failed_gate", "rejected_by_adversary", "protected_change", "not_selected"}
 
 
 def _read_json(path: Path, default):

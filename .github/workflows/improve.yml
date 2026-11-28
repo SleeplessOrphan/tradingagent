@@ -1,7 +1,8 @@
 name: Improve
 
-# Phase 2: one self-improvement attempt every hour (planner -> coder -> adversary -> gate).
-# Runs never overlap: a run that starts while another is going waits for it (at most one waiting).
+# Phase 2: self-improvement cycles (planner -> coder -> adversary -> gate), run BACK TO BACK:
+# each run starts the next one until the AI budget in agent/config.py is used, then stops.
+# The hourly schedule below only restarts the chain if it breaks. Runs never overlap.
 # Pause it (e.g. for the contest's trading week, when code must not change) by setting the
 # repository variable IMPROVE_PAUSED to "true" (Settings -> Secrets and variables -> Actions -> Variables).
 
@@ -16,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  actions: write            # to start the next cycle
 
 concurrency:
   group: improve            # separate from trading, so hourly runs never delay or cancel a trade run
@@ -33,7 +35,8 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Run one attempt
+      - name: Run one cycle
+        id: cycle
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
@@ -59,3 +62,8 @@ jobs:
           fi
       - name: Commit attempt, challenger and dashboard
         run: .github/scripts/commit_and_push.sh "Improve attempt $(date -u +'%F %H:%M') UTC" scores agent/models/challengers
+      - name: Start the next cycle
+        if: steps.cycle.outputs.continue == 'true' && vars.IMPROVE_PAUSED != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/actions/workflows/improve.yml/dispatches -f ref=main

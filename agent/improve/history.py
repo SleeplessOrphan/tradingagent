@@ -101,6 +101,8 @@ def add_spend(vendor: str, role: str, cost: float, tokens_in: int, tokens_out: i
     s = read_spend(paths)
     m = s.setdefault(month_key(), {"total_usd": 0.0, "by_vendor": {}, "by_role": {}})
     m["total_usd"] = round(m["total_usd"] + cost, 6)
+    day = now().date().isoformat()
+    m.setdefault("by_day", {})[day] = round(m.get("by_day", {}).get(day, 0.0) + cost, 6)
     for bucket, name in (("by_vendor", vendor), ("by_role", role)):
         b = m[bucket].setdefault(name, {"usd": 0.0, "calls": 0, "input_tokens": 0, "output_tokens": 0})
         b["usd"] = round(b["usd"] + cost, 6)
@@ -109,3 +111,22 @@ def add_spend(vendor: str, role: str, cost: float, tokens_in: int, tokens_out: i
         b["output_tokens"] += tokens_out
     paths.spend.parent.mkdir(parents=True, exist_ok=True)
     paths.spend.write_text(json.dumps(s, indent=2))
+
+
+def total_spend(paths: Paths = Paths()) -> float:
+    return round(sum(float(m.get("total_usd", 0.0)) for m in read_spend(paths).values()), 6)
+
+
+def budget_status(monthly_cap: float, total_cap: float, paths: Paths = Paths(), t: datetime | None = None) -> dict:
+    """Cycles run back to back until a cap is hit. `total_cap` counts every month, so the loop does not
+    quietly start spending again on the 1st: a human raises it to continue."""
+    t = t or now()
+    spent_month = float(read_spend(paths).get(month_key(t), {}).get("total_usd", 0.0))
+    spent_total = total_spend(paths)
+    reason = None
+    if spent_total >= total_cap:
+        reason = f"total AI budget of ${total_cap:g} used (${spent_total:.2f}); raise IMPROVE.total_ai_budget_usd to continue"
+    elif spent_month >= monthly_cap:
+        reason = f"monthly AI budget of ${monthly_cap:g} reached"
+    return {"ok": reason is None, "reason": reason, "spent_month": round(spent_month, 4),
+            "spent_total": round(spent_total, 4)}

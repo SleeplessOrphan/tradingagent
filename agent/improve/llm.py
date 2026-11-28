@@ -40,16 +40,18 @@ def _anthropic(a: RoleAssignment, system: str, prompt: str, max_tokens: int) -> 
     import anthropic
 
     client = anthropic.Anthropic(api_key=_key("anthropic"), max_retries=3)
+    # server-side refusal fallback exists for the Opus / Sonnet / Fable lines, not for Haiku
+    extra = ({"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
+             if not a.model.startswith("claude-haiku") else {})
     try:
-        # streaming: coder replies can be long. Server-side fallback covers safety-classifier declines.
+        # streaming: coder replies (several variants) can be long
         with client.beta.messages.stream(
             model=a.model,
             max_tokens=max_tokens,
             system=system,
             messages=[{"role": "user", "content": prompt}],
             output_config={"effort": "high"},
-            betas=["server-side-fallback-2026-07-01"],
-            fallbacks="default",
+            **extra,
         ) as stream:
             msg = stream.get_final_message()
     except anthropic.APIStatusError as e:

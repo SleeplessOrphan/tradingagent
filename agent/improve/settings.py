@@ -25,20 +25,23 @@ VENDORS = ("google", "anthropic", "openai")
 
 DEFAULT_ROLES = {"planner": "google", "coder": "anthropic", "adversary": "openai"}
 
-# Latest flagship model per vendor as of 2026-11-28. Check the vendor's model list when updating.
+# Cheapest current model per vendor (2026-11-28), chosen to fit a $25/month budget.
+# The flagships (claude-opus-5-5, gpt-6.2-astra, gemini-4-argon) cost 10-40x more per cycle.
 DEFAULT_MODELS = {
-    "anthropic": "claude-opus-5-5",
-    "openai": "gpt-6.2-astra",
-    "google": "gemini-4-argon",
+    "anthropic": "claude-haiku-5-5",
+    "openai": "gpt-6-luna",
+    "google": "gemini-3.8-flash",
 }
 
-# USD per 1M tokens (input, output). Used only to enforce the monthly cap, so err on the high side.
-# Anthropic and OpenAI are list prices; Google's were not published on the models page, so this
-# is a deliberately high placeholder. Override with IMPROVE_PRICE_<VENDOR>.
+# USD per 1M tokens (input, output). Used only to enforce the budget, so err on the high side.
+# claude-haiku-5-5: list price $0.10/$0.50. gemini-3.8-flash: $0.75/$3.75 until 2026-12-31, then
+# $1.50/$7.50 (thinking billed as output); the 2027 rate is used. gpt-6-luna: price not confirmed
+# on OpenAI's pricing page (~$0.05/$0.25 reported), so a deliberately high placeholder.
+# Override with IMPROVE_PRICE_<VENDOR>="in,out".
 DEFAULT_PRICES = {
-    "anthropic": (4.0, 20.0),
-    "openai": (8.0, 40.0),
-    "google": (10.0, 40.0),
+    "anthropic": (0.10, 0.50),
+    "openai": (0.20, 1.00),
+    "google": (1.50, 7.50),
 }
 
 API_KEY_ENV = {
@@ -47,7 +50,10 @@ API_KEY_ENV = {
     "google": "GEMINI_API_KEY",
 }
 
-MAX_OUTPUT_TOKENS = {"planner": 4000, "coder": 16000, "adversary": 4000}
+MAX_OUTPUT_TOKENS = {"planner": 8000, "coder": 32000, "adversary": 4000}
+
+IDEAS_PER_CYCLE = 3      # the planner proposes up to this many ideas per cycle
+VARIANTS_PER_IDEA = 3    # the coder writes this many variants of each idea; all are tested
 
 
 @dataclass(frozen=True)

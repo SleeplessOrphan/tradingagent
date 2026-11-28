@@ -51,15 +51,12 @@ def champion_key() -> str:
 
 
 def live_key(today=None, state_dir=None) -> str:
-    """The model that trades today: follows the champion, but switches at most once per (UTC) day.
-
-    The loop can raise the champion many times a day; trading only picks up the latest champion
-    on the first run of a new day. Recorded in state/live_model.json.
-    """
+    """The model that trades: follows the champion, but changes at most
+    IMPROVE.max_live_switches_per_day times per (UTC) day. Recorded in state/live_model.json."""
     import json
     from datetime import date
 
-    from ..config import STATE_DIR
+    from ..config import IMPROVE, STATE_DIR
 
     today = (today or date.today()).isoformat()
     path = (state_dir or STATE_DIR) / "live_model.json"
@@ -68,12 +65,14 @@ def live_key(today=None, state_dir=None) -> str:
     key = live.get("model_key")
     if key == champ:
         return key
-    if key and live.get("switched_on") == today and (key in MODEL_KEYS or _promoted(key)):
-        return key  # already switched today: keep trading the same model until tomorrow
+    switches = live.get("switches_today", 0) if live.get("switched_on") == today else 0
+    if key and switches >= IMPROVE.max_live_switches_per_day and (key in MODEL_KEYS or _promoted(key)):
+        return key  # used up today's switches: keep trading the same model until tomorrow
     path.parent.mkdir(parents=True, exist_ok=True)
-    # the very first assignment is not a switch, so it does not use up the day's change
-    path.write_text(json.dumps({"model_key": champ, "switched_on": today if key else None, "previous": key},
-                               indent=2))
+    # the very first assignment is not a switch
+    path.write_text(json.dumps({"model_key": champ, "previous": key,
+                                "switched_on": today if key else live.get("switched_on"),
+                                "switches_today": switches + 1 if key else switches}, indent=2))
     return champ
 
 

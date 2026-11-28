@@ -93,38 +93,33 @@ logs/ state/ scores/ docs/   written by the agent and committed by the workflows
 
 ## Phase 2: self-improvement loop
 
-Every hour (`.github/workflows/improve.yml`, at :07 past, every day) the agent tries to improve its own forecast model. Runs never overlap, and they use a separate queue from trading so they never delay a trade run:
+Improvement cycles run **back to back** (`.github/workflows/improve.yml`: each run starts the next) until the AI budget is used, then stop. An hourly schedule only restarts the chain if it breaks; runs never overlap and use a separate queue from trading. Each cycle:
 
-1. **Planner** (Google Gemini by default) reads the champion's scores, the base-model comparison, the live log summary and every past attempt, and proposes **one** small idea as JSON.
-2. **Coder** (Anthropic Claude) writes it as a challenger: one file defining `class Challenger` with the usual `fit` / `predict_proba` / `forecast` interface.
-3. **Automatic checks** (no AI involved, `agent/improve/guards.py`):
+1. **Planner** (Google `gemini-3.8-flash`) reads pre-lock scores, the live log summary and every past attempt (locked-period results are hidden from it) and proposes **up to 3 ideas**, cost-cutting first: trade only on high confidence, stand aside in weak regimes, fewer and better trades.
+2. **Coder** (Anthropic `claude-haiku-5-5`) writes **3 variants** of each idea: one file each, defining `class Challenger` with the usual `fit` / `predict_proba` / `forecast` interface.
+3. **Automatic checks** on every variant (no AI involved, `agent/improve/guards.py`):
    - static check: only numpy/pandas/sklearn/lightgbm/torch/scipy and `agent.model` may be imported; no file, network or process access, no `eval`/`exec`/`open`;
-   - the challenger runs in a **separate process with no API keys** and a time limit;
+   - each runs in a **separate process with no API keys** and a time limit;
    - **determinism**: two fits must agree;
    - **look-ahead**: predictions up to a date must not move when every later label is flipped and every later feature scrambled;
-   - **protected files**: everything listed in `.github/CODEOWNERS` is hashed before and after; any change aborts the attempt (and the workflow refuses to commit).
-   A failed check gets one repair round with the coder, then the attempt is logged as failed.
-4. The challenger and the champion are **backtested on the same data**.
-5. **Adversary** (OpenAI) sees the idea, the code and the results and tries to break it (look-ahead, overfitting, protected changes). It must approve.
-6. **Gate** (`scoring.gate`, protected). On the locked test period the challenger must:
-   - beat the champion's score by the **required margin**: 0.01 × (1 + 0.25 × ln(1 + challengers judged since the last promotion)). Every look at the locked period is another chance of a lucky winner, so the bar rises the more it is reused (0.01 after a promotion, about 0.016 after 10 failures, 0.021 after 100);
-   - have **no bigger drawdown**;
-   - win in at least **2 of the 3 thirds** of the locked period, so one lucky stretch cannot carry it;
-   - not be more than 0.02 worse on the period **before** the lock.
-7. A winner is saved to `agent/models/challengers/<key>.py` and **immediately becomes the champion** (`scores/champion.json`, next version number), so every later cycle has to beat the best model so far: the score can only ratchet up.
-8. The model that **trades** follows the champion but switches **at most once a day** (`state/live_model.json`): the first trade run of a new day picks up the latest champion.
+   - **protected files**: everything listed in `.github/CODEOWNERS` is hashed before and after; any change aborts (and the workflow refuses to commit).
+   If no variant of an idea passes, the coder gets one repair round.
+4. Every surviving variant is **backtested** against the champion on the same data. The single best candidate of the whole cycle, chosen by its score **before** the locked period, goes forward; the locked period is looked at once per cycle.
+5. **Adversary** (OpenAI `gpt-6-luna`) sees the idea, the code and the results and tries to break it (look-ahead, overfitting, protected changes). It must approve.
+6. **Gate** (`scoring.gate`, protected). On the locked test period the challenger must beat the champion's score by **0.005**, have **no bigger drawdown**, win in at least **2 of the 3 thirds** of the locked period, and not be more than 0.02 worse **before** the lock.
+7. A winner is saved to `agent/models/challengers/<key>.py` and **immediately becomes the champion**, so every later cycle has to beat the best model so far. The model that **trades** follows the champion up to 4 times a day (`state/live_model.json`).
 
 Every attempt, including failures, is appended to `scores/attempts.jsonl`; challenger code is kept in `scores/attempts/code/`, results and equity curves in `scores/attempts/results/`.
 
-**Limits** (in `agent/config.py`, protected): monthly AI budget **$25** (checked before every AI call; spend is tracked in `scores/ai_spend.json` using the per-token prices in `agent/improve/settings.py`; once it is reached, hourly runs skip without calling any AI), gate margin and its growth, thirds rule, pre-lock tolerance, one live switch a day.
+**Limits** (in `agent/config.py`, protected): AI budget **$25 in total** (`total_ai_budget_usd`, checked before every AI call; spend is tracked in `scores/ai_spend.json` using the per-token prices in `agent/improve/settings.py`). When it is used the loop stops and does not restart next month until the number is raised. Also: gate margin, thirds rule, pre-lock tolerance, live switches per day.
 
 **Setup**
 - Secrets: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY` (plus the Alpaca keys already there).
 - Optional repository variables:
   - `IMPROVE_ROLES` e.g. `planner=google,coder=anthropic,adversary=openai` (coder and adversary must differ);
   - `IMPROVE_ROTATE=1` to rotate the three AIs through the three roles, one step per attempt;
-  - `IMPROVE_MODEL_ANTHROPIC` / `_OPENAI` / `_GOOGLE` to change model IDs (defaults `claude-opus-5-5`, `gpt-6.2-astra`, `gemini-4-argon`);
-  - `IMPROVE_PAUSED=true` to stop the loop, e.g. during the contest's trading week when code must not change.
+  - `IMPROVE_MODEL_ANTHROPIC` / `_OPENAI` / `_GOOGLE` to change model IDs (defaults `claude-haiku-5-5`, `gpt-6-luna`, `gemini-3.8-flash`: the cheapest current models; the flagships cost 10 to 40 times more per cycle);
+  - `IMPROVE_PAUSED=true` to stop the loop (the chain stops after the current cycle), e.g. during the contest's trading week when code must not change.
 - Offline dry run, scripted AIs, writes only to `data/cache/fake_improve/`:
   `python -m agent.improve.loop --fake --source synthetic --years 1`
 

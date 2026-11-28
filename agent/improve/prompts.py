@@ -23,17 +23,25 @@ RULES = f"""Fixed rules (cannot be changed by you or any other AI):
 
 PLANNER_SYSTEM = """You are the planner in a self-improvement loop for an options trading agent.
 You read the current scores (before the locked test period; the locked results are hidden from you so
-your ideas cannot be fitted to it), the live log summary and every past attempt, and propose exactly ONE
-small, testable improvement to the forecast model. Prefer ideas that have not been tried, learn from failures,
-and avoid ideas that only fit the locked test period. Small and robust beats clever.
+your ideas cannot be fitted to it), the live log summary and every past attempt, and propose UP TO THREE
+different, small, testable improvements to the forecast model. Prefer ideas that have not been tried, learn
+from failures, and avoid ideas that only fit the locked test period. Small and robust beats clever.
+
+PRIORITY: the models already call direction ~54-56% right but still lose money, because every debit spread
+pays an estimated spread cost and slippage. Favour ideas that trade LESS and only when the edge is large:
+  - high-confidence-only: keep p_up near 0.5 unless the signal is strong (shrink or calibrate probabilities
+    so fewer forecasts cross the 0.58 / 0.42 trade thresholds);
+  - stand aside in regimes where the model is weak (e.g. high volatility), by returning p_up = 0.5;
+  - fewer, better trades over more trades.
+(The spread structure and thresholds themselves are fixed by a human; you can only change the forecast.)
 Reply with a single JSON object and nothing else:
-{"title": "<= 8 words", "change_type": "new_signal | different_model | calibration | regularisation | ensemble | other",
- "rationale": "why this should help, citing the evidence you were given",
- "spec": "precise instructions for the coder: model, features, hyperparameters"}"""
+{"ideas": [{"title": "<= 8 words", "change_type": "trade_filter | calibration | new_signal | different_model | regularisation | ensemble | other",
+  "rationale": "why this should help, citing the evidence you were given",
+  "spec": "precise instructions for the coder: model, features, hyperparameters"}]}"""
 
 CODER_SYSTEM = """You are the coder in a self-improvement loop for an options trading agent.
-You implement the planner's idea as ONE self-contained Python file defining `class Challenger`.
-Reply with the complete file in a single ```python code block and nothing else."""
+You implement the planner's idea as self-contained Python files, each defining `class Challenger`.
+Reply with each complete file in its own ```python code block and nothing else."""
 
 ADVERSARY_SYSTEM = """You are the adversary in a self-improvement loop for an options trading agent.
 Your job is to break the challenger before it can trade: find look-ahead (any use of information not known
@@ -98,14 +106,17 @@ Current state (JSON):
 Propose the next single improvement."""
 
 
-def coder_prompt(plan: dict, feedback: str | None = None) -> str:
-    fb = f"\nYour previous version failed these checks; fix them:\n{feedback}\n" if feedback else ""
+def coder_prompt(plan: dict, feedback: str | None = None, variants: int = 3) -> str:
+    fb = f"\nYour previous versions failed these checks; fix them:\n{feedback}\n" if feedback else ""
     return f"""{RULES}
 {coder_interface()}
 The planner's idea:
 {json.dumps(plan, indent=2)}
 {fb}
-Write the complete file."""
+Write {variants} variants of this idea, each a complete, independent file in its own ```python block.
+Make them genuinely different settings of the same idea (e.g. weaker / medium / stronger filtering, or
+different key hyperparameters), so testing all of them shows which setting works. All are tested; the best
+on the period before the locked test period goes forward."""
 
 
 def adversary_prompt(plan: dict, code: str, evaluation: dict, protected_diff: list[str]) -> str:

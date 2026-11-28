@@ -35,6 +35,9 @@ VERSIONS = {  # earlier champions: id -> (name, challenger file stem)
 BASE = "v7"   # brakes and switches are built on this version
 BRAKES = {  # id -> (name, strategy overrides on top of v7)
     "risk25": ("v7 with 2.5% per trade (no brake)", {"risk_per_trade_pct": 0.025}),
+    "risk3": ("v7 with 3% per trade (no brake)", {"risk_per_trade_pct": 0.03}),
+    "risk4": ("v7 with 4% per trade (no brake)", {"risk_per_trade_pct": 0.04}),
+    "risk5": ("v7 with 5% per trade, the contest maximum (no brake)", {"risk_per_trade_pct": 0.05}),
     "brake2": ("Brake: halve bets after a 4% dip, until back above it", {"dd_brake_pct": 0.04, "dd_brake_size": 0.5}),
     "brake25": ("Brake: 2.5% bets, halved after a 5% dip", {"risk_per_trade_pct": 0.025, "dd_brake_pct": 0.05, "dd_brake_size": 0.5}),
     "brake3": ("Brake: 3% bets, halved after a 5% dip", {"risk_per_trade_pct": 0.03, "max_open_positions": 7,
@@ -60,12 +63,16 @@ def jobs() -> dict[str, dict]:
                            "switch": "rule_trend", "strategy": BRAKES["brake_quick3"][1]}
     out["trend_smooth_quick3"] = {"kind": "switch", "name": "Smoothed breadth rule + 3% bets with the quick brake",
                                   "file": base_file, "switch": "trend_smooth10", "strategy": BRAKES["brake_quick3"][1]}
+    out["cut60_skip55"] = {"kind": "switch", "name": "Breadth over 60% rule + skip likely-wrong calls", "file": base_file,
+                           "switch": "trend_cut60", "overlay": "worst_skip55"}
+    out["cut60_soft"] = {"kind": "switch", "name": "Breadth over 60% rule + soft brake", "file": base_file,
+                         "switch": "trend_cut60", "strategy": BRAKES["brake_soft"][1]}
     from .overlays import OVERLAYS
     out.update({k: {"kind": "overlay", "name": v[0], "file": base_file, "overlay": k} for k, v in OVERLAYS.items()})
     return out
 
 
-def run_one(job: dict, prices: dict, years: float | None) -> dict:
+def run_one(job: dict, prices: dict, years: float | None, windows: int | None = None) -> dict:
     """One backtest (inside the keyless child process)."""
     from .backtest import run_backtest
     from .models.challengers import load_file
@@ -87,7 +94,8 @@ def run_one(job: dict, prices: dict, years: float | None) -> dict:
     if job.get("overlay"):
         from .overlays import make as make_overlay
         ov = make_overlay(job["overlay"])
-    res = run_backtest(trade, model_factory=cls, bt=bt, train_prices=extra, strategy=strategy, switch=sw, overlay=ov)
+    res = run_backtest(trade, model_factory=cls, bt=bt, train_prices=extra, strategy=strategy, switch=sw, overlay=ov,
+                       windows=windows)
     curve = [[str(d.date()), round(float(v), 2)] for d, v in res["_curve"].items()]
     return {"full": res["full"], "windows": res["windows"], "wf_score": res["wf_score"], "dev_score": res["dev_score"],
             "period": res["period"], "curve": curve, "chosen": sw.chosen if sw else (__import__("agent.overlays", fromlist=["counts"]).counts(ov) if ov else None)}
@@ -163,19 +171,48 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
     return out
 
 
+def regate(path: Path = OUT) -> dict:
+    """Re-apply the CURRENT gate settings to saved results (no new backtests), e.g. after a limit changes."""
+    from .scoring import gate
+
+    d = json.loads(path.read_text())
+    rows = {r["id"]: r for r in d.get("results", [])}
+
+    def as_result(r):
+        return {"windows": [{"score": p["score"]} for p in r["periods"]],
+                "full": {"max_drawdown": r.get("worst_dip"), "trades": r.get("trades")}}
+    base = rows.get(d.get("base", BASE))
+    for k, r in rows.items():
+        if k == d.get("base", BASE) or r.get("error") or not r.get("periods") or not base:
+            continue
+        g = gate(as_result(r), as_result(base), IMPROVE.gate_margin, IMPROVE.min_windows_won, IMPROVE.holdout_tolerance,
+                 IMPROVE.drawdown_tolerance, IMPROVE.window_tolerance)
+        r["gate_vs_v7"] = {"passed": g["passed"], "failed": [c for c, ok in g["checks"].items() if not ok],
+                           "worst_window_gap": g["worst_window_gap"], "windows_won": g["windows_won"]}
+    d["regated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    path.write_text(json.dumps(d, indent=1, default=str))
+    return d
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Backtest earlier champions, drawdown brakes and style switching")
     ap.add_argument("--source", default="auto")
     ap.add_argument("--years", type=float, default=None)
     ap.add_argument("--only", default=None, help="comma-separated ids (v7 is always included)")
+    ap.add_argument("--regate", action="store_true", help="re-apply the current gate to saved results")
     ap.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--job", type=Path)
     ap.add_argument("--prices", type=Path)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--windows", type=int, default=None)
     a = ap.parse_args(argv)
+    if a.regate:
+        for r in regate()["results"]:
+            print(r["id"], (r.get("gate_vs_v7") or {}).get("passed"), (r.get("gate_vs_v7") or {}).get("failed"))
+        return 0
     if a.worker:
         try:
-            r = run_one(json.loads(a.job.read_text()), pickle.loads(a.prices.read_bytes()), a.years)
+            r = run_one(json.loads(a.job.read_text()), pickle.loads(a.prices.read_bytes()), a.years, a.windows)
         except Exception as e:
             r = {"error": f"{type(e).__name__}: {e}", "traceback": traceback.format_exc()[-2000:]}
         a.out.write_text(json.dumps(r, default=str))

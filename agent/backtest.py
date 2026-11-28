@@ -244,6 +244,8 @@ def run_backtest(
             spot = float(bars[fc.symbol]["open"])
             vol = vol_for(fc.symbol)
             sp, style = (own, "extra") if own is not None else (strategy, "")
+            if own is not None and hasattr(overlay, "entry_vol"):   # e.g. options cost more before earnings
+                vol = overlay.entry_vol(fc, vol, sp.target_dte)
             if switch is not None and own is None:
                 for name, p in switch.styles.items():   # every style trades on paper, one contract, no limits
                     sh = _price_trade(fc, spot, p, day, i, vol, bt)

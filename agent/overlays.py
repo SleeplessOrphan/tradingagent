@@ -108,6 +108,9 @@ TICKET = {"structure": "single", "strike_offset_pct": 0.05, "target_dte": 10, "m
           "dd_brake_pct": None}
 
 
+EARNINGS_MOVE = 0.05   # assumed earnings-day move when a stock has no history yet
+
+
 class EarningsTickets(Overlay):
     def __init__(self, risk: float = 0.0075, days_before: int = 1, only: bool = False):
         self.risk, self.days_before, self.only_extra = risk, days_before, only
@@ -119,10 +122,23 @@ class EarningsTickets(Overlay):
         self.params, problems = resolve({**TICKET, "risk_per_trade_pct": self.risk}, base=strategy)
         if problems:
             raise ValueError(problems)
-        self.rows = {}
+        self.rows, self.moves = {}, {}
         if "ev_days_to_earnings" in data:
             d = data.dropna(subset=["ev_days_to_earnings"])
             self.rows = {(r.date, r.symbol): float(r.ev_days_to_earnings) for r in d[["date", "symbol", "ev_days_to_earnings"]].itertuples()}
+            for sym, g in data.sort_values("date").groupby("symbol"):   # each past earnings day's price move
+                c, e = g["close"].astype(float).values, g["ev_days_to_earnings"].values
+                dates = list(g["date"])
+                self.moves[sym] = [(dates[t], max(abs(c[t] / c[t - 1] - 1), abs(c[t + 1] / c[t] - 1)))
+                                   for t in range(1, len(c) - 1) if e[t] == 0]
+
+    def entry_vol(self, fc, vol: float, dte: int) -> float:
+        """Real options are dear just before earnings: the market prices in the expected jump. Add the stock's
+        typical earnings-day move (average of its last 8, known by then; 5% if none) to the volatility used
+        for the entry price. The exit, after the announcement, uses normal volatility again (the "IV crush")."""
+        past = [m for d, m in self.moves.get(fc.symbol, []) if d < pd.Timestamp(fc.date)][-8:]
+        move = float(np.mean(past)) if past else EARNINGS_MOVE
+        return float(np.sqrt(vol ** 2 + move ** 2 * 365.0 / max(dte, 1)))
 
     def extra(self, i, day, forecasts) -> list:
         """Forecasts from yesterday's close whose symbol reports earnings within `days_before` trading days."""

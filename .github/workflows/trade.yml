@@ -109,6 +109,15 @@ jobs:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
         run: python -m agent.calibration --source auto
+      # Shadow tracks: candidate versions forward-tested nightly on real prices with simulated fills (agent/shadow.py)
+      - name: Shadow tracks
+        if: always() && (github.event.schedule == '30 19 * * 1-5' || github.event_name == 'workflow_dispatch')
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: python -m agent.shadow --source auto
       - name: Commit logs, state and dashboard
         if: always()
-        run: .github/scripts/commit_and_push.sh "Agent run $(date -u +'%F %H:%M') UTC" logs state scores/calibration.json scores/kronos.json
+        run: .github/scripts/commit_and_push.sh "Agent run $(date -u +'%F %H:%M') UTC" logs state scores/calibration.json scores/kronos.json scores/shadow.json

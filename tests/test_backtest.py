@@ -46,3 +46,25 @@ def test_overlays_skip_flip_and_earnings_tickets(prices):
     assert e.tickets > 0 and (len(t) == 0 or set(t["style"]) == {"extra"})
     if len(t):
         assert set(t["structure"]) == {"single"}
+
+
+def test_earnings_tickets_pay_the_earnings_premium():
+    import pandas as pd
+    from agent.model import Forecast
+    from agent.overlays import EarningsTickets
+    e = EarningsTickets()
+    e.moves = {"AAPL": [(pd.Timestamp("2025-01-30"), 0.06)]}
+    fc = Forecast("AAPL", pd.Timestamp("2025-04-29"), 0.6)
+    assert e.entry_vol(fc, 0.25, 10) > 0.43          # ~ sqrt(0.25^2 + 0.06^2 * 36.5)
+    assert e.entry_vol(Forecast("AAPL", pd.Timestamp("2025-01-01"), 0.6), 0.25, 10) > 0.25   # default move
+
+
+def test_shadow_tracks_forward_test(tmp_path):
+    import pandas as pd
+    from agent import shadow
+    start = str((pd.Timestamp.today() - pd.Timedelta(days=60)).date())
+    r = shadow.run("synthetic", start=start, tracks=["v7"], out=tmp_path / "shadow.json")
+    t = r["tracks"][0]
+    assert not t["error"] and t["curve"][0][0] >= start and (tmp_path / "shadow.json").exists()
+    future = shadow.run("synthetic", start="2999-01-01", tracks=["v7"], out=tmp_path / "s2.json")
+    assert future["tracks"] == [] and "note" in future

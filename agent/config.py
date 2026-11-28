@@ -102,7 +102,7 @@ class ImproveLimits:
     gate_margin: float = 0.002             # mean window score must beat the champion's by this much
     min_windows_won: int = 3               # and beat the champion in at least this many windows
     holdout_tolerance: float = 0.01        # and be no more than this much worse on the holdout window
-    drawdown_tolerance: float = 0.03       # and have a full-period max drawdown at most 3 points bigger
+    drawdown_tolerance: float = 0.05       # and have a full-period max drawdown at most 5 points bigger (Kirsten, 2026-11-28)
     window_tolerance: float = 0.03         # and score no more than this much below the champion in ANY window
                                            # (no backsliding: build on what works, do not trade one stretch for another)
     monthly_ai_budget_usd: float = 25.0    # hard monthly AI spending cap for the loop

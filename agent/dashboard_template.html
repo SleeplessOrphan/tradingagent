@@ -755,6 +755,9 @@ function renderCharts() {
   const ls = [{name: "Account 1: current version", color: "--s1", points: live, bold: true},
               {name: "Account 2: current version + AI check", color: "--s7", points: live2},
               {name: "Account 3: current version + AI debate", color: "--s4", points: ((D.account2 || {}).account3 || {}).equity || []},
+              ...((D.shadow || {}).tracks || []).filter(t => (t.curve || []).length).map((t, i) => ({
+                name: "Shadow (simulated fills): " + t.name, color: ["--s6", "--s8"][i % 2], dash: true,
+                points: (t.curve || []).map(([d, v]) => [d, live.length ? v / 100000 * live[0][1] : v])})),
               {name: "S&P 500 (SPY), same starting money", color: "--s2", points: ((D.account2 || {}).spy || {}).equity || []}].filter(s => s.points.length);
   document.getElementById("live-legend").innerHTML = ls.length > 1 ? ls.map(s => `<span><i style="background:var(${s.color})"></i>${esc(s.name)}</span>`).join("") : "";
   lineChart(document.getElementById("live-chart"), ls,

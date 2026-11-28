@@ -198,3 +198,43 @@ def test_calibration_table():
     assert t["n"] == 20 and t["no_view"] == 5
     assert t["claimed"] == 0.7 and t["actual"] == 0.75
     assert "more often than it claims" in calibration.verdict(t)
+
+
+def test_debate_club_needs_two_of_three_and_counts_its_cost(monkeypatch, isolated_files, tmp_path):
+    from agent import debate
+    from agent import log as logmod
+    from agent.broker import SpreadQuote
+    from agent.improve import history
+    from agent.improve.llm import Reply
+    from agent.strategy import TradeIdea
+
+    assert [debate.votes_to_multiplier(v) for v in ([1, 0, 0], [1, 1, 0], [1, 1, 1])] == [0.0, 1.0, 1.25]
+    real = history.Paths
+    monkeypatch.setattr(history, "Paths", lambda: real(scores=tmp_path / "scores"))
+    monkeypatch.setattr(logmod, "DIR", tmp_path / "logs" / "account3")
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    fc = Forecast("QQQ", pd.Timestamp.today(), 0.7)
+    idea = TradeIdea("QQQ", "call", 0.7, 0.2, 500, 525, structure="single", bullish=True)
+    q = SpreadQuote("QQQC500", "", 500, 0, date.today() + timedelta(days=35), mid=1.0, natural=1.2)
+
+    class Fake:
+        def __init__(self, answers): self.answers = answers
+        def ask(self, a, system, prompt):
+            assert "chance_up" in prompt and a.role in system or True
+            return Reply(self.answers.pop(0), "google", a.model, 800, 60)
+
+    up = '{"decision":"up","confidence":0.7,"size":1.0,"reason":"ok"}'
+    skip = '{"decision":"skip","confidence":0.5,"size":0,"reason":"risky"}'
+    assert debate.review(fc, idea, q, 500.0, llm=Fake([up, up, skip]))[0] == 1.0
+    assert debate.review(fc, idea, q, 500.0, llm=Fake([up, skip, "garbage"]))[0] == 0.0
+    assert debate.review(fc, idea, q, 500.0, llm=Fake([up, up, up]))[0] == 1.25
+    rows = list(__import__("csv").DictReader((tmp_path / "logs" / "account3" / "judgements.csv").open()))
+    assert len(rows) == 9 and {r["persona"] for r in rows} == {"quant", "macro", "sceptic"}
+    assert history.judge_spend(real(scores=tmp_path / "scores")) > 0     # counted in the $25
+
+
+def test_third_account_skips_quietly_without_keys(monkeypatch, isolated_files):
+    monkeypatch.setattr(run_daily, "LOG_DIR", isolated_files / "logs")
+    monkeypatch.setattr(run_daily, "STATE_DIR", isolated_files / "state")
+    monkeypatch.delenv("ALPACA_API_KEY_3", raising=False)
+    assert run_daily.main(["--account", "3", "--mode", "trade"]) == 0

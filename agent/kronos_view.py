@@ -1,0 +1,188 @@
+"""Kronos: a second opinion for the account 2 AI judge (live paper trading only).
+
+Kronos (https://github.com/shiyu-coder/Kronos, MIT licence, vendored in agent/vendor/kronos) is an open
+foundation model pre-trained on candlestick data from many markets. Each trading morning it draws
+SAMPLES possible price paths for every traded symbol over the champion's forecast horizon. Its view is:
+  p_up        share of the paths that end above the last close
+  exp_return  average return over the horizon across the paths
+The rows go to logs/kronos.csv; the AI judge reads today's row with its other information.
+
+Kronos is kept OUT of the backtest and the gate: its pre-training data very likely covers our backtest
+years, so any backtest of it would be look-ahead. Its record is measured live only (scores/kronos.json),
+next to the champion's own forecasts for the same days and symbols.
+
+    python -m agent.kronos_view --source auto        # forecast today, then score past forecasts
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from .config import LOG_DIR, SCORE_DIR, WATCHLIST
+
+MODEL, TOKENIZER = "NeoQuasar/Kronos-small", "NeoQuasar/Kronos-Tokenizer-base"
+LOOKBACK, SAMPLES, MAX_CONTEXT = 400, 30, 512
+LOG = LOG_DIR / "kronos.csv"
+SCORE = SCORE_DIR / "kronos.json"
+COLS = ["run_at", "date", "symbol", "horizon", "p_up", "exp_return", "last_close", "samples", "model"]
+
+
+def _predictor():
+    import torch
+
+    from .vendor.kronos import Kronos, KronosPredictor, KronosTokenizer
+
+    torch.set_num_threads(max(1, (torch.get_num_threads() or 2)))
+    tok = KronosTokenizer.from_pretrained(TOKENIZER)
+    model = Kronos.from_pretrained(MODEL)
+    return KronosPredictor(model, tok, device="cpu", max_context=MAX_CONTEXT)
+
+
+def forecast(prices: dict[str, pd.DataFrame], horizon: int, samples: int = SAMPLES, predictor=None,
+             seed: int = 0) -> dict[str, dict]:
+    """{symbol: {date, p_up, exp_return, last_close}} from each symbol's daily bars up to its last close."""
+    import torch
+
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    predictor = predictor or _predictor()
+    dfs, xs, ys, meta = [], [], [], []
+    for sym, df in prices.items():
+        d = df[["open", "high", "low", "close", "volume"]].astype(float).dropna().iloc[-LOOKBACK:]
+        if len(d) < 60:
+            continue
+        idx = pd.DatetimeIndex(d.index).tz_localize(None) if getattr(d.index, "tz", None) else pd.DatetimeIndex(d.index)
+        future = pd.bdate_range(idx[-1] + pd.Timedelta(days=1), periods=horizon)
+        for _ in range(samples):
+            dfs.append(d.reset_index(drop=True))
+            xs.append(pd.Series(idx))
+            ys.append(pd.Series(future))
+        meta.append((sym, str(idx[-1].date()), float(d["close"].iloc[-1])))
+    out: dict[str, dict] = {}
+    if not dfs:
+        return out
+    by_len: dict[int, list[int]] = {}
+    for k, frame in enumerate(dfs):           # the model batches series of equal length together
+        by_len.setdefault(len(frame), []).append(k)
+    ends = [None] * len(dfs)
+    for ks in by_len.values():
+        preds = predictor.predict_batch([dfs[k] for k in ks], [xs[k] for k in ks], [ys[k] for k in ks],
+                                        pred_len=horizon, T=1.0, top_p=0.9, sample_count=1, verbose=False)
+        for k, p in zip(ks, preds):
+            ends[k] = float(p["close"].iloc[-1])
+    for j, (sym, day, last) in enumerate(meta):
+        e = np.array(ends[j * samples:(j + 1) * samples], dtype=float)
+        out[sym] = {"date": day, "p_up": round(float((e > last).mean()), 4),
+                    "exp_return": round(float((e / last - 1).mean()), 5), "last_close": round(last, 4)}
+    return out
+
+
+def log_rows(view: dict[str, dict], horizon: int, samples: int = SAMPLES, path: Path = LOG) -> None:
+    from .log import now_iso
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    have = {(r["date"], r["symbol"]) for r in read(path)}
+    new = not path.exists() or path.stat().st_size == 0
+    with path.open("a", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=COLS)
+        if new:
+            w.writeheader()
+        for sym, v in view.items():
+            if (v["date"], sym) not in have:
+                w.writerow({"run_at": now_iso(), "symbol": sym, "horizon": horizon, "samples": samples,
+                            "model": MODEL.split("/")[-1], **v})
+
+
+def read(path: Path = LOG) -> list[dict]:
+    if not path.exists():
+        return []
+    with path.open() as fh:
+        return list(csv.DictReader(fh))
+
+
+def today_view(symbol: str, path: Path = LOG) -> dict | None:
+    """The latest Kronos row for a symbol plus its live record so far (for the judge's briefing)."""
+    rows = [r for r in read(path) if r.get("symbol") == symbol]
+    if not rows:
+        return None
+    r = rows[-1]
+    view = {"chance_up": float(r["p_up"]), "expected_return": float(r["exp_return"]), "as_of_close": r["date"],
+            "horizon_trading_days": int(r["horizon"]), "paths_sampled": int(r["samples"]), "model": r["model"]}
+    try:
+        s = json.loads(SCORE.read_text())
+        view["live_record"] = {"forecasts_checked": s.get("checked"), "kronos_right": s.get("kronos_right"),
+                               "champion_right_same_days": s.get("champion_right")}
+    except (OSError, ValueError):
+        pass
+    return view
+
+
+def score(prices: dict[str, pd.DataFrame], path: Path = LOG, champion_log: Path = LOG_DIR / "forecasts.csv") -> dict:
+    """Check every logged Kronos forecast whose horizon has passed, next to the champion's for the same day."""
+    champ: dict = {}
+    if champion_log.exists():
+        with champion_log.open() as fh:
+            for r in csv.DictReader(fh):
+                try:
+                    champ[(r["date"][:10], r["symbol"])] = float(r["p_up"])
+                except (KeyError, ValueError):
+                    pass
+    rows = []
+    for r in read(path):
+        df = prices.get(r["symbol"])
+        if df is None:
+            continue
+        idx = [str(pd.Timestamp(d).date()) for d in df.index]
+        if r["date"] not in idx:
+            continue
+        i, h = idx.index(r["date"]), int(r["horizon"])
+        if i + h >= len(idx):
+            continue
+        actual = float(df["close"].iloc[i + h]) / float(df["close"].iloc[i]) - 1
+        k = float(r["p_up"])
+        c = champ.get((r["date"], r["symbol"]))
+        rows.append({"date": r["date"], "symbol": r["symbol"], "kronos_p_up": k, "champion_p_up": c,
+                     "actual_return": round(actual, 5), "kronos_right": (k >= 0.5) == (actual > 0),
+                     "champion_right": None if c is None else (c >= 0.5) == (actual > 0)})
+    both = [x for x in rows if x["champion_right"] is not None]
+    out = {"model": MODEL, "checked": len(rows),
+           "kronos_right": round(sum(x["kronos_right"] for x in rows) / len(rows), 4) if rows else None,
+           "same_days": len(both),
+           "kronos_right_same_days": round(sum(x["kronos_right"] for x in both) / len(both), 4) if both else None,
+           "champion_right": round(sum(x["champion_right"] for x in both) / len(both), 4) if both else None,
+           "agree": round(sum((x["kronos_p_up"] >= 0.5) == (x["champion_p_up"] >= 0.5) for x in both) / len(both), 4) if both else None,
+           "logged": len(read(path)), "rows": rows[-60:]}
+    SCORE.parent.mkdir(parents=True, exist_ok=True)
+    SCORE.write_text(json.dumps(out, indent=1))
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Kronos second opinion (live only)")
+    ap.add_argument("--source", default="auto")
+    ap.add_argument("--samples", type=int, default=SAMPLES)
+    a = ap.parse_args(argv)
+    from .data import load_prices
+    from .run_daily import live_strategy
+
+    horizon = live_strategy().horizon_days
+    prices = load_prices(tuple(WATCHLIST), years=2.0, source=a.source)
+    t0 = time.time()
+    view = forecast(prices, horizon, a.samples)
+    log_rows(view, horizon, a.samples)
+    for s, v in view.items():
+        print(f"Kronos {s}: {v['p_up']:.0%} chance up over {horizon} days (avg {v['exp_return']:+.2%}) from {v['date']}")
+    print(f"Kronos took {time.time() - t0:.0f}s")
+    sc = score(prices)
+    print(f"Kronos live record: {sc['kronos_right']} right on {sc['checked']} checked; champion {sc['champion_right']} on {sc['same_days']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

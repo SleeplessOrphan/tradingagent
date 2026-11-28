@@ -150,10 +150,12 @@ def run_backtest(
     train_prices: dict[str, pd.DataFrame] | None = None,
     windows: int | None = None,
     switch=None,
+    overlay=None,
 ) -> dict:
     """prices: the symbols to trade. train_prices: extra symbols the model may learn from.
     strategy: defaults to the model's own (`strategy` class attribute, see strategy.resolve).
-    switch: optional agent.styles.StyleSwitch: picks a trading style per signal (research)."""
+    switch: optional agent.styles.StyleSwitch: picks a trading style per signal (research).
+    overlay: optional agent.overlays.Overlay: skips/flips signals or adds extra trades (research)."""
     from .config import IMPROVE
 
     strategy = strategy or for_model(model_factory)
@@ -164,6 +166,8 @@ def run_backtest(
     prices = {s: df for s, df in prices.items()}
     learn = {**(train_prices or {}), **prices}
     data = build_dataset(learn, strategy.horizon_days)
+    if overlay is not None:
+        overlay.setup(strategy, data)
     retrain_every = getattr(model_factory, "retrain_every", bt.retrain_every)
     all_dates = sorted(set().union(*[df.index for df in prices.values()]))
     all_dates = pd.DatetimeIndex(all_dates)
@@ -229,13 +233,18 @@ def run_backtest(
         dd_now, bounce = peak_and_bounce([bt.starting_equity] + [e for _, e in curve], equity_open)  # known today
 
         opened_today = 0
-        for fc in sorted(pending, key=lambda f: -abs(f.p_up - 0.5)):
+        entries = [(fc, None) for fc in sorted(pending, key=lambda f: -abs(f.p_up - 0.5))]
+        if overlay is not None:
+            extra = overlay.extra(i, day, pending)
+            entries = [] if overlay.only_extra else [(f, None) for f in (overlay.adjust(i, day, fc) for fc, _ in entries) if f]
+            entries += extra
+        for fc, own in entries:
             if fc.symbol not in bars or opened_today >= strategy.max_new_trades_per_day:
                 continue
             spot = float(bars[fc.symbol]["open"])
             vol = vol_for(fc.symbol)
-            sp, style = strategy, ""
-            if switch is not None:
+            sp, style = (own, "extra") if own is not None else (strategy, "")
+            if switch is not None and own is None:
                 for name, p in switch.styles.items():   # every style trades on paper, one contract, no limits
                     sh = _price_trade(fc, spot, p, day, i, vol, bt)
                     if sh is not None:
@@ -249,7 +258,7 @@ def run_backtest(
                 continue
             gate = check_trade(
                 equity_open, start_of_day, len(open_trades), max_loss_per_share(t.structure, t.entry_price, t.width),
-                already_holding_symbol=any(t.symbol == fc.symbol for t in open_trades),
+                already_holding_symbol=own is None and any(t.symbol == fc.symbol and t.style != "extra" for t in open_trades),
                 limits=risk, params=sp, risk_pct=risk_fraction(fc.p_up, sp, dd_now, bounce),
                 open_risk=sum(t.max_loss for t in open_trades),
             )
@@ -258,7 +267,7 @@ def run_backtest(
                 row["traded"] = gate.allowed
             if not gate.allowed:
                 continue
-            t.qty, t.style, t.params = gate.qty, style, (sp if switch is not None else None)
+            t.qty, t.style, t.params = gate.qty, style, (sp if (switch is not None or own is not None) else None)
             cash -= t.sign * t.entry_price * 100 * gate.qty
             open_trades.append(t)
             opened_today += 1
@@ -277,6 +286,8 @@ def run_backtest(
             last_fit = i
         today_rows = data[(data["date"] == day) & data["symbol"].isin(list(prices))]
         pending = model.forecast(today_rows) if len(today_rows) else []
+        if overlay is not None:
+            overlay.observe(i, day, pending, today_rows)
         for fc, (_, r) in zip(pending, today_rows.iterrows()):
             row = {"date": day, "symbol": fc.symbol, "p_up": fc.p_up, "y": r["y"], "traded": False}
             fc_rows.append(row)

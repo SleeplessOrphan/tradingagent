@@ -31,3 +31,18 @@ def test_style_switching_runs_every_selector(prices):
         if len(t):
             assert set(t["style"]) <= set(sw.styles)
     assert set(sw.chosen) <= {"single", "debit", "credit"}
+
+
+def test_overlays_skip_flip_and_earnings_tickets(prices):
+    from agent import overlays
+
+    bt = replace(BACKTEST, years=1.0)
+    w = overlays.WorstSelf(skip_above=0.5, flip_above=0.55, min_samples=20)
+    res = run_backtest(prices, bt=bt, overlay=w)
+    assert "total_return" in res["full"] and w.known            # outcomes were learned from
+    e = overlays.EarningsTickets(0.01, days_before=30, only=True)
+    res = run_backtest(prices, bt=bt, overlay=e)
+    t = res["_trades"]
+    assert e.tickets > 0 and (len(t) == 0 or set(t["style"]) == {"extra"})
+    if len(t):
+        assert set(t["structure"]) == {"single"}

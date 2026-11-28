@@ -40,6 +40,11 @@ class Paths:
         return self.scores.parent / "logs" / "account2" / "judgements.csv"
 
     @property
+    def judge_logs(self) -> list[Path]:
+        """Every live AI trade check: account 2's judge and account 3's debate club."""
+        return [self.judge_log, self.scores.parent / "logs" / "account3" / "judgements.csv"]
+
+    @property
     def escalation(self) -> Path:
         return self.scores / "escalation.json"
 
@@ -124,21 +129,21 @@ def add_spend(vendor: str, role: str, cost: float, tokens_in: int, tokens_out: i
 
 
 def judge_spend(paths: Paths = Paths(), month: str | None = None) -> float:
-    """What account 2's AI trade judge has cost (all time, or one month "YYYY-MM")."""
+    """What the live AI trade checks (account 2 judge, account 3 debate) have cost (all time, or one month "YYYY-MM")."""
     import csv
 
-    f = paths.judge_log
-    if not f.exists():
-        return 0.0
     total = 0.0
-    with f.open() as fh:
-        for r in csv.DictReader(fh):
-            if month and not (r.get("run_at") or "").startswith(month):
-                continue
-            try:
-                total += float(r.get("cost_usd") or 0)
-            except ValueError:
-                pass
+    for f in paths.judge_logs:
+        if not f.exists():
+            continue
+        with f.open() as fh:
+            for r in csv.DictReader(fh):
+                if month and not (r.get("run_at") or "").startswith(month):
+                    continue
+                try:
+                    total += float(r.get("cost_usd") or 0)
+                except ValueError:
+                    pass
     return round(total, 6)
 
 

@@ -30,6 +30,7 @@ RISK_CEILING = STRATEGY.__class__(daily_loss_stop_pct=RISK.daily_loss_stop_pct)
 # RUNNER_UP (agent/runner_up.py) can make an account trade the runner-up instead; not used at the moment.
 RUNNER_UP: dict | None = None
 JUDGE = False
+DEBATE = False   # account 3: three AIs vote on each trade (agent/debate.py)
 PRICES: dict = {}     # the latest daily bars, for the judge's briefing
 
 
@@ -222,14 +223,17 @@ def open_new(broker, spreads, acct, source: str, dry_run: bool, today: date) -> 
             skip(fc, f"price not worth it: {what}", "price")
             continue
         risk_pct = risk_fraction(fc.p_up, params, *peak_and_bounce(_equity_history(), acct.equity))
-        if JUDGE:
+        if JUDGE or DEBATE:
             if holding or len(act) >= min(params.max_open_positions, RISK.max_open_positions):
                 skip(fc, "risk limits: already holding this symbol or the maximum number of positions", "risk")
                 continue   # no point paying for an AI check on a trade the limits would block
-            from .judge import review
+            if DEBATE:
+                from .debate import review
+            else:
+                from .judge import review
             mult, why = review(fc, idea, q, spot, PRICES, broker, params)
             if mult <= 0:
-                skip(fc, f"AI judge: {why}", "judge")
+                skip(fc, f"{'AI debate' if DEBATE else 'AI judge'}: {why}"[:400], "judge")
                 continue
             risk_pct *= mult
         gate = check_trade(acct.equity, acct.last_equity, len(act), max_loss_per_share(idea.structure, limit, width),
@@ -268,14 +272,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--force", action="store_true", help="run even if the market is closed")
     ap.add_argument("--source", default="auto")
-    ap.add_argument("--account", type=int, choices=[1, 2], default=1,
-                    help="1 = champion (ALPACA_API_KEY); 2 = champion + AI judge (ALPACA_API_KEY_2, logs/account2, state/account2)")
+    ap.add_argument("--account", type=int, choices=[1, 2, 3], default=1,
+                    help="1 = champion (ALPACA_API_KEY); 2 = champion + AI judge (ALPACA_API_KEY_2, logs/account2, "
+                         "state/account2); 3 = champion + AI debate club (ALPACA_API_KEY_3, logs/account3, state/account3)")
     args = ap.parse_args(argv)
     today = date.today()
-    global JUDGE
+    global JUDGE, DEBATE
 
     try:
-        suffix = "" if args.account == 1 else "_2"
+        suffix = "" if args.account == 1 else f"_{args.account}"
         key_id, secret = os.getenv("ALPACA_API_KEY" + suffix), os.getenv("ALPACA_SECRET_KEY" + suffix)
         has_keys = bool(key_id and secret)
         if args.account == 2:
@@ -286,6 +291,14 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             JUDGE = True
             log.event("account 2: the champion's trades, each checked by the AI judge first")
+        if args.account == 3:
+            log.DIR = LOG_DIR / "account3"
+            portfolio.PATH = STATE_DIR / "account3" / "positions.json"
+            if not has_keys and not args.dry_run:
+                print("third paper account not set up (ALPACA_API_KEY_3 / ALPACA_SECRET_KEY_3): skipped")
+                return 0
+            DEBATE = True
+            log.event("account 3: the champion's trades, each voted on by three AIs (2 of 3 must agree)")
         if not has_keys and not args.dry_run:
             log.event("ALPACA_API_KEY / ALPACA_SECRET_KEY not set", "error")
             return 1

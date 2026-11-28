@@ -26,7 +26,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -47,6 +47,22 @@ jobs:
           FLAGS=""
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then FLAGS="--dry-run"; fi
           python -m agent.run_daily --mode "$MODE" $FLAGS
+      # Kronos (open-source price-pattern model, MIT): a second opinion for the account 2 judge, live only.
+      # Morning trade run only; its failure never blocks trading. Model files are cached between runs.
+      - name: Cache Kronos model
+        if: always() && (github.event.schedule == '45 14 * * 1-5' || github.event.inputs.mode == 'trade')
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: kronos-small-v1
+      - name: Kronos second opinion
+        if: always() && (github.event.schedule == '45 14 * * 1-5' || github.event.inputs.mode == 'trade')
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: python -m agent.kronos_view --source auto
       # Second free paper account: the same champion, with a cheap AI judging each new trade first
       # (agent/judge.py; its cost counts against the AI budget). Skipped until the ALPACA_*_2 secrets exist.
       - name: Run account 2 (champion + AI check)
@@ -67,6 +83,26 @@ jobs:
           FLAGS=""
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then FLAGS="--dry-run"; fi
           python -m agent.run_daily --account 2 --mode "$MODE" $FLAGS
+      # Third free paper account: three cheap AIs vote on each trade (agent/debate.py). Skipped until ALPACA_*_3 exist.
+      - name: Run account 3 (champion + AI debate club)
+        if: always()
+        env:
+          ALPACA_API_KEY_3: ${{ secrets.ALPACA_API_KEY_3 }}
+          ALPACA_SECRET_KEY_3: ${{ secrets.ALPACA_SECRET_KEY_3 }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY_3 }}         # price data for this step
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY_3 }}
+          ALPACA_PAPER: "true"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          MODE="${{ github.event.inputs.mode }}"
+          if [ -z "$MODE" ]; then
+            if [ "${{ github.event.schedule }}" = "45 14 * * 1-5" ]; then MODE=trade; else MODE=manage; fi
+          fi
+          FLAGS=""
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then FLAGS="--dry-run"; fi
+          python -m agent.run_daily --account 3 --mode "$MODE" $FLAGS
       - name: Nightly calibration check
         if: always() && (github.event.schedule == '30 19 * * 1-5' || github.event_name == 'workflow_dispatch')
         env:
@@ -75,4 +111,4 @@ jobs:
         run: python -m agent.calibration --source auto
       - name: Commit logs, state and dashboard
         if: always()
-        run: .github/scripts/commit_and_push.sh "Agent run $(date -u +'%F %H:%M') UTC" logs state scores/calibration.json
+        run: .github/scripts/commit_and_push.sh "Agent run $(date -u +'%F %H:%M') UTC" logs state scores/calibration.json scores/kronos.json

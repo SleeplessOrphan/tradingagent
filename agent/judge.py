@@ -32,6 +32,10 @@ forecast, recent prices, the option prices, implied volatility, upcoming schedul
 Decide whether the trade should go ahead. Skip when news or an event (earnings, Fed, CPI, jobs report) makes
 the move a coin toss or the risk lopsided, when the option prices look poor value for the move needed, or when
 the news clearly contradicts the forecast. Trade bigger (size above 1) only with clear supporting evidence.
+"second_opinion_kronos", when present, is an independent pre-trained price-pattern model (Kronos) that sampled
+many possible price paths: its chance_up and expected_return over the horizon, and its live record so far next to
+the model's. Weigh it with everything else: agreement supports the trade, a strong disagreement is a reason for
+caution, but neither model is reliable on its own, so trust whichever has the better live record more.
 Reply with ONE JSON object and nothing else:
 {"decision": "up" | "down" | "skip", "confidence": 0.0-1.0, "size": 0.0-1.5, "reason": "<= 25 words"}
 "decision" is the direction you expect over the trade's horizon ("skip" = do not trade)."""
@@ -115,6 +119,13 @@ def briefing(fc, idea, quote, spot: float, prices: dict | None, broker=None, par
         "recent_prices": price_summary((prices or {}).get(fc.symbol)),
         "events": events_for(fc.symbol),
     }
+    try:
+        from .kronos_view import today_view
+        k = today_view(fc.symbol)
+        if k:
+            b["second_opinion_kronos"] = k
+    except Exception:  # informational only
+        pass
     if broker is not None:
         for name, fn in (("implied_volatility", "implied_vol"), ("news", "news")):
             try:

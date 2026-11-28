@@ -330,12 +330,12 @@ def _account_stats(d: Path) -> dict:
 
 
 def _account2(log_dir: Path) -> dict:
-    a1, a2 = _account_stats(log_dir), _account_stats(log_dir / "account2")
-    e1, e2 = dict(a1["equity"]), dict(a2["equity"])
-    days, rows, prev = sorted(set(e1) | set(e2)), [], {}
+    a1, a2, a3 = _account_stats(log_dir), _account_stats(log_dir / "account2"), _account_stats(log_dir / "account3")
+    e1, e2, e3 = dict(a1["equity"]), dict(a2["equity"]), dict(a3["equity"])
+    days, rows, prev = sorted(set(e1) | set(e2) | set(e3)), [], {}
     for d in days:
-        r = {"date": d, "a1": e1.get(d), "a2": e2.get(d)}
-        for k in ("a1", "a2"):
+        r = {"date": d, "a1": e1.get(d), "a2": e2.get(d), "a3": e3.get(d)}
+        for k in ("a1", "a2", "a3"):
             if r[k] is not None and prev.get(k):
                 r[k + "_day"] = round(r[k] / prev[k] - 1, 5)
             if r[k] is not None:
@@ -357,14 +357,17 @@ def _account2(log_dir: Path) -> dict:
     spy_by_day = dict(spy_curve)
     for r in rows:
         r["spy"] = spy_by_day.get(r["date"])
-    return {"account1": a1, "account2": a2, "spy": spy_stats, "days": list(reversed(rows)),
+    debate = _read_csv(log_dir / "account3" / "judgements.csv")
+    return {"account1": a1, "account2": a2, "account3": a3, "spy": spy_stats, "days": list(reversed(rows)),
             "judgements": list(reversed(judged))[:60], "judge_calls": len(judged), "judge_cost": round(cost, 4),
-            "judge_skipped": sum(1 for j in judged if float(j.get("multiplier") or 0) <= 0)}
+            "judge_skipped": sum(1 for j in judged if float(j.get("multiplier") or 0) <= 0),
+            "debate": list(reversed(debate))[:60], "debate_calls": len(debate),
+            "debate_cost": round(sum(float(j.get("cost_usd") or 0) for j in debate), 4)}
 
 
 def _skips(log_dir: Path, n: int = 60) -> list[dict]:
     rows = []
-    for acct, d in (("1", log_dir), ("2", log_dir / "account2")):
+    for acct, d in (("1", log_dir), ("2", log_dir / "account2"), ("3", log_dir / "account3")):
         rows += [{**r, "account": acct} for r in _read_csv(d / "skips.csv")]
     rows.sort(key=lambda r: r.get("run_at") or "", reverse=True)
     return rows[:n]
@@ -535,6 +538,8 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "locked_period_uses": sum(1 for a in attempts if a.get("gate")),
         "live": {"equity": sorted(by_day.items()), "trades": len(_read_csv(log_dir / "trades.csv"))},
         "account2": _account2(log_dir),
+        "kronos": {**{k: v for k, v in _read_json(score_dir / "kronos.json", {}).items() if k != "rows"},
+                   "latest": list(reversed(_read_csv(log_dir / "kronos.csv")))[:10]},
         "calibration": _read_json(score_dir / "calibration.json", {}),
         "skips": _skips(log_dir),
         "live_check": lc,

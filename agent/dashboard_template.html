@@ -200,13 +200,19 @@ details.help dd { margin: 0; }
   </section>
 
   <section>
-    <h2>Does the AI check help? Account 1 vs account 2</h2>
+    <h2>Does the AI check help? Accounts 1, 2 and 3</h2>
     <p class="sub">Both practice accounts follow the same version. Account 2 also asks a cheap AI about each new trade
       (news, upcoming events, option prices) and lets it skip the trade or change its size. The contest limits apply to both.</p>
     <div class="cards" id="acct-cards"></div>
     <div class="scroll" style="margin-top:12px"><table id="acct-days"></table></div>
     <h3 style="font-size:14px;margin:14px 0 4px">What the AI said, and why</h3>
     <div class="scroll"><table id="judge"></table></div>
+    <h3 style="font-size:14px;margin:14px 0 4px">Account 3: the AI debate club</h3>
+    <p class="small" id="debate-note"></p>
+    <div class="scroll"><table id="debate"></table></div>
+    <h3 style="font-size:14px;margin:14px 0 4px">Second opinion: Kronos</h3>
+    <p class="small" id="kronos-note"></p>
+    <div class="scroll"><table id="kronos"></table></div>
   </section>
 
   <section>
@@ -571,7 +577,7 @@ table(document.getElementById("attempts"), [
 
 (function regimes() {
   const R = D.regimes || {}, rows = R.results || [];
-  const kinds = {version: "Earlier version", brake: "Drawdown brake", switch: "Style switching"};
+  const kinds = {version: "Earlier version", brake: "Drawdown brake", switch: "Style switching", overlay: "Add-on"};
   const words = {beats_by_margin: "not better on average", wins_enough_windows: "won too few periods",
     holdout_not_worse: "worse in the last 6 months", drawdown_not_bigger: "dip too big", has_trades: "no trades",
     no_window_much_worse: "clearly worse in one period"};
@@ -614,11 +620,14 @@ table(document.getElementById("attempts"), [
   const sp = A.spy || {};
   const spyCard = `<div class="card"><div class="small">S&P 500 (SPY), bought and held</div><div class="big ${cls(sp.profit)}">${sp.profit == null ? "–" : (sp.profit >= 0 ? "+" : "−") + money(Math.abs(sp.profit))}</div>` +
     `<div class="small">${sp.return == null ? "" : sgnPct(sp.return) + " · "}worst dip ${pct(sp.worst_dip)}</div></div>`;
-  document.getElementById("acct-cards").innerHTML = card("Account 1: current version", a1) + card("Account 2: with AI check", a2) + spyCard;
+  const a3 = A.account3 || {};
+  document.getElementById("acct-cards").innerHTML = card("Account 1: current version", a1) + card("Account 2: with AI check", a2) +
+    ((a3.equity || []).length ? card("Account 3: AI debate club", a3) : "") + spyCard;
   table(document.getElementById("acct-days"), [
     {label: "Day", f: r => esc(r.date), sort: "date"},
     {label: "Account 1", f: r => money(r.a1) + (r.a1_day != null ? `<div class="small ${cls(r.a1_day)}">${sgnPct(r.a1_day, 2)}</div>` : ""), num: true},
     {label: "Account 2 (AI check)", f: r => money(r.a2) + (r.a2_day != null ? `<div class="small ${cls(r.a2_day)}">${sgnPct(r.a2_day, 2)}</div>` : ""), num: true},
+    ...(((A.account3 || {}).equity || []).length ? [{label: "Account 3 (AI debate)", f: r => money(r.a3) + (r.a3_day != null ? `<div class="small ${cls(r.a3_day)}">${sgnPct(r.a3_day, 2)}</div>` : ""), num: true}] : []),
     {label: "S&P 500 (same start)", f: r => money(r.spy), num: true},
   ], A.days || [], {empty: "No trading days yet.", noun: "days", limit: 5});
   table(document.getElementById("judge"), [
@@ -629,6 +638,35 @@ table(document.getElementById("attempts"), [
     {label: "Reason", f: r => esc(r.reason), wrap: true},
     {label: "Cost", f: r => "$" + Number(r.cost_usd || 0).toFixed(4), num: true},
   ], A.judgements || [], {empty: "No AI checks yet.", noun: "checks", limit: 3});
+  document.getElementById("debate-note").textContent = (a3.equity || []).length ?
+    `Account 3 trades the same version, but three cheap AIs (a numbers person, a big-picture economist and a sceptic) each vote on every trade, seeing the same news, events, option prices and the Kronos view. ` +
+    `It trades only if 2 of 3 agree, and 1.25 times bigger if all 3 do. So far ${A.debate_calls || 0} votes cost $${Number(A.debate_cost || 0).toFixed(3)} (counted in the AI budget).` :
+    "Account 3 (three AIs voting on each trade; 2 of 3 must agree) starts once its keys are added.";
+  table(document.getElementById("debate"), [
+    {label: "When", f: r => day(r.run_at), sort: "run_at"},
+    {label: "Trade", f: r => `${esc(r.symbol)} ${esc(r.structure)} ${r.bullish === "True" ? "up" : "down"}`},
+    {label: "Who", f: r => esc(r.persona || "")},
+    {label: "Vote", f: r => esc(r.decision) + (+r.multiplier > 0 ? " (yes)" : " (no)")},
+    {label: "Reason", f: r => esc(r.reason), wrap: true},
+    {label: "Cost", f: r => "$" + Number(r.cost_usd || 0).toFixed(4), num: true},
+  ], A.debate || [], {empty: "No votes yet.", noun: "votes", limit: 6});
+})();
+
+(function kronos() {
+  const K = D.kronos || {}, rows = K.latest || [];
+  const n = K.checked || 0;
+  document.getElementById("kronos-note").textContent =
+    "Kronos is a free, open-source model trained on price charts from many markets. Each morning it imagines many possible " +
+    "price paths for each symbol, and the AI check on account 2 sees its view next to the current version's forecast. " +
+    "It is only measured live (its training data overlaps the simulation years, so a simulation would be unfair). " +
+    (n ? `So far Kronos called the direction right ${pct(K.kronos_right, 0)} of the time on ${n} finished forecasts` +
+         (K.same_days ? `; on the same ${K.same_days} days and symbols, Kronos ${pct(K.kronos_right_same_days, 0)} vs the current version ${pct(K.champion_right, 0)}, agreeing ${pct(K.agree, 0)} of the time.` : ".")
+       : "Its record appears once its first forecasts have played out (about a week).");
+  table(document.getElementById("kronos"), [
+    {label: "Day", f: r => esc(r.date)}, {label: "Symbol", f: r => esc(r.symbol)},
+    {label: "Kronos: chance up", f: r => pct(+r.p_up, 0), num: true},
+    {label: "Average path", f: r => sgnPct(+r.exp_return, 1), num: true},
+  ], rows, {empty: "No Kronos forecasts yet: the first comes with the next morning trade run.", noun: "forecasts", limit: 5});
 })();
 
 (function calibration() {
@@ -716,6 +754,7 @@ function renderCharts() {
   const live2 = ((D.account2 || {}).account2 || {}).equity || [];
   const ls = [{name: "Account 1: current version", color: "--s1", points: live, bold: true},
               {name: "Account 2: current version + AI check", color: "--s7", points: live2},
+              {name: "Account 3: current version + AI debate", color: "--s4", points: ((D.account2 || {}).account3 || {}).equity || []},
               {name: "S&P 500 (SPY), same starting money", color: "--s2", points: ((D.account2 || {}).spy || {}).equity || []}].filter(s => s.points.length);
   document.getElementById("live-legend").innerHTML = ls.length > 1 ? ls.map(s => `<span><i style="background:var(${s.color})"></i>${esc(s.name)}</span>`).join("") : "";
   lineChart(document.getElementById("live-chart"), ls,

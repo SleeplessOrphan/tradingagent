@@ -1,4 +1,4 @@
-"""Research: earlier champions, drawdown brakes and style switching, all on the same data and the same gate.
+"""Research: earlier champions, drawdown brakes, style switching and overlays (agent/overlays.py), all on the same data and the same gate.
 
 Writes scores/regimes.json (numbers per version, per six-month period, and the gate verdict against the
 current champion) and scores/versions.json (their daily money curves for the dashboard chart). It does
@@ -56,6 +56,8 @@ def jobs() -> dict[str, dict]:
     base_file = VERSIONS[BASE][1]
     out.update({k: {"kind": "brake", "name": n, "file": base_file, "strategy": s} for k, (n, s) in BRAKES.items()})
     out.update({k: {"kind": "switch", "name": v[0], "file": base_file, "switch": k} for k, v in SWITCHES.items()})
+    from .overlays import OVERLAYS
+    out.update({k: {"kind": "overlay", "name": v[0], "file": base_file, "overlay": k} for k, v in OVERLAYS.items()})
     return out
 
 
@@ -77,10 +79,14 @@ def run_one(job: dict, prices: dict, years: float | None) -> dict:
     if job.get("switch"):
         from .styles import make
         sw = make(job["switch"])
-    res = run_backtest(trade, model_factory=cls, bt=bt, train_prices=extra, strategy=strategy, switch=sw)
+    ov = None
+    if job.get("overlay"):
+        from .overlays import make as make_overlay
+        ov = make_overlay(job["overlay"])
+    res = run_backtest(trade, model_factory=cls, bt=bt, train_prices=extra, strategy=strategy, switch=sw, overlay=ov)
     curve = [[str(d.date()), round(float(v), 2)] for d, v in res["_curve"].items()]
     return {"full": res["full"], "windows": res["windows"], "wf_score": res["wf_score"], "dev_score": res["dev_score"],
-            "period": res["period"], "curve": curve, "chosen": sw.chosen if sw else None}
+            "period": res["period"], "curve": curve, "chosen": sw.chosen if sw else (__import__("agent.overlays", fromlist=["counts"]).counts(ov) if ov else None)}
 
 
 def run(source: str = "auto", years: float | None = None, only: list[str] | None = None, workers: int = 4) -> dict:
@@ -133,6 +139,18 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
             curves.append({"id": key, "name": r["name"], "curve": r["curve"][::2] + r["curve"][-1:],
                            "dash": r["kind"] != "version"})
         rows.append(row)
+    if only:  # a partial run keeps the earlier results of the versions it did not re-run
+        try:
+            old = json.loads(OUT.read_text()).get("results") or []
+            old_curves = json.loads(CURVES.read_text()).get("versions") or []
+        except (OSError, ValueError):
+            old, old_curves = [], []
+        done = {r["id"] for r in rows}
+        rows = [r for r in old if r.get("id") not in done] + rows
+        curves = [c for c in old_curves if c.get("id") not in done] + curves
+    order = list(jobs())
+    rows.sort(key=lambda r: order.index(r["id"]) if r["id"] in order else 999)
+    curves.sort(key=lambda c: order.index(c["id"]) if c["id"] in order else 999)
     out = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "base": BASE, "years": bt.years,
            "results": rows}
     SCORE_DIR.mkdir(parents=True, exist_ok=True)

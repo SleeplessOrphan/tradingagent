@@ -15,7 +15,7 @@ FILES = {
     "balances": ["run_at", "equity", "cash", "last_equity", "day_pnl_pct", "open_positions"],
     "events": ["run_at", "level", "message"],
     "judgements": ["run_at", "symbol", "p_up", "structure", "bullish", "decision", "confidence", "size",
-                   "multiplier", "reason", "vendor", "model", "input_tokens", "output_tokens", "cost_usd"],
+                   "multiplier", "reason", "vendor", "model", "input_tokens", "output_tokens", "cost_usd", "persona"],
     "benchmark": ["run_at", "spy"],
     "skips": ["run_at", "date", "symbol", "p_up", "model_key", "stage", "reason"],
 }

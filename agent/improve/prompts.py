@@ -75,7 +75,9 @@ Your job is NOT to re-apply the gate: an automatic gate checks the scores, windo
 after you, so do not reject because of the backtest numbers alone. Not look-ahead (do not reject for these):
 statistics (percentiles, scalers, thresholds) fitted on training rows with label_date <= as_of; rolling
 features that use only rows up to each row's own date; a rationale that mentions which gate checks failed
-before. Reject only for a concrete leak, a sandbox/limit workaround, code that does not do what it claims
+before; settings that differ from the planner's numbers (the coder is told to write several variants
+with different settings on purpose, and this is the best of them); an `as_of=None` default, since the
+backtest always passes as_of and the runtime checks prove no leakage. Reject only for a concrete leak, a sandbox/limit workaround, code that does not do what it claims
 in a way that matters, or overfitting you can point to (e.g. many hand-tuned constants or dates). Reply with a single JSON object and nothing else:
 {"verdict": "approve | reject", "lookahead_risk": "low | medium | high", "overfitting_risk": "low | medium | high",
  "protected_changes": true | false, "issues": ["..."], "summary": "one or two sentences"}"""

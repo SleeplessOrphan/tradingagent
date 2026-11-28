@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-28T16:27:20+00:00",
+ "generated_at": "2026-11-28T16:29:36+00:00",
  "live_model": null,
  "champion": {
   "key": "c040_trailing_volatility_percen",
@@ -3085,6 +3085,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-28-097",
+   "started_at": "2026-11-28T16:28:24+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "planner_failed",
+   "outcome_label": "No usable idea",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "planner reply had no usable idea",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.039505,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-28-096",
    "started_at": "2026-11-28T16:22:10+00:00",
    "title": "Trend aligned OTM credit spreads",
@@ -5208,10 +5230,10 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 96,
-     "calls": 34,
-     "cost_usd": 1.3651,
-     "tokens": 412066,
+     "attempts": 97,
+     "calls": 35,
+     "cost_usd": 1.4046,
+     "tokens": 432755,
      "ideas": 96,
      "passed_gate": 3,
      "promoted": 1
@@ -5219,7 +5241,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 96,
+     "attempts": 97,
      "calls": 100,
      "cost_usd": 0.4764,
      "tokens": 919700,
@@ -5233,7 +5255,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 96,
+     "attempts": 97,
      "calls": 34,
      "cost_usd": 0.1308,
      "tokens": 132446,
@@ -5247,7 +5269,8 @@
   "outcomes": {
    "rejected_by_adversary": 33,
    "not_selected": 62,
-   "promoted": 1
+   "promoted": 1,
+   "planner_failed": 1
   }
  },
  "curves": {
@@ -14370,13 +14393,13 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 1.972198,
+   "total_usd": 2.011703,
    "by_vendor": {
     "google": {
-     "usd": 1.365073,
-     "calls": 34,
-     "input_tokens": 279473,
-     "output_tokens": 132593
+     "usd": 1.404578,
+     "calls": 35,
+     "input_tokens": 292166,
+     "output_tokens": 140589
     },
     "anthropic": {
      "usd": 0.476373,
@@ -14393,10 +14416,10 @@
    },
    "by_role": {
     "planner": {
-     "usd": 1.365073,
-     "calls": 34,
-     "input_tokens": 279473,
-     "output_tokens": 132593
+     "usd": 1.404578,
+     "calls": 35,
+     "input_tokens": 292166,
+     "output_tokens": 140589
     },
     "coder": {
      "usd": 0.476373,
@@ -14412,21 +14435,21 @@
     }
    },
    "by_day": {
-    "2026-11-28": 1.702424
+    "2026-11-28": 1.741929
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 1.972198,
+  "total_usd": 2.011703,
   "total_cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 1.972198,
+    "total_usd": 2.011703,
     "by_vendor": {
      "google": {
-      "usd": 1.365073,
-      "calls": 34,
-      "input_tokens": 279473,
-      "output_tokens": 132593
+      "usd": 1.404578,
+      "calls": 35,
+      "input_tokens": 292166,
+      "output_tokens": 140589
      },
      "anthropic": {
       "usd": 0.476373,
@@ -14443,10 +14466,10 @@
     },
     "by_role": {
      "planner": {
-      "usd": 1.365073,
-      "calls": 34,
-      "input_tokens": 279473,
-      "output_tokens": 132593
+      "usd": 1.404578,
+      "calls": 35,
+      "input_tokens": 292166,
+      "output_tokens": 140589
      },
      "coder": {
       "usd": 0.476373,
@@ -14462,7 +14485,7 @@
      }
     },
     "by_day": {
-     "2026-11-28": 1.702424
+     "2026-11-28": 1.741929
     }
    }
   }

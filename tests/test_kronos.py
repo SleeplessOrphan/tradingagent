@@ -44,6 +44,7 @@ def test_unbelievable_kronos_views_are_hidden_from_the_judges(tmp_path):
     assert kv.is_sane(0.01, 0.005, 0.03)
     assert not kv.is_sane(-0.11, 0.0, 0.03)       # AAPL -11% in a week with a typical move of 3%
     assert not kv.is_sane(0.01, 0.08, 0.03)       # model's reading of the last close 8% off
+    assert not kv.is_sane(0.13, 0.0, 0.11)        # NVDA +13% in a week: over the 8% cap even if NVDA is jumpy
     log = tmp_path / "kronos.csv"
     # an old file without the sanity columns: rows are kept, the header is upgraded, and the old row is hidden
     log.write_text("run_at,date,symbol,horizon,p_up,exp_return,last_close,samples,model\n"

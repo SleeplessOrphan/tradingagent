@@ -98,7 +98,10 @@ def _google(a: RoleAssignment, system: str, prompt: str, max_tokens: int) -> Rep
         resp = client.models.generate_content(
             model=a.model,
             contents=prompt,
-            config=types.GenerateContentConfig(system_instruction=system, max_output_tokens=max_tokens),
+            # every role except the coder answers in JSON; asking for it stops Gemini writing its working-out
+            # as plain text until it runs out of tokens (that cost ~$0.05 per failed planner call)
+            config=types.GenerateContentConfig(system_instruction=system, max_output_tokens=max_tokens,
+                                               **({"response_mime_type": "application/json"} if a.role != "coder" else {})),
         )
     except errors.APIError as e:
         raise LLMError(f"google {getattr(e, 'code', '')}: {e}") from e

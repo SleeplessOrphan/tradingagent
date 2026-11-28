@@ -170,3 +170,10 @@ class Challenger:
     assert shared("FEATURES.append('x')")
     assert shared("FEATURES[0] = 'x'")
     assert not shared("self.cols = list(FEATURES)")
+
+
+def test_weekend_probe_looks_up_real_options_without_ordering(isolated_files):
+    b = SingleBroker()
+    b.spread_value = lambda l, s, st: 5.1
+    rows = run_daily.probe_chains(b, _single_params())
+    assert rows and all(r["result"] == "ok" for r in rows) and b.opened == []

@@ -37,6 +37,7 @@ COLS = ["run_at", "date", "symbol", "horizon", "p_up", "exp_return", "last_close
 # believable view. A view is shown only if the average move is within MAX_MOVE_X typical horizon moves
 # and the model's reading of the last close is within MAX_RECON of the real close.
 MAX_MOVE_X, MAX_RECON = 2.0, 0.03
+MAX_ABS_MOVE = 0.08    # and never more than 8% average move over 5 days (scaled to the horizon)
 
 
 def _predictor():
@@ -69,7 +70,8 @@ def forecast(prices: dict[str, pd.DataFrame], horizon: int, samples: int = SAMPL
             dfs.append(d.reset_index(drop=True))
             xs.append(pd.Series(idx))
             ys.append(pd.Series(future))
-        daily = d["close"].pct_change().iloc[-60:].std()
+        r60 = d["close"].pct_change().iloc[-60:].dropna()
+        daily = float((r60 - r60.median()).abs().median() * 1.4826)   # robust: one bad bar can't inflate it
         meta.append((sym, str(idx[-1].date()), float(d["close"].iloc[-1]), float(daily * np.sqrt(horizon))))
     out: dict[str, dict] = {}
     if not dfs:
@@ -89,14 +91,15 @@ def forecast(prices: dict[str, pd.DataFrame], horizon: int, samples: int = SAMPL
         out[sym] = {"date": day, "p_up": round(float((e > 0).mean()), 4),
                     "exp_return": round(float(e.mean()), 5), "last_close": round(last, 4),
                     "recon_error": round(recon, 5), "typical_move": round(typical, 5),
-                    "sane": is_sane(float(e.mean()), recon, typical)}
+                    "sane": is_sane(float(e.mean()), recon, typical, horizon)}
     return out
 
 
-def is_sane(exp_return: float, recon_error: float, typical_move: float) -> bool:
+def is_sane(exp_return: float, recon_error: float, typical_move: float, horizon: int = 5) -> bool:
     if not np.isfinite(exp_return) or not np.isfinite(recon_error) or not typical_move or not np.isfinite(typical_move):
         return False
-    return abs(exp_return) <= MAX_MOVE_X * typical_move and abs(recon_error) <= MAX_RECON
+    cap = MAX_ABS_MOVE * np.sqrt(max(horizon, 1) / 5)
+    return abs(exp_return) <= min(MAX_MOVE_X * typical_move, cap) and abs(recon_error) <= MAX_RECON
 
 
 def _path_returns(predictor, dfs, xs, ys, horizon: int) -> list[tuple[float, float]]:

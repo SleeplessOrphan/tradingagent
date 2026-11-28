@@ -374,6 +374,39 @@ def _open_one(broker, spreads, acct, fc, closes, params, key, dry_run, today, st
                           "reason": f"p_up={fc.p_up:.3f}"})
 
 
+def probe_chains(broker, params=None) -> list[dict]:
+    """Weekend test (dry run with --force): look up a real option and its quote for every watchlist symbol,
+    both directions, exactly as an entry would, without placing anything. Proves the chain, quote and
+    pricing calls work before the first live day, even when no forecast is strong enough to trade."""
+    from .model import Forecast
+    import pandas as pd
+
+    params = params or live_strategy()
+    out = []
+    for sym in WATCHLIST:
+        for p_up in (0.99, 0.01):
+            row = {"symbol": sym, "side": "up" if p_up > 0.5 else "down"}
+            try:
+                spot = broker.latest_price(sym)
+                idea = decide(Forecast(sym, pd.Timestamp.today(), p_up), spot, params)
+                if idea is None:
+                    continue
+                q = broker.find_spread(idea, spot, params)
+                row.update(spot=round(spot, 2), result="no usable option" if q is None else "ok")
+                if q is not None:
+                    row.update(option=q.long_symbol + (f" / {q.short_symbol}" if q.short_symbol else ""),
+                               mid=round(q.mid, 2), limit=q.limit_price(), expiry=str(q.expiry))
+                    try:
+                        row["value_check"] = broker.spread_value(q.long_symbol, q.short_symbol, q.structure)
+                    except Exception as exc:
+                        row["value_check"] = f"error {exc!r}"
+            except Exception as exc:
+                row.update(result=f"error {exc!r}"[:200])
+            out.append(row)
+            log.event(f"[probe] {row}")
+    return out
+
+
 def _row(s: Spread) -> dict:
     return {"symbol": s.symbol, "kind": s.kind, "structure": s.structure, "long_symbol": s.long_symbol,
             "short_symbol": s.short_symbol, "expiry": s.expiry, "qty": s.qty, "order_id": s.order_id,
@@ -457,6 +490,8 @@ def main(argv: list[str] | None = None) -> int:
                     marker.write_text(today.isoformat())
         if not args.dry_run:
             portfolio.save(spreads)
+        if broker and args.dry_run and args.force and args.mode == "trade":
+            probe_chains(broker)
         log.event(f"run finished ({args.mode}{', dry-run' if args.dry_run else ''})")
         return 0
     except Exception as exc:

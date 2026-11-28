@@ -1,0 +1,33 @@
+[
+ {
+  "name": "fallback",
+  "title": "Never sit idle: if nothing is confident, buy a call on the strongest uptrend",
+  "why": "flat stretches are days with nothing open; on days with no confident signal it takes the stock with the best 20-day trend (if its 10-day average is above its 50-day), skipping SPY and days the volatility filter stands aside",
+  "replace": [
+   [
+    "        p = self.predict_proba(rows)",
+    "        p = self.predict_proba(rows)\n        if len(p) and not ((p >= 0.58) | (p <= 0.42)).any():\n            trend = rows[\"ret_20\"].astype(float).values\n            ok = (rows[\"symbol\"].values != \"SPY\") & (rows[\"sma10_vs_50\"].astype(float).values > 0) & ~np.isnan(trend) & (p != 0.5)\n            if ok.any():\n                j = int(np.argmax(np.where(ok, trend, -np.inf)))\n                p = p.copy()\n                p[j] = 0.6"
+   ]
+  ]
+ },
+ {
+  "name": "fallbackall",
+  "title": "Never sit idle, even when markets are jumpy",
+  "why": "as the fallback above, but also on days the volatility filter would stand aside",
+  "replace": [
+   [
+    "        p = self.predict_proba(rows)",
+    "        p = self.predict_proba(rows)\n        if len(p) and not ((p >= 0.58) | (p <= 0.42)).any():\n            trend = rows[\"ret_20\"].astype(float).values\n            ok = (rows[\"symbol\"].values != \"SPY\") & (rows[\"sma10_vs_50\"].astype(float).values > 0) & ~np.isnan(trend)\n            if ok.any():\n                j = int(np.argmax(np.where(ok, trend, -np.inf)))\n                p = p.copy()\n                p[j] = 0.6"
+   ]
+  ]
+ },
+ {
+  "name": "thr56",
+  "title": "Trade at 56% confidence instead of 58%",
+  "why": "more trades, fewer idle days, with a slightly weaker signal",
+  "strategy": {
+   "up_threshold": 0.56,
+   "down_threshold": 0.44
+  }
+ }
+]

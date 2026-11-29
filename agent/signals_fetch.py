@@ -230,23 +230,32 @@ def wiki() -> dict:
     return {"wiki": {"days": len(d), "pages": list(cols), "last": str(d.index.max().date())}}
 
 
+_GDELT = {"fails": 0, "until": 0.0}
+
+
 def _gdelt(query: str, mode: str, start: pd.Timestamp, end: pd.Timestamp) -> pd.Series:
+    """One timeline call. GDELT allows one call per 5 s and often refuses GitHub's shared machines (HTTP 429),
+    so the whole download stops after 6 refusals in a row or 12 minutes, whichever comes first."""
     import requests
+    if _GDELT["fails"] >= 6 or (_GDELT["until"] and time.time() > _GDELT["until"]):
+        return pd.Series(dtype=float)
     from urllib.parse import quote
     url = (f"https://api.gdeltproject.org/api/v2/doc/doc?query={quote(query)}&mode={mode}&format=csv"
            f"&timelinesmooth=0&startdatetime={start:%Y%m%d}000000&enddatetime={end:%Y%m%d}235959")
-    for k in range(5):
+    for k in range(3):
         try:
-            r = requests.get(url, headers={"User-Agent": "TradingAgent Research"}, timeout=120)
+            r = requests.get(url, headers={"User-Agent": "TradingAgent Research"}, timeout=60)
             if r.status_code == 200 and r.text.strip() and "Date" in r.text[:200]:
+                _GDELT["fails"] = 0
                 d = pd.read_csv(io.StringIO(r.text.lstrip("\ufeff")))
                 d.columns = [c.strip() for c in d.columns]
                 d["Date"] = pd.to_datetime(d["Date"]).dt.normalize()
                 return d.groupby("Date")["Value"].mean()
-            print(f"  gdelt {mode} {start.date()}: HTTP {r.status_code} {r.text[:120]!r}")
+            print(f"  gdelt {mode} {start.date()}: HTTP {r.status_code} {r.text[:80]!r}", flush=True)
         except Exception as e:  # noqa: BLE001
-            print(f"  gdelt {mode} {start.date()}: {type(e).__name__}: {e}")
-        time.sleep(8 + 8 * k)
+            print(f"  gdelt {mode} {start.date()}: {type(e).__name__}: {e}", flush=True)
+        time.sleep(20 + 20 * k)
+    _GDELT["fails"] += 1
     return pd.Series(dtype=float)
 
 
@@ -256,13 +265,14 @@ def news() -> dict:
     stories saying "stock market" (negative = gloomy). Used from the day after."""
     q = " sourcecountry:US sourcelang:english"
     out = {"crash_share": [], "market_tone": []}
-    t, today = pd.Timestamp("2020-01-01"), pd.Timestamp.utcnow().tz_localize(None).normalize()
+    _GDELT.update(fails=0, until=time.time() + 12 * 60)
+    t, today = pd.Timestamp("2023-04-01"), pd.Timestamp.utcnow().tz_localize(None).normalize()   # 9 months of history before 2024
     while t <= today:
         e = min(t + pd.DateOffset(months=3) - pd.Timedelta(days=1), today)
         out["crash_share"].append(_gdelt('"stock market crash"' + q, "timelinevol", t, e))
-        time.sleep(6)
+        time.sleep(10)
         out["market_tone"].append(_gdelt('"stock market"' + q, "timelinetone", t, e))
-        time.sleep(6)
+        time.sleep(10)
         t = e + pd.Timedelta(days=1)
     cols = {k: pd.concat(v) for k, v in out.items() if any(len(x) for x in v)}
     if not cols:
@@ -313,12 +323,12 @@ def main(argv=None) -> int:
     for k, fn in SOURCES.items():
         if a.only and k not in a.only.split(","):
             continue
-        print("fetching", k)
+        print("fetching", k, flush=True)
         try:
             report.update(fn())
         except Exception as e:  # noqa: BLE001
             report[k] = f"failed: {type(e).__name__}: {str(e)[:300]}"
-        print(" ", report.get(k))
+        print(" ", report.get(k), flush=True)
     (SIG_DIR / "fetch_report.json").write_text(json.dumps(report, indent=1, default=str))
     return 0
 

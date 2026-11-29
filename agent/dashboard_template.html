@@ -81,6 +81,12 @@ tr.is-champion td { font-weight: 600; }
 .toggles button[aria-pressed="false"] { color: var(--text-3); opacity: .6; }
 .toggles button[aria-pressed="false"] i { opacity: .35; }
 .toggles i { width: 16px; height: 4px; border-radius: 2px; display: inline-block; }
+.toggles.qbar { gap: 6px; align-items: center; }
+.toggles.qbar button { min-height: 34px; padding: 4px 10px; font-size: 12px; }
+.toggles.qbar button.preset { font-weight: 600; }
+.toggles.qbar .qlabel { width: 100%; }
+h3.lgroup { font-size: 14px; margin: 14px 0 0; }
+details.lgroup-est summary { font-weight: 600; font-size: 14px; }
 .tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--border);
   border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; z-index: 2; min-width: 150px; }
 .tip b { display: block; margin-bottom: 4px; }
@@ -125,9 +131,16 @@ details.help dd { margin: 0; }
     <h2>Money over time</h2>
     <p class="sub" id="chart-sub"></p>
     <div class="chart" id="eq-chart"></div>
-    <p class="small">Each line is named at its right-hand end. Tap the chart for the values on any day, or tap a name below to show or hide its line.</p>
+    <div class="toggles qbar" id="eq-quarters"></div>
+    <p class="small">Each line is named at its right-hand end. The coloured strip on top labels every 3-month block as
+      jumpy, smooth or flat; switch blocks off above to look at, say, only the flat ones (the blocks left on are put side
+      by side). Tap the chart for the values on any day, or tap a name below to show or hide its line.</p>
+    <h3 class="lgroup">Ran on real option prices <span class="small">(solid lines, shown to start with)</span></h3>
     <div class="toggles" id="eq-legend"></div>
-    <details class="help" id="eq-more-box"><summary id="eq-more-sum">More lines to compare</summary><div class="toggles" id="eq-more"></div></details>
+    <details class="help lgroup-est" id="eq-more-box"><summary>Ran on estimated prices</summary>
+      <p class="small">Dotted lines: at least 1 in 10 of their trades was priced with our estimate of option prices
+        instead of a real one, so they do not count for promotion. Their names say how many trades were real.</p>
+      <div class="toggles" id="eq-more"></div></details>
     <div class="analysis" id="analysis"></div>
     <details class="help"><summary>How to read this chart</summary>
       <p>Each line starts at $100,000 on the left and shows what that money would have been worth on each day, if it had
@@ -135,9 +148,9 @@ details.help dd { margin: 0; }
         drop is a losing stretch. A smoother line means fewer scary drops, which the contest also rewards.
         Move your mouse over the chart to see the values on any day.</p>
       <p>These are <b>simulations</b>: the program replays the past day by day. It only uses information it would have had
-        on each day. This chart uses only real market prices for the options (from January 2024, the start of the free
-        record); lines that have not been re-run on real prices are left off it and appear in the 3-year chart below.
-        No version is ever promoted on estimated prices. Real trading can still turn out differently. The live section below shows how it is doing for real.</p>
+        on each day. It starts in January 2024, the start of the free record of real option prices. A <b>solid</b> line
+        ran on real option prices (at least 9 in 10 of its own trades used a real price). A <b>dotted</b> line ran
+        mostly or partly on our estimates; those start hidden. No version is ever promoted on estimated prices. Real trading can still turn out differently. The live section below shows how it is doing for real.</p>
       <p>The shaded band is the most recent six months. The AIs never see results from that stretch while they work, so it
         is the fairest test of whether a new version really is better.</p>
     </details>
@@ -148,7 +161,11 @@ details.help dd { margin: 0; }
     <p class="sub" id="three-sub">The chart above shows only the stretch with real option prices. This one shows the same
       lines over the full 3 years, from late 2023. The first weeks use our estimated option prices, which are too kind.</p>
     <div class="chart" id="three-chart"></div>
+    <div class="toggles qbar" id="three-quarters"></div>
+    <h3 class="lgroup">Ran on real option prices from January 2024 <span class="small">(solid lines, shown to start with)</span></h3>
     <div class="toggles" id="three-legend"></div>
+    <details class="help lgroup-est" id="three-more-box"><summary>Ran on estimated prices</summary>
+      <div class="toggles" id="three-more"></div></details>
   </section>
 
   <section id="pack-box">
@@ -506,11 +523,16 @@ function table(el, cols, rows, opts = {}) {
 }
 
 // ---------------------------------------------------------------- line chart with crosshair tooltip
+// 3-month blocks: the kind is judged on the S&P alone (agent/quarter_blocks.py, same for every line)
+const QKIND = {jumpy: {label: "Jumpy", color: "--s8"}, smooth: {label: "Smooth", color: "--s6"}, flat: {label: "Flat", color: "--s4"}};
+const quarterOf = d => d.slice(0, 4) + "Q" + (Math.floor((+d.slice(5, 7) - 1) / 3) + 1);
+const qIndex = q => +q.slice(0, 4) * 4 + +q.slice(5) - 1;
+const qGap = (a, b) => qIndex(b) - qIndex(a) > 1;   // a hidden block sits between a and b
 function lineChart(el, series, opts = {}) {
   el.innerHTML = "";
   const all = series.flatMap(s => s.points);
   if (!all.length) { el.innerHTML = `<p class="empty">${opts.empty || "No data yet."}</p>`; return; }
-  const W = Math.max(320, el.clientWidth || 800), H = opts.height || 280, m = {l: 64, r: 12, t: 10, b: 28};
+  const W = Math.max(320, el.clientWidth || 800), H = opts.height || 280, m = {l: 64, r: 12, t: opts.quarters ? 38 : 10, b: 28};
   const narrow = W < 560;
   if (narrow) m.l = 52;
   const labelOf = s => { const t = (narrow && s.tiny) || s.short || s.name || ""; const max = narrow ? 13 : 22; return t.length > max ? t.slice(0, max - 1) + "…" : t; };
@@ -518,21 +540,47 @@ function lineChart(el, series, opts = {}) {
     const longest = Math.max(...series.filter(s => s.points.length).map(s => labelOf(s).length));
     m.r = Math.min(narrow ? 96 : 150, 10 + longest * (narrow ? 5.6 : 6.4));
   }
-  const dates = [...new Set(all.map(p => p[0]))].sort();
+  // opts.quarters: [{quarter: "2024Q1", kind}], opts.quarterOff: {"2024Q1": true} hides that 3-month block; the
+  // chart then closes the gap so the blocks still switched on sit side by side (time runs in trading days)
+  const qOff = opts.quarters ? (opts.quarterOff || {}) : {};
+  const shown = p => !qOff[quarterOf(p[0])];
+  const dates = [...new Set(all.filter(shown).map(p => p[0]))].sort();
+  if (!dates.length) { el.innerHTML = `<p class="empty">${opts.emptyQuarters || "Switch a 3-month block on."}</p>`; return; }
   const t = d => new Date(d + "T00:00:00Z").getTime();
+  const di = new Map(dates.map((d, i) => [d, i]));
   const x0 = t(dates[0]), x1 = t(dates[dates.length - 1]) || x0 + 1;
-  let lo = Math.min(...all.map(p => p[1])), hi = Math.max(...all.map(p => p[1]));
+  const vis = all.filter(shown);
+  let lo = Math.min(...vis.map(p => p[1])), hi = Math.max(...vis.map(p => p[1]));
   if (opts.baseline != null) { lo = Math.min(lo, opts.baseline); hi = Math.max(hi, opts.baseline); }
   const pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.02 || 1; lo -= pad; hi += pad;
-  const X = d => m.l + (t(d) - x0) / ((x1 - x0) || 1) * (W - m.l - m.r);
+  const X = opts.quarters ? d => m.l + (di.get(d) ?? 0) / Math.max(1, dates.length - 1) * (W - m.l - m.r)
+                          : d => m.l + (t(d) - x0) / ((x1 - x0) || 1) * (W - m.l - m.r);
   const Y = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img");
   svg.setAttribute("aria-label", opts.label || "line chart");
   let g = "";
-  if (opts.shade && opts.shade[0]) {
-    const a = X(opts.shade[0]), b = X(opts.shade[1] || dates[dates.length - 1]);
+  if (opts.quarters) {   // a band per 3-month block, its kind (judged on the S&P) written on top
+    const kindOf = Object.fromEntries(opts.quarters.map(q => [q.quarter, q.kind]));
+    const groups = [];
+    for (const d of dates) { const q = quarterOf(d), last = groups[groups.length - 1];
+      if (last && last.q === q) last.b = d; else groups.push({q, a: d, b: d}); }
+    groups.forEach((gq, i) => {
+      const a = i ? (X(groups[i - 1].b) + X(gq.a)) / 2 : m.l, b = i < groups.length - 1 ? (X(gq.b) + X(groups[i + 1].a)) / 2 : W - m.r;
+      const k = kindOf[gq.q], col = QKIND[k] ? css(QKIND[k].color) : css("--neutral");
+      g += `<rect x="${a}" y="${m.t}" width="${Math.max(0, b - a)}" height="${H - m.t - m.b}" fill="${col}" opacity="${k ? 0.07 : 0.03}"/>`;
+      g += `<rect x="${a}" y="2" width="${Math.max(0, b - a - 1)}" height="${m.t - 6}" rx="3" fill="${col}" opacity="${k ? 0.18 : 0.08}"/>`;
+      if (i) g += `<line x1="${a}" x2="${a}" y1="2" y2="${H - m.b}" stroke="${css("--border")}" stroke-width="${qGap(groups[i - 1].q, gq.q) ? 2.5 : 1}"/>`;
+      const wd = b - a, cx = (a + b) / 2, [yr, qn] = gq.q.split("Q");
+      const top = wd > 56 ? `Q${qn} ${yr}` : wd > 26 ? `Q${qn} '${yr.slice(2)}` : `Q${qn}`;
+      const bot = k ? (wd > 40 ? QKIND[k].label : QKIND[k].label[0]) : (wd > 40 ? "not rated" : "–");
+      g += `<text x="${cx}" y="15" text-anchor="middle" font-size="${wd > 26 ? 10.5 : 9}" fill="${css("--text-2")}">${top}</text>`;
+      g += `<text x="${cx}" y="${m.t - 8}" text-anchor="middle" font-size="${wd > 26 ? 10.5 : 9}" font-weight="600" fill="${col}">${bot}</text>`;
+    });
+  }
+  if (opts.shade && opts.shade[0] && dates.some(d => d >= opts.shade[0])) {
+    const a = X(dates.find(d => d >= opts.shade[0])), b = X(opts.shade[1] && dates.some(d => d <= opts.shade[1]) ? [...dates].reverse().find(d => d <= opts.shade[1]) : dates[dates.length - 1]);
     g += `<rect x="${a}" y="${m.t}" width="${Math.max(0, b - a)}" height="${H - m.t - m.b}" fill="${css("--shade")}"/>`;
     g += `<text x="${a + 6}" y="${m.t + 14}" font-size="11" fill="${css("--text-2")}">${opts.shadeLabel || "holdout"}</text>`;
   }
@@ -550,13 +598,19 @@ function lineChart(el, series, opts = {}) {
   if (opts.baseline != null) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(opts.baseline)}" y2="${Y(opts.baseline)}" stroke="${css("--text-3")}" stroke-dasharray="3 3"/>`;
   for (const s of series) {
     if (!s.points.length) continue;
-    const d = s.points.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("");
-    g += `<path d="${d}" fill="none" stroke="${css(s.color)}" stroke-width="${s.bold ? 2.5 : 1.75}" ${s.dash ? 'stroke-dasharray="5 4"' : ""} stroke-linejoin="round" stroke-linecap="round"/>`;
+    let d = "", pen = false;   // lift the pen across a hidden 3-month block
+    for (const p of s.points) {
+      if (!shown(p)) { pen = false; continue; }
+      d += (pen ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1); pen = true;
+    }
+    if (!d) continue;
+    const pattern = s.est ? `stroke-dasharray="0.5 ${s.bold ? 5 : 4}"` : s.dash ? 'stroke-dasharray="5 4"' : "";
+    g += `<path d="${d}" fill="none" stroke="${css(s.color)}" stroke-width="${s.est ? (s.bold ? 3 : 2.5) : s.bold ? 2.5 : 1.75}" ${pattern} stroke-linejoin="round" stroke-linecap="round"/>`;
   }
   if (opts.endLabels !== false) {   // name each line at its right-hand end, nudged apart so they never overlap
     const fs = narrow ? 10 : 11, gap = fs + 2;
-    const labs = series.filter(s => s.points.length).map(s => {
-      const p = s.points[s.points.length - 1];
+    const labs = series.filter(s => s.points.some(shown)).map(s => {
+      const p = [...s.points].reverse().find(shown);
       return {s, x: X(p[0]), y: Y(p[1]), want: Y(p[1])};
     }).sort((a, b) => a.y - b.y);
     for (let i = 1; i < labs.length; i++) labs[i].y = Math.max(labs[i].y, labs[i - 1].y + gap);
@@ -581,8 +635,9 @@ function lineChart(el, series, opts = {}) {
     let best = dates[0], bd = Infinity;
     for (const d of dates) { const dd = Math.abs(X(d) - px); if (dd < bd) { bd = dd; best = d; } }
     xh.setAttribute("x1", X(best)); xh.setAttribute("x2", X(best)); xh.setAttribute("visibility", "visible");
-    tip.innerHTML = `<b>${best}</b>` + series.map((s, i) => maps[i].has(best) ?
-      `<div><span><i style="display:inline-block;width:10px;height:3px;background:${css(s.color)};margin-right:6px;vertical-align:middle"></i>${esc(s.name)}</span><span>${(opts.yFmt || money)(maps[i].get(best))}</span></div>` : "").join("");
+    const qk = opts.quarters && (opts.quarters.find(q => q.quarter === quarterOf(best)) || {}).kind;
+    tip.innerHTML = `<b>${best}</b>` + (opts.quarters ? ` <span class="small">${quarterOf(best).replace("Q", " Q")}${qk ? ", " + QKIND[qk].label.toLowerCase() : ""}</span>` : "") + series.map((s, i) => maps[i].has(best) ?
+      `<div><span><i style="display:inline-block;width:10px;height:3px;${swatch(s)};margin-right:6px;vertical-align:middle"></i>${esc(s.name)}</span><span>${(opts.yFmt || money)(maps[i].get(best))}</span></div>` : "").join("");
     tip.style.display = "block";
     const left = (ev.clientX - r.left) + 14;
     tip.style.left = Math.min(left, r.width - tip.offsetWidth - 4) + "px";
@@ -725,7 +780,8 @@ table(document.getElementById("attempts"), [
 ], D.attempts || [], {empty: "No improvement attempts yet.", noun: "attempts"});
 
 
-const swatch = s => s.dash ? `background:repeating-linear-gradient(90deg,var(${s.color}) 0 5px,transparent 5px 8px)` : `background:var(${s.color})`;
+const swatch = s => s.est ? `background:radial-gradient(circle,var(${s.color}) 1.6px,transparent 1.8px) 0 50%/5px 4px repeat-x`
+  : s.dash ? `background:repeating-linear-gradient(90deg,var(${s.color}) 0 5px,transparent 5px 8px)` : `background:var(${s.color})`;
 const toggleBtn = (s, on) => `<button type="button" data-id="${esc(s.id)}" aria-pressed="${on}"><i style="${swatch(s)}"></i>${esc(s.name)}</button>`;
 // A chart with a button per line. Lines with on: false start hidden; choices are remembered on this device.
 function toggledChart(key, chartEl, legendEl, all, opts) {
@@ -743,9 +799,51 @@ function toggledChart(key, chartEl, legendEl, all, opts) {
   };
   draw();
 }
+// The 3-month blocks a chart covers, each with its kind from D.quarter_blocks (none for the warm-up block).
+function quarterList(series, kinds) {
+  const k = Object.fromEntries((kinds || []).map(q => [q.quarter, q]));
+  const qs = [...new Set(series.flatMap(s => s.points.map(p => quarterOf(p[0]))))].sort();
+  return qs.map(q => ({quarter: q, kind: (k[q] || {}).kind, spy_pct: (k[q] || {}).spy_pct}));
+}
+// A money-over-time chart with: a row of 3-month block switches (with jumpy / smooth / flat presets), real-price
+// lines (solid) and estimated-price lines (dotted, folded away). Choices are remembered on this device.
+function splitChart(key, chartEl, all, quarters, opts) {
+  const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const load = k => { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } };
+  const saved = load(key + "-lines-v2"), qOff = load(key + "-quarters");
+  const isOn = s => saved[s.id] ?? s.on;
+  const qBox = document.getElementById(key + "-quarters"), real = document.getElementById(key + "-legend"),
+        est = document.getElementById(key + "-more"), estBox = document.getElementById(key + "-more-box");
+  const reals = all.filter(s => !s.est), ests = all.filter(s => s.est);
+  const presets = [["all", "All blocks", () => true], ...Object.entries(QKIND).map(([k, v]) => [k, v.label + " only", q => q.kind === k])];
+  const draw = () => {
+    const onQ = quarters.filter(q => !qOff[q.quarter]);
+    qBox.innerHTML = `<span class="small qlabel">3-month blocks (kind set by the S&amp;P):</span>` +
+      presets.map(([id, label, f]) => `<button type="button" class="preset" data-p="${id}" aria-pressed="${quarters.every(q => !qOff[q.quarter] === f(q))}">${label}</button>`).join("") +
+      quarters.map(q => `<button type="button" data-q="${q.quarter}" aria-pressed="${!qOff[q.quarter]}" title="${q.kind ? "S&P " + sgnPct(q.spy_pct) + " in the block" : "before the first rated block"}"><i style="background:var(${q.kind ? QKIND[q.kind].color : "--neutral"})"></i>${q.quarter.replace("Q", " Q")} · ${q.kind ? QKIND[q.kind].label.toLowerCase() : "not rated"}</button>`).join("");
+    qBox.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      if (b.dataset.q) qOff[b.dataset.q] = !qOff[b.dataset.q];
+      else { const f = presets.find(p => p[0] === b.dataset.p)[2]; quarters.forEach(q => { qOff[q.quarter] = !f(q); }); }
+      store(key + "-quarters", qOff); draw();
+    }));
+    real.innerHTML = reals.map(s => toggleBtn(s, isOn(s))).join("") || `<p class="empty">No line has been run on real prices yet.</p>`;
+    est.innerHTML = ests.map(s => toggleBtn(s, isOn(s))).join("");
+    if (estBox) {
+      estBox.style.display = ests.length ? "" : "none";
+      estBox.querySelector("summary").textContent = `Ran on estimated prices: ${ests.length} dotted lines, hidden until you switch them on` +
+        (ests.some(isOn) ? ` (${ests.filter(isOn).length} on)` : "");
+    }
+    [real, est].forEach(el => el.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      const s = all.find(x => x.id === b.dataset.id); saved[s.id] = !isOn(s); store(key + "-lines-v2", saved); draw();
+    })));
+    lineChart(chartEl, all.filter(isOn), {empty: "Switch a line on.", ...opts, quarters, quarterOff: qOff,
+      emptyQuarters: onQ.length ? "Switch a line on." : "Switch a 3-month block on."});
+  };
+  draw();
+}
 // "vN at 5% per trade, no brakes" lines, dashed in the colour of their own version
 const fivePct = (rows, colorOf) => (rows || []).filter(v => (v.curve || []).length).map(v => ({id: "r5_" + v.id, name: v.name,
-  short: v.id + " at 5%", tiny: v.id + " 5%", color: colorOf(v.id) || "--neutral", points: v.curve, dash: true, on: false}));
+  short: v.id + " at 5%", tiny: v.id + " 5%", color: colorOf(v.id) || "--neutral", points: v.curve, dash: true, on: false, real: !!v.real}));
 
 function renderFive() {
   const F = D.five || {}, V = F.versions || [];
@@ -1111,61 +1209,46 @@ function renderCharts() {
   const snames = {debit: "Debit spreads", credit: "Credit spreads", single: "Single options"};
   const scolor = {debit: "--s5", credit: "--s7", single: "--s4"};
   const VC = ["--s6", "--s8", "--s4", "--s5", "--s7", "--s6", "--s8"];
-  // the newest numbered version in the versions run (shown by default: the champion's own line can be missing from
-  // the real-price chart while it has not been scored on real prices)
-  const latestV = ((S.versions || []).map(v => v.id).filter(id => /^v\d+$/.test(id || ""))
-    .sort((a, b) => +b.slice(1) - +a.slice(1)))[0];
+  const champV = (D.champion || {}).version;
+  // Real or estimated: a line is real only if at least 90% of its own trades since Jan 2024 used real option prices
+  // (agent/version_pack.is_real). Real lines are solid and shown to start with; estimated ones are dotted and
+  // start hidden (Kirsten, 29 Nov 2026). The S&P and cash need no option prices, so they count as real.
   const all = [
-    {id: "champion", name: "This program" + (D.champion && D.champion.version ? ` (${D.champion.version}, the current version)` : " (current version)") + (S.champion_real ? "" : " (estimated prices)"), short: "This program" + (D.champion && D.champion.version ? " (" + D.champion.version + ")" : ""), tiny: "Program" + (D.champion && D.champion.version ? " " + D.champion.version : ""), color: "--s1", points: C.champion || [], bold: true, on: true},
-    {id: "spy", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: C.spy || [], on: true},
-    {id: "cash", name: "Cash at " + pct((S.benchmarks || {}).cash_rate, 0) + " a year", short: "Cash", color: "--s3", points: C.cash || [], dash: true, on: true},
-    ...(S.addons || []).map((v, i) => ({id: "add_" + v.id, name: v.name, short: v.short || v.id, tiny: v.tiny, main: v.main, color: ["--s5", "--s7", "--s4", "--s6", "--s8", "--s3"][i % 6], points: v.curve || [], dash: true, on: false})),
-    ...(S.versions || []).map((v, i) => ({id: "ver_" + v.id, name: v.name, short: /^v\d+:/.test(v.name || "") ? v.name.split(":")[0] : v.name, color: VC[i % VC.length], points: v.curve || [], dash: !!v.dash, on: v.id === latestV, main: v.id === latestV})),
-    ...fivePct(S.five_pct, id => id === ((D.champion || {}).version) ? "--s1" : ({v7: "--s4", v6: "--s8", v5: "--s6"})[id]),
-    ...(S.research || []).map((v, i) => ({id: "rs_" + v.id, name: v.name, short: v.short, color: ["--s7", "--s5", "--s8", "--s6", "--s4", "--neutral", "--s3", "--s2"][i % 8], points: v.curve || [], dash: true, on: false})),
-    ...(S.structures || []).filter(r => !r.own).map(r => ({id: "st_" + r.structure, name: ((D.champion || {}).version || "Current version") + " as " + snames[r.structure].toLowerCase(), color: scolor[r.structure], points: r.curve || [], dash: true, on: false})),
-    {id: "first", name: "v1: first version, before the AIs", short: "v1 (first)", color: "--neutral", points: C.starting_model || [], dash: true, on: false},
-  ].filter(s => s.points.length);
-  // the 3-year chart: the same lines unclipped (the champion's own backtest now covers only the real-price stretch,
+    {id: "champion", name: "This program" + (champV ? ` (${champV}, the current version, latest automatic run)` : " (current version)") + (S.champion_real ? "" : S.champion_real_share ? ` (partly estimated prices: ${pct(S.champion_real_share, 0)} of trades real)` : " (estimated prices)"), short: "This program" + (champV ? " (" + champV + ")" : ""), tiny: "Program" + (champV ? " " + champV : ""), color: "--s1", points: C.champion || [], bold: true, real: !!S.champion_real},
+    {id: "spy", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: C.spy || [], real: true, bench: true},
+    {id: "cash", name: "Cash at " + pct((S.benchmarks || {}).cash_rate, 0) + " a year", short: "Cash", color: "--s3", points: C.cash || [], real: true, bench: true},
+    ...(S.versions || []).map((v, i) => ({id: "ver_" + v.id, name: v.name, short: /^v\d+:/.test(v.name || "") ? v.name.split(":")[0] : v.name, color: v.id === champV ? "--s1" : VC[i % VC.length], points: v.curve || [], real: !!v.real, bold: v.id === champV && !S.champion_real})),
+    ...fivePct(S.five_pct, id => id === champV ? "--s1" : ({v8: "--s7", v7: "--s4", v6: "--s8", v5: "--s6"})[id]),
+    ...(S.addons || []).map((v, i) => ({id: "add_" + v.id, name: v.name, short: v.short || v.id, tiny: v.tiny, color: ["--s5", "--s7", "--s4", "--s6", "--s8", "--s3"][i % 6], points: v.curve || [], real: !!v.real})),
+    ...(S.research || []).map((v, i) => ({id: "rs_" + v.id, name: v.name, short: v.short, color: ["--s7", "--s5", "--s8", "--s6", "--s4", "--neutral", "--s3", "--s2"][i % 8], points: v.curve || [], real: !!v.real})),
+    ...(S.structures || []).filter(r => !r.own).map(r => ({id: "st_" + r.structure, name: (champV || "Current version") + " as " + snames[r.structure].toLowerCase(), color: scolor[r.structure], points: r.curve || [], real: !!S.champion_real, alt: true})),
+    {id: "first", name: "v1: first version, before the AIs (estimated prices)", short: "v1 (first)", color: "--neutral", points: C.starting_model || [], real: false},
+  ].filter(s => s.points.length).map(s => ({...s, dash: false, est: !s.real, on: s.real && !s.alt}));
+  // every real line shown together gets a colour of its own (the current version keeps blue, S&P orange, cash green)
+  const own = ["--s7", "--s4", "--s5", "--s6", "--s8", "--neutral"];
+  all.filter(s => s.real && !s.bench && !s.alt && s.id !== "champion" && s.id !== "ver_" + champV).forEach((s, i) => { s.color = own[i % own.length]; });
+  const QB = (D.quarter_blocks || {}).quarters || [];
+  // the 3-year chart: the same lines unclipped (the champion's own backtest covers only the real-price stretch,
   // so its 3-year line comes from the version lines, and the S&P from the same 3-year run)
-  const T = D.three || {}, champV = (D.champion || {}).version;
-  const three = all.filter(s => !["champion", "spy", "cash", "first"].includes(s.id) && !s.id.startsWith("st_"))
-    .map(s => ({...s, on: s.on || s.id === "ver_" + champV}));
-  if ((T.spy || []).length) three.push({id: "spy3", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: T.spy, on: true});
-  toggledChart("three-toggles", document.getElementById("three-chart"), document.getElementById("three-legend"), three,
-    {baseline: 100000, height: 300, label: "Value of $100,000 over 3 years", empty: "Not run yet."});
-  // the top chart: only the stretch with real option prices, every line restarted at $100,000 there; lines never
-  // re-run on real prices are left off
+  const T = D.three || {};
+  const three = all.filter(s => !["champion", "spy", "cash", "first"].includes(s.id) && !s.id.startsWith("st_"));
+  if ((T.spy || []).length) three.push({id: "spy3", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: T.spy, real: true, est: false, on: true, bench: true});
+  const threeQ = quarterList(three, QB);
+  splitChart("three", document.getElementById("three-chart"), three, threeQ,
+    {baseline: 100000, height: 320, label: "Value of $100,000 over 3 years", empty: "Not run yet."});
+  // the top chart: only the stretch with real option prices, every line restarted at $100,000 there
   const RF = (D.rules || {}).real_from || "2024-01-02";
   const realOnly = pts => { const p = (pts || []).filter(x => x[0] >= RF); if (p.length < 2) return []; const b = p[0][1];
     return p.map(([d, v]) => [d, v / b * 100000]); };
-  const est = s => /estimated prices/.test(s.name || "");
-  all.splice(0, all.length, ...all.filter(s => !est(s)).map(s => ({...s, points: realOnly(s.points)})).filter(s => s.points.length));
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem("eq-toggles") || "{}"); } catch (e) { saved = {}; }
-  const isOn = s => saved[s.id] ?? s.on;
-  const series = all.filter(isOn);
-  const leg = document.getElementById("eq-legend"), more = document.getElementById("eq-more");
-  const btn = s => toggleBtn(s, isOn(s));
-  const main = ["champion", "spy", "cash", ...all.filter(s => s.main || s.id.startsWith("r5_")).map(s => s.id)];
-  const extra = all.filter(s => !main.includes(s.id));
-  leg.innerHTML = all.filter(s => main.includes(s.id) || (isOn(s) && !s.on)).map(btn).join("");   // switched-on extras stay in view
-  more.innerHTML = extra.map(btn).join("");
-  document.getElementById("eq-more-sum").textContent = `More lines to compare (${extra.length}: earlier versions, bet sizes, brakes, switching rules, add-ons, new forecasters)`;
-  document.querySelectorAll("#eq-legend button, #eq-more button").forEach(b => b.addEventListener("click", () => {
-    const s = all.find(x => x.id === b.dataset.id);
-    saved[s.id] = !isOn(s);
-    try { localStorage.setItem("eq-toggles", JSON.stringify(saved)); } catch (e) {}
-    renderCharts();
-  }));
-  const bt = S.backtest;
+  const top = all.map(s => ({...s, points: realOnly(s.points)})).filter(s => s.points.length);
+  const topQ = quarterList(top, QB);
+  splitChart("eq", document.getElementById("eq-chart"), top, topQ, {shade: D.locked_test_period, shadeLabel: "last 6 months",
+    baseline: 100000, height: 340, label: "Value of $100,000 over time", empty: "No simulation saved yet."});
+  const bt = S.backtest, nReal = top.filter(s => s.real && !s.bench).length, nEst = top.filter(s => s.est).length;
   document.getElementById("chart-sub").textContent = bt ?
-    `What $100,000 would have been worth each day from ${bt.from > RF ? bt.from : RF} to ${bt.to}, for this program and the lines switched on below.` +
-    (C.spy && C.spy.length ? "" : " The market (SPY) line appears after the next improvement run.") +
-    " Real option prices only: every line starts at $100,000 on the first day of the real-price record (" + RF + "). Lines not yet re-run on real prices are in the 3-year chart below." +
-    (S.backtest_invested ? ` Flat stretches of the blue line are days with no trade open: ${S.backtest_invested.idle_days} of ${S.backtest_invested.days} days (${pct(1 - S.backtest_invested.share, 0)}).` : "") : "";
-  lineChart(document.getElementById("eq-chart"), series, {shade: D.locked_test_period, shadeLabel: "last 6 months",
-    baseline: 100000, height: 320, label: "Value of $100,000 over time", empty: "No simulation saved yet."});
+    `What $100,000 would have been worth each day from ${RF} to ${bt.to}. Every line starts at $100,000 on the first day of the real option price record (${RF}). ` +
+    `Solid lines ran on real option prices (${nReal} of them, shown to start with); dotted lines ran on our estimates (${nEst}, hidden until you switch them on below).` +
+    (C.spy && C.spy.length ? "" : " The market (SPY) line appears after the next improvement run.") : "";
   const SH = D.shadow || {}, start = SH.start || "";
   const since = pts => (pts || []).filter(p => !start || p[0] >= start);
   const live = since((D.live || {}).equity || []);

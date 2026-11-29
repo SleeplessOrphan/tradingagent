@@ -428,8 +428,18 @@ ADDON_SHORT = {"earn_075": ("+ earnings tickets", "+tickets"), "earn_1": ("+ tic
 ADDON_MAIN = ("earn_075", "index_qqq_70")   # shown in the chart's main row for every version
 
 
+def _champion_real_share(score_dir: Path) -> float | None:
+    """Share of the champion's own backtest trades since real prices begin that used a real option contract."""
+    rows = [r for r in _read_csv(score_dir / "champion_backtest" / "trades.csv")
+            if (r.get("entry_date") or "") >= BACKTEST.real_prices_from]
+    return sum(1 for r in rows if (r.get("occ") or "").strip()) / len(rows) if rows else None
+
+
 def _champion_real(score_dir: Path) -> bool:
-    return any((r.get("occ") or "").strip() for r in _read_csv(score_dir / "champion_backtest" / "trades.csv"))
+    """Real only by the same bar as every other line: at least 90% of its trades since Jan 2024 used real prices."""
+    from .version_pack import REAL_SHARE
+    s = _champion_real_share(score_dir)
+    return s is not None and s >= REAL_SHARE - 1e-9
 
 
 def _pack(score_dir: Path) -> dict:
@@ -451,7 +461,8 @@ def _addons(score_dir: Path) -> list[dict]:
             if v.get("curve") and k in PACK and k != "risk5":
                 sh, tiny = ADDON_SHORT.get(k, (k, k))
                 out.append({"id": f"{champ}_{k}", "name": _mark(line_name(champ, k), score_dir, f"pack{champ}_3y", k), "curve": v.get("curve"),
-                            "short": f"{champ} {sh}", "tiny": tiny, "main": k in ADDON_MAIN})
+                            "short": f"{champ} {sh}", "tiny": tiny, "main": k in ADDON_MAIN,
+                            "real": _real(score_dir, f"pack{champ}_3y", k)})
     old = _read_json(score_dir / "versions_addons.json", {})
     base = _read_json(score_dir / "regimes_addons.json", {}).get("base", "v8")
     if base != champ or not out:
@@ -460,7 +471,8 @@ def _addons(score_dir: Path) -> list[dict]:
             if v.get("curve") and k in ADDON_LINES:
                 sh, tiny = ADDON_SHORT.get(k, (k, k))
                 out.append({"id": k, "name": _mark(_addon_name(k, v.get("name")), score_dir, "addons", k), "curve": v.get("curve"),
-                            "short": f"{base} {sh}", "tiny": tiny, "main": k in ADDON_MAIN})
+                            "short": f"{base} {sh}", "tiny": tiny, "main": k in ADDON_MAIN,
+                            "real": _real(score_dir, "addons", k)})
     return out
 
 
@@ -480,6 +492,13 @@ ESTIMATED = " (estimated prices)"
 def _result_row(score_dir: Path, tag: str, key: str) -> dict | None:
     f = score_dir / (f"regimes_{tag}.json" if tag else "regimes.json")
     return next((r for r in _read_json(f, {}).get("results", []) if r.get("id") == key), None)
+
+
+def _real(score_dir: Path, tag: str | None, key: str) -> bool:
+    """Does this chart line count as real-priced? Only if at least 90% of its own trades used real option prices
+    (agent/version_pack.is_real). Lines with no saved pricing are estimated."""
+    from .version_pack import is_real
+    return tag is not None and is_real(_result_row(score_dir, tag, key))
 
 
 def _mark(name: str, score_dir: Path, tag: str, key: str) -> str:
@@ -515,7 +534,8 @@ def _five_pct(score_dir: Path, tag: str, fallback: dict | None = None) -> list[d
         curve = curve or (fallback or {}).get(v)
         if curve:
             name = f"{v} at 5% per trade, no brakes"
-            out.append({"id": v, "name": _mark(name, score_dir, src, "risk5") if src else name + ESTIMATED, "curve": curve})
+            out.append({"id": v, "name": _mark(name, score_dir, src, "risk5") if src else name + ESTIMATED, "curve": curve,
+                        "real": _real(score_dir, src, "risk5")})
     return out
 
 
@@ -548,7 +568,7 @@ def _research(score_dir: Path) -> list[dict]:
         verdict = "passed 3 and 5 years" if p3 and p5 else "passed 5 years only" if p5 else "passed 3 years only" if p3 else "did not pass"
         name = _with_version(row.get("name"), "v8", key)
         out.append({"id": key, "name": _mark(f"{name} (gate: {verdict})", score_dir, tag, key), "short": short, "curve": curve,
-                    "passed": bool(p3 and p5)})
+                    "passed": bool(p3 and p5), "real": _real(score_dir, tag, key)})
     return out
 
 
@@ -641,7 +661,7 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "upcoming": coming,
         "structures": struct_rows,
         "versions": [{"id": v.get("id"), "name": _mark(_with_version(v.get("name"), _read_json(score_dir / "regimes.json", {}).get("base", "v7"), v.get("id") or ""), score_dir, "", v.get("id") or ""),
-                      "curve": v.get("curve"), "dash": v.get("dash")}
+                      "curve": v.get("curve"), "dash": v.get("dash"), "real": _real(score_dir, "", v.get("id") or "")}
                      for v in _read_json(score_dir / "versions.json", {}).get("versions", []) if v.get("curve") and v.get("id") != "risk5"],
         "five_pct": _five_pct(score_dir, "3y", {"v7": _curve_of(score_dir, "versions.json", "risk5")}),
         "research": _research(score_dir),
@@ -651,6 +671,7 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "pack": _pack(score_dir),
         # the champion's own backtest (refreshed by every Improve run) priced from real option bars?
         "champion_real": _champion_real(score_dir),
+        "champion_real_share": _champion_real_share(score_dir),
         "benchmarks": {"spy": _money_path(spy_curve), "cash": _money_path(cash_curve),
                        "spy_recent": _money_path(recent_of(spy_curve)), "cash_recent": _money_path(recent_of(cash_curve)),
                        "cash_rate": BACKTEST.risk_free_rate},

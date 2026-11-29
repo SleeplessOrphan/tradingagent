@@ -505,7 +505,9 @@ def _five_view(score_dir: Path) -> dict:
 RESEARCH_LINES = [("fixnear", "fix_streak_qqq70", "v8 + QQQ + pause"), ("fixes", "streak2_5", "v8 + pause"),
                   ("fixes", "idle_qqq", "v8 + idle QQQ"), ("models", "v8_catboost", "v8 CatBoost"),
                   ("models", "v8_mlp", "v8 MLP"), ("models", "v8_ens2", "v8 LGBM+MLP"),
-                  ("modelsens", "v8_ensemble", "v8 3-model avg"), ("sectors", "sectors_quiet", "v8 + sectors")]
+                  ("modelsens", "v8_ensemble", "v8 3-model avg"), ("sectors", "sectors_quiet", "v8 + sectors"),
+                  ("quietslots", "quiet_hold3_r3_slots", "v8 + quiet S&P calls 3%"),
+                  ("quietslots", "quiet_hold3_slots", "v8 + quiet S&P calls 5%")]
 
 
 def _research(score_dir: Path) -> list[dict]:

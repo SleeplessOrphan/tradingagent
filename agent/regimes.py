@@ -107,7 +107,7 @@ def jobs() -> dict[str, dict]:
     out.update({k: {"kind": "overlay", "name": v[0], "file": base_file, "overlay": k} for k, v in OVERLAYS.items()})
     # wider lists with v9's usual amount at risk: at most 4 trades open (v9 trades 4 names, so it never has more),
     # or smaller bets; the extra names only give more choice of the most confident ideas (Nov 29)
-    for w in ("wide10", "wide13liq", "wide15", "wide20", "wide30"):
+    for w in ("wide10", "wide13liq", "wide15", "wide20", "wide30", "wide15_spy200", "wide20_spy200"):
         out[f"{w}_cap4"] = {"kind": "overlay", "name": OVERLAYS[w][0] + ", at most 4 open (v9's usual risk)",
                             "file": base_file, "overlay": w, "strategy": {"max_open_positions": 4}}
     for w in ("wide15", "wide20"):

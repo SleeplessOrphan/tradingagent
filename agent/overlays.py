@@ -550,6 +550,33 @@ class WiderList(Overlay):
     def __init__(self, symbols, learn_only: bool = False):
         self.learn_extra = tuple(symbols)
         self.trade_extra = () if learn_only else tuple(symbols)
+        self.when, self.skipped = None, 0
+
+
+class WiderListWhen(WiderList):
+    """WiderList, but the extra names are traded only while the whole market is healthy, known at the close:
+    when="spy200": the S&P (SPY) is above its 200-day average; when="breadth50": at least half of the big
+    names are above their own 50-day average. The usual names trade exactly as before. Aimed only at the
+    stretches where the wider lists lost most (the 2022 fall, sharp sell-offs)."""
+
+    def __init__(self, symbols, when: str = "spy200"):
+        super().__init__(symbols)
+        self.when = when
+
+    def setup(self, strategy, data) -> None:
+        super().setup(strategy, data)
+        if self.when == "spy200":
+            g = data[data["symbol"] == "SPY"].sort_values("date").set_index("date")["close"].astype(float)
+            self.ok = g > g.rolling(200).mean()
+        else:
+            b = data.groupby("date")["mk_breadth"].first() if "mk_breadth" in data else pd.Series(dtype=float)
+            self.ok = b >= 0.5
+
+    def adjust(self, i, day, fc):
+        if fc.symbol in self.trade_extra and not bool(self.ok.get(pd.Timestamp(fc.date), False)):
+            self.skipped += 1
+            return None
+        return fc
 
 
 OVERLAYS: dict[str, tuple] = {
@@ -642,6 +669,16 @@ OVERLAYS: dict[str, tuple] = {
                lambda: WiderList(WIDE_ADD_30)),
     "wide13liq": ("Trade 13 names: the 15 without JPMorgan and Costco (their options are the costliest to trade)",
                   lambda: WiderList(WIDE_LIQUID)),
+    "wide10_spy200": ("10 names, the extra 6 only while the S&P is above its 200-day average",
+                      lambda: WiderListWhen(WIDE_ADD_10, "spy200")),
+    "wide15_spy200": ("15 names, the extra 11 only while the S&P is above its 200-day average",
+                      lambda: WiderListWhen(WIDE_ADD_15, "spy200")),
+    "wide20_spy200": ("20 names, the extra 16 only while the S&P is above its 200-day average",
+                      lambda: WiderListWhen(WIDE_ADD_20, "spy200")),
+    "wide10_br50": ("10 names, the extra 6 only while at least half the big names are above their 50-day average",
+                    lambda: WiderListWhen(WIDE_ADD_10, "breadth50")),
+    "wide15_br50": ("15 names, the extra 11 only while at least half the big names are above their 50-day average",
+                    lambda: WiderListWhen(WIDE_ADD_15, "breadth50")),
     "learn30": ("Learn from all 30 names but trade only the usual ones (control)",
                 lambda: WiderList(WIDE_ADD_30, learn_only=True)),
 }

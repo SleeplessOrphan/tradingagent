@@ -72,7 +72,7 @@ everyday words, with any jargon explained the first time it appears.
   for each of the 5 start dates" or "the dashboard shows the new line, labelled with its version". The
   adversary turns these into tests.
 - **A full, rolling queue.** The planner keeps up to 12 small tasks queued (`models.yaml` `wave_size`), not
-  the whole project. When fewer than 4 are left it reads `progress.md` and tops the queue up, so later work
+  the whole project. When fewer than 8 are left it reads `progress.md` and tops the queue up, so later work
   uses what was learned.
 - **Research first, live changes rarely.** Most work is research: a new signal loader, a measurement, a
   report, a chart. Changes that touch what trades live are rare, small and always wait for Kirsten.

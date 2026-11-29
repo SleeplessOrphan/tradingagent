@@ -14,7 +14,7 @@ Each task is a GitHub issue. Its labels show where it is.
 
 | Stage | Workflow | What happens |
 | --- | --- | --- |
-| plan | `pipeline-planner` | When `spec/app.md` says `status: ready` and fewer than 4 tasks are open, the planner (Opus) reads the spec and `spec/progress.md` and tops the queue up to **12** small tasks, labelled `queued` and `aim:A1` to `aim:A6`. It checks again after every finished task. |
+| plan | `pipeline-planner` | When `spec/app.md` says `status: ready` and fewer than 8 tasks are open, the planner (Opus) reads the spec and `spec/progress.md` and tops the queue up to **12** small tasks, labelled `queued` and `aim:A1` to `aim:A6`. It checks again after every finished task. |
 | pick | `pipeline-dispatcher` | Takes the oldest `queued` task, but only if nothing else is running, nothing is stalled and nothing waits for you. One task at a time, strictly in order. |
 | `stage:tests` | `pipeline-adversary-tests` | The adversary (Sonnet) writes failing tests from the acceptance criteria, before any code exists. It can only add new test files. |
 | `stage:code` | `pipeline-coder` | The coder (Sonnet) makes the tests pass, explains the change in `CHANGELOG.md` and `handbook/`, writes one sentence for you, and opens the pull request. |

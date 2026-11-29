@@ -109043,7 +109043,7 @@
   "live_days": 2,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-29T06:08:52+00:00",
+ "generated_at": "2026-11-29T06:11:39+00:00",
  "live_model": "c258_scale_risk_per_trade_to_2",
  "champion": {
   "key": "c258_scale_risk_per_trade_to_2",
@@ -121087,6 +121087,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-29-427",
+   "started_at": "2026-11-29T06:10:16+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "planner_failed",
+   "outcome_label": "No usable idea",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "planner reply had no usable idea",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.043918,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-29-426",
    "started_at": "2026-11-29T06:07:26+00:00",
    "title": null,
@@ -130470,10 +130492,10 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 404,
-     "calls": 196,
-     "cost_usd": 8.063,
-     "tokens": 4744547,
+     "attempts": 405,
+     "calls": 197,
+     "cost_usd": 8.107,
+     "tokens": 4771133,
      "ideas": 315,
      "passed_gate": 16,
      "promoted": 3
@@ -130490,7 +130512,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 404,
+     "attempts": 405,
      "calls": 334,
      "cost_usd": 1.3078,
      "tokens": 3585833,
@@ -130516,7 +130538,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 404,
+     "attempts": 405,
      "calls": 107,
      "cost_usd": 0.2903,
      "tokens": 538613,
@@ -130541,7 +130563,7 @@
    "rejected_by_adversary": 71,
    "not_selected": 209,
    "promoted": 7,
-   "planner_failed": 89,
+   "planner_failed": 90,
    "failed_gate": 50
   }
  },
@@ -143451,6 +143473,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-11-29T0610",
+   "started_at": "2026-11-29T06:10:16+00:00",
+   "tier": "cheap",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-11-29-427",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "planner_failed",
+     "why": "The planner's reply was unreadable, so there was nothing to build.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "cheap",
+     "cost_usd": 0.043918
+    }
+   ],
+   "cost_usd": 0.0439,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-11-29T0607",
    "started_at": "2026-11-29T06:07:26+00:00",
    "tier": "cheap",
@@ -144837,115 +144883,6 @@
    ],
    "cost_usd": 0.0444,
    "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-11-29T0413",
-   "started_at": "2026-11-29T04:13:13+00:00",
-   "tier": "cheap",
-   "champion_key": "c258_scale_risk_per_trade_to_2",
-   "champion": {
-    "return": 0.9035907130980183,
-    "worst_dip": -0.14955965193676013,
-    "trades": 92,
-    "win_rate": 0.40217391304347827,
-    "score": 0.094688,
-    "dev_score": 0.098839,
-    "dev_return": 0.750327
-   },
-   "ideas": [
-    {
-     "id": "2026-11-29-379",
-     "title": "Strike offset calibration at 1.5pct OTM",
-     "change_type": "calibration",
-     "hypothesis": "In attempt 371, calibrating strike_offset_pct from 0.02 to 0.015 achieved a dev score of 0.103410 (+0.00457 margin over champion), won 3 out of 5 dev windows (W1, W3, W4), and reduced max drawdown across every single dev window (W1 drawdown dropped from -0.123 to -0.120, W4 from -0.075 to -0.040). Moving slightly closer to ATM increases option delta and gamma, reducing theta drag while respecting the strict 0.03 window regression limit.",
-     "built": "3 working version(s); the best one trades single options, first strike 1.5% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: The volatility lookup uses only prior-date observations, so I see no concrete look-ahead, and no protected files changed. Reject because the submitted challenger materially goes beyond the specified calibration with an extra, parameterized forecast filter. It had passed the score test.",
-     "numbers": {
-      "return": 0.9169088742292177,
-      "worst_dip": -0.12046926723710094,
-      "trades": 91,
-      "win_rate": 0.4175824175824176,
-      "score": 0.096905,
-      "dev_score": 0.10341,
-      "dev_return": 0.777822
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.015,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.023
-     },
-     "tier": "cheap",
-     "cost_usd": 0.047848
-    },
-    {
-     "id": "2026-11-29-380",
-     "title": "Calibrated risk scaling to 2.38pct per trade",
-     "change_type": "sizing",
-     "hypothesis": "Attempt 378 scaled risk_per_trade_pct to 0.025 and outperformed the champion in 4 of 5 dev windows (score 0.107308, +0.0085 dev margin), but narrowly tripped the gate because Window 1 drawdown reached -0.1314 (+6.8% increase vs champion -0.1230, exceeding the 5% drawdown ceiling). Setting risk_per_trade_pct to 0.0238 retains substantial return upside while bounding Window 1 drawdown to ~-0.1272, safely below the 5% max drawdown ceiling (-0.1291).",
-     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.32% per trade.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.9000575079349749,
-      "worst_dip": -0.1518208296406217,
-      "trades": 92,
-      "win_rate": 0.40217391304347827,
-      "score": 0.094112,
-      "dev_score": 0.098118,
-      "dev_return": 0.746793
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0232
-     },
-     "tier": "cheap",
-     "cost_usd": 0.003018
-    },
-    {
-     "id": "2026-11-29-381",
-     "title": "Target 38 DTE to reduce theta drag",
-     "change_type": "strategy",
-     "hypothesis": "Attempt 362 demonstrated that extending DTE significantly lifted scores in W1 (+0.038), W4 (+0.038), and W5 (+0.018), while attempt 368 mistakenly pushed target_dte too far to 45 DTE and degraded W2. A moderate target_dte of 38 (min_dte: 28, max_dte: 52) ensures that positions held for 15 days close around 23 DTE, avoiding the steepest part of the theta decay curve without sacrificing gamma responsiveness in trending periods.",
-     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~34 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.917422600601417,
-      "worst_dip": -0.15081226159802164,
-      "trades": 93,
-      "win_rate": 0.3978494623655914,
-      "score": 0.095715,
-      "dev_score": 0.100171,
-      "dev_return": 0.764041
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 34,
-      "min_dte": 25,
-      "max_dte": 46,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.023
-     },
-     "tier": "cheap",
-     "cost_usd": 0.002925
-    }
-   ],
-   "cost_usd": 0.0538,
-   "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
   }
  ],
  "promising": [
@@ -277527,13 +277464,13 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 9.661212,
+   "total_usd": 9.70513,
    "by_vendor": {
     "google": {
-     "usd": 8.063049,
-     "calls": 196,
-     "input_tokens": 3462415,
-     "output_tokens": 1282132
+     "usd": 8.106967,
+     "calls": 197,
+     "input_tokens": 3481008,
+     "output_tokens": 1290125
     },
     "anthropic": {
      "usd": 1.307835,
@@ -277550,10 +277487,10 @@
    },
    "by_role": {
     "planner": {
-     "usd": 8.063049,
-     "calls": 196,
-     "input_tokens": 3462415,
-     "output_tokens": 1282132
+     "usd": 8.106967,
+     "calls": 197,
+     "input_tokens": 3481008,
+     "output_tokens": 1290125
     },
     "coder": {
      "usd": 1.307835,
@@ -277570,21 +277507,21 @@
    },
    "by_day": {
     "2026-11-28": 5.085378,
-    "2026-11-29": 4.30606
+    "2026-11-29": 4.349978
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 9.661212,
+  "total_usd": 9.70513,
   "total_cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 9.661212,
+    "total_usd": 9.70513,
     "by_vendor": {
      "google": {
-      "usd": 8.063049,
-      "calls": 196,
-      "input_tokens": 3462415,
-      "output_tokens": 1282132
+      "usd": 8.106967,
+      "calls": 197,
+      "input_tokens": 3481008,
+      "output_tokens": 1290125
      },
      "anthropic": {
       "usd": 1.307835,
@@ -277601,10 +277538,10 @@
     },
     "by_role": {
      "planner": {
-      "usd": 8.063049,
-      "calls": 196,
-      "input_tokens": 3462415,
-      "output_tokens": 1282132
+      "usd": 8.106967,
+      "calls": 197,
+      "input_tokens": 3481008,
+      "output_tokens": 1290125
      },
      "coder": {
       "usd": 1.307835,
@@ -277621,7 +277558,7 @@
     },
     "by_day": {
      "2026-11-28": 5.085378,
-     "2026-11-29": 4.30606
+     "2026-11-29": 4.349978
     }
    }
   }

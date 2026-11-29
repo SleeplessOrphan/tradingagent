@@ -37,6 +37,23 @@ jobs:
           git add data/databento_options.tgz.enc
           git commit -q -m "Encrypted Databento option data (private, licensed for our own use)"
           git push -q
+  # models=verifyvendor: check the private-vendor-data branch's encrypted copy unlocks to main's exact prices
+  verifyvendor:
+    if: ${{ github.event.inputs.models == 'verifyvendor' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: private-vendor-data
+      - name: Unlock and compare
+        env:
+          VENDOR_DATA_KEY: ${{ secrets.DATABENTO_API_KEY }}
+        run: |
+          .github/scripts/vendor_data.sh unpack
+          got=$( (cd data/real_options && find . -type f | LC_ALL=C sort | xargs sha256sum) | sha256sum | cut -d' ' -f1)
+          echo "got $got want $(cat data/vendor/real_options.sha256)"
+          [ "$got" = "$(cat data/vendor/real_options.sha256)" ]
+          ls -la data/real_options
   # models=packmain: encrypt main's data/real_options into data/vendor/ (for the private-vendor-data PR)
   packmain:
     if: ${{ github.event.inputs.models == 'packmain' }}

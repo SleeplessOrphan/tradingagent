@@ -484,8 +484,12 @@ def _result_row(score_dir: Path, tag: str, key: str) -> dict | None:
 
 def _mark(name: str, score_dir: Path, tag: str, key: str) -> str:
     """Lines not yet re-run on real option prices say so in their name (Kirsten, 2026-11-29)."""
-    from .version_pack import is_real
-    return name if is_real(_result_row(score_dir, tag, key)) else f"{name}{ESTIMATED}"
+    from .version_pack import is_real, real_share
+    row = _result_row(score_dir, tag, key)
+    if is_real(row):
+        return name
+    s = real_share(row)
+    return f"{name}{ESTIMATED}" if s is None else f"{name} (partly estimated prices: {s:.0%} of trades real)"
 
 
 FIRST_FIVE_PCT = 5   # v5 onwards (earlier versions traded other structures)

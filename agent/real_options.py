@@ -76,12 +76,15 @@ class AlpacaOptions:
         self.calls = 0
 
     def _get(self, url: str, params: dict) -> dict:
-        for attempt in range(5):
+        # several runs share one key (200 requests a minute in all), so a busy minute is waited out patiently:
+        # giving up here would quietly price those trades from the estimate instead
+        for attempt in range(10):
             time.sleep(self.pause)
             self.calls += 1
             r = self.s.get(url, params=params, timeout=60)
             if r.status_code == 429 or r.status_code >= 500:
-                time.sleep(15 * (attempt + 1))      # rate limit: wait it out rather than lose the data
+                self.throttled = getattr(self, "throttled", 0) + 1
+                time.sleep(min(15 * (attempt + 1), 90))
                 continue
             if r.status_code >= 400:
                 raise RuntimeError(f"HTTP {r.status_code}: {r.text[:200]}")

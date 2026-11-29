@@ -60,13 +60,17 @@ jobs:
             echo "::error::the loop changed a protected file; nothing will be committed"
             exit 1
           fi
-      - name: Build the version pack for a new champion
-        # every promoted version gets the same lines and numbers (agent/version_pack.py); each run starts once
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python -m agent.version_pack queue || echo "::warning::could not start the version pack runs"
       - name: Commit attempt, challenger and dashboard
         run: .github/scripts/commit_and_push.sh "Improve attempt $(date -u +'%F %H:%M') UTC" scores agent/models/challengers data/real_options
+      - name: Build the version pack for a new champion
+        # every promoted version gets the same lines and numbers (agent/version_pack.py); each run starts once.
+        # After the commit above, so the pack runs check out a main that already has the new champion's files
+        # (before, v10's pack runs started too early and failed with KeyError 'v10').
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m agent.version_pack queue || echo "::warning::could not start the version pack runs"
+          .github/scripts/commit_and_push.sh "Version pack queue $(date -u +'%F %H:%M') UTC" scores/pack_queue.json || true
       - name: Start the next cycle
         if: steps.cycle.outputs.continue == 'true' && vars.IMPROVE_PAUSED != 'true'
         env:

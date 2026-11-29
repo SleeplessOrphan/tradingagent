@@ -136,10 +136,28 @@ def summary(version: str, score_dir: Path = SCORE_DIR) -> dict:
     return out
 
 
+REAL_SHARE = 0.9   # same bar as the gate (IMPROVE.min_real_share)
+
+
+def real_share(row: dict | None) -> float | None:
+    """Share of the trades entered since real prices begin (Jan 2024) that were priced from real option bars;
+    None when the run used estimates only. Older results without the count fall back to all trades."""
+    p = (row or {}).get("pricing") or {}
+    if p.get("option_prices") != "real":
+        return None
+    n = p.get("trades_in_real_period", p.get("trades")) or 0
+    return min((p.get("trades_real_priced") or 0) / n, 1.0) if n else None
+
+
 def is_real(row: dict | None) -> bool:
-    """True when the result priced its options from real market prices (from Jan 2024; earlier years and
-    spreads still use the estimate)."""
-    return ((row or {}).get("pricing") or {}).get("option_prices") == "real"
+    """True only when the result's trades since Jan 2024 really used real option prices: at least 90% of them, and
+    90% of the add-on's own trades too (an add-on whose own trades fell back to estimates is not "real")."""
+    s = real_share(row)
+    if s is None or s < REAL_SHARE - 1e-9:
+        return False
+    p = (row or {}).get("pricing") or {}
+    n_extra = p.get("extra_trades_in_real_period") or 0
+    return not n_extra or (p.get("extra_trades_real_priced") or 0) / n_extra >= REAL_SHARE - 1e-9
 
 
 def _spy_return(spy) -> float | None:

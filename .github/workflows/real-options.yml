@@ -37,6 +37,16 @@ jobs:
           git add data/databento_options.tgz.enc
           git commit -q -m "Encrypted Databento option data (private, licensed for our own use)"
           git push -q
+  # models=listgemini: list the Google models this key can use (planner model was retired)
+  listgemini:
+    if: ${{ github.event.inputs.models == 'listgemini' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: List models
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          curl -s -H "x-goog-api-key: $GEMINI_API_KEY" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" | python3 -c "import json,sys;d=json.load(sys.stdin);[print(m['name'],m.get('displayName',''),','.join(m.get('supportedGenerationMethods',[]))) for m in d.get('models',[])] or print(d)"
   # models=verifyvendor: check the private-vendor-data branch's encrypted copy unlocks to main's exact prices
   verifyvendor:
     if: ${{ github.event.inputs.models == 'verifyvendor' }}

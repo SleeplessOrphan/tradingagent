@@ -26,11 +26,20 @@ def _money(x: float) -> str:
     return sign + "$" + format(abs(x), ",.0f")
 
 
+def _first_day(score_dir: Path):
+    try:
+        b = pd.read_csv(Path(score_dir) / "champion_backtest" / "benchmark.csv", parse_dates=["date"])
+        return b["date"].min()
+    except (OSError, ValueError, KeyError):
+        return None
+
+
 def _build_with_first_quarter(score_dir: Path) -> dict:
     """qb.build() treats the first quarter on record as warm-up. The real S&P record starts on 2 Jan 2024, so
     that would drop 2024 Q1. Here the first quarter is kept, measured from its first close instead of the close
     before it. quarter_blocks itself is not changed; the two hooks are put back straight after."""
     orig_q, orig_b = qb.quarters, qb.block
+    first = _first_day(score_dir)
 
     def quarters(index):
         if len(index) == 0:
@@ -42,7 +51,9 @@ def _build_with_first_quarter(score_dir: Path) -> dict:
         if r is not None:
             return r
         inside = s[(s.index >= q.start_time) & (s.index <= q.end_time)]
-        if inside.empty or s.index[0] < q.start_time:
+        # Only the S&P's own first quarter, and only for lines that start with it. A version that begins
+        # part-way through a quarter did not play that quarter, as quarter_blocks says.
+        if first is None or q != first.to_period("Q") or inside.empty or s.index[0] > first:
             return None
         start, end = float(inside.iloc[0]), float(inside.iloc[-1])
         return {"start": round(start, 2), "end": round(end, 2), "change": round(end - start, 2),

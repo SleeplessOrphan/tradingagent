@@ -16,9 +16,20 @@ permissions:
   contents: write
 
 jobs:
-  real-options:
+  # branch cache-real only (research, never merged). Kirsten 2026-11-29: re-run the partly-estimated pack lines and
+  # v10's pack on real prices, "using our existing data that we have downloaded": AGENT_OPTION_OFFLINE=1 prices
+  # options from data/real_options/ + data/wide_options/ only, with no option downloads. One run at a time.
+  cachereal:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - {base: v9, only: "earn_075,index_qqq_70,fix_streak_qqq70,trend_cut60", tag: cachereal_v9}
+          - {base: v8, only: "trend_cut60", tag: cachereal_v8}
+          - {base: v10, only: "risk5,risk3,earn_075,index_qqq_70,fix_streak_qqq70,trend_cut60", tag: cachereal_v10}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,49 +37,11 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Rescore on real option prices
+      - name: Pack lines on saved real option prices only
         env:
-          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}        # stock prices only; options are offline
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-        run: |
-          MODELS="${{ github.event.inputs.models }}"
-          [ -z "$MODELS" ] && MODELS="c208_slightly_otm_calls_for_hig,c258_scale_risk_per_trade_to_2,c178_exits_c177_nospy_c171_sing@risk5,c208_slightly_otm_calls_for_hig@risk5,c258_scale_risk_per_trade_to_2@risk5"
-          # whatever is champion on main right now (a newer version than v9 if the loop has moved on)
-          git fetch -q --depth=1 origin main
-          CHAMP=$(git show origin/main:scores/champion.json | python -c "import json,sys; print(json.load(sys.stdin)['model_key'])")
-          echo "champion on main: $CHAMP"
-          if [ ! -f "agent/models/challengers/$CHAMP.py" ]; then
-            git show "origin/main:agent/models/challengers/$CHAMP.py" > "agent/models/challengers/$CHAMP.py"
-            git show origin/main:agent/models/challengers/index.json > agent/models/challengers/index.json
-          fi
-          case ",$MODELS," in *",$CHAMP,"*) ;; *) MODELS="$MODELS,$CHAMP" ;; esac
-          python -m agent.real_options --models "$MODELS" | tee real_options.txt
-      - name: Would past promotions still pass the gate on real prices?
-        if: always()
-        env:
-          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
-          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-        run: |
-          PAIRS="${{ github.event.inputs.verdicts }}"
-          [ -z "$PAIRS" ] && PAIRS="c178_exits_c177_nospy_c171_sing>c208_slightly_otm_calls_for_hig,c208_slightly_otm_calls_for_hig>c258_scale_risk_per_trade_to_2"
-          python -m agent.real_options --verdicts "$PAIRS" | tee -a real_options.txt
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: real-options
-          path: |
-            real_options.txt
-            scores/real_options/
-      # results AND the downloaded prices (data/real_options/*.gz) are committed, so later rescoring reuses them
-      - name: Commit results and downloaded prices
-        if: always()
-        run: |
-          if [ "${{ github.ref_name }}" = "main" ]; then
-            .github/scripts/commit_and_push.sh "Real option prices $(date -u +%F)" scores/real_options data/real_options
-          else
-            git config user.name "trading-agent-bot"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add scores/real_options data/real_options
-            git diff --cached --quiet || git commit -q -m "Real option prices: results"
-            git push -q origin HEAD:${{ github.ref_name }}
-          fi
+          AGENT_OPTION_OFFLINE: "1"
+        run: python -m agent.regimes --source auto --base ${{ matrix.base }} --only ${{ matrix.only }} --tag ${{ matrix.tag }}
+      - name: Commit results to this research branch
+        run: .github/scripts/commit_and_push.sh "Cache-only real prices ${{ matrix.tag }}" scores/regimes_${{ matrix.tag }}.json scores/versions_${{ matrix.tag }}.json

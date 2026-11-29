@@ -130,6 +130,47 @@ class AlpacaOptions:
         return out
 
 
+class OfflineOptions:
+    """Research (branch cache-real, Kirsten 2026-11-29: "We should be using our existing data that we have
+    downloaded"): answers the book's contract and bar lookups from option data already saved, never the network.
+    data/wide_options/ (branch wide-option-data): calls and puts, a strike ladder, 2 monthly expiries, Jan 2024+.
+    Only contracts with saved bars are listed, so the book picks the nearest expiry we actually have."""
+
+    def __init__(self, root: Path | None = None):
+        import gzip
+
+        from .config import ROOT
+        root = root or ROOT / "data" / "wide_options"
+        self.bars_by: dict[str, list[dict]] = {}
+        self.listed: dict[str, list[dict]] = {}
+        self.calls = 0
+        for bp in sorted(root.glob("bars_*.csv.gz")):
+            with gzip.open(bp, "rt", newline="") as fh:
+                for r in csv.DictReader(fh):
+                    b = {k: float(r[k]) for k in BAR_FIELDS if r.get(k)}
+                    b["t"] = r["date"]
+                    self.bars_by.setdefault(r["occ"], []).append(b)
+        for cp in sorted(root.glob("contracts_*.json.gz")):
+            sym = cp.name[len("contracts_"):-len(".json.gz")]
+            seen = set()
+            for c in json.loads(gzip.decompress(cp.read_bytes())).get("contracts", []):
+                if c["symbol"] in self.bars_by and c["symbol"] not in seen:
+                    seen.add(c["symbol"])
+                    self.listed.setdefault(f"{sym}|{c['kind']}", []).append(
+                        {"symbol": c["symbol"], "expiry": c["expiry"], "strike": float(c["strike"])})
+        print(f"offline option data: {len(self.bars_by)} contracts with bars, "
+              f"{sum(len(v) for v in self.listed.values())} listed", flush=True)
+
+    def contracts(self, underlying, kind, exp_lo, exp_hi, k_lo, k_hi):
+        self.calls += 1
+        return [c for c in self.listed.get(f"{underlying}|{kind}", [])
+                if exp_lo <= c["expiry"] <= exp_hi and k_lo <= c["strike"] <= k_hi]
+
+    def bars(self, symbols, start, end):
+        self.calls += 1
+        return {o: [b for b in self.bars_by.get(o, []) if start <= b["t"] <= end] for o in symbols}
+
+
 def _bar_date(t: str) -> str:
     """Alpaca daily bars are stamped at New York midnight in UTC (04:00Z or 05:00Z): the date part is the day."""
     return t[:10]
@@ -552,10 +593,12 @@ def shared_book(bt=None, cache_dir: Path = BAR_CACHE):
     key = (str(cache_dir), getattr(bt, "real_prices_from", "2024-01-02"))
     if key not in _SHARED:
         keys = bool(os.environ.get("ALPACA_API_KEY") and os.environ.get("ALPACA_SECRET_KEY"))
-        if not (cache_dir / "bars.csv.gz").exists() and not keys:
+        if not (cache_dir / "bars.csv.gz").exists() and not keys and os.environ.get("AGENT_OPTION_OFFLINE") != "1":
             _SHARED[key] = None
         else:
-            _SHARED[key] = OptionBook(load_factors(cache_dir), client=AlpacaOptions() if keys else None,
+            offline = os.environ.get("AGENT_OPTION_OFFLINE") == "1"   # research: saved data only, no downloads
+            _SHARED[key] = OptionBook(load_factors(cache_dir),
+                                      client=OfflineOptions() if offline else (AlpacaOptions() if keys else None),
                                       cache_dir=cache_dir, bt=bt, start=key[1])
     book = _SHARED[key]
     if book is not None:

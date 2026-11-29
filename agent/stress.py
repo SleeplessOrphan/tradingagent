@@ -164,22 +164,36 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
 
     key, file = champion()
     want = {k: v for k, v in SCENARIOS.items() if not only or k in only}
-    longest = max([years or BACKTEST.years] + [v[1].get("years", 0) for v in want.values()])
     universe = tuple(dict.fromkeys(WATCHLIST + TRAIN_UNIVERSE))
-    prices = load_prices(universe, years=longest + BACKTEST.warmup_years, source=source)
+    base_years = years or BACKTEST.years
+    prices = load_prices(universe, years=base_years + BACKTEST.warmup_years, source=source)
+    long_years = max([v[1].get("years", 0) for v in want.values()] + [0])
+    long_prices = None
+    if long_years > base_years:
+        # Alpaca's free history is too short for 7 years plus the warm-up the model learns from, so the
+        # long run uses yfinance (as the 12-year study does) with VIX etc. fetched for the whole period.
+        long_src = "yfinance" if source == "auto" else source
+        long_prices = load_prices(universe, years=long_years + BACKTEST.warmup_years, source=long_src)
+        if source != "synthetic":
+            from .market import prefetch
+            prefetch(years=long_years + BACKTEST.warmup_years + 1)
     if source != "synthetic":
         from .events import prefetch_earnings
         prefetch_earnings(list(prices))
     with tempfile.TemporaryDirectory() as tmp:
         pfile = Path(tmp) / "prices.pkl"
         pfile.write_bytes(pickle.dumps(prices))
+        lfile = Path(tmp) / "prices_long.pkl"
+        if long_prices is not None:
+            lfile.write_bytes(pickle.dumps(long_prices))
 
         def child(item):
             sk, (name, settings) = item
+            pf = lfile if settings.get("years") and long_prices is not None else pfile
             job = {"key": key, "file": file, "settings": settings, "years": years}
             jf, o = Path(tmp) / f"{sk}.job.json", Path(tmp) / f"{sk}.json"
             jf.write_text(json.dumps(job))
-            cmd = [sys.executable, "-m", "agent.stress", "--worker", "--job", str(jf), "--prices", str(pfile), "--out", str(o)]
+            cmd = [sys.executable, "-m", "agent.stress", "--worker", "--job", str(jf), "--prices", str(pf), "--out", str(o)]
             try:
                 p = subprocess.run(cmd, cwd=ROOT, env=_subprocess_env(), capture_output=True, text=True, timeout=3 * 3600)
                 r = json.loads(o.read_text()) if o.exists() else {"error": (p.stderr or "no output")[-800:]}

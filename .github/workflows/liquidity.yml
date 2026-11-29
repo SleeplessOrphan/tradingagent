@@ -8,6 +8,9 @@ on:
       symbols:
         description: "comma-separated symbols"
         default: "QQQ,AAPL,MSFT,NVDA,AMZN,GOOGL,META,AMD,AVGO,TSLA,JPM,NFLX,COST,ORCL,IWM,BAC,INTC,MU,XOM,BA,C,DIS,WMT,CSCO,PFE,UNH,V,CRM,GE,T"
+  push:
+    branches: [wide-list-research]
+    paths: [".github/workflows/liquidity.yml", "agent/liquidity.py"]
 
 permissions:
   contents: write
@@ -27,7 +30,7 @@ jobs:
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
-          S: ${{ github.event.inputs.symbols }}
+          S: ${{ github.event.inputs.symbols || 'QQQ,AAPL,MSFT,NVDA,AMZN,GOOGL,META,AMD,AVGO,TSLA,JPM,NFLX,COST,ORCL,IWM,BAC,INTC,MU,XOM,BA,C,DIS,WMT,CSCO,PFE,UNH,V,CRM,GE,T' }}
         run: |
           case "$S" in *[\;\&\|\$\`\ ]*) echo "bad symbols"; exit 1;; esac
           python -m agent.liquidity --symbols "$S"

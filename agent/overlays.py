@@ -531,6 +531,26 @@ class QuietIndexHold(Overlay):
         return [(Forecast(self.symbol, forecasts[0].date, 0.99), self.params)]
 
 
+# Wider stock lists (Nov 29): the contest does not limit symbols, so test trading more big, heavily traded names.
+# Lists only add names with long price histories and very busy option markets.
+WIDE_ADD_10 = ("AMZN", "GOOGL", "META", "AMD", "AVGO", "TSLA")            # already in the training list
+WIDE_ADD_15 = WIDE_ADD_10 + ("JPM", "NFLX", "COST", "ORCL", "IWM")         # already in the training list
+WIDE_ADD_20 = WIDE_ADD_15 + ("BAC", "INTC", "MU", "XOM", "BA")             # new names
+WIDE_ADD_30 = WIDE_ADD_20 + ("C", "DIS", "WMT", "CSCO", "PFE", "UNH", "V", "CRM", "GE", "T")
+WIDE_NEW = tuple(s for s in WIDE_ADD_30 if s not in WIDE_ADD_15)           # not in TRAIN_UNIVERSE: loaded only for these tests
+
+
+class WiderList(Overlay):
+    """Trade more symbols with the current version's own rules and bet size. The usual limits still apply
+    (at most 10 open, 25% of the account at risk, 5 new trades a day); when more ideas come up than fit, the
+    most confident ones go first, as always. learn_only=True: learn from the extra names but trade only the
+    usual ones (a control that shows how much of any change comes from the wider training data alone)."""
+
+    def __init__(self, symbols, learn_only: bool = False):
+        self.learn_extra = tuple(symbols)
+        self.trade_extra = () if learn_only else tuple(symbols)
+
+
 OVERLAYS: dict[str, tuple] = {
     "worst_skip60": ("Skip trades a small model expects the current version to get wrong (over 60% likely)",
                      lambda: WorstSelf(skip_above=0.6)),
@@ -612,6 +632,15 @@ OVERLAYS: dict[str, tuple] = {
                              lambda: QuietIndexHold(n=3, risk=0.03, stop=0.03)),
     "fix_qqq70_trend": ("QQQ call in very broad calm rallies + trend check",
                         lambda: Chain(TrendCheck(), IndexCalls("QQQ", breadth_min=0.7, vix_max=18.0))),
+    # wider stock lists (Nov 29)
+    "wide10": ("Trade 10 names: + Amazon, Google, Meta, AMD, Broadcom, Tesla", lambda: WiderList(WIDE_ADD_10)),
+    "wide15": ("Trade 15 names: the 10 + JPMorgan, Netflix, Costco, Oracle, small-company fund (IWM)",
+               lambda: WiderList(WIDE_ADD_15)),
+    "wide20": ("Trade 20 names: the 15 + Bank of America, Intel, Micron, Exxon, Boeing", lambda: WiderList(WIDE_ADD_20)),
+    "wide30": ("Trade 30 names: the 20 + Citi, Disney, Walmart, Cisco, Pfizer, UnitedHealth, Visa, Salesforce, GE, AT&T",
+               lambda: WiderList(WIDE_ADD_30)),
+    "learn30": ("Learn from all 30 names but trade only the usual ones (control)",
+                lambda: WiderList(WIDE_ADD_30, learn_only=True)),
 }
 
 

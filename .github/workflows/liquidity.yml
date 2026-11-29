@@ -1,0 +1,35 @@
+name: Option liquidity
+
+# Research: how busy each symbol's options market is (open interest, volume, bid-ask gap) for the calls
+# the champion buys. Free Alpaca data, no AI calls. Writes scores/liquidity.json. Does not change trading.
+on:
+  workflow_dispatch:
+    inputs:
+      symbols:
+        description: "comma-separated symbols"
+        default: "QQQ,AAPL,MSFT,NVDA,AMZN,GOOGL,META,AMD,AVGO,TSLA,JPM,NFLX,COST,ORCL,IWM,BAC,INTC,MU,XOM,BA,C,DIS,WMT,CSCO,PFE,UNH,V,CRM,GE,T"
+
+permissions:
+  contents: write
+
+jobs:
+  liquidity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Check option markets
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          S: ${{ github.event.inputs.symbols }}
+        run: |
+          case "$S" in *[\;\&\|\$\`\ ]*) echo "bad symbols"; exit 1;; esac
+          python -m agent.liquidity --symbols "$S"
+      - name: Commit results
+        run: .github/scripts/commit_and_push.sh "Option liquidity $(date -u +%F)" scores/liquidity.json

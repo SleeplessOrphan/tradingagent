@@ -94,3 +94,14 @@ def test_quiet_hold_stop_sells_on_a_fall_and_waits():
     assert not ov.should_exit(t, 2, days[3])      # 101 is within 3% of 102
     assert ov.should_exit(t, 4, days[4])          # 98.5 is 3.4% under 102
     assert ov.stopped and ov.stops == 1
+
+
+def test_wider_lists_add_names_without_touching_the_usual_list():
+    from agent.config import TRAIN_UNIVERSE, WATCHLIST
+    from agent.overlays import WIDE_ADD_15, WIDE_ADD_30, WIDE_NEW, make
+    assert len(set(WATCHLIST) | set(WIDE_ADD_30)) == 31  # 30 traded names; v9 never trades SPY itself
+    assert all(s in TRAIN_UNIVERSE for s in WIDE_ADD_15)
+    assert not any(s in TRAIN_UNIVERSE for s in WIDE_NEW)
+    assert make("wide30").trade_extra == WIDE_ADD_30
+    ctl = make("learn30")
+    assert ctl.trade_extra == () and ctl.learn_extra == WIDE_ADD_30

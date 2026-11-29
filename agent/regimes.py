@@ -140,7 +140,8 @@ def run_one(job: dict, prices: dict, years: float | None, windows: int | None = 
         ov = make_overlay(job["overlay"])
     more = list(getattr(ov, "trade_extra", ()))           # e.g. sector funds the overlay may also trade
     trade = {s: prices[s] for s in list(WATCHLIST) + more if s in prices}
-    extra = {s: df for s, df in prices.items() if s not in trade}
+    usual = set(WATCHLIST + TRAIN_UNIVERSE) | set(getattr(ov, "learn_extra", ()))   # names loaded only for one test stay out of the others
+    extra = {s: df for s, df in prices.items() if s not in trade and s in usual}
     strategy, sw = None, None
     if job.get("strategy"):
         strategy, problems = resolve(job["strategy"], base=for_model(cls))
@@ -161,7 +162,18 @@ def run_one(job: dict, prices: dict, years: float | None, windows: int | None = 
                            "reason": t.reason} for t in tr.itertuples()] if len(tr) else []
         kept["forecasts"] = [{"date": str(pd.Timestamp(r.date).date()), "symbol": r.symbol, "p_up": round(float(r.p_up), 4)}
                              for r in fc.itertuples()] if len(fc) else []
-    return {"full": res["full"], "windows": res["windows"], "wf_score": res["wf_score"], "dev_score": res["dev_score"],
+    by_symbol = None
+    if more:   # per-symbol forecast accuracy and trade results, for wider-list tests
+        by_symbol = {}
+        fc, tr = res["_forecasts"], res["_trades"]
+        for sym in trade:
+            f = fc[(fc["symbol"] == sym) & fc["y"].notna() & ((fc["p_up"] - 0.5).abs() > 1e-9)] if len(fc) else fc
+            t = tr[tr["symbol"] == sym] if len(tr) and "symbol" in tr else tr.iloc[0:0]
+            by_symbol[sym] = {"calls": int(len(f)),
+                              "accuracy": round(float(((f["p_up"] >= 0.5) == f["y"].astype(bool)).mean()), 4) if len(f) else None,
+                              "trades": int(len(t)), "pnl": round(float(t["pnl"].sum()), 2) if len(t) else 0.0,
+                              "win_rate": round(float((t["pnl"] > 0).mean()), 4) if len(t) else None}
+    return {"by_symbol": by_symbol, "full": res["full"], "windows": res["windows"], "wf_score": res["wf_score"], "dev_score": res["dev_score"],
             "period": res["period"], "curve": curve, "skim": res.get("skim"), "chosen": sw.chosen if sw else (__import__("agent.overlays", fromlist=["counts"]).counts(ov) if ov else None), **kept}
 
 
@@ -196,14 +208,21 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
     from .scoring import gate
 
     bt = replace(BACKTEST, years=years) if years else BACKTEST
-    universe = tuple(dict.fromkeys(WATCHLIST + TRAIN_UNIVERSE))
+    todo = {k: v for k, v in jobs().items() if not only or k in only or k == BASE}
+    wide = []
+    if any(v.get("overlay") for v in todo.values()):   # symbols an overlay adds (e.g. the wider stock lists)
+        from .overlays import make as make_overlay
+        for v in todo.values():
+            if v.get("overlay"):
+                o = make_overlay(v["overlay"])
+                wide += list(getattr(o, "learn_extra", ())) + list(getattr(o, "trade_extra", ()))
+    universe = tuple(dict.fromkeys(WATCHLIST + TRAIN_UNIVERSE + tuple(wide)))
     prices = load_prices(universe, years=bt.years + (warmup if warmup is not None else bt.warmup_years), source=source)
     if source != "synthetic":
         prefetch_earnings(list(prices))
         if bt.years + (warmup or 0) > 12:
             from .market import prefetch
             prefetch(years=bt.years + (warmup or 0) + 1)   # VIX etc. for the whole long history
-    todo = {k: v for k, v in jobs().items() if not only or k in only or k == BASE}
     with tempfile.TemporaryDirectory() as tmp:
         pfile = Path(tmp) / "prices.pkl"
         pfile.write_bytes(pickle.dumps(prices))
@@ -234,7 +253,7 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
     rows, curves = [], []
     for key, r in results.items():
         row = {"id": key, "kind": r["kind"], "name": r["name"], "strategy": r.get("strategy"), "error": r.get("error"),
-               "chosen": r.get("chosen")}
+               "chosen": r.get("chosen"), **({"by_symbol": r["by_symbol"]} if r.get("by_symbol") else {})}
         if not r.get("error"):
             f = r["full"]
             row.update({"return": f.get("total_return"), "worst_dip": f.get("max_drawdown"), "trades": f.get("trades"),

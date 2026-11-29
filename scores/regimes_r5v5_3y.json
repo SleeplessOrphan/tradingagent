@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-28T22:28:15+00:00",
+ "generated_at": "2026-11-29T05:59:43+00:00",
  "base": "v5",
  "years": 3.0,
  "windows": null,
@@ -20,6 +20,22 @@
    "accuracy_on_trades": 0.6312849162011173,
    "win_rate": 0.4888888888888889,
    "score": 0.027938,
+   "sharpe": 0.7375350488237395,
+   "cagr": 0.08968932705668764,
+   "calmar": 0.6192929981288083,
+   "profit_factor": 1.376,
+   "recovery_days": 353,
+   "quiet_return": 0.0802,
+   "pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 0,
+    "entries_model": 548,
+    "trades": 180,
+    "trades_real_priced": 0,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "spy_return": 0.661106,
    "periods": [
     {
      "start": "2023-11-22",
@@ -80,72 +96,88 @@
    },
    "error": null,
    "chosen": null,
-   "return": 0.6951631157648528,
-   "worst_dip": -0.3756784549145713,
-   "trades": 179,
+   "return": 0.439447811135365,
+   "worst_dip": -0.40392687070927336,
+   "trades": 195,
    "accuracy": 0.574167776298269,
-   "accuracy_on_trades": 0.6292134831460674,
-   "win_rate": 0.4860335195530726,
-   "score": 0.060362,
+   "accuracy_on_trades": 0.634020618556701,
+   "win_rate": 0.441025641025641,
+   "score": 0.022229,
+   "sharpe": 0.5129630416697821,
+   "cagr": 0.1290988746432462,
+   "calmar": 0.31960952341832494,
+   "profit_factor": 1.1638,
+   "recovery_days": 549,
+   "quiet_return": 0.1617,
+   "pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 0,
+    "entries_model": 548,
+    "trades": 195,
+    "trades_real_priced": 0,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "spy_return": 0.661106,
    "periods": [
     {
      "start": "2023-11-22",
      "end": "2024-05-23",
-     "return": 0.07701889095669645,
-     "dip": -0.19380848678832552,
-     "score": 0.028567,
+     "return": -0.09605761636048937,
+     "dip": -0.2876316818484991,
+     "score": -0.167966,
      "holdout": false
     },
     {
      "start": "2024-05-24",
      "end": "2024-11-21",
-     "return": 0.5830104791315851,
-     "dip": -0.1629503418244399,
-     "score": 0.542273,
+     "return": 0.41125185182845825,
+     "dip": -0.2327704727577471,
+     "score": 0.353059,
      "holdout": false
     },
     {
      "start": "2024-11-22",
      "end": "2025-05-28",
-     "return": 0.0291637271083951,
-     "dip": -0.20355129797867832,
-     "score": -0.021724,
+     "return": -0.05153979588350188,
+     "dip": -0.2500791905789299,
+     "score": -0.11406,
      "holdout": false
     },
     {
      "start": "2025-05-29",
      "end": "2025-11-25",
-     "return": -0.03977959554498012,
-     "dip": -0.20063561826683696,
-     "score": -0.089939,
+     "return": 0.01591076912348366,
+     "dip": -0.1442871054236452,
+     "score": -0.020161,
      "holdout": false
     },
     {
      "start": "2025-11-26",
      "end": "2026-05-29",
-     "return": -0.04485761244915265,
-     "dip": -0.2973061903380956,
-     "score": -0.119184,
+     "return": 0.07157868419904867,
+     "dip": -0.22852761311052128,
+     "score": 0.014447,
      "holdout": false
     },
     {
      "start": "2026-06-01",
      "end": "2026-11-27",
-     "return": 0.05336980067155839,
-     "dip": -0.1247693065747405,
-     "score": 0.022177,
+     "return": 0.09282823084642322,
+     "dip": -0.09909370782563065,
+     "score": 0.068055,
      "holdout": true
     }
    ],
    "gate_vs_v7": {
     "passed": false,
     "failed": [
-     "wins_enough_windows",
+     "beats_by_margin",
      "drawdown_not_bigger",
      "no_window_much_worse"
     ],
-    "worst_window_gap": -0.083743,
-    "windows_won": 2
+    "worst_window_gap": -0.199674,
+    "windows_won": 4
    }
   }
  ],
@@ -1667,5 +1699,6 @@
    "2026-11-27",
    166110.58
   ]
- ]
+ ],
+ "spy_quiet_return": 0.2615
 }

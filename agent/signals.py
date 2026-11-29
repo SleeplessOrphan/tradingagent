@@ -183,7 +183,7 @@ class OptionVolume(SignalOverlay):
         return t.loc[d]
 
     def mult(self, fc) -> float:
-        if self.mode not in ("boost", "skip"):
+        if self.mode not in ("boost", "skip", "crowd_skip", "quiet_boost"):
             return 1.0
         r = self._get(fc.symbol, pd.Timestamp(fc.date))
         if r is None or pd.isna(r["call_x"]) or pd.isna(r["put_x"]):
@@ -194,6 +194,10 @@ class OptionVolume(SignalOverlay):
             return self.m
         if self.mode == "skip" and theirs >= self.x and mine < 1.5:
             return 0.0
+        if self.mode == "crowd_skip" and mine >= self.x:          # everyone is already buying our side
+            return 0.0
+        if self.mode == "quiet_boost" and mine < self.x:          # nobody is buying our side yet
+            return self.m
         return 1.0
 
     def own(self, i, day, forecasts) -> list:
@@ -394,6 +398,10 @@ SIGNALS: dict[str, tuple] = {
     # 2. unusual option buying
     "sig_uoa_boost": ("v9, with its trade at 1.5x when that stock's call buying is 2x its usual", lambda: OptionVolume("boost", 2.0)),
     "sig_uoa_skip": ("v9, skipping a call when that stock's put buying is 2x its usual", lambda: OptionVolume("skip", 2.0)),
+    # round 2 (29 Nov): the boost lost 28-37 points from every start, so crowded call buying may be a warning
+    "sig_uoa_crowd2": ("v9, skipping its trade when that stock's call buying is already 2x its usual", lambda: OptionVolume("crowd_skip", 2.0)),
+    "sig_uoa_crowd15": ("v9, skipping its trade when that stock's call buying is already 1.5x its usual", lambda: OptionVolume("crowd_skip", 1.5)),
+    "sig_uoa_quiet": ("v9, with its trade at 1.5x when that stock's call buying is under 0.7x its usual", lambda: OptionVolume("quiet_boost", 0.7)),
     "sig_uoa_extra": ("v9 + a call when a stock's call buying is 3x its usual on an up day", lambda: OptionVolume("extra", 3.0)),
     # 3. company insiders
     "sig_insider_boost": ("v9, with calls at 1.5x while insiders across the market buy at 2x the usual rate",

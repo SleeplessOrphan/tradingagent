@@ -202,3 +202,16 @@ def save_champion(report: dict, version: str = "v1") -> str:
     path.write_text(json.dumps(report, indent=2, default=str))
     (SCORE_DIR / "champion.json").write_text(json.dumps(report, indent=2, default=str))
     return str(path)
+
+
+def multi_start_verdict(gates: list[dict], margin: float, min_pass: int) -> dict:
+    """Combine the gate from several replay start dates (IMPROVE.multi_start_offsets). Passed only if at least
+    `min_pass` starts pass and the average delta over all starts is at least `margin`. A start that could not run
+    counts as a fail."""
+    n = len(gates)
+    passed = sum(1 for g in gates if g.get("passed"))
+    deltas = [float(g.get("delta") or 0.0) for g in gates]
+    avg = round(sum(deltas) / n, 6) if n else 0.0
+    return {"starts": n, "passed_starts": passed, "avg_delta": avg, "min_pass": min_pass,
+            "passed": bool(n) and passed >= min(min_pass, n) and avg >= margin}
+

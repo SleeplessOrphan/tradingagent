@@ -510,6 +510,45 @@ def confirm_longer(rec: dict, paths: Paths, champ_key: str, champ_file, tmp: Pat
     return g
 
 
+def multi_start(rec: dict, evaluation: dict, gate: dict, paths: Paths, champ_key: str, champ_file,
+                prices_file: Path, eval_years: float | None) -> dict | None:
+    """Replay the chosen challenger and the champion from several start dates (IMPROVE.multi_start_offsets,
+    trading days after the first real-price day) and combine the gates (scoring.multi_start_verdict).
+    Offset 0 is the evaluation already done. None = not run (no real-price replay, or a single start)."""
+    offs = tuple(IMPROVE.multi_start_offsets or ())
+    if not eval_years or len(offs) < 2:
+        return None
+    vkey = rec["best_variant"]
+    starts = []
+    for off in offs:
+        y = round(eval_years - off / 252, 4)
+        if off == 0:
+            g = gate
+        else:
+            ev = run_evaluation(paths.code_dir / f"{vkey}.py", vkey, champ_key, prices_file,
+                                paths.results_dir / rec["id"] / f"{vkey}_start{off}", y, champ_file)
+            if ev.get("error") or ev.get("failed_check"):
+                g = {"passed": False, "delta": 0.0, "checks": {"ran": False},
+                     "error": (ev.get("error") or ev.get("failed_check") or "")[:300]}
+            else:
+                g = scoring.gate(ev["challenger"], ev["champion"], IMPROVE.gate_margin, IMPROVE.min_windows_won,
+                                 IMPROVE.holdout_tolerance, IMPROVE.drawdown_tolerance, IMPROVE.window_tolerance,
+                                 None, IMPROVE.min_real_share if IMPROVE.promote_on_real_prices_only else None,
+                                 () if IMPROVE.window_blocks else ("no_window_much_worse",))
+                g["challenger_return"] = ev["challenger"]["full"].get("total_return")
+                g["champion_return"] = ev["champion"]["full"].get("total_return")
+        if off == 0:
+            g = {**g, "challenger_return": evaluation["challenger"]["full"].get("total_return"),
+                 "champion_return": evaluation["champion"]["full"].get("total_return")}
+        starts.append({"offset": off, "years": y, "passed": bool(g.get("passed")), "delta": g.get("delta"),
+                       "failed": [k for k, ok in (g.get("checks") or {}).items() if not ok],
+                       "challenger_return": g.get("challenger_return"), "champion_return": g.get("champion_return"),
+                       **({"error": g["error"]} if g.get("error") else {})})
+    v = scoring.multi_start_verdict(starts, IMPROVE.gate_margin, IMPROVE.multi_start_min_pass)
+    rec["gate_multi"] = {**v, "detail": starts}
+    return v
+
+
 def loop_caps(paths: Paths = Paths()) -> tuple[float, float]:
     """(monthly, total) caps for the LOOP: the full caps minus what is left of the Judges' reserve, so the
     loop can never use the money kept for the live AI Judges. The Judges themselves use the full caps."""
@@ -663,7 +702,17 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
             rec.update(outcome="protected_change", reason=f"protected files changed: {diff}")
         elif str(review.get("verdict", "")).lower() != "approve":
             rec.update(outcome="rejected_by_adversary", reason=review.get("summary") or "; ".join(review.get("issues") or []))
-        elif not gate["passed"]:
+        elif not gate["passed"] and (not gate.get("checks", {}).get("challenger_real_prices", True)
+                                     or not gate.get("checks", {}).get("champion_real_prices", True)):
+            failed = [k for k, ok in gate["checks"].items() if not ok]
+            rec.update(outcome="failed_gate", reason=f"failed: {', '.join(failed)} (delta {gate['delta']:+.4f})")
+        elif (gm := multi_start(rec, evaluation, gate, paths, champ_key, champ_file, prices_file,
+                                 None if years else eval_years)) \
+                is not None and not gm["passed"]:
+            rec.update(outcome="failed_gate",
+                       reason=f"passed from {gm['passed_starts']} of {gm['starts']} start dates (needs "
+                              f"{gm['min_pass']}), average delta {gm['avg_delta']:+.4f}")
+        elif gm is None and not gate["passed"]:
             failed = [k for k, ok in gate["checks"].items() if not ok]
             rec.update(outcome="failed_gate", reason=f"failed: {', '.join(failed)} (delta {gate['delta']:+.4f})")
         elif (g5 := confirm_longer(rec, paths, champ_key, champ_file, tmp, source, years)) is not None \
@@ -677,7 +726,9 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
             evaluation["challenger"]["model_key"] = key
             version = promote(key, code, rec, evaluation, paths)
             weak = f"; weaker half-year flagged (worst gap {gate['worst_window_gap']:+.3f})" if gate.get("flags") else ""
-            rec.update(outcome="promoted", reason=f"new champion {version} (delta {gate['delta']:+.4f}){weak}",
+            ms = (f"; passed from {gm['passed_starts']} of {gm['starts']} start dates, average delta "
+                  f"{gm['avg_delta']:+.4f}") if gm else ""
+            rec.update(outcome="promoted", reason=f"new champion {version} (delta {gate['delta']:+.4f}){weak}{ms}",
                        champion_version=version)
         export_champion_backtest(paths.results_dir / rec["id"] / rec["best_variant"],
                                  "challenger" if rec["outcome"] == "promoted" else "champion", paths, prices)

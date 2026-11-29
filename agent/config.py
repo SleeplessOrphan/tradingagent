@@ -121,6 +121,13 @@ class ImproveLimits:
                                          # passed. Information only since 2026-11-29 (Kirsten: the 5 years are mostly
                                          # estimated prices, so they must not decide a promotion): confirm_blocks
     confirm_blocks: bool = False
+    # Several start dates (Kirsten, 2026-11-29: "Yes please"). Moving the replay's first day by 2 trading days moved
+    # v9 from +24% to +54%: the walk-forward model learns from slightly different data and picks other trades. So a
+    # challenger the adversary approved is replayed from each start below (trading days after the first real-price
+    # day, so every start stays on real prices) and is promoted only if it passes the gate from at least
+    # `multi_start_min_pass` of them AND its average delta over all starts beats `gate_margin`.
+    multi_start_offsets: tuple = (0, 2, 5, 10, 15)
+    multi_start_min_pass: int = 3
     monthly_ai_budget_usd: float = 25.0    # hard monthly AI spending cap for the loop
     total_ai_budget_usd: float = 25.0      # all-time cap: cycles run back to back until it is used, then STOP
     budget_reserve_usd: float = 1.00       # a call is only made if its worst-case cost plus $1 still fits under the cap

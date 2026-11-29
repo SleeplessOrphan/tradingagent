@@ -150,6 +150,7 @@ def planner_context(paths: Paths, champ_key: str) -> dict:
         "what_works": _what_works(paths),
         "promising_but_rejected": _promising(paths),
         "human_analysis_of_weak_spots": _notes(paths),
+        "suggested_ideas": _suggested(paths),
         "symbol_groups": _groups(),
     }
 
@@ -181,6 +182,12 @@ def _notes(paths: Paths) -> str | None:
     """Kirsten's / Claude's written analysis of the champion (scores/analysis_notes.md), if any."""
     f = paths.scores / "analysis_notes.md"
     return f.read_text()[:6000] if f.exists() else None
+
+
+def _suggested(paths: Paths) -> str | None:
+    """Ideas Kirsten asked the loop to try (scores/suggested_ideas.md, hand-written), if any."""
+    f = paths.scores / "suggested_ideas.md"
+    return f.read_text()[:4000] if f.exists() else None
 
 
 def _promising(paths: Paths):

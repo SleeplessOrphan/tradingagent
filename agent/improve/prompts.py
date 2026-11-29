@@ -64,6 +64,8 @@ specifically about replacing one. At least two of your three ideas must be add-o
 champion, with their exact strategy changes: refining one, or combining the strengths of two or more of
 them (e.g. one's forecast model with another's exits), is often a better bet than a brand-new idea.
 "human_analysis_of_weak_spots" is a written analysis of where the champion loses ground; aim ideas at those weak spots.
+"suggested_ideas" lists ideas Kirsten asked to be tested; until each has been tried (see past_attempts), make at
+least one of your three ideas one of these.
 "symbol_groups" shows how the base models do on different kinds of market (index funds, tech, sectors,
 single stocks, defensive funds); this is research only, the traded symbols are fixed for now.
 The models call direction only ~54-56% right and every spread pays slippage, so strategy changes that

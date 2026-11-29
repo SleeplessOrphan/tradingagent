@@ -14,7 +14,7 @@ import json
 from datetime import date
 from pathlib import Path
 
-from .config import SCORE_DIR
+from .config import BACKTEST, SCORE_DIR
 
 
 def _csv(p: Path) -> list[dict]:
@@ -69,7 +69,10 @@ def _value_on(series: list[tuple[str, float]], day: str, after: bool = False) ->
     return out
 
 
-def build(score_dir: Path = SCORE_DIR, attempts: list[dict] | None = None, title: str | None = None) -> dict:
+def build(score_dir: Path = SCORE_DIR, attempts: list[dict] | None = None, title: str | None = None,
+          backtest_key: str | None = None, backtest_version: str | None = None) -> dict:
+    """backtest_key: set when scores/champion_backtest/ still holds an earlier champion's run (after a promotion
+    by hand, until the next Improve cycle refreshes it). The text then names that version, not the champion."""
     champ = _json(score_dir / "champion.json", {})
     eq = [(r["date"], float(r["equity"])) for r in _csv(score_dir / "champion_backtest" / "equity.csv")]
     bench = _csv(score_dir / "champion_backtest" / "benchmark.csv")
@@ -80,6 +83,9 @@ def build(score_dir: Path = SCORE_DIR, attempts: list[dict] | None = None, title
         return {"paragraphs": [], "bullets": {}}
     name = champ.get("champion") or "the current version"
     title = title or champ.get("model_key", "")
+    stale = bool(backtest_key and backtest_key != champ.get("model_key"))
+    if stale:
+        name, title = (backtest_version or "the previous version"), backtest_key
     sections: dict[str, list[str]] = {}
 
     # ---- headline
@@ -99,7 +105,7 @@ def build(score_dir: Path = SCORE_DIR, attempts: list[dict] | None = None, title
 
     # ---- half-year periods
     per = []
-    for w in champ.get("windows") or []:
+    for w in ([] if stale else champ.get("windows") or []):  # champion.json's windows belong to the champion
         a, b = w["start"], w["end"]
         s0, s1 = _value_on(spy, a, after=True), _value_on(spy, b)
         sr = (s1 / s0 - 1) if s0 and s1 else None
@@ -151,8 +157,11 @@ def build(score_dir: Path = SCORE_DIR, attempts: list[dict] | None = None, title
     if trades and held < 0.6:
         weak.append(f"It sits out {1 - held:.0%} of days. When the market rises steadily without it, it falls behind.")
     pb = _json(score_dir / "playbook.json", {})
-    pb_note = (f" (playbook measured on {pb.get('base')}, the newest version it has data for)"
-               if pb.get("base") and pb.get("base") != champ.get("champion") else "")
+    # The playbook is used only when it was measured on the version this text is about. An older one (v7, on
+    # estimated option prices) is left out rather than passed off as advice for this version (29 Nov 2026).
+    if not pb.get("base") or pb.get("base") != name:
+        pb = {}
+    pb_note = ""
     ents = [e for e in pb.get("entries", []) if e.get("months", 0) >= 6]
     if ents:
         worst = min(ents, key=lambda e: e["beat_spy_share"])
@@ -186,6 +195,8 @@ def build(score_dir: Path = SCORE_DIR, attempts: list[dict] | None = None, title
         nxt.append("Forward-tested on live prices since " + _day(sh.get("start", "")) + ": " +
                    ", ".join(t.get("name", t.get("id", "")) for t in sh["tracks"]) + ".")
     reg = _json(score_dir / "regimes.json", {})
+    if reg.get("base") != name:  # research run on an older base version (estimated add-ons): not this version's
+        reg = {}
     near = [x for x in reg.get("results", []) if (x.get("gate_vs_v7") or {}).get("failed") and x.get("return") is not None]
     if near:
         n = min(near, key=lambda x: len(x["gate_vs_v7"]["failed"]) * 10 - x["return"])
@@ -193,9 +204,17 @@ def build(score_dir: Path = SCORE_DIR, attempts: list[dict] | None = None, title
                    f"held back by {', '.join(_check(c) for c in n['gate_vs_v7']['failed'])}.")
     if nxt:
         sections["What is being tried next"] = nxt
+    if stale:
+        cv = champ.get("champion") or "the new version"
+        head = (f"Note: this is still {name}'s latest automatic run. {cv} took over by hand, and its own run "
+                f"replaces this one after the next improvement cycle. ") + head
+    rows = [t for t in trades if (t.get("entry_date") or "") >= BACKTEST.real_prices_from]
+    real = sum(1 for t in rows if (t.get("occ") or "").strip()) / len(rows) if rows else None
+    priced = (f"{real:.0%} of its trades since January 2024 used real option prices"
+              if real is not None else "option prices may be estimated")
     return {"headline": head, "sections": sections,
-            "note": "Written automatically from the simulation and the playbook each time the page is rebuilt. "
-                    "Simulated results with estimated option prices; the live accounts are the real test."}
+            "note": "Written automatically from the simulation each time the page is rebuilt; " + priced +
+                    ". The live accounts are the real test."}
 
 
 def _dip(series) -> float:

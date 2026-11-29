@@ -178,11 +178,20 @@ def markdown(p: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def for_judge(path: Path = OUT) -> dict | None:
-    """Today's readings and matching entries, compact, for the AI judge's briefing."""
+def for_judge(path: Path = OUT, champion_version: str | None = None) -> dict | None:
+    """Today's readings and matching entries, compact, for the AI judge's briefing.
+    Only when the playbook was measured on the version that is trading: an older one (the v7 playbook on
+    estimated option prices, 29 Nov 2026) is not given to the judge at all (Kirsten agreed, 29 Nov 2026)."""
     try:
         p = json.loads(path.read_text())
     except (OSError, ValueError):
+        return None
+    if champion_version is None:
+        try:
+            champion_version = json.loads((SCORE_DIR / "champion.json").read_text()).get("champion")
+        except (OSError, ValueError):
+            champion_version = None
+    if not champion_version or p.get("base") != champion_version:
         return None
     keep = ("indicator", "band", "months", "beat_spy_share", "avg_ours", "avg_spy", "most_often_best_name")
     return {"as_of": p.get("as_of"), "caveat": p.get("caveat"), "today_readings": p.get("today"),

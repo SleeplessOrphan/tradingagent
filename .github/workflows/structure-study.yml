@@ -43,7 +43,8 @@ jobs:
             scores/structure_study.json
             data/structure_options/
       - name: Commit the results to the research branch
-        if: always() && github.ref_name != 'main'
+        # only download runs ([fetch]) save results: a run without the key uses other stock prices, so its numbers differ
+        if: always() && github.ref_name != 'main' && contains(github.event.head_commit.message, '[fetch]')
         run: |
           git config user.name "trading-agent-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"

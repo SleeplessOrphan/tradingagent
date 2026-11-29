@@ -49,13 +49,66 @@ STRUCTURES = {
     "debit": "call spread",
     "credit": "put selling (credit spread)",
     "calendar": "calendar (time spread)",
+    # Deflow ideas (a public hackathon desk, MIT licence; Kirsten approved testing them 29 Nov 2026):
+    "credit_dx": "put selling with Deflow's exits",
+    "credit_iv": "put selling only when options are pricey (Deflow rules)",
 }
+# Deflow: sell only when implied vol >= realised vol + 2 points AND IV rank >= 40%; sold leg at delta 0.16-0.30;
+# 21-45 days; credit >= 15% of width; stop at 50% of max loss; take profit at 75% of max profit, tightening to 40%
+# by 7 days left; close with 3 days or fewer left.
+DX = {"iv_over_rv": 0.02, "iv_rank": 0.40, "delta": (0.16, 0.30, 0.23), "dte": (21, 45, 33), "min_credit": 0.15,
+      "stop": 0.5, "take": (0.75, 0.40, 7), "close_dte": 3}
 MIN_VOLUME = 5          # contracts traded that day before a leg's average price is trusted for an entry
 WIDTH = 0.05            # distance between the two strikes of the call / put spreads, share of the price
 LEG_SLIP = 0.03         # slippage on each leg, each way
 CAL_NEAR = (10, 40, 25)       # calendar near leg: days to expiry (min, max, preferred)
 CAL_GAP = (21, 63, 28)        # far leg expires this many days after the near one (min, max, preferred)
 STRIKE_MATCH = 0.01           # calendar: far strike within 1% of the near one when the same strike isn't listed
+
+
+def implied_vol(price, spot, strike, t, rate, kind, lo=0.01, hi=3.0):
+    """Black-Scholes implied vol by bisection (None if the price is outside what any vol gives)."""
+    from .pricing import bs_price
+    if t <= 0 or price <= 0 or not (bs_price(spot, strike, t, rate, lo, kind) <= price <= bs_price(spot, strike, t, rate, hi, kind)):
+        return None
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        if bs_price(spot, strike, t, rate, mid, kind) < price:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+class DeflowExits:
+    """Deflow's exits as a backtest overlay: take profit at 75% of the premium kept, tightening in a straight line
+    to 40% by 7 days left (the stop at 50% of max loss and the 3-day close are set through the strategy/risk)."""
+    only_extra = False
+
+    def __init__(self, book):
+        self.book = book
+
+    def setup(self, strategy, data):
+        pass
+
+    def observe(self, i, day, forecasts, rows):
+        pass
+
+    def adjust(self, i, day, fc):
+        return fc
+
+    def extra(self, i, day, forecasts):
+        return []
+
+    def should_exit(self, t, i, day):
+        rec = self.book.trades.get(t.occ)
+        if rec is None or t.entry_price <= 0:
+            return False
+        hi, lo, by = DX["take"]
+        left, start = (t.expiry - day).days, max(rec["entry_dte"], by + 1)
+        frac = 1.0 if left <= by else (start - left) / (start - by)
+        target = hi + (lo - hi) * min(max(frac, 0.0), 1.0)
+        return (t.entry_price - rec["last"]) >= target * t.entry_price
 
 
 class Leg:
@@ -151,10 +204,16 @@ class WideBook:
         from .backtest import SimTrade
         from .strategy import decide
 
-        idea = decide(fc, spot, replace(sp, structure="single" if self.mode == "calendar" else self.mode,
-                                        spread_width_pct=WIDTH))
+        base = {"calendar": "single", "credit_dx": "credit", "credit_iv": "credit"}.get(self.mode, self.mode)
+        idea = decide(fc, spot, replace(sp, structure=base, spread_width_pct=WIDTH))
         if idea is None:
             return None
+        if self.mode == "credit_iv":
+            idea = self._deflow_idea(fc.symbol, idea, spot, day, vol, bt)
+            if idea is None:
+                return None
+            sp = replace(sp, min_dte=DX["dte"][0], max_dte=DX["dte"][1], target_dte=DX["dte"][2],
+                         min_credit_to_width=DX["min_credit"])
         legs, real = self._real_legs(fc.symbol, idea, spot, day, sp)
         if legs is None:
             legs, real = self._model_legs(idea, spot, day, sp), False
@@ -168,8 +227,8 @@ class WideBook:
         if self.mode == "debit" and price > sp.max_debit_to_width * width:
             self._why("skipped: spread cost more than 75% of its width")
             return None
-        if self.mode == "credit" and price < sp.min_credit_to_width * width:
-            self._why("skipped: premium under 20% of the width")
+        if self.mode.startswith("credit") and price < sp.min_credit_to_width * width:
+            self._why("skipped: premium too small for the width")
             return None
         if self.mode == "calendar":
             if price > sp.max_premium_pct * spot:
@@ -180,9 +239,10 @@ class WideBook:
         self.n += 1
         key = f"T{self.n}"
         t = SimTrade(fc.symbol, idea.kind, long_k, short_k, expiry, 1, day, i, price, fc.p_up,
-                     "credit" if self.mode == "credit" else "debit")
+                     "credit" if self.mode.startswith("credit") else "debit")
         t.occ = key
-        self.trades[key] = {"legs": legs, "real_entry": real, "exit_real": None, "marks": {}}
+        self.trades[key] = {"legs": legs, "real_entry": real, "exit_real": None, "marks": {}, "last": price,
+                            "entry_dte": (expiry - day).days}
         self.stats["entries_real" if real else "entries_model"] += 1
         return t
 
@@ -196,7 +256,7 @@ class WideBook:
             return self._lookup_legs(symbol, idea, day, sp)
         d = day.strftime("%Y-%m-%d")
         f = self.factor(symbol, day)
-        if self.mode in ("debit", "credit"):
+        if self.mode != "calendar":
             exps, ch = self._expiries(symbol, idea.kind, day, sp.min_dte, sp.max_dte, sp.target_dte)
             if not exps:
                 self._why("no expiry in the date window")
@@ -246,7 +306,7 @@ class WideBook:
     def _lookup_legs(self, symbol, idea, day, sp):
         kind = idea.kind
         mk = lambda r, sign: Leg(r["occ"], kind, r["strike"], pd.Timestamp(r["expiry"]), sign, r["price"])  # noqa: E731
-        if self.mode in ("debit", "credit"):
+        if self.mode != "calendar":
             first_t, second_t = ((idea.long_strike_target, idea.short_strike_target) if self.mode == "debit"
                                  else (idea.short_strike_target, idea.long_strike_target))
             a = self._find(symbol, kind, first_t, day, sp.min_dte, sp.max_dte, sp.target_dte)
@@ -279,8 +339,8 @@ class WideBook:
     def _model_legs(self, idea, spot, day, sp):
         from .strategy import round_strikes, strike_grid
 
-        if self.mode in ("debit", "credit"):
-            long_k, short_k = round_strikes(replace(idea, structure=self.mode), spot)
+        if self.mode != "calendar":
+            long_k, short_k = round_strikes(replace(idea, structure="debit" if self.mode == "debit" else "credit"), spot)
             e = day + pd.Timedelta(days=sp.target_dte)
             return [Leg("", idea.kind, long_k, e, +1), Leg("", idea.kind, short_k, e, -1)]
         k = round(idea.long_strike_target / strike_grid(spot)) * strike_grid(spot)
@@ -307,7 +367,7 @@ class WideBook:
             buy = sum(px[id(L)] * (1 - LEG_SLIP) for L in legs if L.sign > 0)   # we'd sell what we own
             sell = sum(px[id(L)] * (1 + LEG_SLIP) for L in legs if L.sign < 0)  # and buy back what we sold
         width = abs(legs[0].k - legs[1].k) if self.mode != "calendar" else math.inf
-        if self.mode == "credit":
+        if self.mode.startswith("credit"):
             v = sell - buy
             return min(max(v, 0.0), width)
         v = buy - sell
@@ -330,7 +390,69 @@ class WideBook:
                 all_real = False
                 px[id(L)] = self._leg_model(L, spot, date, self.rate, vol) * L.ratio
         rec["marks"][d, field] = all_real and rec["real_entry"]
-        return self._combine(rec["legs"], px)
+        v = self._combine(rec["legs"], px)
+        if field == "vw":
+            rec["last"] = v
+        return v
+
+    # ---------------------------------------------------------------- Deflow rules
+    def iv_series(self, symbol) -> pd.Series:
+        """Daily implied vol of the near-the-money call 20-50 days out, from the saved real bars (wide data)."""
+        if not hasattr(self, "_iv"):
+            self._iv = {}
+        if symbol in self._iv:
+            return self._iv[symbol]
+        p = WIDE / f"spot_{symbol}.csv.gz"
+        out = {}
+        if p.exists():
+            spot = pd.read_csv(p, index_col=0).iloc[:, 0]
+            by_day: dict[str, list] = {}
+            for e, chain in self.chains.get((symbol, "call"), {}).items():
+                for k, occ in chain:
+                    for d, b in self.bars.get(occ, {}).items():
+                        by_day.setdefault(d, []).append((k, e, b))
+            for d, rows in by_day.items():
+                s0 = spot.get(d)
+                if s0 is None:
+                    continue
+                best = None
+                for k, e, b in rows:
+                    dte = (pd.Timestamp(e) - pd.Timestamp(d)).days
+                    if 20 <= dte <= 50 and b[3] >= MIN_VOLUME and b[2] > 0 and abs(k / s0 - 1) <= 0.03:
+                        score = abs(k / s0 - 1)
+                        if best is None or score < best[0]:
+                            best = (score, k, dte, b[2])
+                if best:
+                    iv = implied_vol(best[3], float(s0), best[1], best[2] / 365.0, self.rate, "call")
+                    if iv:
+                        out[d] = iv
+        s = pd.Series(out, dtype=float).sort_index()
+        s.index = pd.to_datetime(s.index)
+        self._iv[symbol] = s
+        return s
+
+    def _deflow_idea(self, symbol, idea, spot, day, vol, bt):
+        """Deflow's filter and strikes: sell only when options are pricey; sold leg near delta 0.23."""
+        from scipy.stats import norm
+        ivs = self.iv_series(symbol)
+        hist = ivs[ivs.index < day]          # known before today's open
+        if len(hist) < 60:
+            self._why("Deflow: not enough implied-vol history yet")
+            return None
+        iv = float(hist.iloc[-1])
+        rv = vol / bt.iv_multiplier if bt.iv_multiplier else vol
+        yr = hist[hist.index >= day - pd.Timedelta(days=365)]
+        lo, hi = float(yr.min()), float(yr.max())
+        rank = (iv - lo) / (hi - lo) if hi > lo else 0.0
+        if iv < rv + DX["iv_over_rv"] or rank < DX["iv_rank"]:
+            self._why("Deflow: options not pricey enough (skipped)")
+            return None
+        t = DX["dte"][2] / 365.0
+        d1 = norm.ppf(1 - DX["delta"][2]) if idea.kind == "put" else norm.ppf(DX["delta"][2])
+        # strike whose option has the target delta: put delta = N(d1) - 1, call delta = N(d1)
+        k_short = spot * math.exp((self.rate + iv * iv / 2) * t - d1 * iv * math.sqrt(t))
+        sgn = -1 if idea.kind == "put" else 1
+        return replace(idea, short_strike_target=k_short, long_strike_target=k_short * (1 + sgn * WIDTH))
 
 
 # -------------------------------------------------------------------- running and scoring
@@ -406,7 +528,8 @@ def summarise(name, res, book, spy, start) -> dict:
 
 def main(argv=None) -> dict:
     from .backtest import run_backtest
-    from .config import BACKTEST, TRAIN_UNIVERSE, WATCHLIST
+    from .config import BACKTEST, RISK, TRAIN_UNIVERSE, WATCHLIST
+    from .strategy import CREDIT_PROFIT_TAKE, for_model
     from .data import load_prices
     from .models import get_model
     import os
@@ -419,6 +542,7 @@ def main(argv=None) -> dict:
     ap.add_argument("--source", default="auto")
     ap.add_argument("--no-base", action="store_true", help="skip re-running the versions as they trade now")
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--offsets", default="0,2,5,10,15", help="start dates: trading days before the usual window")
     ap.add_argument("--fetch", action="store_true", help="download missing contracts (needs Alpaca keys; half rate)")
     a = ap.parse_args(argv)
     bt = BACKTEST                                  # same 3-year run as the version packs, so forecasts match
@@ -442,29 +566,51 @@ def main(argv=None) -> dict:
         lookup.contract_cache = {**seed.contract_cache, **lookup.contract_cache}
     out = {"generated_at": pd.Timestamp.now(tz="UTC").isoformat(timespec="seconds"), "real_from": start,
            "what": __doc__.split("\n\n")[1].strip(), "rules": {"width": WIDTH, "leg_slippage": LEG_SLIP,
-           "min_volume": MIN_VOLUME, "calendar_near_days": CAL_NEAR, "calendar_gap_days": CAL_GAP},
+           "min_volume": MIN_VOLUME, "calendar_near_days": CAL_NEAR, "calendar_gap_days": CAL_GAP, "deflow": DX},
            "wide_names": sorted(p.name[5:-7] for p in WIDE.glob("bars_*.csv.gz")), "lines": []}
+    offsets = [int(x) for x in a.offsets.split(",") if x.strip()]
+
+    def one(key, st, off):
+        """One line from one start date: `off` trading days earlier than the usual 3-year window."""
+        factory = get_model(key)
+        bt_o = replace(bt, years=bt.years + off / 252)
+        if st == "single":                        # the version as it trades now
+            return run_backtest(trade, model_factory=factory, bt=bt_o, train_prices=extra, book=lookup), lookup
+        book = WideBook(st, WATCHLIST, start=start, factors=factors, lookup=lookup)
+        own = for_model(factory)
+        risk, overlay = RISK, None
+        if st == "credit":                        # usual credit-spread exits: keep half the premium, or 2x stop
+            own = replace(own, profit_take_pct=CREDIT_PROFIT_TAKE, stop_loss_pct=None, credit_stop_multiple=2.0)
+        elif st in ("credit_dx", "credit_iv"):    # Deflow's exits
+            own = replace(own, profit_take_pct=None, stop_loss_pct=DX["stop"], credit_stop_multiple=None)
+            risk, overlay = replace(RISK, close_before_expiry_days=DX["close_dte"]), DeflowExits(book)
+        # slippage is charged on each leg by the book instead of on the net price
+        return run_backtest(trade, model_factory=factory, strategy=own, risk=risk, bt=replace(bt_o, slippage_pct=0.0),
+                            train_prices=extra, book=book, overlay=overlay), book
+
     res0 = None
+    structures = ([] if a.no_base else ["single"]) + [x for x in a.structures.split(",") if x]
     for key in [k for k in a.models.split(",") if k]:
         v = MODELS.get(key, key)
-        factory = get_model(key)
-        if not a.no_base:
-            t0 = time.time()
-            res0 = run_backtest(trade, model_factory=factory, bt=bt, train_prices=extra, book=lookup)
-            row = summarise(f"{v} as it trades now (single call or put)", res0, lookup, _spy(allp, res0, start), start)
-            out["lines"].append({"id": f"{v}_single", "version": v, "structure": "single", **row})
-            print(json.dumps({k: row[k] for k in ("name", "profit", "worst_dip", "trades", "real_share")}), f"{time.time()-t0:.0f}s", flush=True)
-        for st in [s for s in a.structures.split(",") if s]:
-            t0 = time.time()
-            book = WideBook(st, WATCHLIST, start=start, factors=factors, lookup=lookup)
-            bt_s = replace(bt, slippage_pct=0.0)     # slippage is charged on each leg by the book instead
-            res = run_backtest(trade, model_factory=factory, bt=bt_s, train_prices=extra, book=book)
-            res0 = res0 or res
-            row = summarise(f"{v} as {STRUCTURES[st]}", res, book, _spy(allp, res, start), start)
-            out["lines"].append({"id": f"{v}_{st}", "version": v, "structure": st, **row})
-            lookup.save()                            # keep what was downloaded even if a later run fails
-            print(json.dumps({k: row[k] for k in ("name", "profit", "worst_dip", "trades", "entry_both_legs_real", "real_share", "missing_reasons")}),
-                  f"{time.time()-t0:.0f}s", flush=True)
+        for st in structures:
+            name = f"{v} as it trades now (single call or put)" if st == "single" else f"{v} as {STRUCTURES[st]}"
+            starts = []
+            for off in offsets:
+                t0 = time.time()
+                res, book = one(key, st, off)
+                row = summarise(name, res, book, _spy(allp, res, start), start)
+                lookup.save()                    # keep what was downloaded even if a later run fails
+                starts.append({"offset_days": off, **{k: row.get(k) for k in
+                               ("profit", "return", "worst_dip", "trades", "real_share", "entry_both_legs_real")}})
+                print(json.dumps({"offset": off, **{k: row.get(k) for k in ("name", "profit", "worst_dip", "trades",
+                      "entry_both_legs_real", "real_share", "missing_reasons")}}), f"{time.time()-t0:.0f}s", flush=True)
+                if off == offsets[0]:
+                    main_row, res0 = row, res0 or res
+            profits = sorted(x["profit"] for x in starts)
+            out["lines"].append({"id": f"{v}_{st}", "version": v, "structure": st, **main_row, "starts": starts,
+                                 "profit_median": profits[len(profits) // 2], "profit_range": [profits[0], profits[-1]],
+                                 "real": all(x["real_share"] is not None and x["real_share"] >= 0.9 for x in starts)})
+            Path(a.out).write_text(json.dumps(out, indent=1, default=str))
     if res0 is not None:
         spy = _spy(allp, res0, start)
         sc = spy / spy.iloc[0] * 100_000

@@ -108,7 +108,9 @@ class ImproveLimits:
     min_windows_won: int = 3               # and beat the champion in at least this many windows
     holdout_tolerance: float = 0.01        # and be no more than this much worse on the holdout window
     drawdown_tolerance: float = 0.05       # and have a full-period max drawdown at most 5 points bigger (Kirsten, 2026-11-28)
-    window_tolerance: float = 0.03         # and score no more than this much below the champion in ANY window
+    window_tolerance: float = 0.03         # a window more than this much below the champion is flagged ...
+    window_blocks: bool = False            # ... but no longer blocks (Kirsten, 2026-11-29: "should that stop us using
+                                           # the overall best model based on outcome - no"); it goes to the switching work
     # Real prices only (Kirsten, 2026-11-29: "No model will be promoted on estimated prices ever"). The gate replays
     # only the stretch with real option prices (BacktestParams.real_prices_from on, ~2.9 years), and both the
     # champion and the challenger must have at least `min_real_share` of their trades priced from real option bars.

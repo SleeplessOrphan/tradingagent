@@ -22,9 +22,9 @@ In plain words:
 - **Kirsten's rule:** "No model will be promoted on estimated prices ever." The gate that promotes a new version only
   looks at the period where we have real option prices (2 January 2024 onwards). The longer 5- and 12-year
   histories are shown for information but can't promote or block anything, because they rely on estimated prices.
-- **Not decided yet:** a weak stretch currently stops a version that is more profitable overall (the "no window much
-  worse" check below). A change is being worked on so that, on real prices, such a version can still win, with the
-  weak stretch flagged and explained instead. **This is not in effect** until it is merged.
+- **A weak stretch is flagged, not blocking** (Kirsten, 2026-11-29): a version that is more profitable overall on real
+  prices can still win even if one half-year is more than 0.03 worse; the weak stretch is flagged on the promotion
+  and handed to the switching work. The holdout (latest stretch) rule still blocks.
 
 ### Real vs estimated option prices, in one paragraph
 
@@ -176,8 +176,10 @@ Each cycle:
    - **better on average:** the average window score beats the champion's by at least **0.002**;
    - **wins often enough:** better than the champion in at least **3 of the 6** windows;
    - **holds up on unseen data:** no more than **0.01** worse in the holdout;
-   - **no backsliding:** no more than **0.03** worse in *any* window (`no_window_much_worse`). See "Not decided yet"
-     at the top: a change to flag rather than block this is being worked on, and is not in effect;
+   - **weaker window flagged, not blocking:** a window more than **0.03** worse (`no_window_much_worse`) is reported
+     as a flag on the promotion but no longer stops it (Kirsten, 2026-11-29: one weaker half-year should not stop the
+     best overall version; the weak stretch is handed to the switching work). `IMPROVE.window_blocks = True` turns
+     the old blocking rule back on. The holdout rule above still blocks;
    - **dips:** worst dip at most **5 points** bigger than the champion's;
    - **not fragile:** profit factor above 1, Sharpe no more than 0.3 below the champion's, and (only when it is not
      more profitable than the champion) a climb-back time no more than 63 trading days longer.

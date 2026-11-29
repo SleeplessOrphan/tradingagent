@@ -133,12 +133,16 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--start", default="2024-01-01")
     ap.add_argument("--strikes", type=int, default=25, help="strikes kept on each side of the price")
     ap.add_argument("--width", type=float, default=0.15, help="strikes within this share of the price")
+    ap.add_argument("--redo", action="store_true", help="download names that are already saved again")
     a = ap.parse_args(argv)
     client = AlpacaOptions(pause=0.6)   # half the free limit: the Alpaca key is shared with other research jobs
     end = date.today() - timedelta(days=35)   # the free plan refuses roughly the last month of option bars
     out = {"start": a.start, "end": end.isoformat(), "strikes_per_side": a.strikes, "width": a.width, "names": [],
            "errors": []}
     for sym in [s.strip().upper() for s in a.symbols.split(",") if s.strip()]:
+        if (OUT / f"bars_{sym}.csv.gz").exists() and not a.redo:   # already downloaded by an earlier run
+            out["names"].append({"symbol": sym, "skipped": "already downloaded"})
+            continue
         try:
             r = harvest(sym, client, date.fromisoformat(a.start), end, a.strikes, a.width)
         except Exception as exc:  # noqa: BLE001 - one name failing must not lose the others

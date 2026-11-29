@@ -1,0 +1,96 @@
+"""Labelled list of smooth, flat and jumpy quarters since 2024, and how each tried technique did in each kind.
+
+Reuses agent.quarter_blocks (its rules and saved-curve reading are not copied). Only lines priced from real
+option prices are shown; estimated ones are left out and counted.
+Run: python -m research.market_types
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from agent import quarter_blocks as qb
+from agent.config import SCORE_DIR
+
+OUT_MD = Path(__file__).parent / "results" / "market_types.md"
+OUT_JSON = Path(__file__).parent / "results" / "market_types.json"
+KINDS = ("smooth", "flat", "jumpy")
+FIRST = "2024Q1"
+
+
+def _money(x: float) -> str:
+    sign = "+" if x >= 0 else "-"
+    return sign + "$" + format(abs(x), ",.0f")
+
+
+def build(score_dir: Path = SCORE_DIR, out_md: Path = OUT_MD, out_json: Path = OUT_JSON) -> dict:
+    src = qb.build(Path(score_dir))
+    quarters = [q for q in src.get("quarters", []) if q["quarter"] >= FIRST]
+    wanted = {q["quarter"] for q in quarters}
+    tables = {k: [] for k in KINDS}
+    left_out = 0
+    for ln in src.get("lines", []):
+        if not ln["spy"] and not ln["real"]:
+            left_out += 1
+            continue
+        for k in KINDS:
+            rows = [r for r in ln["blocks"] if r["quarter"] in wanted and r["kind"] == k]
+            tables[k].append({"id": ln["id"], "name": ln["name"], "quarters_played": len(rows),
+                              "quarters_won": sum(r["change"] > 0 for r in rows),
+                              "change": round(sum(r["change"] for r in rows), 2), "spy": ln["spy"]})
+    rule = {"jumpy_vol": qb.JUMPY_VOL, "jumpy_dip": qb.JUMPY_DIP, "flat_move": qb.FLAT_MOVE}
+    data = {"rule": rule, "quarters": quarters, "left_out": left_out, "tables": tables}
+    Path(out_md).parent.mkdir(parents=True, exist_ok=True)
+    Path(out_json).parent.mkdir(parents=True, exist_ok=True)
+    Path(out_json).write_text(json.dumps(data, indent=1))
+    Path(out_md).write_text(_report(data))
+    return data
+
+
+def _report(d: dict) -> str:
+    r, qs = d["rule"], d["quarters"]
+    n = {k: sum(q["kind"] == k for q in qs) for k in KINDS}
+    summary = (f"Since January 2024 there have been {len(qs)} quarters: {n['smooth']} smooth, {n['flat']} flat "
+               f"and {n['jumpy']} jumpy, each labelled by how the S&P 500 behaved. "
+               "The tables below show how each technique already tried on real option prices did in each kind "
+               "of quarter.")
+    out = ["# Smooth, flat and jumpy quarters since 2024", "", summary,
+           "", "## Part 1: the quarters", "",
+           f"- **Jumpy:** the S&P's daily moves add up to {r['jumpy_vol']:.0%} a year or more, "
+           f"or it fell {r['jumpy_dip']:.0%} or more from a high inside the quarter.",
+           f"- **Flat:** not jumpy, and the S&P ended the quarter less than {r['flat_move']:.0%} up or down.",
+           "- **Smooth:** not jumpy, and the S&P moved more than that, a steady climb or slide.", "",
+           "| Quarter | Label | S&P move | Jumpiness (yearly volatility) | Biggest fall from a high |",
+           "| --- | --- | --- | --- | --- |"]
+    for q in qs:
+        out.append(f"| {q['quarter']} | {q['kind']} | {q['spy_pct']:+.1%} | {q['spy_vol']:.1%} | {q['spy_dip']:.1%} |")
+    out += ["", "## Part 2: how each technique did in each kind", ""]
+    lo = d["left_out"]
+    if lo:
+        out.append(f"{lo} estimated line(s) were left out; only lines priced from real option prices are shown.")
+    else:
+        out.append("No estimated lines were left out; every line shown is priced from real option prices.")
+    for k in KINDS:
+        out += ["", f"### {k.capitalize()} quarters", "",
+                "| Version | Name | Quarters won | Total gain or loss |", "| --- | --- | --- | --- |"]
+        for row in d["tables"][k]:
+            tag = f"{row['name']} (reference)" if row["spy"] else row["name"]
+            out.append(f"| {row['id']} | {tag} | {row['quarters_won']} of {row['quarters_played']} "
+                       f"| {_money(row['change'])} |")
+    return "\n".join(out) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--scores", default=str(SCORE_DIR))
+    p.add_argument("--out-md", default=str(OUT_MD))
+    p.add_argument("--out-json", default=str(OUT_JSON))
+    a = p.parse_args(argv)
+    d = build(Path(a.scores), Path(a.out_md), Path(a.out_json))
+    print(f"{len(d['quarters'])} quarters, {d['left_out']} estimated lines left out")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

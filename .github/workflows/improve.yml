@@ -66,7 +66,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python -m agent.version_pack queue || echo "::warning::could not start the version pack runs"
       - name: Commit attempt, challenger and dashboard
-        run: .github/scripts/commit_and_push.sh "Improve attempt $(date -u +'%F %H:%M') UTC" scores agent/models/challengers
+        run: .github/scripts/commit_and_push.sh "Improve attempt $(date -u +'%F %H:%M') UTC" scores agent/models/challengers data/real_options
       - name: Start the next cycle
         if: steps.cycle.outputs.continue == 'true' && vars.IMPROVE_PAUSED != 'true'
         env:

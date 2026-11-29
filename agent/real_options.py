@@ -153,6 +153,12 @@ class OptionBook:
         self.entries: list[dict] = []                     # every entry looked up, and what was found
         self.errors: list[str] = []
         self.refused_from: str | None = None              # the free plan refuses recent data: don't keep asking
+        # lookups this book could not make because it has no client (the sandboxed challenger evaluation has no
+        # keys): the parent process downloads them with fill_wanted() and evaluates again (Kirsten, 2026-11-29:
+        # "No model will be promoted on estimated prices ever")
+        self.wanted: list[dict] = []
+        self._miss = False
+        self._want_occ: set[str] = set()
         self.stats = {"entries_real": 0, "entries_model": 0, "marks_real": 0, "marks_fallback": 0,
                       "no_contract": 0, "no_entry_bar": 0}
         self._load()
@@ -213,6 +219,7 @@ class OptionBook:
         key = f"{symbol}|{kind}|{wk}|{k_lo:g}|{k_hi:g}|{sp.min_dte}|{sp.max_dte}"
         if key not in self.contract_cache:
             if self.client is None:
+                self._miss = True
                 return []
             wlo = pd.Timestamp(wk) + timedelta(days=sp.min_dte)
             whi = pd.Timestamp(wk) + timedelta(days=sp.max_dte + 7)
@@ -223,7 +230,10 @@ class OptionBook:
     def _ensure_bars(self, occs: list[str], start: pd.Timestamp, end: pd.Timestamp) -> None:
         need = [o for o in occs if self.fetched.get(o, "") < end.strftime("%Y-%m-%d")
                 or start.strftime("%Y-%m-%d") < self.fetched.get(o + "|from", "9999")]
-        if not need or self.client is None:
+        if not need:
+            return
+        if self.client is None:
+            self._miss = True
             return
         # the free plan refuses the most recent 15 minutes: never ask past yesterday
         end = min(end, pd.Timestamp.now().normalize() - timedelta(days=1))
@@ -250,12 +260,14 @@ class OptionBook:
         """The real contract the live agent would buy today and its real price (adjusted units), or None."""
         if day < self.start:
             return None
+        self._miss = False
         f = self.factor(symbol, day)
         k_raw = idea.long_strike_target * f
         listed = self._listed(symbol, idea.kind, day, sp, k_raw)
         if not listed:
             self.stats["no_contract"] += 1
             self.stats["entries_model"] += 1
+            self._want_entry(symbol, idea, day, sp)
             return None
         target = day + timedelta(days=sp.target_dte)
         # like broker.find_spread: nearest expiry to target, then the strike nearest the target strike, but only
@@ -277,17 +289,40 @@ class OptionBook:
                             "price": b["vw"] / f, "factor_at_entry": f}
         self.stats["no_entry_bar"] += 1
         self.stats["entries_model"] += 1
+        self._want_entry(symbol, idea, day, sp)
         self.entries.append({"date": d, "symbol": symbol, "kind": idea.kind, "target_strike": round(k_raw, 2),
                              "found": "", "expiry": "", "volume": None, "expiries_tried": min(len(expiries), 6)})
         return None
+
+    def _want_entry(self, symbol: str, idea, day: pd.Timestamp, sp) -> None:
+        if self._miss:
+            self.wanted.append({"what": "entry", "symbol": symbol, "kind": idea.kind,
+                                "target": float(idea.long_strike_target), "day": day.strftime("%Y-%m-%d"),
+                                "min_dte": sp.min_dte, "max_dte": sp.max_dte, "target_dte": sp.target_dte})
+        self._miss = False
+
+    def wanted_unique(self) -> list[dict]:
+        seen, out = set(), []
+        for w in self.wanted:
+            k = json.dumps(w, sort_keys=True)
+            if k not in seen:
+                seen.add(k)
+                out.append(w)
+        return out
 
     def value(self, t, date: pd.Timestamp, field: str, model: float, spot: float, vol: float) -> float:
         """Real price of the trade's contract on `date` ("o" open, "vw" day's average, "c" close), adjusted units."""
         f = self.factor(t.symbol, date)
         b = self.bars.get(t.occ, {}).get(date.strftime("%Y-%m-%d"))
-        if b is None and self.client is not None and self.fetched.get(t.occ, "") < date.strftime("%Y-%m-%d"):
-            self._ensure_bars([t.occ], date, min(t.expiry, date + timedelta(days=30)))
-            b = self.bars.get(t.occ, {}).get(date.strftime("%Y-%m-%d"))
+        if b is None and self.fetched.get(t.occ, "") < date.strftime("%Y-%m-%d"):
+            if self.client is None:
+                if t.occ not in self._want_occ:     # once per contract: the parent fetches it through expiry
+                    self._want_occ.add(t.occ)
+                    self.wanted.append({"what": "bars", "occ": t.occ, "date": date.strftime("%Y-%m-%d"),
+                                        "end": pd.Timestamp(t.expiry).strftime("%Y-%m-%d")})
+            else:
+                self._ensure_bars([t.occ], date, min(t.expiry, date + timedelta(days=30)))
+                b = self.bars.get(t.occ, {}).get(date.strftime("%Y-%m-%d"))
         px = b.get(field) if b else None
         if px is None or not px > 0:
             self.stats["marks_fallback"] += 1
@@ -523,6 +558,36 @@ def shared_book(bt=None, cache_dir: Path = BAR_CACHE):
     if book is not None:
         book.bt = bt
     return book
+
+
+def fill_wanted(wanted: list[dict], bt=None, cache_dir: Path = BAR_CACHE) -> dict:
+    """Download what a keyless (sandboxed) evaluation could not look up, into the committed cache, so the next
+    evaluation prices those trades from real bars. Needs ALPACA_API_KEY/ALPACA_SECRET_KEY. Returns counts."""
+    from types import SimpleNamespace
+
+    from .config import BACKTEST
+
+    bt = bt or BACKTEST
+    if not wanted:
+        return {"asked": 0}
+    if not (os.environ.get("ALPACA_API_KEY") and os.environ.get("ALPACA_SECRET_KEY")):
+        return {"asked": len(wanted), "error": "no Alpaca keys in this process"}
+    book = OptionBook(load_factors(cache_dir), client=AlpacaOptions(), cache_dir=cache_dir, bt=bt,
+                      start=getattr(bt, "real_prices_from", "2024-01-02"))
+    for w in wanted:
+        try:
+            if w.get("what") == "entry":
+                sp = SimpleNamespace(min_dte=w["min_dte"], max_dte=w["max_dte"], target_dte=w["target_dte"])
+                book.entry(w["symbol"], SimpleNamespace(kind=w["kind"], long_strike_target=w["target"]), None,
+                           pd.Timestamp(w["day"]), sp)
+            elif w.get("what") == "bars":
+                book._ensure_bars([w["occ"]], pd.Timestamp(w["date"]), pd.Timestamp(w["end"]))
+        except Exception as exc:  # noqa: BLE001 - one bad lookup must not stop the rest
+            book.errors.append(f"{w}: {exc!r}"[:300])
+    book.save()
+    _SHARED.clear()
+    return {"asked": len(wanted), "entries_real": book.stats["entries_real"], "errors": book.errors[:5],
+            "calls": book.client.calls}
 
 
 def main(argv: list[str] | None = None) -> dict:

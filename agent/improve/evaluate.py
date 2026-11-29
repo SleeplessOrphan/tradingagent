@@ -63,6 +63,11 @@ def evaluate(challenger_file: Path, key: str, champion_key: str, prices: dict, y
             res["_curve"].rename("equity").to_csv(equity_dir / f"{role}_equity.csv", index_label="date")
             res["_trades"].to_csv(equity_dir / f"{role}_trades.csv", index=False)
             res["_forecasts"].to_csv(equity_dir / f"{role}_forecasts.csv", index=False)
+    # real option prices this keyless process could not look up: the loop downloads them and evaluates again
+    from ..real_options import shared_book
+    book = shared_book(bt) if getattr(bt, "option_prices", "model") == "real" else None
+    if book is not None and book.client is None:
+        out["wanted"] = book.wanted_unique()
     return out
 
 

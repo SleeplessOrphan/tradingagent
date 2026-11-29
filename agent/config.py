@@ -109,9 +109,16 @@ class ImproveLimits:
     holdout_tolerance: float = 0.01        # and be no more than this much worse on the holdout window
     drawdown_tolerance: float = 0.05       # and have a full-period max drawdown at most 5 points bigger (Kirsten, 2026-11-28)
     window_tolerance: float = 0.03         # and score no more than this much below the champion in ANY window
-    confirm_years: float = 5.0          # a challenger that passes on 3 years must ALSO pass the same gate on 5
-                                         # years (includes 2022), so it cannot win only on the recent past
-                                           # (no backsliding: build on what works, do not trade one stretch for another)
+    # Real prices only (Kirsten, 2026-11-29: "No model will be promoted on estimated prices ever"). The gate replays
+    # only the stretch with real option prices (BacktestParams.real_prices_from on, ~2.9 years), and both the
+    # champion and the challenger must have at least `min_real_share` of their trades priced from real option bars.
+    promote_on_real_prices_only: bool = True
+    min_real_share: float = 0.9
+    real_fetch_passes: int = 2             # download missing real prices, then evaluate again, at most this often
+    confirm_years: float = 5.0          # the same gate is also run on 5 years (includes 2022) for a challenger that
+                                         # passed. Information only since 2026-11-29 (Kirsten: the 5 years are mostly
+                                         # estimated prices, so they must not decide a promotion): confirm_blocks
+    confirm_blocks: bool = False
     monthly_ai_budget_usd: float = 25.0    # hard monthly AI spending cap for the loop
     total_ai_budget_usd: float = 25.0      # all-time cap: cycles run back to back until it is used, then STOP
     budget_reserve_usd: float = 1.00       # a call is only made if its worst-case cost plus $1 still fits under the cap

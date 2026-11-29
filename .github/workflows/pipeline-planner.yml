@@ -1,0 +1,80 @@
+name: pipeline-planner
+run-name: pipeline-planner
+# Turns spec/app.md into the next small wave of queued task issues: when the spec changes on main, and when
+# the dispatcher finds the queue empty. Run it by hand from the Actions tab (pipeline-planner -> Run workflow)
+# to finish a failed run: it reuses the saved plan.
+# claude-code-action can't run on push events, so a push only starts a workflow_dispatch run of this
+# same workflow, and the planning happens in that run.
+on:
+  push:
+    branches: [main]
+    paths: ["spec/app.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  actions: write
+  id-token: write
+
+concurrency:
+  group: planner
+  cancel-in-progress: false
+
+jobs:
+  start:
+    if: github.event_name == 'push' && vars.PIPELINE_ON == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: gh workflow run pipeline-planner.yml --ref main
+
+  plan:
+    if: github.event_name == 'workflow_dispatch' && vars.PIPELINE_ON == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_REPO: ${{ github.repository }}
+      PIPELINE_ON: ${{ vars.PIPELINE_ON }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Copy the pipeline kit out of the workspace
+        run: mkdir -p "$RUNNER_TEMP/kit" && cp -r scripts prompts models.yaml "$RUNNER_TEMP/kit/"
+      - id: prep
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash "$RUNNER_TEMP/kit/scripts/pipeline/plan.sh" prepare
+      - id: claude
+        if: steps.prep.outputs.skip != 'true' && steps.prep.outputs.reuse != 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          allowed_bots: "*"
+          prompt: |
+            Your instructions are in .pipeline/instructions.md. Follow them exactly.
+          claude_args: >-
+            --model ${{ steps.prep.outputs.model }}
+            --max-turns ${{ steps.prep.outputs.max_turns }}
+            --allowedTools "Read,Glob,Grep,Write"
+      - name: Create the task issues
+        if: steps.prep.outputs.skip != 'true' && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HASH: ${{ steps.prep.outputs.hash }}
+          REUSE: ${{ steps.prep.outputs.reuse }}
+        run: bash "$RUNNER_TEMP/kit/scripts/pipeline/plan.sh" publish "${{ steps.claude.outputs.execution_file }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: planner-log
+          path: |
+            .pipeline/
+            ${{ steps.claude.outputs.execution_file }}
+          include-hidden-files: true
+          if-no-files-found: ignore

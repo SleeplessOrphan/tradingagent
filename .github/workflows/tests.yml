@@ -1,8 +1,12 @@
 name: Tests
 
+# Runs on every push to any branch, so each PR from a project thread gets a `test` result on its last commit.
+# No `pull_request` trigger: pipeline task branches are pushed by the pipeline's bot, and GitHub can hold a
+# bot-triggered pull_request run for a maintainer's "Approve and run" click. Those branches are tested by
+# pipeline-ci (the `unit` check) instead, so nothing ever waits for Kirsten.
 on:
   push:
-  pull_request:
+  workflow_dispatch:
 
 jobs:
   test:

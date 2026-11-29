@@ -134,6 +134,19 @@ Every attempt, including failures, is appended to `scores/attempts.jsonl`; chall
 - Offline dry run, scripted AIs, writes only to `data/cache/fake_improve/`:
   `python -m agent.improve.loop --fake --source synthetic --years 1`
 
+## Daily loss guard (stay inside the contest's 5% rule)
+
+**To be reviewed after the contest** (Kirsten, 2026-11-29: keep within the contest rules for now, and revisit once
+the other fixes are in). Settings in `config.GuardLimits`, code in `agent/guard.py`:
+
+- every 15 minutes while the market is open (`guard.yml`) and in every trading run, each account's loss on the day
+  is checked against yesterday's close. At **-4%** every open position is closed, biggest losers first, and no new
+  trades are opened until the next day;
+- the total at risk across open positions is capped at **6% of equity**, so a gap down at the open, before any check
+  can act, cannot cost 5% in a day. This applies to every version, including the 5%-per-trade ones;
+- backtests apply the same cap and close everything at the close on a day that ends 4% down (live, it happens
+  sooner). `python -m agent.stress --caps off,0.08,0.06,0.05` compares caps.
+
 ## Robustness checks
 
 Shown in the dashboard's "Is it robust?" section. None of them uses AI.

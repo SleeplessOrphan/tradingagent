@@ -31,6 +31,9 @@ class FakeBroker:
 
 
 def test_opens_sized_spreads_and_respects_position_cap(monkeypatch):
+    from dataclasses import replace
+    from agent import config
+    monkeypatch.setattr(config, "GUARD", replace(config.GUARD, max_open_risk_pct=1.0))   # tested on its own below
     fcs = [Forecast(s, pd.Timestamp.today(), 0.7) for s in ["A", "B", "C", "D", "E", "F", "G"]]
     monkeypatch.setattr(run_daily, "forecasts",
                         lambda src: (fcs, {f.symbol: 500.0 for f in fcs}, run_daily.STRATEGY, "logreg"))

@@ -95,6 +95,10 @@ def run_one(job: dict, prices: dict) -> dict:
         from .models import get_model
         cls = get_model(job["key"])
     s = job.get("settings") or {}
+    if "cap" in s or "stop" in s:   # a different daily loss guard (config.GuardLimits) for this run only
+        from . import config
+        config.GUARD = replace(config.GUARD, max_open_risk_pct=s.get("cap", config.GUARD.max_open_risk_pct),
+                               stop_pct=s.get("stop", config.GUARD.stop_pct))
     bt = replace(BACKTEST, years=s.get("years") or job.get("years") or BACKTEST.years,
                  slippage_pct=BACKTEST.slippage_pct * s.get("slippage_x", 1.0),
                  iv_multiplier=BACKTEST.iv_multiplier * s.get("iv_x", 1.0))
@@ -150,7 +154,7 @@ def verdicts(results: dict) -> dict:
         alive = ret > 0
         keeps = (ret / base["total_return"]) if base.get("total_return") else None
         text = f"{ret:+.0%} return, worst dip {dd:.0%}"
-        if keeps is not None and k != "normal" and k != "long_history":
+        if keeps is not None and not k.startswith(("normal", "long_history")):
             text += f" (keeps {keeps:.0%} of the normal profit)"
         if (r.get("worst_day") or 0) <= -RISK.daily_loss_stop_pct:
             text += f"; worst day {r['worst_day']:.1%} is beyond the contest's {RISK.daily_loss_stop_pct:.0%} daily limit"
@@ -158,12 +162,27 @@ def verdicts(results: dict) -> dict:
     return out
 
 
-def run(source: str = "auto", years: float | None = None, only: list[str] | None = None, workers: int = 3) -> dict:
+def with_caps(scen: dict, caps: list[str]) -> dict:
+    """Each scenario once per open-risk cap ("0.06") or with the daily loss guard turned off ("off")."""
+    out = {}
+    for k, (name, st) in scen.items():
+        for c in caps:
+            if c == "off":
+                out[f"{k}@off"] = (f"{name}, no daily loss guard", {**st, "cap": 1.0, "stop": 1.0})
+            else:
+                out[f"{k}@{c}"] = (f"{name}, open risk capped at {float(c):.0%}", {**st, "cap": float(c)})
+    return out
+
+
+def run(source: str = "auto", years: float | None = None, only: list[str] | None = None, workers: int = 3,
+        caps: list[str] | None = None) -> dict:
     from .data import load_prices
     from .improve.loop import _subprocess_env
 
     key, file = champion()
     want = {k: v for k, v in SCENARIOS.items() if not only or k in only}
+    if caps:
+        want = with_caps(want, caps)
     universe = tuple(dict.fromkeys(WATCHLIST + TRAIN_UNIVERSE))
     base_years = years or BACKTEST.years
     prices = load_prices(universe, years=base_years + BACKTEST.warmup_years, source=source)
@@ -205,7 +224,7 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
     out = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "champion": key,
            "source": source, "years": years or BACKTEST.years, "scenarios": results, "verdicts": verdicts(results)}
     SCORE_DIR.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(out, indent=1, default=str))
+    (OUT.with_name("stress_caps.json") if caps else OUT).write_text(json.dumps(out, indent=1, default=str))
     return out
 
 
@@ -215,6 +234,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--years", type=float, default=None)
     ap.add_argument("--only", default="")
     ap.add_argument("--workers", type=int, default=3)
+    ap.add_argument("--caps", default="", help="compare open-risk caps, e.g. off,0.25,0.08,0.06,0.05")
     ap.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--job"), ap.add_argument("--prices"), ap.add_argument("--out")
     a = ap.parse_args(argv)
@@ -223,7 +243,8 @@ def main(argv: list[str] | None = None) -> int:
         prices = pickle.loads(Path(a.prices).read_bytes())
         Path(a.out).write_text(json.dumps(run_one(job, prices), default=str))
         return 0
-    res = run(a.source, a.years, [x for x in a.only.split(",") if x] or None, a.workers)
+    res = run(a.source, a.years, [x for x in a.only.split(",") if x] or None, a.workers,
+              [x for x in a.caps.split(",") if x] or None)
     for k, v in res["verdicts"].items():
         print(f"{k}: {v}")
     return 0

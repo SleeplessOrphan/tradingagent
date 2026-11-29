@@ -14,7 +14,7 @@ import re
 import traceback
 from datetime import date, datetime, timezone
 
-from . import fills, health, log, portfolio
+from . import fills, guard, health, log, portfolio
 from .config import LIVE_TRAIN_YEARS, LOG_DIR, RISK, STATE_DIR, STRATEGY, TRAIN_UNIVERSE, WATCHLIST
 from .data import completed_bars, load_prices
 from .model import build_dataset
@@ -671,8 +671,18 @@ def main(argv: list[str] | None = None) -> int:
         spreads = portfolio.load()
         if broker:
             reconcile(broker, spreads, today)
+            name = health._account_name()
+            if guard.apply_closes(spreads, name, today):   # close orders sent by the 15-minute loss check
+                reconcile(broker, spreads, today)
             persist(spreads)
             acct = broker.account()
+            if guard.triggered(acct):   # down 4% on the day: close everything, biggest losers first (guard.py)
+                ch = guard.day_change(acct)
+                log.event(f"DAILY LOSS GUARD: down {-ch:.1%} today; closing every open position, no new trades", "error")
+                guard.flatten(broker, spreads, today, args.dry_run, f"down {-ch:.1%} today")
+                if not args.dry_run:
+                    guard.mark_stopped(today)
+                persist(spreads)
             manage_exits(broker, spreads, today, args.dry_run)
         else:
             from .broker import Account

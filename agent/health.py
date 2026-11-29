@@ -157,6 +157,12 @@ def before_forecasts(acct, spreads, today: date, log_dir: Path | None = None) ->
     else:
         h.ok("pause")
     check_runs(h, log_dir or log.DIR)
+    from . import guard
+    if guard.stopped_today(_account_name(), today):
+        h.fail("daily_loss_guard", f"the daily loss guard fired today (down {guard.config.GUARD.stop_pct:.0%}): "
+                                   "no new trades until tomorrow")
+    else:
+        h.ok("daily_loss_guard")
     check_issues(h)
     check_account(h, acct)
     check_pending(h, spreads, today)
@@ -213,7 +219,7 @@ def problems_since(start_iso: str, log_dirs: dict[str, Path] | None = None) -> l
             continue
         for e in ev:
             m = e.get("message") or ""
-            if m.startswith("KILL SWITCH") or m.startswith("run failed"):
+            if m.startswith(("KILL SWITCH", "run failed", "DAILY LOSS GUARD")):
                 out.append(f"{name}: {m[:300]}")
     return out
 

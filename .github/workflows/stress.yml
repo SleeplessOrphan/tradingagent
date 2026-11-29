@@ -12,6 +12,9 @@ on:
       only:
         description: "scenarios to run (blank = all): normal,prices_2x,options_dearer,missed_fills,all_bad,long_history"
         default: ""
+      caps:
+        description: "compare daily-loss-guard caps instead (writes stress_caps.json), e.g. off,0.08,0.06,0.05"
+        default: ""
 
 permissions:
   contents: write
@@ -36,8 +39,12 @@ jobs:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
           O: ${{ github.event.inputs.only }}
+          C: ${{ github.event.inputs.caps }}
         run: |
-          case "$O" in *[!a-z0-9_,]*) echo "bad scenario list"; exit 1;; esac
-          if [ -n "$O" ]; then python -m agent.stress --source auto --only "$O"; else python -m agent.stress --source auto; fi
+          case "$O$C" in *[!a-z0-9_,.]*) echo "bad scenario or cap list"; exit 1;; esac
+          ARGS="--source auto"
+          if [ -n "$O" ]; then ARGS="$ARGS --only $O"; fi
+          if [ -n "$C" ]; then ARGS="$ARGS --caps $C"; fi
+          python -m agent.stress $ARGS
       - name: Commit results and dashboard
-        run: .github/scripts/commit_and_push.sh "Stress tests $(date -u +%F)" scores/stress.json
+        run: .github/scripts/commit_and_push.sh "Stress tests $(date -u +%F)" scores/stress.json scores/stress_caps.json

@@ -4,6 +4,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Insider stock purchases can now be loaded by the day they became public (`research/insider_buys.py`), with a small hand-made sample for the tests.
+
 - Added `research/insider_buys.py`: loads company insider share purchases (SEC Form 4) dated by the day they became
   public, so later studies cannot peek ahead.
 - Added `research/market_types.py`: a plain-English list of every quarter since 2024 labelled smooth, flat or

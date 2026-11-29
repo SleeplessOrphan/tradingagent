@@ -46,7 +46,9 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          curl -s -H "x-goog-api-key: $GEMINI_API_KEY" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" | python3 -c "import json,sys;d=json.load(sys.stdin);[print(m['name'],m.get('displayName',''),','.join(m.get('supportedGenerationMethods',[]))) for m in d.get('models',[])] or print(d)"
+          curl -s -H "x-goog-api-key: $GEMINI_API_KEY" "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200" > m.json
+          python3 -c "import json;d=json.load(open('m.json'));[print('MODEL',json.dumps(m)) for m in d['models'] if any(k in m['name'] for k in ('gemini-4','gemini-3.8-flash','pro-latest','gemini-3.1-pro'))]"
+          for m in gemini-4-argon gemini-4-carbon gemini-4-hydrogen gemini-4-neon gemini-pro-latest gemini-3.1-pro-preview; do for v in v1 v1beta; do echo "TRY $m $v $(curl -s -o /dev/null -w '%{http_code}' -H "x-goog-api-key: $GEMINI_API_KEY" -H 'Content-Type: application/json' -d '{"contents":[{"parts":[{"text":"Say OK"}]}]}' "https://generativelanguage.googleapis.com/$v/models/$m:generateContent")"; done; done
   # models=verifyvendor: check the private-vendor-data branch's encrypted copy unlocks to main's exact prices
   verifyvendor:
     if: ${{ github.event.inputs.models == 'verifyvendor' }}

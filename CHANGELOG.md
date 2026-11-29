@@ -6,6 +6,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 - Added `research/insider_buys.py`: loads company insider share purchases (SEC Form 4) dated by the day they became
   public, so later studies cannot peek ahead.
+- Pipeline: fixed the research-run safety check, which failed every real-price study after it had finished
+  (tasks #37 and #39), so their results were never saved.
 - Pipeline: a task now gets at most 3 coder rounds (2 on the normal model, 1 on the stronger one), then it
   stops and is looked at instead of spending more. Test samples must be saved by the test writer in
   `tests/fixtures/issue_<N>/` (task #40 spent 4 rounds on a sample the coder was not allowed to save).

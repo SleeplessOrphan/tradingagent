@@ -1,0 +1,404 @@
+{
+ "generated_at": "2026-11-29T18:47:02+00:00",
+ "challenger": "c900_v9_crash_search_skip",
+ "champion": "c258_scale_risk_per_trade_to_2",
+ "verdict": {
+  "starts": 5,
+  "passed_starts": 5,
+  "avg_delta": 0.015319,
+  "min_pass": 3,
+  "passed": true
+ },
+ "starts": [
+  {
+   "offset": 0,
+   "years": 2.8988,
+   "passed": true,
+   "delta": 0.010974,
+   "failed": [],
+   "challenger": {
+    "total_return": 0.32028351982094283,
+    "max_drawdown": -0.18209837488395997,
+    "trades": 84,
+    "win_rate": 0.4166666666666667
+   },
+   "champion": {
+    "total_return": 0.24228069539079744,
+    "max_drawdown": -0.20141109510506017,
+    "trades": 91,
+    "win_rate": 0.38461538461538464
+   },
+   "challenger_pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 376,
+    "entries_model": 24,
+    "trades": 84,
+    "trades_real_priced": 80,
+    "trades_in_real_period": 84,
+    "extra_trades_in_real_period": 0,
+    "extra_trades_real_priced": 0,
+    "failed_requests": 0,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "champion_pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 401,
+    "entries_model": 27,
+    "trades": 91,
+    "trades_real_priced": 86,
+    "trades_in_real_period": 91,
+    "extra_trades_in_real_period": 0,
+    "extra_trades_real_priced": 0,
+    "failed_requests": 0,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "windows_won": 3,
+   "checks": {
+    "beats_by_margin": true,
+    "wins_enough_windows": true,
+    "holdout_not_worse": true,
+    "drawdown_not_bigger": true,
+    "has_trades": true,
+    "no_window_much_worse": true,
+    "profit_factor_ok": true,
+    "sharpe_not_much_worse": true,
+    "challenger_real_prices": true,
+    "champion_real_prices": true
+   },
+   "challenger_windows": [
+    0.12476366834829467,
+    0.17725241902451128,
+    -0.09520548578932142,
+    -0.02226950026200225,
+    0.09596459696409587,
+    0.02842040334207674
+   ],
+   "champion_windows": [
+    0.12476366834829467,
+    0.17725241902451128,
+    -0.11720887087297294,
+    -0.029782343618294238,
+    0.11767594110464041,
+    -0.01995542555076646
+   ],
+   "period": [
+    "2024-01-02",
+    "2026-11-27"
+   ]
+  },
+  {
+   "offset": 2,
+   "years": 2.8909,
+   "passed": true,
+   "delta": 0.011658,
+   "failed": [],
+   "challenger": {
+    "total_return": 0.3128677220767466,
+    "max_drawdown": -0.19336114470634158,
+    "trades": 84,
+    "win_rate": 0.44047619047619047
+   },
+   "champion": {
+    "total_return": 0.23933603242525536,
+    "max_drawdown": -0.2155606104325467,
+    "trades": 90,
+    "win_rate": 0.4111111111111111
+   },
+   "challenger_pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 369,
+    "entries_model": 21,
+    "trades": 84,
+    "trades_real_priced": 81,
+    "trades_in_real_period": 84,
+    "extra_trades_in_real_period": 0,
+    "extra_trades_real_priced": 0,
+    "failed_requests": 0,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "champion_pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 394,
+    "entries_model": 24,
+    "trades": 90,
+    "trades_real_priced": 86,
+    "trades_in_real_period": 90,
+    "extra_trades_in_real_period": 0,
+    "extra_trades_real_priced": 0,
+    "failed_requests": 0,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "windows_won": 3,
+   "checks": {
+    "beats_by_margin": true,
+    "wins_enough_windows": true,
+    "holdout_not_worse": true,
+    "drawdown_not_bigger": true,
+    "has_trades": true,
+    "no_window_much_worse": true,
+    "profit_factor_ok": true,
+    "sharpe_not_much_worse": true,
+    "challenger_real_prices": true,
+    "champion_real_prices": true
+   },
+   "challenger_windows": [
+    0.1329288044472552,
+    0.0430832175602629,
+    -0.03724310563256905,
+    -0.014704950766925351,
+    0.10690462378177235,
+    0.05805015389145529
+   ],
+   "champion_windows": [
+    0.1329288044472552,
+    0.0430832175602629,
+    -0.061897752913049664,
+    -0.016461248897365666,
+    0.11026268530760164,
+    0.023764589763663357
+   ],
+   "period": [
+    "2024-01-04",
+    "2026-11-27"
+   ]
+  },
+  {
+   "offset": 5,
+   "years": 2.879,
+   "passed": true,
+   "delta": 0.011256,
+   "failed": [],
+   "challenger": {
+    "total_return": 0.24976224097698796,
+    "max_drawdown": -0.18246723597049297,
+    "trades": 86,
+    "win_rate": 0.4186046511627907
+   },
+   "champion": {
+    "total_return": 0.18114288828705072,
+    "max_drawdown": -0.2187186146046074,
+    "trades": 93,
+    "win_rate": 0.3978494623655914
+   },
+   "challenger_pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 366,
+    "entries_model": 18,
+    "trades": 86,
+    "trades_real_priced": 85,
+    "trades_in_real_period": 86,
+    "extra_trades_in_real_period": 0,
+    "extra_trades_real_priced": 0,
+    "failed_requests": 0,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "champion_pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 390,
+    "entries_model": 21,
+    "trades": 93,
+    "trades_real_priced": 92,
+    "trades_in_real_period": 93,
+    "extra_trades_in_real_period": 0,
+    "extra_trades_real_priced": 0,
+    "failed_requests": 0,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "windows_won": 3,
+   "checks": {
+    "beats_by_margin": true,
+    "wins_enough_windows": true,
+    "holdout_not_worse": true,
+    "drawdown_not_bigger": true,
+    "has_trades": true,
+    "no_window_much_worse": true,
+    "profit_factor_ok": true,
+    "sharpe_not_much_worse": true,
+    "challenger_real_prices": true,
+    "champion_real_prices": true
+   },
+   "challenger_windows": [
+    0.13024456783060834,
+    0.04416406586200239,
+    -0.039338028973044725,
+    -0.010384600896099716,
+    0.09893850504657298,
+    0.013621452305675685
+   ],
+   "champion_windows": [
+    0.13024456783060834,
+    0.04416406586200239,
+    -0.07068184028857594,
+    -0.01815058120510815,
+    0.10308443059546679,
+    -0.005641016185581993
+   ],
+   "period": [
+    "2024-01-09",
+    "2026-11-27"
+   ]
+  },
+  {
+   "offset": 10,
+   "years": 2.8591,
+   "passed": true,
+   "delta": 0.031238,
+   "failed": [],
+   "challenger": {
+    "total_return": 0.19226334024051916,
+    "max_drawdown": -0.19802298306392296,
+    "trades": 79,
+    "win_rate": 0.4050632911392405
+   },
+   "champion": {
+    "total_return": 0.009678668117360845,
+    "max_drawdown": -0.22674623277515749,
+    "trades": 90,
+    "win_rate": 0.36666666666666664
+   },
+   "challenger_pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 359,
+    "entries_model": 11,
+    "trades": 79,
+    "trades_real_priced": 78,
+    "trades_in_real_period": 79,
+    "extra_trades_in_real_period": 0,
+    "extra_trades_real_priced": 0,
+    "failed_requests": 0,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "champion_pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 389,
+    "entries_model": 13,
+    "trades": 90,
+    "trades_real_priced": 88,
+    "trades_in_real_period": 90,
+    "extra_trades_in_real_period": 0,
+    "extra_trades_real_priced": 0,
+    "failed_requests": 0,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "windows_won": 5,
+   "checks": {
+    "beats_by_margin": true,
+    "wins_enough_windows": true,
+    "holdout_not_worse": true,
+    "drawdown_not_bigger": true,
+    "has_trades": true,
+    "no_window_much_worse": true,
+    "profit_factor_ok": true,
+    "sharpe_not_much_worse": true,
+    "challenger_real_prices": true,
+    "champion_real_prices": true
+   },
+   "challenger_windows": [
+    0.0312528507452956,
+    0.057718659834990804,
+    -0.021596724691092306,
+    -0.057388157422125774,
+    0.13167845377334797,
+    0.047280519552608036
+   ],
+   "champion_windows": [
+    0.0312528507452956,
+    0.05740427477963728,
+    -0.0571627375097602,
+    -0.06292476784120904,
+    0.05554602980897361,
+    -0.007138700114561414
+   ],
+   "period": [
+    "2024-01-17",
+    "2026-11-27"
+   ]
+  },
+  {
+   "offset": 15,
+   "years": 2.8393,
+   "passed": true,
+   "delta": 0.01147,
+   "failed": [],
+   "challenger": {
+    "total_return": 0.3903500960427162,
+    "max_drawdown": -0.18479996062889148,
+    "trades": 84,
+    "win_rate": 0.42857142857142855
+   },
+   "champion": {
+    "total_return": 0.31849169276028033,
+    "max_drawdown": -0.19572534020742072,
+    "trades": 92,
+    "win_rate": 0.41304347826086957
+   },
+   "challenger_pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 370,
+    "entries_model": 11,
+    "trades": 84,
+    "trades_real_priced": 82,
+    "trades_in_real_period": 84,
+    "extra_trades_in_real_period": 0,
+    "extra_trades_real_priced": 0,
+    "failed_requests": 0,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "champion_pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 399,
+    "entries_model": 13,
+    "trades": 92,
+    "trades_real_priced": 89,
+    "trades_in_real_period": 92,
+    "extra_trades_in_real_period": 0,
+    "extra_trades_real_priced": 0,
+    "failed_requests": 0,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "windows_won": 3,
+   "checks": {
+    "beats_by_margin": true,
+    "wins_enough_windows": true,
+    "holdout_not_worse": true,
+    "drawdown_not_bigger": true,
+    "has_trades": true,
+    "no_window_much_worse": true,
+    "profit_factor_ok": true,
+    "sharpe_not_much_worse": true,
+    "challenger_real_prices": true,
+    "champion_real_prices": true
+   },
+   "challenger_windows": [
+    0.1895075372852819,
+    0.07578684309971595,
+    -0.025661002352786677,
+    -0.006306095191844108,
+    0.08219403868558883,
+    0.03696212904252372
+   ],
+   "champion_windows": [
+    0.1895075372852819,
+    0.07578684309971595,
+    -0.026094879539737326,
+    -0.01792165958826819,
+    0.08320324217340502,
+    -0.005485229333535679
+   ],
+   "period": [
+    "2024-01-24",
+    "2026-11-27"
+   ]
+  }
+ ]
+}

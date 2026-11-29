@@ -70,6 +70,10 @@ def build_dataset(prices: dict[str, pd.DataFrame], horizon: int) -> pd.DataFrame
         for col in PRICE_COLUMNS:  # raw daily bar, so challengers can build their own signals
             if col in df:
                 f[col] = df[col].astype(float)
+        # Google "stock market crash" searches vs usual, known at each close (agent/search_signal.py). Not in
+        # FEATURES, so no model learns from it; a version may read it directly. NaN when missing or stale.
+        from .search_signal import ratio as _search_ratio
+        f["ev_crash_search"] = _search_ratio(f.index.values, "weekly")
         f["y"] = make_labels(df, horizon)
         # the date on which this row's label becomes known (used to prevent look-ahead)
         f["label_date"] = pd.Series(df.index, index=df.index).shift(-horizon)

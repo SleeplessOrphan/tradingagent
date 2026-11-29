@@ -56,7 +56,8 @@ jobs:
         run: |
           git add -A research/results
           bad=$(git diff --cached --name-only | grep -E "$(yq -r '.paths.vendor_data | join("|")' models.yaml)" || true)
-          big=$(git diff --cached --name-only | while read -r f; do [[ -f $f && $(stat -c%s "$f") -gt 2000000 ]] && echo "$f"; done)
+          # (an `if`, not `[[ ]] && echo`: a false test on the last file would fail the step under bash -e)
+          big=$(git diff --cached --name-only | while read -r f; do if [[ -f $f && $(stat -c%s "$f") -gt 2000000 ]]; then echo "$f"; fi; done)
           if [[ -n $bad$big ]]; then
             echo "::error::Refusing to commit plain vendor data or files over 2 MB:"; echo "$bad $big"
             git reset -q; exit 1
@@ -77,3 +78,10 @@ jobs:
           fi
           { echo "$msg"; echo; echo '```'; tail -15 "$RUNNER_TEMP/study.log" 2>/dev/null | sed 's/```/` ` `/g'; echo '```'; } > "$RUNNER_TEMP/body.md"
           gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/body.md"
+          # A failed study also goes on the System alerts issue, so the hourly check and Kirsten see it.
+          if [[ "${{ job.status }}" != success ]]; then
+            alerts=$(gh api "repos/$GH_REPO/issues?labels=alerts&state=open" --jq '.[0].number // empty')
+            if [[ -n $alerts ]]; then
+              gh issue comment "$alerts" --body "@${GITHUB_REPOSITORY_OWNER} Task #$ISSUE: $msg"
+            fi
+          fi

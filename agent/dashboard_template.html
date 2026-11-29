@@ -1238,6 +1238,8 @@ function renderCharts() {
     ...fivePct(S.five_pct, id => id === champV ? "--s1" : ({v8: "--s7", v7: "--s4", v6: "--s8", v5: "--s6"})[id]),
     ...(S.addons || []).map((v, i) => ({id: "add_" + v.id, name: v.name, short: v.short || v.id, tiny: v.tiny, color: ["--s5", "--s7", "--s4", "--s6", "--s8", "--s3"][i % 6], points: v.curve || [], real: !!v.real})),
     ...(S.research || []).map((v, i) => ({id: "rs_" + v.id, name: v.name, short: v.short, color: ["--s7", "--s5", "--s8", "--s6", "--s4", "--neutral", "--s3", "--s2"][i % 8], points: v.curve || [], real: !!v.real})),
+    // v9/v10 as call spreads, put selling and calendars (agent/structure_study.py): real-price top chart only
+    ...(S.structure_study || []).map((v, i) => ({id: "ss_" + v.id, name: v.name, short: v.short, color: ["--s5", "--s7", "--s4", "--s6", "--s8", "--neutral"][i % 6], points: v.curve || [], real: !!v.real})),
     ...(S.structures || []).filter(r => !r.own).map(r => ({id: "st_" + r.structure, name: (runV || "Current version") + " as " + snames[r.structure].toLowerCase(), color: scolor[r.structure], points: r.curve || [], real: !!S.champion_real, alt: true})),
     {id: "first", name: "v1: first version, before the AIs (estimated prices)", short: "v1 (first)", color: "--neutral", points: C.starting_model || [], real: false},
   ].filter(s => s.points.length).map(s => ({...s, dash: false, est: !s.real, on: s.real && !s.alt}));
@@ -1248,7 +1250,7 @@ function renderCharts() {
   // the 3-year chart: the same lines unclipped (the champion's own backtest covers only the real-price stretch,
   // so its 3-year line comes from the version lines, and the S&P from the same 3-year run)
   const T = D.three || {};
-  const three = all.filter(s => !["champion", "spy", "cash", "first"].includes(s.id) && !s.id.startsWith("st_"));
+  const three = all.filter(s => !["champion", "spy", "cash", "first"].includes(s.id) && !s.id.startsWith("st_") && !s.id.startsWith("ss_"));
   if ((T.spy || []).length) three.push({id: "spy3", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: T.spy, real: true, est: false, on: true, bench: true});
   const threeQ = quarterList(three, QB);
   splitChart("three", document.getElementById("three-chart"), three, threeQ,

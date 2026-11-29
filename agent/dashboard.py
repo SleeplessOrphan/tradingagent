@@ -238,6 +238,11 @@ def _dip_pct(points: list[list]) -> float | None:
     return round(worst, 4)
 
 
+def _pct1(x: float) -> str:
+    """2% stays "2%"; 2.3% is not rounded down to "2%"."""
+    return f"{x:.0%}" if abs(x * 100 - round(x * 100)) < 1e-9 else f"{x:.1%}"
+
+
 def describe_strategy(st: dict | None) -> list[str]:
     """The champion's trading rules in plain English, one sentence each."""
     from .config import STRATEGY
@@ -254,7 +259,12 @@ def describe_strategy(st: dict | None) -> list[str]:
     if direction != "long_only":
         when.append(f"at least {1 - down:.0%} sure it will fall")
     lines.append("It only trades when it is " + " or ".join(when) + "; otherwise it does nothing.")
-    if get("structure") == "debit":
+    if get("structure") == "single":
+        dte = get("target_dte")
+        lines.append(f"Then it BUYS one option: a call if it expects a rise, a put if it expects a fall. The most it "
+                     f"can lose on that trade is what it paid. It picks a strike price {off:.0%} away from today’s price"
+                     + (f", and it expires about {dte} days out." if dte else "."))
+    elif get("structure") == "debit":
         lines.append(f"Then it BUYS an options spread that pays off if it is right: it pays a small amount up front, "
                      f"and the most it can lose on that trade is what it paid. The two option prices it uses are "
                      f"{w:.0%} apart{f', starting {off:.0%} away from today’s price' if off else ''}.")
@@ -271,7 +281,7 @@ def describe_strategy(st: dict | None) -> list[str]:
         exits.append(f"once its loss reaches {get('credit_stop_multiple'):g} times the money it collected")
     exits.append("or 2 days before the options expire")
     lines.append("It closes each trade " + ", ".join(exits[:-1]) + f", {exits[-1]}, whichever comes first.")
-    lines.append(f"Safety limits: at most {get('risk_per_trade_pct'):.0%} of the account can be lost on any one trade"
+    lines.append(f"Safety limits: at most {_pct1(get('risk_per_trade_pct'))} of the account can be lost on any one trade"
                  f"{' (less when it is less sure)' if get('size_by_confidence') else ''}, at most "
                  f"{get('max_open_positions')} trades open at once, and no new trades on a day the account is down "
                  f"{get('daily_loss_stop_pct'):.0%}.")
@@ -666,6 +676,11 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         cash_curve = []
     recent_of = lambda pts: [p for p in pts if lock and p[0] >= lock[0]]  # noqa: E731
     structures = _read_json(score_dir / "champion_backtest" / "structures.json", {})
+    # The champion's own run is refreshed only by an Improve cycle. After a promotion by hand it can still be the
+    # previous champion's run for a while: say whose run it is instead of labelling it with the new champion.
+    bt_key = structures.get("model_key") or champ_key
+    bt_stale = bool(champ_key and bt_key and bt_key != champ_key)
+    bt_version = next((c.get("version") for c in reversed(champions) if c.get("model_key") == bt_key), None)
     struct_rows = []
     for st, r in (structures.get("results") or {}).items():
         mp = _money_path(r.get("curve") or [])
@@ -701,7 +716,10 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
                                     "lightgbm": "Decision-tree model (LightGBM)",
                                     "tft": "Neural network (Temporal Fusion Transformer)",
                                     "trend": "Trend-and-regime model"}.get(champ_key, champ_key),
-        "strategy_text": describe_strategy(champ_strategy),
+        "strategy_text": describe_strategy(champion.get("strategy") or champ_strategy),
+        "backtest_model_key": bt_key,
+        "backtest_version": bt_version,
+        "backtest_stale": bt_stale,
         "backtest": _money_path(champ_curve),
         "backtest_recent": _money_path(recent) if len(recent) > 1 else None,
         "backtest_dip_pct": _dip_pct(champ_curve),
@@ -715,7 +733,8 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
     }
     try:
         from .analysis import build as analyse
-        analysis = analyse(score_dir, attempts, title)
+        analysis = analyse(score_dir, attempts, title, backtest_key=bt_key if bt_stale else None,
+                           backtest_version=bt_version)
     except Exception as e:  # the page must still build
         analysis = {"headline": f"(analysis unavailable: {e})", "sections": {}}
     return {

@@ -18,6 +18,8 @@ def test_playbook_builds_and_feeds_the_judge(tmp_path):
     assert all(e["indicator"] in pb.WORDS or e["indicator"] == "leader" for e in p["entries"])
     f = tmp_path / "playbook.json"
     f.write_text(json.dumps(p, default=str))
-    j = pb.for_judge(f)
+    j = pb.for_judge(f, champion_version=p["base"])
     assert "caveat" in j and isinstance(j["matching_entries"], list)
+    # a playbook measured on another (older) version is not given to the judge
+    assert pb.for_judge(f, champion_version="v99") is None
     assert "Market playbook" in pb.markdown(p)

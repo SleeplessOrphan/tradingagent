@@ -117,6 +117,8 @@ details.help summary { cursor: pointer; color: var(--text); }
 details.help dl { margin: 8px 0 0; }
 details.help dt { font-weight: 600; color: var(--text); margin-top: 6px; }
 details.help dd { margin: 0; }
+.old { font-size: 13px; margin: 6px 0 10px; padding: 8px 12px; border-left: 3px solid var(--warn);
+  background: var(--bg); border-radius: 4px; max-width: 820px; }
 .theme { float: right; font: inherit; font-size: 12px; background: var(--surface); color: var(--text-2);
   border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
 </style>
@@ -187,6 +189,7 @@ details.help dd { margin: 0; }
 
   <section>
     <h2>Five years, including the 2022 fall</h2>
+    <p class="old"><b>Old, being redone:</b> the free record of real option prices starts in January 2024, so everything before that here uses our estimates, which turned out about twice too kind. Information only; it will be redone once older real prices are in.</p>
     <p class="sub">The charts above cover the last 3 years. This replays the main versions over 5 years, from late 2021, so it
       includes 2022, when the S&amp;P fell about a quarter. The versions were chosen on the last 3 years, so the first
       two years here are a fresh test they were never tuned on.</p>
@@ -198,6 +201,7 @@ details.help dd { margin: 0; }
 
   <section>
     <h2>How much history to learn from, and 12 years of testing</h2>
+    <p class="old"><b>Old, being redone:</b> almost all of this ran on estimated option prices (real ones start in January 2024) and on v8. To be redone on the current version once older real prices are in.</p>
     <p class="sub">Two questions. How many years of past prices should the model learn from? And how do the versions
       hold up over a much longer test, 12 years from late 2014, which includes the 2018 wobble, the 2020 crash and the
       2022 fall, split into 24 half-years?</p>
@@ -213,6 +217,7 @@ details.help dd { margin: 0; }
 
   <section>
     <h2>Skim profits into the S&amp;P</h2>
+    <p class="old"><b>Old, being redone:</b> ran on v7 with estimated option prices (28 Nov), before we switched to real ones. v7 really made about +17%, not the +55% shown. The idea still stands and will be re-run on the current version with real prices.</p>
     <p class="sub">A "core and satellite" idea, simulated over the same 3 years. At the end of every month that made a
       profit, part of that month's profit is taken out of the trading account and put into the S&amp;P 500 (SPY), where
       it simply stays. Losing months skim nothing. The trading account keeps betting the same percentage, but of its
@@ -227,6 +232,7 @@ details.help dd { margin: 0; }
 
   <section>
     <h2>Market playbook: when do we beat the S&amp;P?</h2>
+    <p class="old"><b>Old, being redone:</b> measured on v7 with estimated option prices, and several "did best" versions here were estimate-only. Until it is rebuilt on the current version with real prices, the AI check on account 2 is not shown it.</p>
     <p class="sub">Each month of the 3-year simulation, did the current version beat simply holding the S&amp;P 500, and
       which kind of version did best? Months are grouped by what the market looked like at the start of the month
       (only what was known then). The AI check on account 2 sees today's readings and the matching rows each morning.
@@ -238,6 +244,7 @@ details.help dd { margin: 0; }
 
   <section>
     <h2>Earlier versions, drawdown brakes and style switching</h2>
+    <p class="old"><b>Old, being redone:</b> built on v7. The v5 to v9 rows use real prices; every brake, switch and add-on row ran on estimates (their names say so). To be rebuilt on the current version.</p>
     <p class="sub">The same three-year simulation for earlier versions, for the current version with different
       "drawdown brakes" (smaller bets after a losing stretch), and for versions that switch trading style depending on
       the market or on recent results. Each one is checked with the same test a new version must pass, including the
@@ -272,6 +279,7 @@ details.help dd { margin: 0; }
 
   <section>
     <h2>Spreads or single options?</h2>
+    <p class="old"><b>Old, being redone:</b> the spreads here are priced with our estimate, not real option prices, so the debit and credit cards look better than they really were. Real-price spread tests are running now and will replace this.</p>
     <p class="sub">The same forecasts traded three different ways over the same three years, so you can see which kind of
       trade suits them. The AIs can switch the program to whichever works best.</p>
     <ul class="small" style="margin:0 0 8px;padding-left:18px">
@@ -286,6 +294,7 @@ details.help dd { margin: 0; }
 
   <section>
     <h2>Which kinds of market suit it?</h2>
+    <p class="old"><b>Old, being redone:</b> ran on 28 Nov on estimated option prices with an older version. To be re-run on real prices once the wider stock data is downloaded.</p>
     <p class="sub">The same simulation run separately on five groups of shares and funds, all with busy options markets,
       for the current version and the three starting models. This is research only: the program still trades the same
       5 symbols. "Shares alone" is what simply buying the group's shares and holding them would have made.</p>
@@ -386,6 +395,7 @@ details.help dd { margin: 0; }
 
   <section>
     <h2>Every version tested, best first</h2>
+    <p class="old"><b>Old, being redone:</b> these scores do not yet say how many trades used real option prices, and some older ones are estimate-based. Promotion itself only counts real prices.</p>
     <p class="sub">The score combines profit and the worst dip (profit minus a quarter of the worst dip; scores before 28 Nov 19:50 UTC used half), so a version that makes money
       smoothly beats one that makes slightly more but with big drops. Each version is tested on six stretches of the last
       three years; "Windows" shows the score in each, oldest first. A version can rank above the current one and still not
@@ -669,6 +679,10 @@ document.getElementById("updated").textContent = "Updated " + (D.generated_at ||
     : `<div class="card"><div class="label">${label}</div><div class="big">–</div><div class="line small">${esc(note)}</div></div>`;
   const bt = S.backtest, live = S.live;
   const yrs = bt ? `${bt.from} to ${bt.to}` : "";
+  const staleNote = S.backtest_stale ? `These simulated numbers are still ${S.backtest_version || "the previous version"}'s ` +
+    `latest automatic run. ${(D.champion || {}).version || "The new version"} took over by hand; its own run replaces this ` +
+    `one after the next improvement cycle. Until then, see "Every version measured the same way" for its real-price result.` : "";
+  if (staleNote) document.getElementById("money-sub").insertAdjacentHTML("afterend", `<p class="verdict">${esc(staleNote)}</p>`);
   document.getElementById("money-cards").innerHTML =
     card(`This program, since ${bt ? bt.from : "–"} (simulated)`, bt, bt ? yrs + (S.backtest_invested ? `. Money in a trade on ${pct(S.backtest_invested.share, 0)} of days (longest idle spell: ${S.backtest_invested.longest_idle} trading days).` : "") : "No simulation saved yet.", true) +
     card("Buying the US market (SPY) and holding", B.spy, B.spy ? `Same dates. Share price only, dividends not included.` : "Appears after the next improvement run (needs SPY prices).") +
@@ -1210,18 +1224,21 @@ function renderCharts() {
   const scolor = {debit: "--s5", credit: "--s7", single: "--s4"};
   const VC = ["--s6", "--s8", "--s4", "--s5", "--s7", "--s6", "--s8"];
   const champV = (D.champion || {}).version;
+  // whose run the "This program" line really is: after a promotion by hand it stays the previous champion's
+  // run until the next Improve cycle refreshes it (29 Nov 2026: v9's run was shown labelled as v10)
+  const runV = S.backtest_stale ? (S.backtest_version || "previous version") : champV;
   // Real or estimated: a line is real only if at least 90% of its own trades since Jan 2024 used real option prices
   // (agent/version_pack.is_real). Real lines are solid and shown to start with; estimated ones are dotted and
   // start hidden (Kirsten, 29 Nov 2026). The S&P and cash need no option prices, so they count as real.
   const all = [
-    {id: "champion", name: "This program" + (champV ? ` (${champV}, the current version, latest automatic run)` : " (current version)") + (S.champion_real ? "" : S.champion_real_share ? ` (partly estimated prices: ${pct(S.champion_real_share, 0)} of trades real)` : " (estimated prices)"), short: "This program" + (champV ? " (" + champV + ")" : ""), tiny: "Program" + (champV ? " " + champV : ""), color: "--s1", points: C.champion || [], bold: true, real: !!S.champion_real},
+    {id: "champion", name: "This program" + (S.backtest_stale ? ` (${runV}'s latest automatic run; ${champV || "the new version"} replaces it after the next improvement cycle)` : champV ? ` (${champV}, the current version, latest automatic run)` : " (current version)") + (S.champion_real ? "" : S.champion_real_share ? ` (partly estimated prices: ${pct(S.champion_real_share, 0)} of trades real)` : " (estimated prices)"), short: "This program" + (runV ? " (" + runV + ")" : ""), tiny: "Program" + (runV ? " " + runV : ""), color: "--s1", points: C.champion || [], bold: true, real: !!S.champion_real},
     {id: "spy", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: C.spy || [], real: true, bench: true},
     {id: "cash", name: "Cash at " + pct((S.benchmarks || {}).cash_rate, 0) + " a year", short: "Cash", color: "--s3", points: C.cash || [], real: true, bench: true},
     ...(S.versions || []).map((v, i) => ({id: "ver_" + v.id, name: v.name, short: /^v\d+:/.test(v.name || "") ? v.name.split(":")[0] : v.name, color: v.id === champV ? "--s1" : VC[i % VC.length], points: v.curve || [], real: !!v.real, bold: v.id === champV && !S.champion_real})),
     ...fivePct(S.five_pct, id => id === champV ? "--s1" : ({v8: "--s7", v7: "--s4", v6: "--s8", v5: "--s6"})[id]),
     ...(S.addons || []).map((v, i) => ({id: "add_" + v.id, name: v.name, short: v.short || v.id, tiny: v.tiny, color: ["--s5", "--s7", "--s4", "--s6", "--s8", "--s3"][i % 6], points: v.curve || [], real: !!v.real})),
     ...(S.research || []).map((v, i) => ({id: "rs_" + v.id, name: v.name, short: v.short, color: ["--s7", "--s5", "--s8", "--s6", "--s4", "--neutral", "--s3", "--s2"][i % 8], points: v.curve || [], real: !!v.real})),
-    ...(S.structures || []).filter(r => !r.own).map(r => ({id: "st_" + r.structure, name: (champV || "Current version") + " as " + snames[r.structure].toLowerCase(), color: scolor[r.structure], points: r.curve || [], real: !!S.champion_real, alt: true})),
+    ...(S.structures || []).filter(r => !r.own).map(r => ({id: "st_" + r.structure, name: (runV || "Current version") + " as " + snames[r.structure].toLowerCase(), color: scolor[r.structure], points: r.curve || [], real: !!S.champion_real, alt: true})),
     {id: "first", name: "v1: first version, before the AIs (estimated prices)", short: "v1 (first)", color: "--neutral", points: C.starting_model || [], real: false},
   ].filter(s => s.points.length).map(s => ({...s, dash: false, est: !s.real, on: s.real && !s.alt}));
   // every real line shown together gets a colour of its own (the current version keeps blue, S&P orange, cash green)

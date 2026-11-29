@@ -99,7 +99,10 @@ def _value(t: SimTrade, spot: float, date: pd.Timestamp, vol: float, bt: Backtes
 
 def _price_trade(fc, spot: float, sp, day, i: int, vol: float, bt: BacktestParams, book=None) -> SimTrade | None:
     """The trade `sp` would open on this forecast at today's open (qty 1), or None if it would not trade.
-    book: optional agent.real_options.OptionBook: price single options from real listed contracts."""
+    book: optional agent.real_options.OptionBook: price single options from real listed contracts.
+    A book that has its own price_trade() (research, agent/structure_study.py) builds the whole trade itself."""
+    if book is not None and hasattr(book, "price_trade"):
+        return book.price_trade(fc, spot, sp, day, i, vol, bt)
     idea = decide(fc, spot, sp)
     if idea is None:
         return None

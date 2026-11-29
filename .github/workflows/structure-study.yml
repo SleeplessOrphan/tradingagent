@@ -1,0 +1,46 @@
+name: Structure study (research)
+
+# Research only: v9's and v10's forecasts traded as call spreads, put selling and calendars, on real option prices
+# (both legs, data/wide_options/). Stock prices from Yahoo, so the shared Alpaca key is not used. No AI calls.
+# Runs on a push to the research branch; results are committed back to that branch only.
+on:
+  push:
+    branches: [structure-study]
+    paths: [agent/structure_study.py, .github/workflows/structure-study.yml, data/wide_options/**]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: structure-study
+  cancel-in-progress: true
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run the study
+        run: python -m agent.structure_study --source yfinance | tee structure_study.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: structure-study
+          path: |
+            structure_study.txt
+            scores/structure_study.json
+      - name: Commit the results to the research branch
+        if: always() && github.ref_name != 'main'
+        run: |
+          git config user.name "trading-agent-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f scores/structure_study.json || true
+          git diff --cached --quiet || git commit -q -m "Structure study: results $(date -u +%F)"
+          git pull -q --rebase origin ${{ github.ref_name }} || true
+          git push -q origin HEAD:${{ github.ref_name }}

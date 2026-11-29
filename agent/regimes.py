@@ -149,6 +149,11 @@ def run_one(job: dict, prices: dict, years: float | None, windows: int | None = 
     if job.get("switch"):
         from .styles import make
         sw = make(job["switch"])
+    if getattr(ov, "needs_base_curve", False):   # e.g. switching by the champion's own form: its own run first
+        base_trade = {s: prices[s] for s in WATCHLIST if s in prices}
+        base_res = run_backtest(base_trade, model_factory=cls, bt=bt, train_prices={s: df for s, df in prices.items() if s not in base_trade},
+                                strategy=strategy, windows=windows)
+        ov.base_curve = base_res["_curve"]
     res = run_backtest(trade, model_factory=cls, bt=bt, train_prices=extra, strategy=strategy, switch=sw, overlay=ov, skim=job.get("skim"),
                        windows=windows)
     curve = [[str(d.date()), round(float(v), 2)] for d, v in res["_curve"].items()]

@@ -94,3 +94,21 @@ def test_quiet_hold_stop_sells_on_a_fall_and_waits():
     assert not ov.should_exit(t, 2, days[3])      # 101 is within 3% of 102
     assert ov.should_exit(t, 4, days[4])          # 98.5 is 3.4% under 102
     assert ov.stopped and ov.stops == 1
+
+
+def test_form_switch_needs_slump_and_rising_market_two_month_ends():
+    import numpy as np
+    import pandas as pd
+    from agent.overlays import FormSwitch
+    from agent.strategy import StrategyParams
+    days = pd.bdate_range("2023-01-02", "2024-12-31")
+    spy = pd.Series(np.linspace(300, 450, len(days)), index=days)          # steadily rising S&P
+    eq = pd.Series(100_000.0, index=days)
+    eq.loc["2024-03-01":] = np.linspace(100_000, 90_000, len(eq.loc["2024-03-01":]))  # a slump from March 2024
+    data = pd.DataFrame({"date": days, "symbol": "SPY", "close": spy.values})
+    ov = FormSwitch()
+    ov.base_curve = eq
+    ov.setup(StrategyParams(), data)
+    assert not ov._on(pd.Timestamp("2024-03-15"))     # one losing month-end is not enough
+    assert ov._on(pd.Timestamp("2024-07-15"))         # slump for 3+ months, S&P rising, 2 month-ends in a row
+    assert ov.switches >= 1

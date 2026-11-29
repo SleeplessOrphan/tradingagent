@@ -532,6 +532,70 @@ class QuietIndexHold(Overlay):
         return [(Forecast(self.symbol, forecasts[0].date, 0.99), self.params)]
 
 
+class FormSwitch(QuietIndexHold):
+    """Switch between the champion and the S&P by the champion's own form (Kirsten, 2026-11-29: "pick the best
+    technique for the time period"). Decided at month-ends only, from what is known that day:
+      S&P mode starts when, at `need` month-ends in a row, the champion's own (paper) results over the last
+      `months` months are a loss AND the S&P closes above its `trend_days`-day average;
+      it ends at the first month-end where either is no longer true.
+    In S&P mode: `n` deep in-the-money S&P calls are held in their own slots, and the champion's new trades are
+    skipped (`half=False`) or placed at half size (`half=True`). Open trades are never sold early; the S&P calls
+    are sold when S&P mode ends. `base_curve` = the champion's own daily equity curve from a separate run
+    (agent/regimes.py sets it), which stands in for the live paper track of the champion."""
+
+    needs_base_curve = True
+
+    def __init__(self, months: int = 3, need: int = 2, trend_days: int = 200, half: bool = False, n: int = 3,
+                 risk: float = 0.05):
+        super().__init__(symbol="SPY", n=n, risk=risk, v8_off=not half, own_slots=True)
+        self.months, self.need, self.trend_days, self.half = months, need, trend_days, half
+        self.base_curve: pd.Series | None = None
+        self.switches = self.half_trades = 0
+
+    def setup(self, strategy, data) -> None:
+        super().setup(strategy, data)
+        px = self.px
+        eq = pd.Series(dtype=float) if self.base_curve is None else pd.Series(self.base_curve).astype(float)
+        eq.index = pd.DatetimeIndex(eq.index)
+        me = px.resample("ME").last().dropna()
+        flags = []
+        for d in me.index:
+            e = eq.loc[:d]
+            p = px.loc[:d]
+            start = e.loc[:d - pd.DateOffset(months=self.months)]
+            slump = len(start) > 0 and len(e) > 0 and e.iloc[-1] < start.iloc[-1]
+            up = len(p) >= self.trend_days and p.iloc[-1] > p.iloc[-self.trend_days:].mean()
+            flags.append(bool(slump and up))
+        f = pd.Series(flags, index=me.index)
+        mode = f.rolling(self.need).sum() >= self.need
+        self.switches = int(mode.astype(int).diff().abs().fillna(0).sum())
+        # in force from the first trading day after each month-end
+        days = px.index
+        on = pd.Series(False, index=days)
+        for d, m in mode.items():
+            on.loc[days > d] = bool(m)
+        self.on = on
+        self.half_params, problems = resolve({"risk_per_trade_pct": strategy.risk_per_trade_pct / 2}, base=strategy)
+        if problems:
+            raise ValueError(problems)
+
+    def adjust(self, i, day, fc):
+        if self._on(fc.date):
+            self.skipped += 1
+            return None
+        return fc
+
+    def extra(self, i, day, forecasts) -> list:
+        out = super().extra(i, day, forecasts)
+        if self.half and forecasts and self._on(forecasts[0].date):
+            held = {t.symbol for t in getattr(self, "open_trades", [])}
+            for fc in forecasts:
+                if fc.symbol not in held:
+                    out.append((fc, self.half_params))
+                    self.half_trades += 1
+        return out
+
+
 OVERLAYS: dict[str, tuple] = {
     "worst_skip60": ("Skip trades a small model expects the current version to get wrong (over 60% likely)",
                      lambda: WorstSelf(skip_above=0.6)),
@@ -618,6 +682,13 @@ OVERLAYS: dict[str, tuple] = {
                              lambda: QuietIndexHold(n=3, risk=0.03, own_slots=True)),
     "quiet_hold2_slots_stop3": ("v8 + 2 S&P calls while quiet in their own slots, sold on a 3% S&P fall",
                                 lambda: QuietIndexHold(n=2, own_slots=True, stop=0.03)),
+    # switching by the champion's own form (doc "When to switch", 2026-11-29)
+    "form_switch": ("Switch to S&P calls when the champion lost money over 3 months and the S&P is rising (2 month-ends in a row)",
+                    lambda: FormSwitch()),
+    "form_switch_half": ("Half-switch: as above, but the champion keeps trading at half size",
+                         lambda: FormSwitch(half=True)),
+    "form_switch_r3": ("Switch to 3 S&P calls at 3% each when the champion is in a slump and the S&P is rising",
+                       lambda: FormSwitch(risk=0.03)),
     "quiet_hold3_r3_stop3": ("v8 + 3 deep in-the-money S&P calls (3% each) while quiet, sold on a 3% S&P fall",
                              lambda: QuietIndexHold(n=3, risk=0.03, stop=0.03)),
     "fix_qqq70_trend": ("QQQ call in very broad calm rallies + trend check",
@@ -630,4 +701,4 @@ def make(name: str) -> Overlay:
 
 
 def counts(o: Overlay) -> dict:
-    return {k: getattr(o, k) for k in ("skipped", "flipped", "tickets") if hasattr(o, k)}
+    return {k: getattr(o, k) for k in ("skipped", "flipped", "tickets", "switches", "half_trades", "stops") if hasattr(o, k)}

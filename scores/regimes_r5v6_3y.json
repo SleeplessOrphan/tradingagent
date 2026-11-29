@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-28T22:28:14+00:00",
+ "generated_at": "2026-11-29T05:59:43+00:00",
  "base": "v6",
  "years": 3.0,
  "windows": null,
@@ -20,6 +20,22 @@
    "accuracy_on_trades": 0.65,
    "win_rate": 0.5319148936170213,
    "score": 0.048389,
+   "sharpe": 1.076258557173311,
+   "cagr": 0.12635984522829347,
+   "calmar": 1.2594239986561129,
+   "profit_factor": 1.6634,
+   "recovery_days": 249,
+   "quiet_return": 0.1514,
+   "pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 0,
+    "entries_model": 417,
+    "trades": 141,
+    "trades_real_priced": 0,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "spy_return": 0.661106,
    "periods": [
     {
      "start": "2023-11-22",
@@ -80,60 +96,76 @@
    },
    "error": null,
    "chosen": null,
-   "return": 1.3357273525874005,
-   "worst_dip": -0.2741774060434553,
-   "trades": 140,
+   "return": 1.2589229470259786,
+   "worst_dip": -0.3035940326000961,
+   "trades": 149,
    "accuracy": 0.574167776298269,
-   "accuracy_on_trades": 0.6474820143884892,
-   "win_rate": 0.5285714285714286,
-   "score": 0.130997,
+   "accuracy_on_trades": 0.6554054054054054,
+   "win_rate": 0.4966442953020134,
+   "score": 0.108778,
+   "sharpe": 0.9824967166429457,
+   "cagr": 0.31210061501929665,
+   "calmar": 1.0280195969148238,
+   "profit_factor": 1.4837,
+   "recovery_days": 393,
+   "quiet_return": 0.5309,
+   "pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 0,
+    "entries_model": 417,
+    "trades": 149,
+    "trades_real_priced": 0,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "spy_return": 0.661106,
    "periods": [
     {
      "start": "2023-11-22",
      "end": "2024-05-23",
-     "return": 0.23158897745092477,
-     "dip": -0.1429900163051505,
-     "score": 0.195841,
+     "return": 0.1131530815056041,
+     "dip": -0.17165443605973718,
+     "score": 0.070239,
      "holdout": false
     },
     {
      "start": "2024-05-24",
      "end": "2024-11-21",
-     "return": 0.6986341311087376,
-     "dip": -0.151487876374364,
-     "score": 0.660762,
+     "return": 0.4594008278759991,
+     "dip": -0.1960643573673938,
+     "score": 0.410385,
      "holdout": false
     },
     {
      "start": "2024-11-22",
      "end": "2025-05-28",
-     "return": 0.05278499564188821,
-     "dip": -0.20788581707818132,
-     "score": 0.000814,
+     "return": -0.015348328720995341,
+     "dip": -0.24868591280191898,
+     "score": -0.07752,
      "holdout": false
     },
     {
      "start": "2025-05-29",
      "end": "2025-11-25",
-     "return": -0.005975404033304654,
-     "dip": -0.16851108397462622,
-     "score": -0.048103,
+     "return": 0.1064374433329407,
+     "dip": -0.13164318552715448,
+     "score": 0.073527,
      "holdout": false
     },
     {
      "start": "2025-11-26",
      "end": "2026-05-29",
-     "return": 0.019571616494221677,
-     "dip": -0.22106403705673072,
-     "score": -0.035694,
+     "return": 0.15177330102783593,
+     "dip": -0.2321669910496308,
+     "score": 0.093732,
      "holdout": false
     },
     {
      "start": "2026-06-01",
      "end": "2026-11-27",
-     "return": 0.04641017228462263,
-     "dip": -0.13618832950266213,
-     "score": 0.012363,
+     "return": 0.10814206793040171,
+     "dip": -0.10334800458124305,
+     "score": 0.082305,
      "holdout": true
     }
    ],
@@ -143,8 +175,8 @@
      "drawdown_not_bigger",
      "no_window_much_worse"
     ],
-    "worst_window_gap": -0.033191,
-    "windows_won": 3
+    "worst_window_gap": -0.0916,
+    "windows_won": 4
    }
   }
  ],
@@ -1666,5 +1698,6 @@
    "2026-11-27",
    166110.58
   ]
- ]
+ ],
+ "spy_quiet_return": 0.2615
 }

@@ -1,0 +1,1266 @@
+{
+ "rule": {
+  "jumpy_vol": 0.15,
+  "jumpy_dip": 0.08,
+  "flat_move": 0.03
+ },
+ "quarters": [
+  {
+   "quarter": "2024Q1",
+   "kind": "smooth",
+   "spy_pct": 0.11023,
+   "spy_vol": 0.1091,
+   "spy_dip": -0.0169,
+   "partial": false
+  },
+  {
+   "quarter": "2024Q2",
+   "kind": "smooth",
+   "spy_pct": 0.04346,
+   "spy_vol": 0.1047,
+   "spy_dip": -0.0534,
+   "partial": false
+  },
+  {
+   "quarter": "2024Q3",
+   "kind": "jumpy",
+   "spy_pct": 0.05824,
+   "spy_vol": 0.1558,
+   "spy_dip": -0.084,
+   "partial": false
+  },
+  {
+   "quarter": "2024Q4",
+   "kind": "flat",
+   "spy_pct": 0.02438,
+   "spy_vol": 0.13,
+   "spy_dip": -0.0358,
+   "partial": false
+  },
+  {
+   "quarter": "2025Q1",
+   "kind": "jumpy",
+   "spy_pct": -0.04287,
+   "spy_vol": 0.1611,
+   "spy_dip": -0.1001,
+   "partial": false
+  },
+  {
+   "quarter": "2025Q2",
+   "kind": "jumpy",
+   "spy_pct": 0.108,
+   "spy_vol": 0.3009,
+   "spy_dip": -0.1205,
+   "partial": false
+  },
+  {
+   "quarter": "2025Q3",
+   "kind": "smooth",
+   "spy_pct": 0.08105,
+   "spy_vol": 0.0865,
+   "spy_dip": -0.024,
+   "partial": false
+  },
+  {
+   "quarter": "2025Q4",
+   "kind": "flat",
+   "spy_pct": 0.02668,
+   "spy_vol": 0.1249,
+   "spy_dip": -0.0508,
+   "partial": false
+  },
+  {
+   "quarter": "2026Q1",
+   "kind": "jumpy",
+   "spy_pct": -0.04384,
+   "spy_vol": 0.1425,
+   "spy_dip": -0.0888,
+   "partial": false
+  },
+  {
+   "quarter": "2026Q2",
+   "kind": "smooth",
+   "spy_pct": 0.15144,
+   "spy_vol": 0.1371,
+   "spy_dip": -0.0446,
+   "partial": false
+  },
+  {
+   "quarter": "2026Q3",
+   "kind": "flat",
+   "spy_pct": 0.02355,
+   "spy_vol": 0.1095,
+   "spy_dip": -0.0336,
+   "partial": false
+  },
+  {
+   "quarter": "2026Q4",
+   "kind": "jumpy",
+   "spy_pct": -0.04392,
+   "spy_vol": 0.2323,
+   "spy_dip": -0.1135,
+   "partial": true
+  }
+ ],
+ "left_out": 2,
+ "tables": {
+  "smooth": [
+   {
+    "id": "v11",
+    "name": "v11: the version trading now",
+    "quarters_played": 4,
+    "quarters_won": 2,
+    "change": 25860.91,
+    "spy": false
+   },
+   {
+    "id": "v9",
+    "name": "v9: v8 with 2.3% per trade (was 2%)",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 35932.04,
+    "spy": false
+   },
+   {
+    "id": "risk3",
+    "name": "v7 with 3% per trade (no brake)",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 32085.2,
+    "spy": false
+   },
+   {
+    "id": "risk5",
+    "name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "quarters_played": 4,
+    "quarters_won": 2,
+    "change": 34334.07,
+    "spy": false
+   },
+   {
+    "id": "trend_cut60",
+    "name": "Breadth rule: short holds only when over 60% of stocks are above their 50-day average",
+    "quarters_played": 4,
+    "quarters_won": 4,
+    "change": 71946.2,
+    "spy": false
+   },
+   {
+    "id": "earn_075",
+    "name": "Current version + earnings lottery tickets (0.75% each)",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 36680.17,
+    "spy": false
+   },
+   {
+    "id": "index_qqq_70",
+    "name": "Plus a QQQ call (2%) only in very broad calm rallies (breadth over 70%, VIX under 18)",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 34487.5,
+    "spy": false
+   },
+   {
+    "id": "fix_streak_qqq70",
+    "name": "Pause 5 days after 2 stops in a row + QQQ call in very broad calm rallies",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 34097.93,
+    "spy": false
+   },
+   {
+    "id": "form_switch",
+    "name": "Switch to S&P calls when the champion lost money over 3 months and the S&P is rising (2 month-ends in a row)",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 17939.13,
+    "spy": false
+   },
+   {
+    "id": "form_switch_half",
+    "name": "Half-switch: as above, but the champion keeps trading at half size",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 25030.6,
+    "spy": false
+   },
+   {
+    "id": "form_switch_r3",
+    "name": "Switch to 3 S&P calls at 3% each when the champion is in a slump and the S&P is rising",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 16485.79,
+    "spy": false
+   },
+   {
+    "id": "v8",
+    "name": "v8: v7 with calls 2% out of the money",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 33238.35,
+    "spy": false
+   },
+   {
+    "id": "quiet_hold2_slots",
+    "name": "v8 + 2 deep in-the-money S&P calls while quiet, in their own slots (v8 keeps all 5)",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 42889.53,
+    "spy": false
+   },
+   {
+    "id": "quiet_hold3_slots",
+    "name": "v8 + 3 deep in-the-money S&P calls while quiet, in their own slots (v8 keeps all 5)",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 36951.19,
+    "spy": false
+   },
+   {
+    "id": "quiet_hold3_r3_slots",
+    "name": "v8 + 3 deep in-the-money S&P calls (3% each) while quiet, in their own slots",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 18711.75,
+    "spy": false
+   },
+   {
+    "id": "quiet_hold2_slots_stop3",
+    "name": "v8 + 2 S&P calls while quiet in their own slots, sold on a 3% S&P fall",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 40533.67,
+    "spy": false
+   },
+   {
+    "id": "v7",
+    "name": "v7: v6 + 15-day hold, -50% stop, 35-day options",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 24168.88,
+    "spy": false
+   },
+   {
+    "id": "risk25",
+    "name": "v7 with 2.5% per trade (no brake)",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 59007.72,
+    "spy": false
+   },
+   {
+    "id": "risk4",
+    "name": "v7 with 4% per trade (no brake)",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 112005.38,
+    "spy": false
+   },
+   {
+    "id": "brake2",
+    "name": "Brake: halve bets after a 4% dip, until back above it",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 15337.6,
+    "spy": false
+   },
+   {
+    "id": "brake25",
+    "name": "Brake: 2.5% bets, halved after a 5% dip",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 30170.62,
+    "spy": false
+   },
+   {
+    "id": "brake3",
+    "name": "Brake: 3% bets, halved after a 5% dip",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 36438.48,
+    "spy": false
+   },
+   {
+    "id": "brake_quick",
+    "name": "Quick brake: halve after a 5% dip, full size once up 2% off the low",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 22314.96,
+    "spy": false
+   },
+   {
+    "id": "brake_soft",
+    "name": "Soft brake: three-quarter bets after a 4% dip",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 35233.85,
+    "spy": false
+   },
+   {
+    "id": "brake_quick25",
+    "name": "Quick brake with 2.5% bets",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 30170.62,
+    "spy": false
+   },
+   {
+    "id": "brake_quick3",
+    "name": "Quick brake with 3% bets",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 49502.65,
+    "spy": false
+   },
+   {
+    "id": "fixed_short",
+    "name": "Always short holds (5 days, no stop)",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 23394.63,
+    "spy": false
+   },
+   {
+    "id": "rule_vix",
+    "name": "Rule: longer holds with a stop when fear (VIX) is above its 1-year median",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 41695.27,
+    "spy": false
+   },
+   {
+    "id": "rule_trend",
+    "name": "Rule: short holds when most stocks are above their 50-day average",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 42252.58,
+    "spy": false
+   },
+   {
+    "id": "trailing_20",
+    "name": "Whichever exit style did best over the last 4 weeks",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 26293.34,
+    "spy": false
+   },
+   {
+    "id": "trailing_40",
+    "name": "Whichever exit style did best over the last 8 weeks",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 42255.79,
+    "spy": false
+   },
+   {
+    "id": "learned",
+    "name": "A small model learns which exit style suits today's market",
+    "quarters_played": 4,
+    "quarters_won": 2,
+    "change": 21417.3,
+    "spy": false
+   },
+   {
+    "id": "trend_smooth10",
+    "name": "Breadth rule, smoothed over 10 days so it switches less",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 35895.73,
+    "spy": false
+   },
+   {
+    "id": "trend_cut50",
+    "name": "Breadth rule: short holds when over half of stocks are above their 50-day average",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 41673.75,
+    "spy": false
+   },
+   {
+    "id": "trend_calm",
+    "name": "Breadth rule, but short holds only when the market is also calm (VIX below its median)",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 43216.5,
+    "spy": false
+   },
+   {
+    "id": "trend_smooth_calm",
+    "name": "Smoothed breadth rule + calm market",
+    "quarters_played": 4,
+    "quarters_won": 4,
+    "change": 43697.98,
+    "spy": false
+   },
+   {
+    "id": "struct_rule",
+    "name": "Rule: single options when options look cheap, credit spreads when dear",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 4379.5,
+    "spy": false
+   },
+   {
+    "id": "struct_trailing",
+    "name": "Whichever trade type did best over the last 6 weeks",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 17762.34,
+    "spy": false
+   },
+   {
+    "id": "trend_quick3",
+    "name": "Breadth rule + 3% bets with the quick brake",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 44576.5,
+    "spy": false
+   },
+   {
+    "id": "trend_smooth_quick3",
+    "name": "Smoothed breadth rule + 3% bets with the quick brake",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 30895.25,
+    "spy": false
+   },
+   {
+    "id": "cut60_skip55",
+    "name": "Breadth over 60% rule + skip likely-wrong calls",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 43162.56,
+    "spy": false
+   },
+   {
+    "id": "cut60_soft",
+    "name": "Breadth over 60% rule + soft brake",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 35865.41,
+    "spy": false
+   },
+   {
+    "id": "worst_skip60",
+    "name": "Skip trades a small model expects the current version to get wrong (over 60% likely)",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 43788.29,
+    "spy": false
+   },
+   {
+    "id": "worst_skip55",
+    "name": "Skip trades the small model thinks are more likely wrong than right (over 55%)",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 44232.8,
+    "spy": false
+   },
+   {
+    "id": "worst_flip",
+    "name": "Skip when 55-65% likely wrong, trade the opposite way when over 65%",
+    "quarters_played": 4,
+    "quarters_won": 3,
+    "change": 41167.14,
+    "spy": false
+   },
+   {
+    "id": "earn_1",
+    "name": "Current version + earnings lottery tickets (1% each, bought 2 days before)",
+    "quarters_played": 4,
+    "quarters_won": 4,
+    "change": 48998.8,
+    "spy": false
+   },
+   {
+    "id": "earn_only",
+    "name": "Earnings lottery tickets only (1% each)",
+    "quarters_played": 4,
+    "quarters_won": 2,
+    "change": 4391.36,
+    "spy": false
+   },
+   {
+    "id": "spy",
+    "name": "S&P 500 (SPY), bought and held",
+    "quarters_played": 4,
+    "quarters_won": 4,
+    "change": 48046.59,
+    "spy": true
+   }
+  ],
+  "flat": [
+   {
+    "id": "v11",
+    "name": "v11: the version trading now",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 3773.05,
+    "spy": false
+   },
+   {
+    "id": "v9",
+    "name": "v9: v8 with 2.3% per trade (was 2%)",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 6557.39,
+    "spy": false
+   },
+   {
+    "id": "risk3",
+    "name": "v7 with 3% per trade (no brake)",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 9215.44,
+    "spy": false
+   },
+   {
+    "id": "risk5",
+    "name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "quarters_played": 3,
+    "quarters_won": 1,
+    "change": -1574.42,
+    "spy": false
+   },
+   {
+    "id": "trend_cut60",
+    "name": "Breadth rule: short holds only when over 60% of stocks are above their 50-day average",
+    "quarters_played": 3,
+    "quarters_won": 3,
+    "change": 17443.03,
+    "spy": false
+   },
+   {
+    "id": "earn_075",
+    "name": "Current version + earnings lottery tickets (0.75% each)",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 13612.97,
+    "spy": false
+   },
+   {
+    "id": "index_qqq_70",
+    "name": "Plus a QQQ call (2%) only in very broad calm rallies (breadth over 70%, VIX under 18)",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 2966.27,
+    "spy": false
+   },
+   {
+    "id": "fix_streak_qqq70",
+    "name": "Pause 5 days after 2 stops in a row + QQQ call in very broad calm rallies",
+    "quarters_played": 3,
+    "quarters_won": 1,
+    "change": 418.1,
+    "spy": false
+   },
+   {
+    "id": "form_switch",
+    "name": "Switch to S&P calls when the champion lost money over 3 months and the S&P is rising (2 month-ends in a row)",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 5491.87,
+    "spy": false
+   },
+   {
+    "id": "form_switch_half",
+    "name": "Half-switch: as above, but the champion keeps trading at half size",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 6415.67,
+    "spy": false
+   },
+   {
+    "id": "form_switch_r3",
+    "name": "Switch to 3 S&P calls at 3% each when the champion is in a slump and the S&P is rising",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 5088.09,
+    "spy": false
+   },
+   {
+    "id": "v8",
+    "name": "v8: v7 with calls 2% out of the money",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 6653.16,
+    "spy": false
+   },
+   {
+    "id": "quiet_hold2_slots",
+    "name": "v8 + 2 deep in-the-money S&P calls while quiet, in their own slots (v8 keeps all 5)",
+    "quarters_played": 3,
+    "quarters_won": 1,
+    "change": -1013.14,
+    "spy": false
+   },
+   {
+    "id": "quiet_hold3_slots",
+    "name": "v8 + 3 deep in-the-money S&P calls while quiet, in their own slots (v8 keeps all 5)",
+    "quarters_played": 3,
+    "quarters_won": 1,
+    "change": -7008.3,
+    "spy": false
+   },
+   {
+    "id": "quiet_hold3_r3_slots",
+    "name": "v8 + 3 deep in-the-money S&P calls (3% each) while quiet, in their own slots",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 4869.31,
+    "spy": false
+   },
+   {
+    "id": "quiet_hold2_slots_stop3",
+    "name": "v8 + 2 S&P calls while quiet in their own slots, sold on a 3% S&P fall",
+    "quarters_played": 3,
+    "quarters_won": 1,
+    "change": -2636.13,
+    "spy": false
+   },
+   {
+    "id": "v7",
+    "name": "v7: v6 + 15-day hold, -50% stop, 35-day options",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 4373.33,
+    "spy": false
+   },
+   {
+    "id": "risk25",
+    "name": "v7 with 2.5% per trade (no brake)",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 15815.4,
+    "spy": false
+   },
+   {
+    "id": "risk4",
+    "name": "v7 with 4% per trade (no brake)",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 41081.92,
+    "spy": false
+   },
+   {
+    "id": "brake2",
+    "name": "Brake: halve bets after a 4% dip, until back above it",
+    "quarters_played": 3,
+    "quarters_won": 1,
+    "change": 5637.23,
+    "spy": false
+   },
+   {
+    "id": "brake25",
+    "name": "Brake: 2.5% bets, halved after a 5% dip",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 15781.71,
+    "spy": false
+   },
+   {
+    "id": "brake3",
+    "name": "Brake: 3% bets, halved after a 5% dip",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 19649.02,
+    "spy": false
+   },
+   {
+    "id": "brake_quick",
+    "name": "Quick brake: halve after a 5% dip, full size once up 2% off the low",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 9192.75,
+    "spy": false
+   },
+   {
+    "id": "brake_soft",
+    "name": "Soft brake: three-quarter bets after a 4% dip",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 12491.68,
+    "spy": false
+   },
+   {
+    "id": "brake_quick25",
+    "name": "Quick brake with 2.5% bets",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 15781.71,
+    "spy": false
+   },
+   {
+    "id": "brake_quick3",
+    "name": "Quick brake with 3% bets",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 20898.02,
+    "spy": false
+   },
+   {
+    "id": "fixed_short",
+    "name": "Always short holds (5 days, no stop)",
+    "quarters_played": 3,
+    "quarters_won": 3,
+    "change": 10594.56,
+    "spy": false
+   },
+   {
+    "id": "rule_vix",
+    "name": "Rule: longer holds with a stop when fear (VIX) is above its 1-year median",
+    "quarters_played": 3,
+    "quarters_won": 3,
+    "change": 14611.38,
+    "spy": false
+   },
+   {
+    "id": "rule_trend",
+    "name": "Rule: short holds when most stocks are above their 50-day average",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 8253.96,
+    "spy": false
+   },
+   {
+    "id": "trailing_20",
+    "name": "Whichever exit style did best over the last 4 weeks",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 11299.87,
+    "spy": false
+   },
+   {
+    "id": "trailing_40",
+    "name": "Whichever exit style did best over the last 8 weeks",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 13620.28,
+    "spy": false
+   },
+   {
+    "id": "learned",
+    "name": "A small model learns which exit style suits today's market",
+    "quarters_played": 3,
+    "quarters_won": 3,
+    "change": 6453.96,
+    "spy": false
+   },
+   {
+    "id": "trend_smooth10",
+    "name": "Breadth rule, smoothed over 10 days so it switches less",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 7899.97,
+    "spy": false
+   },
+   {
+    "id": "trend_cut50",
+    "name": "Breadth rule: short holds when over half of stocks are above their 50-day average",
+    "quarters_played": 3,
+    "quarters_won": 3,
+    "change": 11485.7,
+    "spy": false
+   },
+   {
+    "id": "trend_calm",
+    "name": "Breadth rule, but short holds only when the market is also calm (VIX below its median)",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 7449.5,
+    "spy": false
+   },
+   {
+    "id": "trend_smooth_calm",
+    "name": "Smoothed breadth rule + calm market",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 8355.39,
+    "spy": false
+   },
+   {
+    "id": "struct_rule",
+    "name": "Rule: single options when options look cheap, credit spreads when dear",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 888.35,
+    "spy": false
+   },
+   {
+    "id": "struct_trailing",
+    "name": "Whichever trade type did best over the last 6 weeks",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 9455.31,
+    "spy": false
+   },
+   {
+    "id": "trend_quick3",
+    "name": "Breadth rule + 3% bets with the quick brake",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 14217.2,
+    "spy": false
+   },
+   {
+    "id": "trend_smooth_quick3",
+    "name": "Smoothed breadth rule + 3% bets with the quick brake",
+    "quarters_played": 3,
+    "quarters_won": 1,
+    "change": 3725.7,
+    "spy": false
+   },
+   {
+    "id": "cut60_skip55",
+    "name": "Breadth over 60% rule + skip likely-wrong calls",
+    "quarters_played": 3,
+    "quarters_won": 3,
+    "change": 11115.39,
+    "spy": false
+   },
+   {
+    "id": "cut60_soft",
+    "name": "Breadth over 60% rule + soft brake",
+    "quarters_played": 3,
+    "quarters_won": 3,
+    "change": 9560.93,
+    "spy": false
+   },
+   {
+    "id": "worst_skip60",
+    "name": "Skip trades a small model expects the current version to get wrong (over 60% likely)",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 13933.2,
+    "spy": false
+   },
+   {
+    "id": "worst_skip55",
+    "name": "Skip trades the small model thinks are more likely wrong than right (over 55%)",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 14899.1,
+    "spy": false
+   },
+   {
+    "id": "worst_flip",
+    "name": "Skip when 55-65% likely wrong, trade the opposite way when over 65%",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 12808.03,
+    "spy": false
+   },
+   {
+    "id": "earn_1",
+    "name": "Current version + earnings lottery tickets (1% each, bought 2 days before)",
+    "quarters_played": 3,
+    "quarters_won": 2,
+    "change": 19137.57,
+    "spy": false
+   },
+   {
+    "id": "earn_only",
+    "name": "Earnings lottery tickets only (1% each)",
+    "quarters_played": 3,
+    "quarters_won": 1,
+    "change": 834.93,
+    "spy": false
+   },
+   {
+    "id": "spy",
+    "name": "S&P 500 (SPY), bought and held",
+    "quarters_played": 3,
+    "quarters_won": 3,
+    "change": 10662.94,
+    "spy": true
+   }
+  ],
+  "jumpy": [
+   {
+    "id": "v11",
+    "name": "v11: the version trading now",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -5405.89,
+    "spy": false
+   },
+   {
+    "id": "v9",
+    "name": "v9: v8 with 2.3% per trade (was 2%)",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -5934.43,
+    "spy": false
+   },
+   {
+    "id": "risk3",
+    "name": "v7 with 3% per trade (no brake)",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -14955.33,
+    "spy": false
+   },
+   {
+    "id": "risk5",
+    "name": "v7 with 5% per trade, the contest maximum (no brake)",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -29165.44,
+    "spy": false
+   },
+   {
+    "id": "trend_cut60",
+    "name": "Breadth rule: short holds only when over 60% of stocks are above their 50-day average",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": 2987.8,
+    "spy": false
+   },
+   {
+    "id": "earn_075",
+    "name": "Current version + earnings lottery tickets (0.75% each)",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -2859.72,
+    "spy": false
+   },
+   {
+    "id": "index_qqq_70",
+    "name": "Plus a QQQ call (2%) only in very broad calm rallies (breadth over 70%, VIX under 18)",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -6238.92,
+    "spy": false
+   },
+   {
+    "id": "fix_streak_qqq70",
+    "name": "Pause 5 days after 2 stops in a row + QQQ call in very broad calm rallies",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -4955.8,
+    "spy": false
+   },
+   {
+    "id": "form_switch",
+    "name": "Switch to S&P calls when the champion lost money over 3 months and the S&P is rising (2 month-ends in a row)",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -15655.66,
+    "spy": false
+   },
+   {
+    "id": "form_switch_half",
+    "name": "Half-switch: as above, but the champion keeps trading at half size",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -17578.59,
+    "spy": false
+   },
+   {
+    "id": "form_switch_r3",
+    "name": "Switch to 3 S&P calls at 3% each when the champion is in a slump and the S&P is rising",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -4849.82,
+    "spy": false
+   },
+   {
+    "id": "v8",
+    "name": "v8: v7 with calls 2% out of the money",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -6294.17,
+    "spy": false
+   },
+   {
+    "id": "quiet_hold2_slots",
+    "name": "v8 + 2 deep in-the-money S&P calls while quiet, in their own slots (v8 keeps all 5)",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -7139.96,
+    "spy": false
+   },
+   {
+    "id": "quiet_hold3_slots",
+    "name": "v8 + 3 deep in-the-money S&P calls while quiet, in their own slots (v8 keeps all 5)",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -7140.3,
+    "spy": false
+   },
+   {
+    "id": "quiet_hold3_r3_slots",
+    "name": "v8 + 3 deep in-the-money S&P calls (3% each) while quiet, in their own slots",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -6392.11,
+    "spy": false
+   },
+   {
+    "id": "quiet_hold2_slots_stop3",
+    "name": "v8 + 2 S&P calls while quiet in their own slots, sold on a 3% S&P fall",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -6656.64,
+    "spy": false
+   },
+   {
+    "id": "v7",
+    "name": "v7: v6 + 15-day hold, -50% stop, 35-day options",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -12058.44,
+    "spy": false
+   },
+   {
+    "id": "risk25",
+    "name": "v7 with 2.5% per trade (no brake)",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -9611.97,
+    "spy": false
+   },
+   {
+    "id": "risk4",
+    "name": "v7 with 4% per trade (no brake)",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -25706.21,
+    "spy": false
+   },
+   {
+    "id": "brake2",
+    "name": "Brake: halve bets after a 4% dip, until back above it",
+    "quarters_played": 5,
+    "quarters_won": 1,
+    "change": -2193.67,
+    "spy": false
+   },
+   {
+    "id": "brake25",
+    "name": "Brake: 2.5% bets, halved after a 5% dip",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -9164.25,
+    "spy": false
+   },
+   {
+    "id": "brake3",
+    "name": "Brake: 3% bets, halved after a 5% dip",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -9279.52,
+    "spy": false
+   },
+   {
+    "id": "brake_quick",
+    "name": "Quick brake: halve after a 5% dip, full size once up 2% off the low",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -9310.8,
+    "spy": false
+   },
+   {
+    "id": "brake_soft",
+    "name": "Soft brake: three-quarter bets after a 4% dip",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -5304.01,
+    "spy": false
+   },
+   {
+    "id": "brake_quick25",
+    "name": "Quick brake with 2.5% bets",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -9164.25,
+    "spy": false
+   },
+   {
+    "id": "brake_quick3",
+    "name": "Quick brake with 3% bets",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -12722.1,
+    "spy": false
+   },
+   {
+    "id": "fixed_short",
+    "name": "Always short holds (5 days, no stop)",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": 8910.56,
+    "spy": false
+   },
+   {
+    "id": "rule_vix",
+    "name": "Rule: longer holds with a stop when fear (VIX) is above its 1-year median",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -3616.32,
+    "spy": false
+   },
+   {
+    "id": "rule_trend",
+    "name": "Rule: short holds when most stocks are above their 50-day average",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": 576.23,
+    "spy": false
+   },
+   {
+    "id": "trailing_20",
+    "name": "Whichever exit style did best over the last 4 weeks",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -8001.05,
+    "spy": false
+   },
+   {
+    "id": "trailing_40",
+    "name": "Whichever exit style did best over the last 8 weeks",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -8471.33,
+    "spy": false
+   },
+   {
+    "id": "learned",
+    "name": "A small model learns which exit style suits today's market",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -2590.72,
+    "spy": false
+   },
+   {
+    "id": "trend_smooth10",
+    "name": "Breadth rule, smoothed over 10 days so it switches less",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -4508.27,
+    "spy": false
+   },
+   {
+    "id": "trend_cut50",
+    "name": "Breadth rule: short holds when over half of stocks are above their 50-day average",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": 5348.84,
+    "spy": false
+   },
+   {
+    "id": "trend_calm",
+    "name": "Breadth rule, but short holds only when the market is also calm (VIX below its median)",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -441.03,
+    "spy": false
+   },
+   {
+    "id": "trend_smooth_calm",
+    "name": "Smoothed breadth rule + calm market",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -4625.63,
+    "spy": false
+   },
+   {
+    "id": "struct_rule",
+    "name": "Rule: single options when options look cheap, credit spreads when dear",
+    "quarters_played": 5,
+    "quarters_won": 1,
+    "change": -8232.24,
+    "spy": false
+   },
+   {
+    "id": "struct_trailing",
+    "name": "Whichever trade type did best over the last 6 weeks",
+    "quarters_played": 5,
+    "quarters_won": 1,
+    "change": -9766.25,
+    "spy": false
+   },
+   {
+    "id": "trend_quick3",
+    "name": "Breadth rule + 3% bets with the quick brake",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": 5983.76,
+    "spy": false
+   },
+   {
+    "id": "trend_smooth_quick3",
+    "name": "Smoothed breadth rule + 3% bets with the quick brake",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -5094.2,
+    "spy": false
+   },
+   {
+    "id": "cut60_skip55",
+    "name": "Breadth over 60% rule + skip likely-wrong calls",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": 1989.04,
+    "spy": false
+   },
+   {
+    "id": "cut60_soft",
+    "name": "Breadth over 60% rule + soft brake",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": 5430.06,
+    "spy": false
+   },
+   {
+    "id": "worst_skip60",
+    "name": "Skip trades a small model expects the current version to get wrong (over 60% likely)",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -8361.66,
+    "spy": false
+   },
+   {
+    "id": "worst_skip55",
+    "name": "Skip trades the small model thinks are more likely wrong than right (over 55%)",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -7914.06,
+    "spy": false
+   },
+   {
+    "id": "worst_flip",
+    "name": "Skip when 55-65% likely wrong, trade the opposite way when over 65%",
+    "quarters_played": 5,
+    "quarters_won": 1,
+    "change": -9423.95,
+    "spy": false
+   },
+   {
+    "id": "earn_1",
+    "name": "Current version + earnings lottery tickets (1% each, bought 2 days before)",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": -12713.73,
+    "spy": false
+   },
+   {
+    "id": "earn_only",
+    "name": "Earnings lottery tickets only (1% each)",
+    "quarters_played": 5,
+    "quarters_won": 0,
+    "change": -4757.0,
+    "spy": false
+   },
+   {
+    "id": "spy",
+    "name": "S&P 500 (SPY), bought and held",
+    "quarters_played": 5,
+    "quarters_won": 2,
+    "change": 548.43,
+    "spy": true
+   }
+  ]
+ }
+}

@@ -56,7 +56,8 @@ jobs:
         run: |
           git add -A research/results
           bad=$(git diff --cached --name-only | grep -E "$(yq -r '.paths.vendor_data | join("|")' models.yaml)" || true)
-          big=$(git diff --cached --name-only | while read -r f; do [[ -f $f && $(stat -c%s "$f") -gt 2000000 ]] && echo "$f"; done)
+          # (an `if`, not `[[ ]] && echo`: a false test on the last file would fail the step under bash -e)
+          big=$(git diff --cached --name-only | while read -r f; do if [[ -f $f && $(stat -c%s "$f") -gt 2000000 ]]; then echo "$f"; fi; done)
           if [[ -n $bad$big ]]; then
             echo "::error::Refusing to commit plain vendor data or files over 2 MB:"; echo "$bad $big"
             git reset -q; exit 1

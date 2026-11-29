@@ -13,6 +13,8 @@ def prices():
 @pytest.fixture(autouse=True)
 def isolated_files(tmp_path, monkeypatch):
     """Keep tests from touching the real logs/ and state/."""
+    # synthetic prices: real option bars (data/real_options/) would not match them, so tests price with the estimate
+    monkeypatch.setenv("AGENT_OPTION_PRICES", "model")
     monkeypatch.setattr(logmod, "LOG_DIR", tmp_path / "logs")
     monkeypatch.setattr(logmod, "DIR", tmp_path / "logs")
     from agent import config

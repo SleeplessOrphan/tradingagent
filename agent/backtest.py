@@ -181,9 +181,15 @@ def run_backtest(
         SPY bought and held (research, "core and satellite"). Bets are then sized on the trading account
         only; the reported equity is the trading account plus the SPY pot.
     book: optional agent.real_options.OptionBook: single options are priced from real historical option
-        bars where they exist (Feb 2024 on), and from the model elsewhere (research)."""
+        bars where they exist (Jan 2024 on), and from the model elsewhere. When None and
+        bt.option_prices == "real" (the default since 2026-11-29, Kirsten: "we want to beat the real market"),
+        the shared book from the committed cache in data/real_options/ is used."""
     from .config import IMPROVE
 
+    if book is None and getattr(bt, "option_prices", "model") == "real":
+        from .real_options import shared_book
+        book = shared_book(bt)
+    stats0 = dict(book.stats) if book is not None else {}
     strategy = strategy or for_model(model_factory)
     if switch is not None:
         switch.setup(strategy)
@@ -282,7 +288,7 @@ def run_backtest(
                 vol = overlay.entry_vol(fc, vol, sp.target_dte)
             if switch is not None and own is None:
                 for name, p in switch.styles.items():   # every style trades on paper, one contract, no limits
-                    sh = _price_trade(fc, spot, p, day, i, vol, bt)
+                    sh = _price_trade(fc, spot, p, day, i, vol, bt, book)
                     if sh is not None:
                         sh.style, sh.params = name, p
                         switch.note_entry(sh, feat[fc.symbol].loc[fc.date] if fc.date in feat[fc.symbol].index else None)
@@ -327,7 +333,7 @@ def run_backtest(
         if open_trades and start_of_day > 0 and equity / start_of_day - 1 <= -_cfg.GUARD.stop_pct:
             for t in open_trades:
                 v = _value(t, float(prices[t.symbol].loc[:day]["close"].iloc[-1]), day,
-                           _iv(float(feat[t.symbol].loc[:day]["vol_20"].iloc[-1]), bt), bt)
+                           _iv(float(feat[t.symbol].loc[:day]["vol_20"].iloc[-1]), bt), bt, book, "c")
                 cash += _close(t, v, day, "daily loss guard", bt)
                 t.exit_idx = i
                 closed.append(t)
@@ -395,8 +401,24 @@ def run_backtest(
         tr_df[pd.to_datetime(tr_df["entry_date"]) < lock_start] if len(tr_df) else tr_df,
     )
     from dataclasses import asdict
+    pricing = {"option_prices": "real" if book is not None else "model"}
+    if book is not None:
+        d = {k: book.stats.get(k, 0) - stats0.get(k, 0) for k in ("entries_real", "entries_model")}
+        n_real = int(tr_df["occ"].astype(str).str.len().gt(0).sum()) if "occ" in tr_df else 0
+        pricing.update(real_from=str(book.start.date()), entries_real=d["entries_real"], entries_model=d["entries_model"],
+                       trades=int(len(tr_df)), trades_real_priced=n_real,
+                       note="single options priced from real Alpaca option bars from real_from on; earlier periods, "
+                            "spreads and days with no real trade use the Black-Scholes estimate")
+    spy = learn.get("SPY")
+    spy_return = None
+    if spy is not None:
+        px = spy["close"].reindex(curve_s.index).ffill().dropna()
+        if len(px) > 1:
+            spy_return = round(float(px.iloc[-1] / px.iloc[0] - 1), 6)
     return {
         "model": f"{model_factory.name}/{model_factory.version}",
+        "pricing": pricing,
+        "spy_return": spy_return,          # S&P (SPY) bought and held over the same days: the benchmark to beat
         "model_key": getattr(model_factory, "key", model_factory.name),
         "symbols": list(prices),
         "train_symbols": sorted(learn),

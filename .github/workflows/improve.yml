@@ -30,6 +30,10 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+      - name: Unpack the private option prices
+        env:
+          VENDOR_DATA_KEY: ${{ secrets.DATABENTO_API_KEY }}
+        run: .github/scripts/vendor_data.sh unpack
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -61,7 +65,11 @@ jobs:
             exit 1
           fi
       - name: Commit attempt, challenger and dashboard
-        run: .github/scripts/commit_and_push.sh "Improve attempt $(date -u +'%F %H:%M') UTC" scores agent/models/challengers data/real_options
+        env:
+          VENDOR_DATA_KEY: ${{ secrets.DATABENTO_API_KEY }}
+        run: |
+          .github/scripts/vendor_data.sh pack
+          .github/scripts/commit_and_push.sh "Improve attempt $(date -u +'%F %H:%M') UTC" scores agent/models/challengers data/vendor
       - name: Build the version pack for a new champion
         # every promoted version gets the same lines and numbers (agent/version_pack.py); each run starts once.
         # After the commit above, so the pack runs check out a main that already has the new champion's files

@@ -81236,7 +81236,7 @@
   "live_days": 1,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-29T00:08:16+00:00",
+ "generated_at": "2026-11-29T00:10:59+00:00",
  "live_model": "c258_scale_risk_per_trade_to_2",
  "champion": {
   "key": "c258_scale_risk_per_trade_to_2",
@@ -90040,6 +90040,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-29-276",
+   "started_at": "2026-11-29T00:09:42+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "planner_failed",
+   "outcome_label": "No usable idea",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "planner reply had no usable idea",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.048477,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-29-275",
    "started_at": "2026-11-29T00:02:21+00:00",
    "title": "Raise volatility stand-aside percentile to 85th",
@@ -96101,10 +96123,10 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 253,
-     "calls": 105,
-     "cost_usd": 4.1842,
-     "tokens": 2255739,
+     "attempts": 254,
+     "calls": 106,
+     "cost_usd": 4.2327,
+     "tokens": 2288403,
      "ideas": 225,
      "passed_gate": 6,
      "promoted": 3
@@ -96121,7 +96143,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 253,
+     "attempts": 254,
      "calls": 240,
      "cost_usd": 1.0046,
      "tokens": 2523441,
@@ -96147,7 +96169,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 253,
+     "attempts": 254,
      "calls": 77,
      "cost_usd": 0.2218,
      "tokens": 365160,
@@ -96172,7 +96194,7 @@
    "rejected_by_adversary": 59,
    "not_selected": 149,
    "promoted": 7,
-   "planner_failed": 28,
+   "planner_failed": 29,
    "failed_gate": 32
   }
  },
@@ -108937,6 +108959,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-11-29T0009",
+   "started_at": "2026-11-29T00:09:42+00:00",
+   "tier": "cheap",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-11-29-276",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "planner_failed",
+     "why": "The planner's reply was unreadable, so there was nothing to build.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "cheap",
+     "cost_usd": 0.048477
+    }
+   ],
+   "cost_usd": 0.0485,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-11-29T0002",
    "started_at": "2026-11-29T00:02:21+00:00",
    "tier": "cheap",
@@ -110809,30 +110855,6 @@
    ],
    "cost_usd": 0.0514,
    "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-11-28T2155",
-   "started_at": "2026-11-28T21:55:04+00:00",
-   "tier": "cheap",
-   "champion_key": null,
-   "champion": null,
-   "ideas": [
-    {
-     "id": "2026-11-28-218",
-     "title": null,
-     "change_type": null,
-     "hypothesis": null,
-     "built": null,
-     "outcome": "planner_failed",
-     "why": "The planner's reply was unreadable, so there was nothing to build.",
-     "numbers": null,
-     "strategy_changes": {},
-     "tier": "cheap",
-     "cost_usd": 0.044657
-    }
-   ],
-   "cost_usd": 0.0447,
-   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
   }
  ],
  "promising": [
@@ -231563,13 +231585,13 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 5.410555,
+   "total_usd": 5.459032,
    "by_vendor": {
     "google": {
-     "usd": 4.184238,
-     "calls": 105,
-     "input_tokens": 1644343,
-     "output_tokens": 611396
+     "usd": 4.232715,
+     "calls": 106,
+     "input_tokens": 1669014,
+     "output_tokens": 619389
     },
     "anthropic": {
      "usd": 1.004563,
@@ -231586,10 +231608,10 @@
    },
    "by_role": {
     "planner": {
-     "usd": 4.184238,
-     "calls": 105,
-     "input_tokens": 1644343,
-     "output_tokens": 611396
+     "usd": 4.232715,
+     "calls": 106,
+     "input_tokens": 1669014,
+     "output_tokens": 619389
     },
     "coder": {
      "usd": 1.004563,
@@ -231606,21 +231628,21 @@
    },
    "by_day": {
     "2026-11-28": 5.085378,
-    "2026-11-29": 0.055403
+    "2026-11-29": 0.10388
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 5.410555,
+  "total_usd": 5.459032,
   "total_cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 5.410555,
+    "total_usd": 5.459032,
     "by_vendor": {
      "google": {
-      "usd": 4.184238,
-      "calls": 105,
-      "input_tokens": 1644343,
-      "output_tokens": 611396
+      "usd": 4.232715,
+      "calls": 106,
+      "input_tokens": 1669014,
+      "output_tokens": 619389
      },
      "anthropic": {
       "usd": 1.004563,
@@ -231637,10 +231659,10 @@
     },
     "by_role": {
      "planner": {
-      "usd": 4.184238,
-      "calls": 105,
-      "input_tokens": 1644343,
-      "output_tokens": 611396
+      "usd": 4.232715,
+      "calls": 106,
+      "input_tokens": 1669014,
+      "output_tokens": 619389
      },
      "coder": {
       "usd": 1.004563,
@@ -231657,7 +231679,7 @@
     },
     "by_day": {
      "2026-11-28": 5.085378,
-     "2026-11-29": 0.055403
+     "2026-11-29": 0.10388
     }
    }
   }

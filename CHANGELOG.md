@@ -4,6 +4,9 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Added a scoreboard, `research/scoreboard.py`, that turns the five-start-date results into one plain-English table
+  of every version against the S&P 500 (`research/results/scoreboard.md` and `.json`).
+
 - Pipeline: when the coder says a test is wrong and the adversary checks it and keeps it, the task no longer
   stalls waiting for a person. The adversary's ruling stands: CI runs again and the reviewer decides (or the
   coder gets one more round to make the tests pass).

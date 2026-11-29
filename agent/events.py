@@ -133,11 +133,6 @@ def add_event_features(frame: pd.DataFrame, symbol: str, horizon: int = 5,
     frame["ev_macro_in_week"] = ((frame["ev_days_to_fomc"] < horizon).astype(int)
                                  + (frame["ev_days_to_cpi"] < horizon).astype(int)
                                  + (frame["ev_days_to_jobs"] < horizon).astype(int)).astype(float)
-    # Google "stock market crash" searches vs usual (agent/search_signal.py). Not in EVENT_FEATURES, so no
-    # existing model learns from it; a version may read it directly (NaN when the saved series is missing/stale).
-    from .search_signal import ratio as _search_ratio
-    frame["ev_crash_search"] = _search_ratio(frame.index.values, "weekly")
-    frame["ev_crash_search_d"] = _search_ratio(frame.index.values, "daily")
     return frame
 
 

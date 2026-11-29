@@ -292,11 +292,15 @@ details.help dd { margin: 0; }
 
   <section>
     <h2>Does the AI check help? Accounts 1, 2 and 3</h2>
-    <p class="sub">Both practice accounts follow the same version. Account 2 also asks a cheap AI about each new trade
-      (news, upcoming events, option prices) and lets it skip the trade or change its size. The contest limits apply to both.</p>
+    <p class="sub">Account 2 copies account 1's trades exactly and changes only how many contracts it buys. A panel of AIs
+      decides that: Gemini 4 Argon and GPT-6.2 Sol each give a view, then Claude Sonnet 5.5 makes the final call (skip, normal,
+      or up to 1.5 times). The contest limits apply to both accounts.</p>
     <div class="cards" id="acct-cards"></div>
     <div class="scroll" style="margin-top:12px"><table id="acct-days"></table></div>
-    <h3 style="font-size:14px;margin:14px 0 4px">What the AI said, and why</h3>
+    <h3 style="font-size:14px;margin:14px 0 4px">AI Judge scorecard: money each AI added or lost</h3>
+    <p class="small" id="judge-score-note"></p>
+    <div class="scroll"><table id="judge-scores"></table></div>
+    <h3 style="font-size:14px;margin:14px 0 4px">What the AI panel decided, and why</h3>
     <div class="scroll"><table id="judge"></table></div>
     <h3 style="font-size:14px;margin:14px 0 4px">Account 3: the AI debate club</h3>
     <p class="small" id="debate-note"></p>
@@ -914,7 +918,7 @@ renderSkim();
 (function account2() {
   const A = D.account2 || {}, a1 = A.account1 || {}, a2 = A.account2 || {};
   document.getElementById("acct2-note").textContent = (a2.equity || []).length ?
-    `Account 2 trades the same version, but a cheap AI reads the news, events and option prices before each trade and can skip it or make it up to 1.5 times bigger. ` +
+    `Account 2 copies account 1's trades, and an AI panel reads the news, events and option prices before each one and can skip it or make it up to 1.5 times bigger. ` +
     `So far it has been asked ${A.judge_calls || 0} times, skipped ${A.judge_skipped || 0} trades and cost $${Number(A.judge_cost || 0).toFixed(3)} (counted in the AI budget).` :
     "Account 2 (the same version plus an AI check on each trade) starts once its keys are added.";
   const card = (name, a) => `<div class="card"><div class="small">${name}</div><div class="big ${cls(a.profit)}">${a.profit == null ? "–" : (a.profit >= 0 ? "+" : "−") + money(Math.abs(a.profit))}</div>` +
@@ -932,14 +936,31 @@ renderSkim();
     ...(((A.account3 || {}).equity || []).length ? [{label: "Account 3 (AI debate)", f: r => money(r.a3) + (r.a3_day != null ? `<div class="small ${cls(r.a3_day)}">${sgnPct(r.a3_day, 2)}</div>` : ""), num: true}] : []),
     {label: "S&P 500 (same start)", f: r => money(r.spy), num: true},
   ], A.days || [], {empty: "No trading days yet.", noun: "days", limit: 5});
+  const JR = A.judge_report || {}, LG = JR.ledger || {}, issues = JR.clone_issues || [];
+  const judgeName = k => k === "panel" ? "The panel (what account 2 traded)" :
+    ({"google:gemini-4-argon": "Gemini 4 Argon alone", "openai:gpt-6.2-sol": "GPT-6.2 Sol alone"}[k] || esc(k) + " alone");
+  document.getElementById("judge-score-note").innerHTML =
+    `"Money added" compares each AI's sizing with simply trading every trade at normal size, using account 1's real prices, on the same trades. ` +
+    `With few trades, treat differences as a hint, not proof. ` +
+    `<br>Copy check: ${issues.length ? `<span class="neg">${issues.length} difference(s) from account 1 other than size: ${issues.map(esc).join("; ")}</span>` : `<span class="pos">account 2 matches account 1 apart from size</span>`}. ` +
+    `Decision log: ${LG.ok === false ? `<span class="neg">broken (${esc(LG.problem)})</span>` : `<span class="pos">intact</span>`}, ${LG.lines || 0} entries.` +
+    ((JR.lessons || []).length ? `<br>Lessons the panel wrote for itself: ${JR.lessons.map(l => esc(l.lesson)).join(" · ")}` : "");
+  table(document.getElementById("judge-scores"), [
+    {label: "Who", f: r => judgeName(r.key)},
+    {label: "Money added", f: r => `<span class="${cls(r.value_added_usd)}">${r.value_added_usd == null ? "–" : (r.value_added_usd >= 0 ? "+" : "−") + money(Math.abs(r.value_added_usd))}</span>`, num: true, sort: "value_added_usd"},
+    {label: "Trades", f: r => r.trades, num: true},
+    {label: "Skipped", f: r => `${r.skipped}<div class="small">${r.skips_that_dodged_a_loss} dodged a loss</div>`, num: true},
+    {label: "Sized up", f: r => `${r.sized_up}` + (r.sized_up_avg_profit_usd != null ? `<div class="small">avg ${money(r.sized_up_avg_profit_usd)} vs ${money(r.all_trades_avg_profit_usd)} for all</div>` : ""), num: true},
+    {label: "Confidence score", f: r => r.brier == null ? "–" : num(r.brier, 3), num: true, help: "Brier score: lower is better, 0.25 = no better than saying 50/50"},
+  ], Object.entries(JR.scores || {}).map(([key, v]) => ({key, ...v})), {empty: "No finished judged trades yet. Scores appear once account 1's matching trades close.", noun: "AIs", limit: 4});
   table(document.getElementById("judge"), [
     {label: "When", f: r => day(r.run_at), sort: "run_at"},
     {label: "Trade", f: r => `${esc(r.symbol)} ${esc(r.structure)} ${r.bullish === "True" ? "up" : "down"}<div class="small">model ${pct(+r.p_up, 0)} up</div>`},
     {label: "AI said", f: r => esc(r.decision) + (r.size ? `<div class="small">size ×${num(+r.size, 1)}</div>` : "")},
     {label: "Result", f: r => +r.multiplier > 0 ? `traded at ×${num(+r.multiplier, 1)}` : "skipped"},
     {label: "Reason", f: r => esc(r.reason), wrap: true},
-    {label: "Cost", f: r => "$" + Number(r.cost_usd || 0).toFixed(4), num: true},
-  ], A.judgements || [], {empty: "No AI checks yet.", noun: "checks", limit: 3});
+    {label: "Cost", f: r => r.persona === "final" ? "–" : "$" + Number(r.cost_usd || 0).toFixed(4), num: true, help: "panel costs are in the total above"},
+  ], (A.judgements || []).filter(r => !r.persona || r.persona === "final"), {empty: "No AI checks yet.", noun: "checks", limit: 3});
   document.getElementById("debate-note").textContent = (a3.equity || []).length ?
     `Account 3 trades the same version, but three cheap AIs (a numbers person, a big-picture economist and a sceptic) each vote on every trade, seeing the same news, events, and option prices. ` +
     `It trades only if 2 of 3 agree, and 1.25 times bigger if all 3 do. So far ${A.debate_calls || 0} votes cost $${Number(A.debate_cost || 0).toFixed(3)} (counted in the AI budget).` :

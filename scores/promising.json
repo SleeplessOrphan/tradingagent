@@ -13775,6 +13775,34 @@
   "dev_return": 0.244096
  },
  {
+  "key": "c498_relax_volatility_stand_asi_v1",
+  "attempt_id": "2026-11-29-498",
+  "title": "Relax volatility stand aside filter to 85th percentile",
+  "change_type": "trade_filter",
+  "hypothesis": "Human weak spot analysis #4 points out that the trailing volatility filter stood aside on up to 35% of days, taking only 8 trades from Feb to June 2025 and missing the subsequent market rebound. Raising the stand-aside percentile threshold from the default ~75-80th percentile to the 85th percentile allows the agent to participate in early rebounds and chop recoveries without taking on extreme tail risk.",
+  "outcome": "failed_gate",
+  "why": "Failed the final test: it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in the most recent six months; its worst dip was more than 5 points bigger than the champion's; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c498_relax_volatility_stand_asi_v1.py",
+  "return": 0.2774650850398763,
+  "worst_dip": -0.23594546293401297,
+  "trades": 97,
+  "win_rate": 0.3711340206185567,
+  "score": 0.025446,
+  "dev_score": 0.037463,
+  "dev_return": 0.301467
+ },
+ {
   "key": "c194_trade_slightly_itm_calls_t_v1",
   "attempt_id": "2026-11-28-194",
   "title": "Trade slightly ITM calls to cut decay",
@@ -14996,6 +15024,34 @@
   "dev_return": 0.257968
  },
  {
+  "key": "c498_relax_volatility_stand_asi_v3",
+  "attempt_id": "2026-11-29-498",
+  "title": "Relax volatility stand aside filter to 85th percentile",
+  "change_type": "trade_filter",
+  "hypothesis": "Human weak spot analysis #4 points out that the trailing volatility filter stood aside on up to 35% of days, taking only 8 trades from Feb to June 2025 and missing the subsequent market rebound. Raising the stand-aside percentile threshold from the default ~75-80th percentile to the 85th percentile allows the agent to participate in early rebounds and chop recoveries without taking on extreme tail risk.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c498_relax_volatility_stand_asi_v3.py",
+  "return": 0.20954214803375248,
+  "worst_dip": -0.2633406075785232,
+  "trades": 105,
+  "win_rate": 0.3523809523809524,
+  "score": 0.011058,
+  "dev_score": 0.020663,
+  "dev_return": 0.23365
+ },
+ {
   "key": "c487_calibrate_strike_offset_to_v2",
   "attempt_id": "2026-11-29-487",
   "title": "Calibrate strike offset to 2.3 percent OTM",
@@ -15379,6 +15435,34 @@
   "score": 0.007094,
   "dev_score": 0.015462,
   "dev_return": 0.164995
+ },
+ {
+  "key": "c499_calibrate_strike_offset_to_v2",
+  "attempt_id": "2026-11-29-499",
+  "title": "Calibrate strike offset to 1.5 percent OTM",
+  "change_type": "calibration",
+  "hypothesis": "Champion suffers its deepest drawdowns in Windows 3 (-0.149) and 4 (-0.050) because 2.0% OTM calls decay rapidly if the underlying rallies slowly or consolidates. Moving strike offset from 0.020 to 0.015 increases delta toward 0.45 and enhances theta resistance, preserving capital in choppy markets while retaining single-option convexity.",
+  "outcome": "not_selected",
+  "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.015,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 16,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 1.5% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c499_calibrate_strike_offset_to_v2.py",
+  "return": 0.13107244181134248,
+  "worst_dip": -0.17631339575653127,
+  "trades": 86,
+  "win_rate": 0.38372093023255816,
+  "score": 0.003509,
+  "dev_score": 0.015451,
+  "dev_return": 0.174903
  },
  {
   "key": "c275_raise_volatility_stand_asi_v1",
@@ -15991,6 +16075,34 @@
   "dev_return": 0.20844
  },
  {
+  "key": "c500_high_windfall_profit_take_v5",
+  "attempt_id": "2026-11-29-500",
+  "title": "High windfall profit take at 250 percent",
+  "change_type": "strategy",
+  "hypothesis": "Attempt 493 tested profit_take_pct=1.0 (+100%), which choked the huge 200%+ runner trades single options rely on (weak spot #1). However, letting options hold all 15 days frequently gives back peak gains to rapid theta decay. A wide windfall profit target at +250% (profit_take_pct=2.5) preserves the lottery-ticket upside while banking peak multi-bagger profits before expiry.",
+  "outcome": "not_selected",
+  "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 16,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c500_high_windfall_profit_take_v5.py",
+  "return": 0.15191936157656905,
+  "worst_dip": -0.18412828447240226,
+  "trades": 87,
+  "win_rate": 0.40229885057471265,
+  "score": 0.005305,
+  "dev_score": 0.009566,
+  "dev_return": 0.153303
+ },
+ {
   "key": "c431_relax_trailing_volatility_v1",
   "attempt_id": "2026-11-29-431",
   "title": "Relax trailing volatility stand-aside threshold to 80th percentile",
@@ -16232,6 +16344,34 @@
   "score": -0.015101,
   "dev_score": 0.007739,
   "dev_return": 0.310305
+ },
+ {
+  "key": "c498_relax_volatility_stand_asi_v2",
+  "attempt_id": "2026-11-29-498",
+  "title": "Relax volatility stand aside filter to 85th percentile",
+  "change_type": "trade_filter",
+  "hypothesis": "Human weak spot analysis #4 points out that the trailing volatility filter stood aside on up to 35% of days, taking only 8 trades from Feb to June 2025 and missing the subsequent market rebound. Raising the stand-aside percentile threshold from the default ~75-80th percentile to the 85th percentile allows the agent to participate in early rebounds and chop recoveries without taking on extreme tail risk.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c498_relax_volatility_stand_asi_v2.py",
+  "return": 0.1527069984657441,
+  "worst_dip": -0.2664249136381853,
+  "trades": 105,
+  "win_rate": 0.3333333333333333,
+  "score": 0.001085,
+  "dev_score": 0.007551,
+  "dev_return": 0.16869
  },
  {
   "key": "c486_calibrate_stop_loss_thresh_v2",
@@ -16678,6 +16818,34 @@
   "dev_return": 0.12526
  },
  {
+  "key": "c499_calibrate_strike_offset_to_v3",
+  "attempt_id": "2026-11-29-499",
+  "title": "Calibrate strike offset to 1.5 percent OTM",
+  "change_type": "calibration",
+  "hypothesis": "Champion suffers its deepest drawdowns in Windows 3 (-0.149) and 4 (-0.050) because 2.0% OTM calls decay rapidly if the underlying rallies slowly or consolidates. Moving strike offset from 0.020 to 0.015 increases delta toward 0.45 and enhances theta resistance, preserving capital in choppy markets while retaining single-option convexity.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.015,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 1.5% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c499_calibrate_strike_offset_to_v3.py",
+  "return": 0.0827542663550993,
+  "worst_dip": -0.2189377137370655,
+  "trades": 88,
+  "win_rate": 0.3522727272727273,
+  "score": -0.006528,
+  "dev_score": 0.004601,
+  "dev_return": 0.129126
+ },
+ {
   "key": "c121_deep_otm_credit_spreads_co_v3",
   "attempt_id": "2026-11-28-121",
   "title": "Deep OTM credit spreads conservative sizing",
@@ -16768,6 +16936,34 @@
   "score": 0.005245,
   "dev_score": 0.003345,
   "dev_return": 0.101775
+ },
+ {
+  "key": "c499_calibrate_strike_offset_to_v1",
+  "attempt_id": "2026-11-29-499",
+  "title": "Calibrate strike offset to 1.5 percent OTM",
+  "change_type": "calibration",
+  "hypothesis": "Champion suffers its deepest drawdowns in Windows 3 (-0.149) and 4 (-0.050) because 2.0% OTM calls decay rapidly if the underlying rallies slowly or consolidates. Moving strike offset from 0.020 to 0.015 increases delta toward 0.45 and enhances theta resistance, preserving capital in choppy markets while retaining single-option convexity.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.01,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 16,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 1% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c499_calibrate_strike_offset_to_v1.py",
+  "return": 0.07558195509226673,
+  "worst_dip": -0.20104294663638966,
+  "trades": 85,
+  "win_rate": 0.4117647058823529,
+  "score": -0.006108,
+  "dev_score": 0.002839,
+  "dev_return": 0.109929
  },
  {
   "key": "c095_extended_dte_debit_spreads_v1",
@@ -16998,6 +17194,35 @@
   "score": -0.00741,
   "dev_score": 0.001518,
   "dev_return": 0.121499
+ },
+ {
+  "key": "c500_high_windfall_profit_take_v4",
+  "attempt_id": "2026-11-29-500",
+  "title": "High windfall profit take at 250 percent",
+  "change_type": "strategy",
+  "hypothesis": "Attempt 493 tested profit_take_pct=1.0 (+100%), which choked the huge 200%+ runner trades single options rely on (weak spot #1). However, letting options hold all 15 days frequently gives back peak gains to rapid theta decay. A wide windfall profit target at +250% (profit_take_pct=2.5) preserves the lottery-ticket upside while banking peak multi-bagger profits before expiry.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 16,
+   "profit_take_pct": 1.0,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~40 days to expiry, holds up to 16 days, takes profit at 100%, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c500_high_windfall_profit_take_v4.py",
+  "return": 0.10201991532947807,
+  "worst_dip": -0.14912635878326652,
+  "trades": 96,
+  "win_rate": 0.40625,
+  "score": -0.001019,
+  "dev_score": 0.001492,
+  "dev_return": 0.099978
  },
  {
   "key": "c166_calibrated_otm_credit_spre_v3",
@@ -17851,6 +18076,34 @@
   "score": -0.002879,
   "dev_score": -0.002881,
   "dev_return": 0.094674
+ },
+ {
+  "key": "c500_high_windfall_profit_take_v6",
+  "attempt_id": "2026-11-29-500",
+  "title": "High windfall profit take at 250 percent",
+  "change_type": "strategy",
+  "hypothesis": "Attempt 493 tested profit_take_pct=1.0 (+100%), which choked the huge 200%+ runner trades single options rely on (weak spot #1). However, letting options hold all 15 days frequently gives back peak gains to rapid theta decay. A wide windfall profit target at +250% (profit_take_pct=2.5) preserves the lottery-ticket upside while banking peak multi-bagger profits before expiry.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 20,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~40 days to expiry, holds up to 20 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c500_high_windfall_profit_take_v6.py",
+  "return": 0.1139524713681872,
+  "worst_dip": -0.1729827246736011,
+  "trades": 82,
+  "win_rate": 0.2804878048780488,
+  "score": -0.003501,
+  "dev_score": -0.003767,
+  "dev_return": 0.099545
  },
  {
   "key": "c223_trend_regime_filter_requir_v2",

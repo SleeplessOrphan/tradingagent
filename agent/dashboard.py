@@ -572,6 +572,27 @@ def _research(score_dir: Path) -> list[dict]:
     return out
 
 
+def _version_lines(score_dir: Path) -> list[dict]:
+    """The version lines: the versions run (versions.json), plus every promoted version it does not have yet, taken
+    from that version's own pack (versions_packvN_3y.json), so a new champion such as v10 shows up as soon as its
+    pack has run, without re-running every line."""
+    base = _read_json(score_dir / "regimes.json", {}).get("base", "v7")
+    out = [{"id": v.get("id"), "name": _mark(_with_version(v.get("name"), base, v.get("id") or ""), score_dir, "", v.get("id") or ""),
+            "curve": v.get("curve"), "dash": v.get("dash"), "real": _real(score_dir, "", v.get("id") or "")}
+           for v in _read_json(score_dir / "versions.json", {}).get("versions", []) if v.get("curve") and v.get("id") != "risk5"]
+    have = {v["id"] for v in out}
+    for v in sorted(five_pct_versions(score_dir), key=lambda x: int(x[1:])):
+        tag = f"pack{v}_3y"
+        curve = _curve_of(score_dir, f"versions_{tag}.json", v)
+        if v in have or not curve:
+            continue
+        row = _result_row(score_dir, tag, v) or {}
+        change = _read_json(score_dir / f"champion_{v}.json", {}).get("change")
+        name = row.get("name") or (f"{v}: {change}" if change else v)
+        out.append({"id": v, "name": _mark(name, score_dir, tag, v), "curve": curve, "real": _real(score_dir, tag, v)})
+    return out
+
+
 def _curve_of(score_dir: Path, file: str, key: str):
     return next((x.get("curve") for x in _read_json(score_dir / file, {}).get("versions", []) if x.get("id") == key), None)
 
@@ -660,9 +681,7 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
     summary = {
         "upcoming": coming,
         "structures": struct_rows,
-        "versions": [{"id": v.get("id"), "name": _mark(_with_version(v.get("name"), _read_json(score_dir / "regimes.json", {}).get("base", "v7"), v.get("id") or ""), score_dir, "", v.get("id") or ""),
-                      "curve": v.get("curve"), "dash": v.get("dash"), "real": _real(score_dir, "", v.get("id") or "")}
-                     for v in _read_json(score_dir / "versions.json", {}).get("versions", []) if v.get("curve") and v.get("id") != "risk5"],
+        "versions": _version_lines(score_dir),
         "five_pct": _five_pct(score_dir, "3y", {"v7": _curve_of(score_dir, "versions.json", "risk5")}),
         "research": _research(score_dir),
         # add-ons rebuilt on the current champion (regimes --base v8 --tag addons), shown as their own lines

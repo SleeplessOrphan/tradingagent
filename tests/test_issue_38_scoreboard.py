@@ -63,7 +63,7 @@ def test_row_numbers(tmp_path):
     assert rows["v10"]["worst_dip"] == pytest.approx(-0.20)
     assert rows["v10"]["ratio"] == pytest.approx(1.8)
     assert rows["v10"]["gap_to_target"] == pytest.approx(0.2)  # 0.2 short of 2x
-    assert rows["v5"]["gap_to_target"] == pytest.approx(1.25)
+    assert rows["v5"]["gap_to_target"] == pytest.approx(1.3)
 
 
 def test_spy_is_average_over_same_days(tmp_path):

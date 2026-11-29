@@ -975,6 +975,7 @@ function renderCharts() {
     ...(S.addons || []).map((v, i) => ({id: "add_" + v.id, name: v.name, short: ({earn_075: "v8 + earnings tickets", earn_1: "v8 + tickets 1%", index_qqq_70: "v8 + QQQ call", trend_cut60: "v8 + breadth rule"})[v.id] || v.id, tiny: ({earn_075: "+tickets", earn_1: "+tickets 1%", index_qqq_70: "+QQQ", trend_cut60: "+breadth"})[v.id], color: ["--s5", "--s7", "--s4", "--s6"][i % 4], points: v.curve || [], dash: true, on: false})),
     ...(S.versions || []).map((v, i) => ({id: "ver_" + v.id, name: v.name, short: /^v\d+:/.test(v.name || "") ? v.name.split(":")[0] : v.name, color: VC[i % VC.length], points: v.curve || [], dash: !!v.dash, on: false})),
     ...fivePct(S.five_pct, id => id === ((D.champion || {}).version) ? "--s1" : ({v7: "--s4", v6: "--s8", v5: "--s6"})[id]),
+    ...(S.research || []).map((v, i) => ({id: "rs_" + v.id, name: v.name, short: v.short, color: ["--s7", "--s5", "--s8", "--s6", "--s4", "--neutral", "--s3", "--s2"][i % 8], points: v.curve || [], dash: true, on: false})),
     ...(S.structures || []).filter(r => !r.own).map(r => ({id: "st_" + r.structure, name: ((D.champion || {}).version || "Current version") + " as " + snames[r.structure].toLowerCase(), color: scolor[r.structure], points: r.curve || [], dash: true, on: false})),
     {id: "first", name: "v1: first version, before the AIs", short: "v1 (first)", color: "--neutral", points: C.starting_model || [], dash: true, on: false},
   ].filter(s => s.points.length);
@@ -988,7 +989,7 @@ function renderCharts() {
   const extra = all.filter(s => !main.includes(s.id));
   leg.innerHTML = all.filter(s => main.includes(s.id) || (isOn(s) && !s.on)).map(btn).join("");   // switched-on extras stay in view
   more.innerHTML = extra.map(btn).join("");
-  document.getElementById("eq-more-sum").textContent = `More lines to compare (${extra.length}: earlier versions, bet sizes, brakes, switching rules, add-ons)`;
+  document.getElementById("eq-more-sum").textContent = `More lines to compare (${extra.length}: earlier versions, bet sizes, brakes, switching rules, add-ons, new forecasters)`;
   document.querySelectorAll("#eq-legend button, #eq-more button").forEach(b => b.addEventListener("click", () => {
     const s = all.find(x => x.id === b.dataset.id);
     saved[s.id] = !isOn(s);

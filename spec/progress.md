@@ -20,14 +20,14 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 29 November 2026, 19:43 UTC by the pipeline. Spec status: `ready`._
+_Updated 29 November 2026, 20:15 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 11. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $2.25 of the $10 limit.
+- Waiting in the queue: 10. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $2.93 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
-- ⬜ #38 Build a plain-English scoreboard of every version against the S&P (queued)
+- ✅ #38 Build a plain-English scoreboard of every version against the S&P: There is now a plain-English scoreboard that shows how close every version is to doubling the S&P 500, from all five start dates. 
 
 ### A2. Nothing off the table
 

@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-29T05:11:03+00:00",
+ "generated_at": "2026-11-29T05:24:33+00:00",
  "what": "same model, same data; option prices from Black-Scholes (model) vs real Alpaca bars (real)",
  "real_prices_from": "2024-01-02",
  "box2": [
@@ -11,102 +11,80 @@
   "c208_slightly_otm_calls_for_hig": {
    "variant": "as traded",
    "model_prices": {
-    "profit_full_period": 79717.57,
-    "profit_since_real_data": 79717.57,
-    "max_drawdown_since_real_data": -0.1327,
+    "profit_full_period": 65908.13,
+    "profit_since_real_data": 65908.13,
+    "max_drawdown_since_real_data": -0.1357,
     "trades_since_real_data": 92,
-    "win_rate_since_real_data": 0.402,
-    "avg_pnl_per_trade_since_real_data": 866.5,
-    "box2_profit": 508.53,
-    "box2_max_drawdown": -0.1327,
+    "win_rate_since_real_data": 0.413,
+    "avg_pnl_per_trade_since_real_data": 716.39,
+    "box2_profit": -722.0,
+    "box2_max_drawdown": -0.1357,
     "by_year": {
-     "2024": 35705.23,
-     "2025": -155.2,
-     "2026": 44167.54
+     "2024": 31891.22,
+     "2025": -523.84,
+     "2026": 34540.75
     },
     "by_half_year": {
      "2024 H1": 18263.5,
-     "2024 H2": 17441.72,
-     "2025 H1": -2676.22,
-     "2025 H2": 2521.03,
-     "2026 H1": 32469.48,
-     "2026 H2": 11698.06
+     "2024 H2": 13627.72,
+     "2025 H1": -2420.82,
+     "2025 H2": 1896.98,
+     "2026 H1": 26026.03,
+     "2026 H2": 8514.72
     }
    },
    "real_prices": {
-    "profit_full_period": 34507.07,
-    "profit_since_real_data": 34507.07,
-    "max_drawdown_since_real_data": -0.1466,
-    "trades_since_real_data": 90,
-    "win_rate_since_real_data": 0.433,
-    "avg_pnl_per_trade_since_real_data": 383.41,
-    "box2_profit": -6493.07,
-    "box2_max_drawdown": -0.1223,
+    "profit_full_period": 34658.46,
+    "profit_since_real_data": 34658.46,
+    "max_drawdown_since_real_data": -0.1648,
+    "trades_since_real_data": 89,
+    "win_rate_since_real_data": 0.461,
+    "avg_pnl_per_trade_since_real_data": 389.42,
+    "box2_profit": -6635.66,
+    "box2_max_drawdown": -0.1217,
     "by_year": {
-     "2024": 24152.36,
-     "2025": -4166.47,
-     "2026": 14521.18
+     "2024": 22583.87,
+     "2025": -4087.75,
+     "2026": 16162.34
     },
     "by_half_year": {
      "2024 H1": 8881.34,
-     "2024 H2": 15271.02,
-     "2025 H1": -3086.55,
-     "2025 H2": -1079.92,
+     "2024 H2": 13702.53,
+     "2025 H1": -3299.48,
+     "2025 H2": -788.27,
      "2026 H1": 14049.21,
-     "2026 H2": 471.96
+     "2026 H2": 2113.13
     }
    },
    "book": {
-    "entries_real": 389,
-    "entries_model": 28,
-    "marks_real": 2675,
+    "entries_real": 394,
+    "entries_model": 23,
+    "marks_real": 2694,
     "marks_fallback": 52,
     "no_contract": 0,
-    "no_entry_bar": 28,
-    "failed_requests": 40
+    "no_entry_bar": 23
    },
-   "api_calls": 51,
-   "errors": [
-    "['QQQ261208C00698000', 'QQQ261208C00697000', 'QQQ261208C00699000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261207C00698000', 'QQQ261207C00697000', 'QQQ261207C00699000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261209C00700000', 'QQQ261209C00695000', 'QQQ261209C00705000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261210C00685000', 'QQQ261210C00680000', 'QQQ261210C00675000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261211C00698000', 'QQQ261211C00697000', 'QQQ261211C00699000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261204C00698000', 'QQQ261204C00697000', 'QQQ261204C00699000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['NVDA261207C00212500', 'NVDA261207C00210000', 'NVDA261207C00215000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['NVDA261209C00210000', 'NVDA261209C00215000', 'NVDA261209C00205000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['NVDA261211C00212500', 'NVDA261211C00210000', 'NVDA261211C00215000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['NVDA261204C00212500', 'NVDA261204C00210000', 'NVDA261204C00215000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['NVDA261214C00210000', 'NVDA261214C00215000', 'NVDA261214C00205000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['NVDA261202C00212500', 'NVDA261202C00210000', 'NVDA261202C00215000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261209C00705000', 'QQQ261209C00700000', 'QQQ261209C00710000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261208C00705000', 'QQQ261208C00700000', 'QQQ261208C00699000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261210C00685000', 'QQQ261210C00680000', 'QQQ261210C00675000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261211C00703000', 'QQQ261211C00702000', 'QQQ261211C00704000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261207C00702000', 'QQQ261207C00701000', 'QQQ261207C00705000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261214C00705000', 'QQQ261214C00700000', 'QQQ261214C00710000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261210C00685000', 'QQQ261210C00680000', 'QQQ261210C00675000'] 2026-11-05..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261211C00697000', 'QQQ261211C00696000', 'QQQ261211C00698000'] 2026-11-05..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')"
-   ],
+   "api_calls": 29,
+   "errors": [],
    "price_error": {
     "all": {
-     "n": 2675,
-     "median_error_pct": -3.2,
-     "mean_error_pct": -3.1,
-     "median_abs_error_pct": 17.7
+     "n": 2694,
+     "median_error_pct": -3.0,
+     "mean_error_pct": -2.9,
+     "median_abs_error_pct": 17.9
     },
     "by_symbol": {
      "AAPL": {
-      "n": 794,
-      "median_error_pct": -3.2,
-      "mean_error_pct": -7.8,
+      "n": 782,
+      "median_error_pct": -3.0,
+      "mean_error_pct": -7.7,
       "median_abs_error_pct": 13.5
      },
      "MSFT": {
-      "n": 966,
-      "median_error_pct": -5.3,
-      "mean_error_pct": -5.0,
-      "median_abs_error_pct": 24.3
+      "n": 968,
+      "median_error_pct": -5.1,
+      "mean_error_pct": -4.4,
+      "median_abs_error_pct": 25.3
      },
      "NVDA": {
       "n": 85,
@@ -115,18 +93,18 @@
       "median_abs_error_pct": 16.6
      },
      "QQQ": {
-      "n": 830,
-      "median_error_pct": 0.0,
-      "mean_error_pct": 4.9,
-      "median_abs_error_pct": 15.5
+      "n": 859,
+      "median_error_pct": 1.0,
+      "mean_error_pct": 4.4,
+      "median_abs_error_pct": 15.7
      }
     },
     "by_kind": {
      "call": {
-      "n": 2675,
-      "median_error_pct": -3.2,
-      "mean_error_pct": -3.1,
-      "median_abs_error_pct": 17.7
+      "n": 2694,
+      "median_error_pct": -3.0,
+      "mean_error_pct": -2.9,
+      "median_abs_error_pct": 17.9
      }
     },
     "box2": {
@@ -136,1122 +114,1100 @@
      "median_abs_error_pct": 24.6
     },
     "outside_box2": {
-     "n": 1839,
-     "median_error_pct": 1.9,
-     "mean_error_pct": 3.7,
-     "median_abs_error_pct": 14.6
+     "n": 1858,
+     "median_error_pct": 2.2,
+     "mean_error_pct": 4.0,
+     "median_abs_error_pct": 14.8
     },
     "by_moneyness": {
      "in the money": {
-      "n": 890,
-      "median_error_pct": 1.4,
-      "mean_error_pct": 2.4,
-      "median_abs_error_pct": 8.5
+      "n": 901,
+      "median_error_pct": 1.7,
+      "mean_error_pct": 3.0,
+      "median_abs_error_pct": 8.6
      },
      "near the money": {
-      "n": 649,
-      "median_error_pct": -10.2,
-      "mean_error_pct": -6.5,
+      "n": 659,
+      "median_error_pct": -9.8,
+      "mean_error_pct": -6.0,
       "median_abs_error_pct": 19.1
      },
      "1-3% out": {
-      "n": 802,
-      "median_error_pct": -6.6,
-      "mean_error_pct": -2.1,
+      "n": 793,
+      "median_error_pct": -6.7,
+      "mean_error_pct": -3.1,
       "median_abs_error_pct": 25.0
      },
      "3%+ out": {
-      "n": 334,
-      "median_error_pct": -24.6,
-      "mean_error_pct": -14.0,
-      "median_abs_error_pct": 41.2
+      "n": 341,
+      "median_error_pct": -22.9,
+      "mean_error_pct": -12.2,
+      "median_abs_error_pct": 42.4
      }
     },
     "by_days_left": {
      "under 15 days": {
-      "n": 129,
-      "median_error_pct": -0.7,
-      "mean_error_pct": 2.2,
+      "n": 124,
+      "median_error_pct": -0.9,
+      "mean_error_pct": -2.6,
       "median_abs_error_pct": 9.3
      },
      "15-30 days": {
-      "n": 1737,
-      "median_error_pct": -3.0,
-      "mean_error_pct": -3.3,
-      "median_abs_error_pct": 15.9
+      "n": 1731,
+      "median_error_pct": -2.8,
+      "mean_error_pct": -3.5,
+      "median_abs_error_pct": 15.8
      },
      "30+ days": {
-      "n": 809,
+      "n": 839,
+      "median_error_pct": -4.6,
+      "mean_error_pct": -1.8,
+      "median_abs_error_pct": 24.8
+     }
+    }
+   },
+   "entry_prices": {
+    "all": {
+     "n": 922,
+     "median_error_pct": -3.7,
+     "mean_error_pct": -2.5,
+     "median_abs_error_pct": 20.3
+    },
+    "by_symbol": {
+     "AAPL": {
+      "n": 268,
+      "median_error_pct": -6.4,
+      "mean_error_pct": -8.1,
+      "median_abs_error_pct": 16.5
+     },
+     "MSFT": {
+      "n": 331,
+      "median_error_pct": -4.9,
+      "mean_error_pct": -3.5,
+      "median_abs_error_pct": 28.5
+     },
+     "NVDA": {
+      "n": 29,
+      "median_error_pct": -17.4,
+      "mean_error_pct": -14.8,
+      "median_abs_error_pct": 18.6
+     },
+     "QQQ": {
+      "n": 294,
+      "median_error_pct": -0.6,
+      "mean_error_pct": 4.9,
+      "median_abs_error_pct": 16.7
+     }
+    },
+    "by_kind": {
+     "call": {
+      "n": 922,
+      "median_error_pct": -3.7,
+      "mean_error_pct": -2.5,
+      "median_abs_error_pct": 20.3
+     }
+    },
+    "box2": {
+     "n": 287,
+     "median_error_pct": -21.6,
+     "mean_error_pct": -16.9,
+     "median_abs_error_pct": 27.7
+    },
+    "outside_box2": {
+     "n": 635,
+     "median_error_pct": 1.5,
+     "mean_error_pct": 4.0,
+     "median_abs_error_pct": 16.9
+    },
+    "by_moneyness": {
+     "in the money": {
+      "n": 318,
+      "median_error_pct": 1.7,
+      "mean_error_pct": 3.9,
+      "median_abs_error_pct": 11.5
+     },
+     "near the money": {
+      "n": 214,
+      "median_error_pct": -9.8,
+      "mean_error_pct": -6.4,
+      "median_abs_error_pct": 21.6
+     },
+     "1-3% out": {
+      "n": 263,
+      "median_error_pct": -8.7,
+      "mean_error_pct": -4.1,
+      "median_abs_error_pct": 26.7
+     },
+     "3%+ out": {
+      "n": 127,
+      "median_error_pct": -22.9,
+      "mean_error_pct": -8.7,
+      "median_abs_error_pct": 45.8
+     }
+    },
+    "by_days_left": {
+     "under 15 days": {
+      "n": 56,
+      "median_error_pct": 0.5,
+      "mean_error_pct": -1.0,
+      "median_abs_error_pct": 13.2
+     },
+     "15-30 days": {
+      "n": 610,
+      "median_error_pct": -3.7,
+      "mean_error_pct": -3.2,
+      "median_abs_error_pct": 18.6
+     },
+     "30+ days": {
+      "n": 256,
+      "median_error_pct": -6.4,
+      "mean_error_pct": -1.3,
+      "median_abs_error_pct": 27.9
+     }
+    }
+   },
+   "per_trade": {
+    "n": 86,
+    "median_entry_error_pct": -4.3,
+    "median_exit_error_pct": 3.05,
+    "mean_abs_pnl_gap": 545.86,
+    "total_pnl_real": 31776.7,
+    "total_pnl_if_model_prices": 35716.81,
+    "box2_total_pnl_real": 9468.95,
+    "box2_total_pnl_if_model_prices": 13305.51
+   },
+   "calibration": {
+    "now": {
+     "iv_multiplier": 1.15,
+     "iv_floor": 0.12,
+     "slippage_pct": 0.03
+    },
+    "n": 2560,
+    "implied_multiplier_median": 1.193,
+    "p25": 0.99,
+    "p75": 1.454,
+    "by_symbol": {
+     "AAPL": 1.209,
+     "MSFT": 1.241,
+     "NVDA": 1.405,
+     "QQQ": 1.117
+    },
+    "by_half_year": {
+     "2024 H1": 1.074,
+     "2024 H2": 1.153,
+     "2025 H1": 1.023,
+     "2025 H2": 1.396,
+     "2026 H1": 1.363,
+     "2026 H2": 1.147
+    }
+   },
+   "calibrated_model_prices": {
+    "iv_multiplier": 1.193,
+    "profit_full_period": 57764.28,
+    "profit_since_real_data": 57764.28,
+    "max_drawdown_since_real_data": -0.1305,
+    "trades_since_real_data": 92,
+    "win_rate_since_real_data": 0.402,
+    "avg_pnl_per_trade_since_real_data": 627.87,
+    "box2_profit": -4261.26,
+    "box2_max_drawdown": -0.1305,
+    "by_year": {
+     "2024": 31508.9,
+     "2025": -801.08,
+     "2026": 27056.45
+    },
+    "by_half_year": {
+     "2024 H1": 16817.2,
+     "2024 H2": 14691.71,
+     "2025 H1": -807.35,
+     "2025 H2": 6.28,
+     "2026 H1": 18409.85,
+     "2026 H2": 8646.61
+    }
+   },
+   "runtime_seconds": 46.2
+  },
+  "c258_scale_risk_per_trade_to_2": {
+   "variant": "as traded",
+   "model_prices": {
+    "profit_full_period": 86844.99,
+    "profit_since_real_data": 86844.99,
+    "max_drawdown_since_real_data": -0.1478,
+    "trades_since_real_data": 93,
+    "win_rate_since_real_data": 0.409,
+    "avg_pnl_per_trade_since_real_data": 933.82,
+    "box2_profit": -895.64,
+    "box2_max_drawdown": -0.1478,
+    "by_year": {
+     "2024": 40297.28,
+     "2025": 2620.81,
+     "2026": 43926.9
+    },
+    "by_half_year": {
+     "2024 H1": 21849.31,
+     "2024 H2": 18447.97,
+     "2025 H1": -826.04,
+     "2025 H2": 3446.86,
+     "2026 H1": 30913.43,
+     "2026 H2": 13013.46
+    }
+   },
+   "real_prices": {
+    "profit_full_period": 37294.42,
+    "profit_since_real_data": 37294.42,
+    "max_drawdown_since_real_data": -0.1785,
+    "trades_since_real_data": 89,
+    "win_rate_since_real_data": 0.461,
+    "avg_pnl_per_trade_since_real_data": 419.04,
+    "box2_profit": -6889.7,
+    "box2_max_drawdown": -0.1311,
+    "by_year": {
+     "2024": 27279.57,
+     "2025": -4495.91,
+     "2026": 14510.75
+    },
+    "by_half_year": {
+     "2024 H1": 10988.42,
+     "2024 H2": 16291.16,
+     "2025 H1": -3339.25,
+     "2025 H2": -1156.66,
+     "2026 H1": 13920.55,
+     "2026 H2": 590.2
+    }
+   },
+   "book": {
+    "entries_real": 394,
+    "entries_model": 23,
+    "marks_real": 2694,
+    "marks_fallback": 52,
+    "no_contract": 0,
+    "no_entry_bar": 23
+   },
+   "api_calls": 55,
+   "errors": [],
+   "price_error": {
+    "all": {
+     "n": 2694,
+     "median_error_pct": -3.0,
+     "mean_error_pct": -3.0,
+     "median_abs_error_pct": 17.9
+    },
+    "by_symbol": {
+     "AAPL": {
+      "n": 782,
+      "median_error_pct": -3.1,
+      "mean_error_pct": -7.9,
+      "median_abs_error_pct": 13.4
+     },
+     "MSFT": {
+      "n": 968,
+      "median_error_pct": -5.1,
+      "mean_error_pct": -4.4,
+      "median_abs_error_pct": 25.3
+     },
+     "NVDA": {
+      "n": 85,
+      "median_error_pct": -16.2,
+      "mean_error_pct": -16.2,
+      "median_abs_error_pct": 16.6
+     },
+     "QQQ": {
+      "n": 859,
+      "median_error_pct": 1.0,
+      "mean_error_pct": 4.4,
+      "median_abs_error_pct": 15.7
+     }
+    },
+    "by_kind": {
+     "call": {
+      "n": 2694,
+      "median_error_pct": -3.0,
+      "mean_error_pct": -3.0,
+      "median_abs_error_pct": 17.9
+     }
+    },
+    "box2": {
+     "n": 836,
+     "median_error_pct": -20.0,
+     "mean_error_pct": -18.2,
+     "median_abs_error_pct": 24.6
+    },
+    "outside_box2": {
+     "n": 1858,
+     "median_error_pct": 2.1,
+     "mean_error_pct": 3.9,
+     "median_abs_error_pct": 14.7
+    },
+    "by_moneyness": {
+     "in the money": {
+      "n": 901,
+      "median_error_pct": 1.7,
+      "mean_error_pct": 3.0,
+      "median_abs_error_pct": 8.6
+     },
+     "near the money": {
+      "n": 659,
+      "median_error_pct": -9.8,
+      "mean_error_pct": -6.0,
+      "median_abs_error_pct": 19.1
+     },
+     "1-3% out": {
+      "n": 791,
+      "median_error_pct": -6.9,
+      "mean_error_pct": -3.2,
+      "median_abs_error_pct": 24.8
+     },
+     "3%+ out": {
+      "n": 343,
+      "median_error_pct": -22.9,
+      "mean_error_pct": -12.2,
+      "median_abs_error_pct": 42.1
+     }
+    },
+    "by_days_left": {
+     "under 15 days": {
+      "n": 124,
+      "median_error_pct": -0.9,
+      "mean_error_pct": -2.6,
+      "median_abs_error_pct": 9.3
+     },
+     "15-30 days": {
+      "n": 1734,
+      "median_error_pct": -2.8,
+      "mean_error_pct": -3.5,
+      "median_abs_error_pct": 15.7
+     },
+     "30+ days": {
+      "n": 836,
+      "median_error_pct": -4.8,
+      "mean_error_pct": -1.9,
+      "median_abs_error_pct": 24.5
+     }
+    }
+   },
+   "entry_prices": {
+    "all": {
+     "n": 922,
+     "median_error_pct": -3.7,
+     "mean_error_pct": -2.6,
+     "median_abs_error_pct": 20.2
+    },
+    "by_symbol": {
+     "AAPL": {
+      "n": 268,
+      "median_error_pct": -6.4,
+      "mean_error_pct": -8.3,
+      "median_abs_error_pct": 16.1
+     },
+     "MSFT": {
+      "n": 331,
+      "median_error_pct": -4.9,
+      "mean_error_pct": -3.5,
+      "median_abs_error_pct": 28.5
+     },
+     "NVDA": {
+      "n": 29,
+      "median_error_pct": -17.4,
+      "mean_error_pct": -14.8,
+      "median_abs_error_pct": 18.6
+     },
+     "QQQ": {
+      "n": 294,
+      "median_error_pct": -0.6,
+      "mean_error_pct": 4.9,
+      "median_abs_error_pct": 16.7
+     }
+    },
+    "by_kind": {
+     "call": {
+      "n": 922,
+      "median_error_pct": -3.7,
+      "mean_error_pct": -2.6,
+      "median_abs_error_pct": 20.2
+     }
+    },
+    "box2": {
+     "n": 287,
+     "median_error_pct": -21.6,
+     "mean_error_pct": -16.9,
+     "median_abs_error_pct": 27.7
+    },
+    "outside_box2": {
+     "n": 635,
+     "median_error_pct": 1.4,
+     "mean_error_pct": 3.9,
+     "median_abs_error_pct": 16.8
+    },
+    "by_moneyness": {
+     "in the money": {
+      "n": 318,
+      "median_error_pct": 1.7,
+      "mean_error_pct": 3.9,
+      "median_abs_error_pct": 11.5
+     },
+     "near the money": {
+      "n": 214,
+      "median_error_pct": -9.8,
+      "mean_error_pct": -6.4,
+      "median_abs_error_pct": 21.6
+     },
+     "1-3% out": {
+      "n": 262,
+      "median_error_pct": -8.8,
+      "mean_error_pct": -4.4,
+      "median_abs_error_pct": 26.6
+     },
+     "3%+ out": {
+      "n": 128,
+      "median_error_pct": -22.9,
+      "mean_error_pct": -8.7,
+      "median_abs_error_pct": 45.4
+     }
+    },
+    "by_days_left": {
+     "under 15 days": {
+      "n": 56,
+      "median_error_pct": 0.5,
+      "mean_error_pct": -1.0,
+      "median_abs_error_pct": 13.2
+     },
+     "15-30 days": {
+      "n": 611,
+      "median_error_pct": -3.7,
+      "mean_error_pct": -3.2,
+      "median_abs_error_pct": 18.6
+     },
+     "30+ days": {
+      "n": 255,
       "median_error_pct": -6.6,
-      "mean_error_pct": -3.6,
+      "mean_error_pct": -1.5,
+      "median_abs_error_pct": 27.8
+     }
+    }
+   },
+   "per_trade": {
+    "n": 86,
+    "median_entry_error_pct": -4.3,
+    "median_exit_error_pct": 2.4,
+    "mean_abs_pnl_gap": 680.2,
+    "total_pnl_real": 33337.27,
+    "total_pnl_if_model_prices": 36259.13,
+    "box2_total_pnl_real": 8971.92,
+    "box2_total_pnl_if_model_prices": 13006.57
+   },
+   "calibration": {
+    "now": {
+     "iv_multiplier": 1.15,
+     "iv_floor": 0.12,
+     "slippage_pct": 0.03
+    },
+    "n": 2560,
+    "implied_multiplier_median": 1.194,
+    "p25": 0.991,
+    "p75": 1.454,
+    "by_symbol": {
+     "AAPL": 1.21,
+     "MSFT": 1.241,
+     "NVDA": 1.405,
+     "QQQ": 1.117
+    },
+    "by_half_year": {
+     "2024 H1": 1.076,
+     "2024 H2": 1.153,
+     "2025 H1": 1.023,
+     "2025 H2": 1.396,
+     "2026 H1": 1.363,
+     "2026 H2": 1.147
+    }
+   },
+   "calibrated_model_prices": {
+    "iv_multiplier": 1.194,
+    "profit_full_period": 75494.12,
+    "profit_since_real_data": 75494.12,
+    "max_drawdown_since_real_data": -0.1458,
+    "trades_since_real_data": 91,
+    "win_rate_since_real_data": 0.407,
+    "avg_pnl_per_trade_since_real_data": 829.61,
+    "box2_profit": -2661.29,
+    "box2_max_drawdown": -0.1458,
+    "by_year": {
+     "2024": 33757.65,
+     "2025": -958.03,
+     "2026": 42694.5
+    },
+    "by_half_year": {
+     "2024 H1": 19130.69,
+     "2024 H2": 14626.96,
+     "2025 H1": -2660.19,
+     "2025 H2": 1702.15,
+     "2026 H1": 29711.27,
+     "2026 H2": 12983.23
+    }
+   },
+   "runtime_seconds": 44.9
+  },
+  "c178_exits_c177_nospy_c171_sing@risk5": {
+   "variant": "at 5% per trade, no brakes",
+   "model_prices": {
+    "profit_full_period": 44664.55,
+    "profit_since_real_data": 44664.55,
+    "max_drawdown_since_real_data": -0.3658,
+    "trades_since_real_data": 103,
+    "win_rate_since_real_data": 0.408,
+    "avg_pnl_per_trade_since_real_data": 433.64,
+    "box2_profit": -16407.83,
+    "box2_max_drawdown": -0.3554,
+    "by_year": {
+     "2024": 11740.9,
+     "2025": -8063.6,
+     "2026": 40987.25
+    },
+    "by_half_year": {
+     "2024 H1": -1599.81,
+     "2024 H2": 13340.71,
+     "2025 H1": -6599.68,
+     "2025 H2": -1463.92,
+     "2026 H1": 30284.78,
+     "2026 H2": 10702.47
+    }
+   },
+   "real_prices": {
+    "profit_full_period": -10561.54,
+    "profit_since_real_data": -10561.54,
+    "max_drawdown_since_real_data": -0.4003,
+    "trades_since_real_data": 90,
+    "win_rate_since_real_data": 0.378,
+    "avg_pnl_per_trade_since_real_data": -117.35,
+    "box2_profit": -19364.04,
+    "box2_max_drawdown": -0.3346,
+    "by_year": {
+     "2024": -688.47,
+     "2025": -14644.51,
+     "2026": 4771.44
+    },
+    "by_half_year": {
+     "2024 H1": -5933.73,
+     "2024 H2": 5245.26,
+     "2025 H1": -9658.13,
+     "2025 H2": -4986.38,
+     "2026 H1": 1462.83,
+     "2026 H2": 3308.61
+    }
+   },
+   "book": {
+    "entries_real": 400,
+    "entries_model": 17,
+    "marks_real": 2335,
+    "marks_fallback": 63,
+    "no_contract": 0,
+    "no_entry_bar": 17
+   },
+   "api_calls": 102,
+   "errors": [],
+   "price_error": {
+    "all": {
+     "n": 2335,
+     "median_error_pct": -4.7,
+     "mean_error_pct": -4.2,
+     "median_abs_error_pct": 13.9
+    },
+    "by_symbol": {
+     "AAPL": {
+      "n": 691,
+      "median_error_pct": -4.7,
+      "mean_error_pct": -7.9,
+      "median_abs_error_pct": 12.0
+     },
+     "MSFT": {
+      "n": 899,
+      "median_error_pct": -3.9,
+      "mean_error_pct": -2.8,
+      "median_abs_error_pct": 17.8
+     },
+     "NVDA": {
+      "n": 55,
+      "median_error_pct": -10.3,
+      "mean_error_pct": -11.3,
+      "median_abs_error_pct": 10.5
+     },
+     "QQQ": {
+      "n": 690,
+      "median_error_pct": -4.1,
+      "mean_error_pct": -1.9,
+      "median_abs_error_pct": 12.8
+     }
+    },
+    "by_kind": {
+     "call": {
+      "n": 2335,
+      "median_error_pct": -4.7,
+      "mean_error_pct": -4.2,
+      "median_abs_error_pct": 13.9
+     }
+    },
+    "box2": {
+     "n": 721,
+     "median_error_pct": -16.7,
+     "mean_error_pct": -14.5,
+     "median_abs_error_pct": 21.2
+    },
+    "outside_box2": {
+     "n": 1614,
+     "median_error_pct": -0.8,
+     "mean_error_pct": 0.4,
+     "median_abs_error_pct": 11.0
+    },
+    "by_moneyness": {
+     "in the money": {
+      "n": 1516,
+      "median_error_pct": -3.6,
+      "mean_error_pct": -3.3,
+      "median_abs_error_pct": 11.0
+     },
+     "near the money": {
+      "n": 519,
+      "median_error_pct": -6.9,
+      "mean_error_pct": -5.1,
+      "median_abs_error_pct": 19.4
+     },
+     "1-3% out": {
+      "n": 248,
+      "median_error_pct": -15.0,
+      "mean_error_pct": -7.4,
+      "median_abs_error_pct": 29.3
+     },
+     "3%+ out": {
+      "n": 52,
+      "median_error_pct": -20.3,
+      "mean_error_pct": -6.9,
+      "median_abs_error_pct": 44.8
+     }
+    },
+    "by_days_left": {
+     "under 15 days": {
+      "n": 56,
+      "median_error_pct": -2.7,
+      "mean_error_pct": -5.8,
+      "median_abs_error_pct": 7.0
+     },
+     "15-30 days": {
+      "n": 1407,
+      "median_error_pct": -3.9,
+      "mean_error_pct": -3.4,
+      "median_abs_error_pct": 12.5
+     },
+     "30+ days": {
+      "n": 872,
+      "median_error_pct": -7.1,
+      "mean_error_pct": -5.4,
+      "median_abs_error_pct": 17.3
+     }
+    }
+   },
+   "entry_prices": {
+    "all": {
+     "n": 773,
+     "median_error_pct": -4.8,
+     "mean_error_pct": -2.9,
+     "median_abs_error_pct": 16.4
+    },
+    "by_symbol": {
+     "AAPL": {
+      "n": 231,
+      "median_error_pct": -5.7,
+      "mean_error_pct": -6.5,
+      "median_abs_error_pct": 14.3
+     },
+     "MSFT": {
+      "n": 298,
+      "median_error_pct": -1.9,
+      "mean_error_pct": -1.3,
+      "median_abs_error_pct": 19.7
+     },
+     "NVDA": {
+      "n": 18,
+      "median_error_pct": -10.7,
+      "mean_error_pct": -11.3,
+      "median_abs_error_pct": 13.1
+     },
+     "QQQ": {
+      "n": 226,
+      "median_error_pct": -5.3,
+      "mean_error_pct": -0.7,
+      "median_abs_error_pct": 14.3
+     }
+    },
+    "by_kind": {
+     "call": {
+      "n": 773,
+      "median_error_pct": -4.8,
+      "mean_error_pct": -2.9,
+      "median_abs_error_pct": 16.4
+     }
+    },
+    "box2": {
+     "n": 240,
+     "median_error_pct": -18.9,
+     "mean_error_pct": -12.0,
+     "median_abs_error_pct": 23.1
+    },
+    "outside_box2": {
+     "n": 533,
+     "median_error_pct": -1.7,
+     "mean_error_pct": 1.2,
+     "median_abs_error_pct": 13.8
+    },
+    "by_moneyness": {
+     "in the money": {
+      "n": 505,
+      "median_error_pct": -3.5,
+      "mean_error_pct": -1.8,
+      "median_abs_error_pct": 12.9
+     },
+     "near the money": {
+      "n": 166,
+      "median_error_pct": -10.1,
+      "mean_error_pct": -6.4,
+      "median_abs_error_pct": 19.7
+     },
+     "1-3% out": {
+      "n": 80,
+      "median_error_pct": -17.7,
+      "mean_error_pct": -4.6,
+      "median_abs_error_pct": 33.3
+     },
+     "3%+ out": {
+      "n": 22,
+      "median_error_pct": 9.0,
+      "mean_error_pct": 3.6,
+      "median_abs_error_pct": 45.6
+     }
+    },
+    "by_days_left": {
+     "under 15 days": {
+      "n": 25,
+      "median_error_pct": -3.2,
+      "mean_error_pct": -5.5,
+      "median_abs_error_pct": 11.2
+     },
+     "15-30 days": {
+      "n": 485,
+      "median_error_pct": -3.7,
+      "mean_error_pct": -1.7,
+      "median_abs_error_pct": 14.4
+     },
+     "30+ days": {
+      "n": 263,
+      "median_error_pct": -8.1,
+      "mean_error_pct": -5.0,
+      "median_abs_error_pct": 19.6
+     }
+    }
+   },
+   "per_trade": {
+    "n": 86,
+    "median_entry_error_pct": -8.7,
+    "median_exit_error_pct": 4.1,
+    "mean_abs_pnl_gap": 1028.26,
+    "total_pnl_real": -12256.93,
+    "total_pnl_if_model_prices": 22402.22,
+    "box2_total_pnl_real": -8700.26,
+    "box2_total_pnl_if_model_prices": 2150.41
+   },
+   "calibration": {
+    "now": {
+     "iv_multiplier": 1.15,
+     "iv_floor": 0.12,
+     "slippage_pct": 0.03
+    },
+    "n": 2209,
+    "implied_multiplier_median": 1.261,
+    "p25": 1.023,
+    "p75": 1.546,
+    "by_symbol": {
+     "AAPL": 1.293,
+     "MSFT": 1.238,
+     "NVDA": 1.398,
+     "QQQ": 1.219
+    },
+    "by_half_year": {
+     "2024 H1": 1.128,
+     "2024 H2": 1.226,
+     "2025 H1": 1.068,
+     "2025 H2": 1.473,
+     "2026 H1": 1.411,
+     "2026 H2": 1.179
+    }
+   },
+   "runtime_seconds": 44.0
+  },
+  "c208_slightly_otm_calls_for_hig@risk5": {
+   "variant": "at 5% per trade, no brakes",
+   "model_prices": {
+    "profit_full_period": 53928.33,
+    "profit_since_real_data": 53928.33,
+    "max_drawdown_since_real_data": -0.4487,
+    "trades_since_real_data": 108,
+    "win_rate_since_real_data": 0.389,
+    "avg_pnl_per_trade_since_real_data": 499.34,
+    "box2_profit": -28307.65,
+    "box2_max_drawdown": -0.4109,
+    "by_year": {
+     "2024": 31615.03,
+     "2025": -17227.45,
+     "2026": 39540.76
+    },
+    "by_half_year": {
+     "2024 H1": 7247.42,
+     "2024 H2": 24367.61,
+     "2025 H1": -8178.41,
+     "2025 H2": -9049.04,
+     "2026 H1": 38939.7,
+     "2026 H2": 601.06
+    }
+   },
+   "real_prices": {
+    "profit_full_period": 3594.17,
+    "profit_since_real_data": 3594.17,
+    "max_drawdown_since_real_data": -0.4938,
+    "trades_since_real_data": 98,
+    "win_rate_since_real_data": 0.357,
+    "avg_pnl_per_trade_since_real_data": 36.68,
+    "box2_profit": -28737.85,
+    "box2_max_drawdown": -0.4056,
+    "by_year": {
+     "2024": 18743.0,
+     "2025": -26747.14,
+     "2026": 11598.31
+    },
+    "by_half_year": {
+     "2024 H1": 5884.76,
+     "2024 H2": 12858.24,
+     "2025 H1": -14186.05,
+     "2025 H2": -12561.09,
+     "2026 H1": 13864.65,
+     "2026 H2": -2266.34
+    }
+   },
+   "book": {
+    "entries_real": 394,
+    "entries_model": 23,
+    "marks_real": 2257,
+    "marks_fallback": 40,
+    "no_contract": 0,
+    "no_entry_bar": 23
+   },
+   "api_calls": 128,
+   "errors": [],
+   "price_error": {
+    "all": {
+     "n": 2257,
+     "median_error_pct": -3.6,
+     "mean_error_pct": -3.3,
+     "median_abs_error_pct": 19.1
+    },
+    "by_symbol": {
+     "AAPL": {
+      "n": 652,
+      "median_error_pct": -3.2,
+      "mean_error_pct": -7.0,
+      "median_abs_error_pct": 15.5
+     },
+     "MSFT": {
+      "n": 886,
+      "median_error_pct": -7.6,
+      "mean_error_pct": -5.8,
+      "median_abs_error_pct": 24.6
+     },
+     "NVDA": {
+      "n": 55,
+      "median_error_pct": -11.5,
+      "mean_error_pct": -12.9,
+      "median_abs_error_pct": 11.9
+     },
+     "QQQ": {
+      "n": 664,
+      "median_error_pct": 0.6,
+      "mean_error_pct": 4.5,
+      "median_abs_error_pct": 16.5
+     }
+    },
+    "by_kind": {
+     "call": {
+      "n": 2257,
+      "median_error_pct": -3.6,
+      "mean_error_pct": -3.3,
+      "median_abs_error_pct": 19.1
+     }
+    },
+    "box2": {
+     "n": 688,
+     "median_error_pct": -20.9,
+     "mean_error_pct": -16.7,
+     "median_abs_error_pct": 28.9
+    },
+    "outside_box2": {
+     "n": 1569,
+     "median_error_pct": 0.9,
+     "mean_error_pct": 2.6,
+     "median_abs_error_pct": 15.2
+    },
+    "by_moneyness": {
+     "in the money": {
+      "n": 652,
+      "median_error_pct": 0.1,
+      "mean_error_pct": 1.7,
+      "median_abs_error_pct": 9.4
+     },
+     "near the money": {
+      "n": 558,
+      "median_error_pct": -9.0,
+      "mean_error_pct": -6.6,
+      "median_abs_error_pct": 20.1
+     },
+     "1-3% out": {
+      "n": 719,
+      "median_error_pct": -4.2,
+      "mean_error_pct": -2.2,
+      "median_abs_error_pct": 24.0
+     },
+     "3%+ out": {
+      "n": 328,
+      "median_error_pct": -19.6,
+      "mean_error_pct": -9.8,
+      "median_abs_error_pct": 42.4
+     }
+    },
+    "by_days_left": {
+     "under 15 days": {
+      "n": 55,
+      "median_error_pct": -2.8,
+      "mean_error_pct": -12.2,
+      "median_abs_error_pct": 6.6
+     },
+     "15-30 days": {
+      "n": 1283,
+      "median_error_pct": -3.6,
+      "mean_error_pct": -3.4,
+      "median_abs_error_pct": 16.2
+     },
+     "30+ days": {
+      "n": 919,
+      "median_error_pct": -4.0,
+      "mean_error_pct": -2.5,
       "median_abs_error_pct": 23.6
      }
     }
    },
    "entry_prices": {
     "all": {
-     "n": 919,
-     "median_error_pct": -3.9,
-     "mean_error_pct": -2.6,
-     "median_abs_error_pct": 20.0
-    },
-    "by_symbol": {
-     "AAPL": {
-      "n": 273,
-      "median_error_pct": -6.6,
-      "mean_error_pct": -8.4,
-      "median_abs_error_pct": 16.8
-     },
-     "MSFT": {
-      "n": 332,
-      "median_error_pct": -5.1,
-      "mean_error_pct": -4.0,
-      "median_abs_error_pct": 28.2
-     },
-     "NVDA": {
-      "n": 29,
-      "median_error_pct": -17.4,
-      "mean_error_pct": -14.8,
-      "median_abs_error_pct": 18.6
-     },
-     "QQQ": {
-      "n": 285,
-      "median_error_pct": -0.7,
-      "mean_error_pct": 5.9,
-      "median_abs_error_pct": 16.2
-     }
-    },
-    "by_kind": {
-     "call": {
-      "n": 919,
-      "median_error_pct": -3.9,
-      "mean_error_pct": -2.6,
-      "median_abs_error_pct": 20.0
-     }
-    },
-    "box2": {
-     "n": 287,
-     "median_error_pct": -21.6,
-     "mean_error_pct": -16.9,
-     "median_abs_error_pct": 27.7
-    },
-    "outside_box2": {
-     "n": 632,
-     "median_error_pct": 0.7,
-     "mean_error_pct": 3.9,
-     "median_abs_error_pct": 16.6
-    },
-    "by_moneyness": {
-     "in the money": {
-      "n": 314,
-      "median_error_pct": 1.5,
-      "mean_error_pct": 3.2,
-      "median_abs_error_pct": 11.4
-     },
-     "near the money": {
-      "n": 211,
-      "median_error_pct": -10.6,
-      "mean_error_pct": -7.1,
-      "median_abs_error_pct": 21.8
-     },
-     "1-3% out": {
-      "n": 269,
-      "median_error_pct": -7.7,
-      "mean_error_pct": -2.1,
-      "median_abs_error_pct": 26.9
-     },
-     "3%+ out": {
-      "n": 125,
-      "median_error_pct": -23.3,
-      "mean_error_pct": -10.5,
-      "median_abs_error_pct": 44.3
-     }
-    },
-    "by_days_left": {
-     "under 15 days": {
-      "n": 59,
-      "median_error_pct": 0.6,
-      "mean_error_pct": 5.6,
-      "median_abs_error_pct": 13.3
-     },
-     "15-30 days": {
-      "n": 613,
-      "median_error_pct": -3.9,
-      "mean_error_pct": -3.2,
-      "median_abs_error_pct": 18.6
-     },
-     "30+ days": {
-      "n": 247,
-      "median_error_pct": -7.3,
-      "mean_error_pct": -3.0,
-      "median_abs_error_pct": 26.9
-     }
-    }
-   },
-   "per_trade": {
-    "n": 84,
-    "median_entry_error_pct": -5.65,
-    "median_exit_error_pct": 3.05,
-    "mean_abs_pnl_gap": 546.5,
-    "total_pnl_real": 34051.26,
-    "total_pnl_if_model_prices": 37269.05,
-    "box2_total_pnl_real": 9177.3,
-    "box2_total_pnl_if_model_prices": 13212.75
-   },
-   "calibration": {
-    "now": {
-     "iv_multiplier": 1.15,
-     "iv_floor": 0.12,
-     "slippage_pct": 0.03
-    },
-    "n": 2541,
-    "implied_multiplier_median": 1.198,
-    "p25": 0.997,
-    "p75": 1.46,
-    "by_symbol": {
-     "AAPL": 1.218,
-     "MSFT": 1.246,
-     "NVDA": 1.405,
-     "QQQ": 1.124
-    },
-    "by_half_year": {
-     "2024 H1": 1.074,
-     "2024 H2": 1.163,
-     "2025 H1": 1.023,
-     "2025 H2": 1.396,
-     "2026 H1": 1.363,
-     "2026 H2": 1.163
-    }
-   },
-   "calibrated_model_prices": {
-    "iv_multiplier": 1.198,
-    "profit_full_period": 57889.73,
-    "profit_since_real_data": 57889.73,
-    "max_drawdown_since_real_data": -0.1262,
-    "trades_since_real_data": 92,
-    "win_rate_since_real_data": 0.402,
-    "avg_pnl_per_trade_since_real_data": 629.24,
-    "box2_profit": -3680.6,
-    "box2_max_drawdown": -0.1262,
-    "by_year": {
-     "2024": 31002.46,
-     "2025": -30.77,
-     "2026": 26918.04
-    },
-    "by_half_year": {
-     "2024 H1": 15779.92,
-     "2024 H2": 15222.54,
-     "2025 H1": -666.1,
-     "2025 H2": 635.33,
-     "2026 H1": 18330.58,
-     "2026 H2": 8587.46
-    }
-   },
-   "runtime_seconds": 62.3
-  },
-  "c258_scale_risk_per_trade_to_2": {
-   "variant": "as traded",
-   "model_prices": {
-    "profit_full_period": 90359.07,
-    "profit_since_real_data": 90359.07,
-    "max_drawdown_since_real_data": -0.1496,
-    "trades_since_real_data": 92,
-    "win_rate_since_real_data": 0.402,
-    "avg_pnl_per_trade_since_real_data": 982.16,
-    "box2_profit": -927.82,
-    "box2_max_drawdown": -0.1496,
-    "by_year": {
-     "2024": 43599.79,
-     "2025": 753.3,
-     "2026": 46005.98
-    },
-    "by_half_year": {
-     "2024 H1": 21368.2,
-     "2024 H2": 22231.58,
-     "2025 H1": -2424.56,
-     "2025 H2": 3177.86,
-     "2026 H1": 32992.52,
-     "2026 H2": 13013.46
-    }
-   },
-   "real_prices": {
-    "profit_full_period": 41033.44,
-    "profit_since_real_data": 41033.44,
-    "max_drawdown_since_real_data": -0.1624,
-    "trades_since_real_data": 90,
-    "win_rate_since_real_data": 0.433,
-    "avg_pnl_per_trade_since_real_data": 455.93,
-    "box2_profit": -7181.36,
-    "box2_max_drawdown": -0.1316,
-    "by_year": {
-     "2024": 28972.67,
-     "2025": -4787.57,
-     "2026": 16848.33
-    },
-    "by_half_year": {
-     "2024 H1": 10988.42,
-     "2024 H2": 17984.25,
-     "2025 H1": -3339.25,
-     "2025 H2": -1448.32,
-     "2026 H1": 14465.46,
-     "2026 H2": 2382.88
-    }
-   },
-   "book": {
-    "entries_real": 389,
-    "entries_model": 28,
-    "marks_real": 2675,
-    "marks_fallback": 52,
-    "no_contract": 0,
-    "no_entry_bar": 28,
-    "failed_requests": 40
-   },
-   "api_calls": 91,
-   "errors": [
-    "['QQQ261208C00698000', 'QQQ261208C00697000', 'QQQ261208C00699000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261207C00698000', 'QQQ261207C00697000', 'QQQ261207C00699000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261209C00700000', 'QQQ261209C00695000', 'QQQ261209C00705000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261210C00685000', 'QQQ261210C00680000', 'QQQ261210C00675000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261211C00698000', 'QQQ261211C00697000', 'QQQ261211C00699000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261204C00698000', 'QQQ261204C00697000', 'QQQ261204C00699000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['NVDA261207C00212500', 'NVDA261207C00210000', 'NVDA261207C00215000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['NVDA261209C00210000', 'NVDA261209C00215000', 'NVDA261209C00205000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['NVDA261211C00212500', 'NVDA261211C00210000', 'NVDA261211C00215000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['NVDA261204C00212500', 'NVDA261204C00210000', 'NVDA261204C00215000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['NVDA261214C00210000', 'NVDA261214C00215000', 'NVDA261214C00205000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['NVDA261202C00212500', 'NVDA261202C00210000', 'NVDA261202C00215000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261209C00705000', 'QQQ261209C00700000', 'QQQ261209C00710000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261208C00705000', 'QQQ261208C00700000', 'QQQ261208C00699000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261210C00685000', 'QQQ261210C00680000', 'QQQ261210C00675000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261211C00703000', 'QQQ261211C00702000', 'QQQ261211C00704000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261207C00702000', 'QQQ261207C00701000', 'QQQ261207C00705000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261214C00705000', 'QQQ261214C00700000', 'QQQ261214C00710000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261210C00685000', 'QQQ261210C00680000', 'QQQ261210C00675000'] 2026-11-05..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
-    "['QQQ261211C00697000', 'QQQ261211C00696000', 'QQQ261211C00698000'] 2026-11-05..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')"
-   ],
-   "price_error": {
-    "all": {
-     "n": 2675,
-     "median_error_pct": -3.2,
-     "mean_error_pct": -3.2,
-     "median_abs_error_pct": 17.7
-    },
-    "by_symbol": {
-     "AAPL": {
-      "n": 794,
-      "median_error_pct": -3.2,
-      "mean_error_pct": -8.0,
-      "median_abs_error_pct": 13.4
-     },
-     "MSFT": {
-      "n": 966,
-      "median_error_pct": -5.3,
-      "mean_error_pct": -5.0,
-      "median_abs_error_pct": 24.3
-     },
-     "NVDA": {
-      "n": 85,
-      "median_error_pct": -16.2,
-      "mean_error_pct": -16.2,
-      "median_abs_error_pct": 16.6
-     },
-     "QQQ": {
-      "n": 830,
-      "median_error_pct": 0.0,
-      "mean_error_pct": 4.9,
-      "median_abs_error_pct": 15.5
-     }
-    },
-    "by_kind": {
-     "call": {
-      "n": 2675,
-      "median_error_pct": -3.2,
-      "mean_error_pct": -3.2,
-      "median_abs_error_pct": 17.7
-     }
-    },
-    "box2": {
-     "n": 836,
-     "median_error_pct": -20.0,
-     "mean_error_pct": -18.2,
-     "median_abs_error_pct": 24.6
-    },
-    "outside_box2": {
-     "n": 1839,
-     "median_error_pct": 1.8,
-     "mean_error_pct": 3.6,
-     "median_abs_error_pct": 14.5
-    },
-    "by_moneyness": {
-     "in the money": {
-      "n": 890,
-      "median_error_pct": 1.4,
-      "mean_error_pct": 2.4,
-      "median_abs_error_pct": 8.5
-     },
-     "near the money": {
-      "n": 649,
-      "median_error_pct": -10.2,
-      "mean_error_pct": -6.5,
-      "median_abs_error_pct": 19.1
-     },
-     "1-3% out": {
-      "n": 800,
-      "median_error_pct": -6.8,
-      "mean_error_pct": -2.2,
-      "median_abs_error_pct": 24.9
-     },
-     "3%+ out": {
-      "n": 336,
-      "median_error_pct": -24.2,
-      "mean_error_pct": -14.0,
-      "median_abs_error_pct": 40.9
-     }
-    },
-    "by_days_left": {
-     "under 15 days": {
-      "n": 129,
-      "median_error_pct": -0.7,
-      "mean_error_pct": 2.2,
-      "median_abs_error_pct": 9.3
-     },
-     "15-30 days": {
-      "n": 1740,
-      "median_error_pct": -3.0,
-      "mean_error_pct": -3.3,
-      "median_abs_error_pct": 15.8
-     },
-     "30+ days": {
-      "n": 806,
-      "median_error_pct": -6.7,
-      "mean_error_pct": -3.8,
-      "median_abs_error_pct": 23.5
-     }
-    }
-   },
-   "entry_prices": {
-    "all": {
-     "n": 919,
+     "n": 733,
      "median_error_pct": -4.0,
-     "mean_error_pct": -2.6,
-     "median_abs_error_pct": 20.0
+     "mean_error_pct": -2.4,
+     "median_abs_error_pct": 22.2
     },
     "by_symbol": {
      "AAPL": {
-      "n": 273,
-      "median_error_pct": -6.6,
-      "mean_error_pct": -8.6,
-      "median_abs_error_pct": 16.2
-     },
-     "MSFT": {
-      "n": 332,
-      "median_error_pct": -5.1,
-      "mean_error_pct": -4.0,
-      "median_abs_error_pct": 28.2
-     },
-     "NVDA": {
-      "n": 29,
-      "median_error_pct": -17.4,
-      "mean_error_pct": -14.8,
-      "median_abs_error_pct": 18.6
-     },
-     "QQQ": {
-      "n": 285,
-      "median_error_pct": -0.7,
-      "mean_error_pct": 5.9,
-      "median_abs_error_pct": 16.2
-     }
-    },
-    "by_kind": {
-     "call": {
-      "n": 919,
-      "median_error_pct": -4.0,
-      "mean_error_pct": -2.6,
+      "n": 213,
+      "median_error_pct": -6.1,
+      "mean_error_pct": -5.8,
       "median_abs_error_pct": 20.0
-     }
-    },
-    "box2": {
-     "n": 287,
-     "median_error_pct": -21.6,
-     "mean_error_pct": -16.9,
-     "median_abs_error_pct": 27.7
-    },
-    "outside_box2": {
-     "n": 632,
-     "median_error_pct": 0.5,
-     "mean_error_pct": 3.8,
-     "median_abs_error_pct": 16.4
-    },
-    "by_moneyness": {
-     "in the money": {
-      "n": 314,
-      "median_error_pct": 1.5,
-      "mean_error_pct": 3.2,
-      "median_abs_error_pct": 11.4
-     },
-     "near the money": {
-      "n": 211,
-      "median_error_pct": -10.6,
-      "mean_error_pct": -7.1,
-      "median_abs_error_pct": 21.8
-     },
-     "1-3% out": {
-      "n": 268,
-      "median_error_pct": -8.2,
-      "mean_error_pct": -2.3,
-      "median_abs_error_pct": 26.8
-     },
-     "3%+ out": {
-      "n": 126,
-      "median_error_pct": -23.1,
-      "mean_error_pct": -10.4,
-      "median_abs_error_pct": 44.2
-     }
-    },
-    "by_days_left": {
-     "under 15 days": {
-      "n": 59,
-      "median_error_pct": 0.6,
-      "mean_error_pct": 5.6,
-      "median_abs_error_pct": 13.3
-     },
-     "15-30 days": {
-      "n": 614,
-      "median_error_pct": -3.9,
-      "mean_error_pct": -3.2,
-      "median_abs_error_pct": 18.6
-     },
-     "30+ days": {
-      "n": 246,
-      "median_error_pct": -7.4,
-      "mean_error_pct": -3.3,
-      "median_abs_error_pct": 26.6
-     }
-    }
-   },
-   "per_trade": {
-    "n": 84,
-    "median_entry_error_pct": -5.65,
-    "median_exit_error_pct": 2.4,
-    "mean_abs_pnl_gap": 676.85,
-    "total_pnl_real": 39762.05,
-    "total_pnl_if_model_prices": 42931.0,
-    "box2_total_pnl_real": 8680.26,
-    "box2_total_pnl_if_model_prices": 12913.82
-   },
-   "calibration": {
-    "now": {
-     "iv_multiplier": 1.15,
-     "iv_floor": 0.12,
-     "slippage_pct": 0.03
-    },
-    "n": 2541,
-    "implied_multiplier_median": 1.199,
-    "p25": 0.999,
-    "p75": 1.46,
-    "by_symbol": {
-     "AAPL": 1.219,
-     "MSFT": 1.246,
-     "NVDA": 1.405,
-     "QQQ": 1.124
-    },
-    "by_half_year": {
-     "2024 H1": 1.076,
-     "2024 H2": 1.163,
-     "2025 H1": 1.023,
-     "2025 H2": 1.396,
-     "2026 H1": 1.363,
-     "2026 H2": 1.163
-    }
-   },
-   "calibrated_model_prices": {
-    "iv_multiplier": 1.199,
-    "profit_full_period": 80577.12,
-    "profit_since_real_data": 80577.12,
-    "max_drawdown_since_real_data": -0.1348,
-    "trades_since_real_data": 90,
-    "win_rate_since_real_data": 0.4,
-    "avg_pnl_per_trade_since_real_data": 895.3,
-    "box2_profit": -322.32,
-    "box2_max_drawdown": -0.1348,
-    "by_year": {
-     "2024": 37666.2,
-     "2025": 14.32,
-     "2026": 42896.6
-    },
-    "by_half_year": {
-     "2024 H1": 19039.91,
-     "2024 H2": 18626.3,
-     "2025 H1": -2699.54,
-     "2025 H2": 2713.86,
-     "2026 H1": 31754.33,
-     "2026 H2": 11142.27
-    }
-   },
-   "runtime_seconds": 57.8
-  },
-  "c178_exits_c177_nospy_c171_sing@risk5": {
-   "variant": "at 5% per trade, no brakes",
-   "model_prices": {
-    "profit_full_period": 174965.41,
-    "profit_since_real_data": 174965.41,
-    "max_drawdown_since_real_data": -0.2594,
-    "trades_since_real_data": 87,
-    "win_rate_since_real_data": 0.448,
-    "avg_pnl_per_trade_since_real_data": 2011.1,
-    "box2_profit": 802.27,
-    "box2_max_drawdown": -0.2594,
-    "by_year": {
-     "2024": 73290.52,
-     "2025": 11476.88,
-     "2026": 90198.01
-    },
-    "by_half_year": {
-     "2024 H1": 33391.05,
-     "2024 H2": 39899.47,
-     "2025 H1": -9394.51,
-     "2025 H2": 20871.39,
-     "2026 H1": 67126.79,
-     "2026 H2": 23071.22
-    }
-   },
-   "real_prices": {
-    "profit_full_period": 34738.47,
-    "profit_since_real_data": 34738.47,
-    "max_drawdown_since_real_data": -0.3504,
-    "trades_since_real_data": 85,
-    "win_rate_since_real_data": 0.435,
-    "avg_pnl_per_trade_since_real_data": 408.69,
-    "box2_profit": -24514.22,
-    "box2_max_drawdown": -0.3225,
-    "by_year": {
-     "2024": 39576.25,
-     "2025": -12678.75,
-     "2026": 7840.97
-    },
-    "by_half_year": {
-     "2024 H1": 19597.93,
-     "2024 H2": 19978.32,
-     "2025 H1": -12794.47,
-     "2025 H2": 115.72,
-     "2026 H1": 5054.5,
-     "2026 H2": 2786.46
-    }
-   },
-   "book": {
-    "entries_real": 399,
-    "entries_model": 18,
-    "marks_real": 2670,
-    "marks_fallback": 72,
-    "no_contract": 0,
-    "no_entry_bar": 18
-   },
-   "api_calls": 1110,
-   "errors": [],
-   "price_error": {
-    "all": {
-     "n": 2670,
-     "median_error_pct": -5.0,
-     "mean_error_pct": -5.0,
-     "median_abs_error_pct": 13.5
-    },
-    "by_symbol": {
-     "AAPL": {
-      "n": 798,
-      "median_error_pct": -4.4,
-      "mean_error_pct": -7.4,
-      "median_abs_error_pct": 11.1
      },
      "MSFT": {
-      "n": 1017,
-      "median_error_pct": -3.2,
-      "mean_error_pct": -3.6,
-      "median_abs_error_pct": 17.8
+      "n": 288,
+      "median_error_pct": -6.1,
+      "mean_error_pct": -5.7,
+      "median_abs_error_pct": 26.9
      },
      "NVDA": {
-      "n": 85,
-      "median_error_pct": -15.1,
-      "mean_error_pct": -13.6,
-      "median_abs_error_pct": 15.2
+      "n": 17,
+      "median_error_pct": -11.9,
+      "mean_error_pct": -12.7,
+      "median_abs_error_pct": 12.9
      },
      "QQQ": {
-      "n": 770,
-      "median_error_pct": -5.2,
-      "mean_error_pct": -3.4,
-      "median_abs_error_pct": 12.0
+      "n": 215,
+      "median_error_pct": -0.7,
+      "mean_error_pct": 6.3,
+      "median_abs_error_pct": 18.2
      }
     },
     "by_kind": {
      "call": {
-      "n": 2670,
-      "median_error_pct": -5.0,
-      "mean_error_pct": -5.0,
-      "median_abs_error_pct": 13.5
+      "n": 733,
+      "median_error_pct": -4.0,
+      "mean_error_pct": -2.4,
+      "median_abs_error_pct": 22.2
      }
     },
     "box2": {
-     "n": 840,
-     "median_error_pct": -17.0,
-     "mean_error_pct": -15.8,
-     "median_abs_error_pct": 19.9
+     "n": 223,
+     "median_error_pct": -22.5,
+     "mean_error_pct": -13.8,
+     "median_abs_error_pct": 31.1
     },
     "outside_box2": {
-     "n": 1830,
-     "median_error_pct": -1.1,
-     "mean_error_pct": 0.0,
-     "median_abs_error_pct": 10.8
+     "n": 510,
+     "median_error_pct": -0.5,
+     "mean_error_pct": 2.7,
+     "median_abs_error_pct": 17.6
     },
     "by_moneyness": {
      "in the money": {
-      "n": 1745,
-      "median_error_pct": -3.2,
-      "mean_error_pct": -3.0,
-      "median_abs_error_pct": 10.7
-     },
-     "near the money": {
-      "n": 562,
-      "median_error_pct": -11.2,
-      "mean_error_pct": -9.0,
-      "median_abs_error_pct": 18.5
-     },
-     "1-3% out": {
-      "n": 296,
-      "median_error_pct": -13.1,
-      "mean_error_pct": -7.1,
-      "median_abs_error_pct": 30.7
-     },
-     "3%+ out": {
-      "n": 67,
-      "median_error_pct": -22.7,
-      "mean_error_pct": -13.7,
-      "median_abs_error_pct": 46.4
-     }
-    },
-    "by_days_left": {
-     "under 15 days": {
-      "n": 105,
-      "median_error_pct": -1.9,
-      "mean_error_pct": -3.5,
-      "median_abs_error_pct": 8.0
-     },
-     "15-30 days": {
-      "n": 1750,
-      "median_error_pct": -4.5,
-      "mean_error_pct": -5.0,
+      "n": 216,
+      "median_error_pct": 1.0,
+      "mean_error_pct": 3.8,
       "median_abs_error_pct": 12.2
      },
-     "30+ days": {
-      "n": 815,
-      "median_error_pct": -7.7,
-      "mean_error_pct": -5.2,
-      "median_abs_error_pct": 17.5
-     }
-    }
-   },
-   "entry_prices": {
-    "all": {
-     "n": 914,
-     "median_error_pct": -5.1,
-     "mean_error_pct": -4.1,
-     "median_abs_error_pct": 15.6
-    },
-    "by_symbol": {
-     "AAPL": {
-      "n": 274,
-      "median_error_pct": -6.1,
-      "mean_error_pct": -7.1,
-      "median_abs_error_pct": 13.7
-     },
-     "MSFT": {
-      "n": 348,
-      "median_error_pct": -3.1,
-      "mean_error_pct": -2.5,
-      "median_abs_error_pct": 20.1
-     },
-     "NVDA": {
-      "n": 29,
-      "median_error_pct": -15.1,
-      "mean_error_pct": -12.7,
-      "median_abs_error_pct": 16.1
-     },
-     "QQQ": {
-      "n": 263,
-      "median_error_pct": -5.2,
-      "mean_error_pct": -2.0,
-      "median_abs_error_pct": 13.9
-     }
-    },
-    "by_kind": {
-     "call": {
-      "n": 914,
-      "median_error_pct": -5.1,
-      "mean_error_pct": -4.1,
-      "median_abs_error_pct": 15.6
-     }
-    },
-    "box2": {
-     "n": 288,
-     "median_error_pct": -17.8,
-     "mean_error_pct": -14.2,
-     "median_abs_error_pct": 22.6
-    },
-    "outside_box2": {
-     "n": 626,
-     "median_error_pct": -1.8,
-     "mean_error_pct": 0.6,
-     "median_abs_error_pct": 13.3
-    },
-    "by_moneyness": {
-     "in the money": {
-      "n": 596,
-      "median_error_pct": -3.3,
-      "mean_error_pct": -1.8,
-      "median_abs_error_pct": 12.3
-     },
      "near the money": {
-      "n": 187,
-      "median_error_pct": -13.7,
-      "mean_error_pct": -9.7,
-      "median_abs_error_pct": 19.7
+      "n": 175,
+      "median_error_pct": -9.2,
+      "mean_error_pct": -6.6,
+      "median_abs_error_pct": 21.4
      },
      "1-3% out": {
-      "n": 101,
-      "median_error_pct": -16.8,
-      "mean_error_pct": -7.1,
-      "median_abs_error_pct": 35.0
-     },
-     "3%+ out": {
-      "n": 30,
-      "median_error_pct": -6.5,
-      "mean_error_pct": -3.4,
-      "median_abs_error_pct": 46.9
-     }
-    },
-    "by_days_left": {
-     "under 15 days": {
-      "n": 49,
-      "median_error_pct": -2.0,
-      "mean_error_pct": -2.9,
-      "median_abs_error_pct": 12.4
-     },
-     "15-30 days": {
-      "n": 616,
-      "median_error_pct": -4.6,
-      "mean_error_pct": -4.1,
-      "median_abs_error_pct": 14.2
-     },
-     "30+ days": {
-      "n": 249,
-      "median_error_pct": -8.7,
-      "mean_error_pct": -4.1,
-      "median_abs_error_pct": 21.0
-     }
-    }
-   },
-   "per_trade": {
-    "n": 81,
-    "median_entry_error_pct": -7.8,
-    "median_exit_error_pct": -3.2,
-    "mean_abs_pnl_gap": 1194.49,
-    "total_pnl_real": 30038.18,
-    "total_pnl_if_model_prices": 37237.17,
-    "box2_total_pnl_real": -2884.51,
-    "box2_total_pnl_if_model_prices": 9696.7
-   },
-   "calibration": {
-    "now": {
-     "iv_multiplier": 1.15,
-     "iv_floor": 0.12,
-     "slippage_pct": 0.03
-    },
-    "n": 2511,
-    "implied_multiplier_median": 1.271,
-    "p25": 1.041,
-    "p75": 1.558,
-    "by_symbol": {
-     "AAPL": 1.29,
-     "MSFT": 1.223,
-     "NVDA": 1.45,
-     "QQQ": 1.245
-    },
-    "by_half_year": {
-     "2024 H1": 1.122,
-     "2024 H2": 1.231,
-     "2025 H1": 1.068,
-     "2025 H2": 1.486,
-     "2026 H1": 1.465,
-     "2026 H2": 1.179
-    }
-   },
-   "runtime_seconds": 401.7
-  },
-  "c208_slightly_otm_calls_for_hig@risk5": {
-   "variant": "at 5% per trade, no brakes",
-   "model_prices": {
-    "profit_full_period": 232717.75,
-    "profit_since_real_data": 232717.75,
-    "max_drawdown_since_real_data": -0.3373,
-    "trades_since_real_data": 92,
-    "win_rate_since_real_data": 0.391,
-    "avg_pnl_per_trade_since_real_data": 2529.54,
-    "box2_profit": -15081.28,
-    "box2_max_drawdown": -0.3373,
-    "by_year": {
-     "2024": 101943.32,
-     "2025": -6494.47,
-     "2026": 137268.9
-    },
-    "by_half_year": {
-     "2024 H1": 41953.34,
-     "2024 H2": 59989.98,
-     "2025 H1": -11665.53,
-     "2025 H2": 5171.06,
-     "2026 H1": 91685.79,
-     "2026 H2": 45583.11
-    }
-   },
-   "real_prices": {
-    "profit_full_period": 80916.5,
-    "profit_since_real_data": 80916.5,
-    "max_drawdown_since_real_data": -0.3545,
-    "trades_since_real_data": 87,
-    "win_rate_since_real_data": 0.425,
-    "avg_pnl_per_trade_since_real_data": 930.07,
-    "box2_profit": -22263.81,
-    "box2_max_drawdown": -0.3055,
-    "by_year": {
-     "2024": 61365.21,
-     "2025": -19417.25,
-     "2026": 38968.54
-    },
-    "by_half_year": {
-     "2024 H1": 25544.49,
-     "2024 H2": 35820.72,
-     "2025 H1": -15521.72,
-     "2025 H2": -3895.53,
-     "2026 H1": 33126.02,
-     "2026 H2": 5842.52
-    }
-   },
-   "book": {
-    "entries_real": 393,
-    "entries_model": 24,
-    "marks_real": 2610,
-    "marks_fallback": 46,
-    "no_contract": 0,
-    "no_entry_bar": 24
-   },
-   "api_calls": 1135,
-   "errors": [],
-   "price_error": {
-    "all": {
-     "n": 2610,
-     "median_error_pct": -3.9,
-     "mean_error_pct": -4.2,
-     "median_abs_error_pct": 17.8
-    },
-    "by_symbol": {
-     "AAPL": {
-      "n": 794,
-      "median_error_pct": -3.2,
-      "mean_error_pct": -8.0,
-      "median_abs_error_pct": 13.4
-     },
-     "MSFT": {
-      "n": 977,
-      "median_error_pct": -4.7,
-      "mean_error_pct": -4.2,
-      "median_abs_error_pct": 24.8
-     },
-     "NVDA": {
-      "n": 85,
-      "median_error_pct": -16.2,
-      "mean_error_pct": -16.2,
-      "median_abs_error_pct": 16.6
-     },
-     "QQQ": {
-      "n": 754,
-      "median_error_pct": -1.6,
-      "mean_error_pct": 1.3,
-      "median_abs_error_pct": 15.2
-     }
-    },
-    "by_kind": {
-     "call": {
-      "n": 2610,
-      "median_error_pct": -3.9,
-      "mean_error_pct": -4.2,
-      "median_abs_error_pct": 17.8
-     }
-    },
-    "box2": {
-     "n": 836,
-     "median_error_pct": -20.0,
-     "mean_error_pct": -18.2,
-     "median_abs_error_pct": 24.6
-    },
-    "outside_box2": {
-     "n": 1774,
-     "median_error_pct": 1.3,
-     "mean_error_pct": 2.4,
-     "median_abs_error_pct": 14.6
-    },
-    "by_moneyness": {
-     "in the money": {
-      "n": 865,
-      "median_error_pct": 1.1,
-      "mean_error_pct": 2.1,
-      "median_abs_error_pct": 8.7
-     },
-     "near the money": {
-      "n": 630,
-      "median_error_pct": -11.3,
-      "mean_error_pct": -7.5,
-      "median_abs_error_pct": 19.2
-     },
-     "1-3% out": {
-      "n": 774,
-      "median_error_pct": -7.9,
-      "mean_error_pct": -4.6,
-      "median_abs_error_pct": 24.0
-     },
-     "3%+ out": {
-      "n": 341,
-      "median_error_pct": -23.3,
-      "mean_error_pct": -12.9,
-      "median_abs_error_pct": 41.0
-     }
-    },
-    "by_days_left": {
-     "under 15 days": {
-      "n": 105,
-      "median_error_pct": -0.9,
-      "mean_error_pct": -2.2,
-      "median_abs_error_pct": 11.3
-     },
-     "15-30 days": {
-      "n": 1678,
-      "median_error_pct": -3.6,
-      "mean_error_pct": -4.7,
-      "median_abs_error_pct": 15.6
-     },
-     "30+ days": {
-      "n": 827,
-      "median_error_pct": -6.8,
-      "mean_error_pct": -3.4,
-      "median_abs_error_pct": 23.0
-     }
-    }
-   },
-   "entry_prices": {
-    "all": {
-     "n": 896,
-     "median_error_pct": -4.5,
-     "mean_error_pct": -3.7,
-     "median_abs_error_pct": 20.2
-    },
-    "by_symbol": {
-     "AAPL": {
-      "n": 273,
-      "median_error_pct": -6.6,
-      "mean_error_pct": -8.6,
-      "median_abs_error_pct": 16.2
-     },
-     "MSFT": {
-      "n": 335,
-      "median_error_pct": -4.7,
-      "mean_error_pct": -3.3,
-      "median_abs_error_pct": 28.5
-     },
-     "NVDA": {
-      "n": 29,
-      "median_error_pct": -17.4,
-      "mean_error_pct": -14.8,
-      "median_abs_error_pct": 18.6
-     },
-     "QQQ": {
-      "n": 259,
-      "median_error_pct": -2.3,
-      "mean_error_pct": 2.3,
-      "median_abs_error_pct": 16.8
-     }
-    },
-    "by_kind": {
-     "call": {
-      "n": 896,
-      "median_error_pct": -4.5,
-      "mean_error_pct": -3.7,
-      "median_abs_error_pct": 20.2
-     }
-    },
-    "box2": {
-     "n": 287,
-     "median_error_pct": -21.6,
-     "mean_error_pct": -16.9,
-     "median_abs_error_pct": 27.7
-    },
-    "outside_box2": {
-     "n": 609,
-     "median_error_pct": 0.1,
-     "mean_error_pct": 2.6,
-     "median_abs_error_pct": 16.8
-    },
-    "by_moneyness": {
-     "in the money": {
-      "n": 304,
-      "median_error_pct": 1.4,
-      "mean_error_pct": 2.9,
-      "median_abs_error_pct": 11.5
-     },
-     "near the money": {
-      "n": 205,
-      "median_error_pct": -11.3,
-      "mean_error_pct": -8.0,
-      "median_abs_error_pct": 21.9
-     },
-     "1-3% out": {
-      "n": 259,
-      "median_error_pct": -9.1,
-      "mean_error_pct": -5.4,
+      "n": 227,
+      "median_error_pct": -6.3,
+      "mean_error_pct": -3.9,
       "median_abs_error_pct": 26.2
      },
      "3%+ out": {
-      "n": 128,
-      "median_error_pct": -23.1,
-      "mean_error_pct": -9.1,
-      "median_abs_error_pct": 45.4
-     }
-    },
-    "by_days_left": {
-     "under 15 days": {
-      "n": 49,
-      "median_error_pct": 0.4,
-      "mean_error_pct": -0.2,
-      "median_abs_error_pct": 14.9
-     },
-     "15-30 days": {
-      "n": 594,
-      "median_error_pct": -4.3,
+      "n": 115,
+      "median_error_pct": -14.1,
       "mean_error_pct": -4.3,
-      "median_abs_error_pct": 17.9
+      "median_abs_error_pct": 47.7
+     }
+    },
+    "by_days_left": {
+     "under 15 days": {
+      "n": 22,
+      "median_error_pct": -1.4,
+      "mean_error_pct": -8.5,
+      "median_abs_error_pct": 10.0
+     },
+     "15-30 days": {
+      "n": 437,
+      "median_error_pct": -3.9,
+      "mean_error_pct": -1.9,
+      "median_abs_error_pct": 19.5
      },
      "30+ days": {
-      "n": 253,
-      "median_error_pct": -7.5,
-      "mean_error_pct": -2.8,
-      "median_abs_error_pct": 26.2
+      "n": 274,
+      "median_error_pct": -5.8,
+      "mean_error_pct": -2.5,
+      "median_abs_error_pct": 26.9
      }
     }
    },
    "per_trade": {
-    "n": 83,
-    "median_entry_error_pct": -6.7,
-    "median_exit_error_pct": 3.0,
-    "mean_abs_pnl_gap": 1823.33,
-    "total_pnl_real": 76393.23,
-    "total_pnl_if_model_prices": 83804.22,
-    "box2_total_pnl_real": 16764.77,
-    "box2_total_pnl_if_model_prices": 29146.34
+    "n": 94,
+    "median_entry_error_pct": -1.75,
+    "median_exit_error_pct": 13.3,
+    "mean_abs_pnl_gap": 1465.55,
+    "total_pnl_real": 1775.55,
+    "total_pnl_if_model_prices": 55010.08,
+    "box2_total_pnl_real": -5379.66,
+    "box2_total_pnl_if_model_prices": 14688.47
    },
    "calibration": {
     "now": {
@@ -1259,294 +1215,294 @@
      "iv_floor": 0.12,
      "slippage_pct": 0.03
     },
-    "n": 2475,
-    "implied_multiplier_median": 1.21,
-    "p25": 1.011,
-    "p75": 1.471,
+    "n": 2153,
+    "implied_multiplier_median": 1.197,
+    "p25": 1.001,
+    "p75": 1.473,
     "by_symbol": {
-     "AAPL": 1.219,
-     "MSFT": 1.234,
-     "NVDA": 1.405,
-     "QQQ": 1.152
+     "AAPL": 1.21,
+     "MSFT": 1.251,
+     "NVDA": 1.37,
+     "QQQ": 1.121
     },
     "by_half_year": {
-     "2024 H1": 1.077,
-     "2024 H2": 1.193,
-     "2025 H1": 1.03,
-     "2025 H2": 1.396,
-     "2026 H1": 1.363,
-     "2026 H2": 1.147
+     "2024 H1": 1.121,
+     "2024 H2": 1.149,
+     "2025 H1": 1.082,
+     "2025 H2": 1.448,
+     "2026 H1": 1.328,
+     "2026 H2": 1.127
     }
    },
-   "runtime_seconds": 43.2
+   "runtime_seconds": 35.2
   },
   "c258_scale_risk_per_trade_to_2@risk5": {
    "variant": "at 5% per trade, no brakes",
    "model_prices": {
-    "profit_full_period": 232717.75,
-    "profit_since_real_data": 232717.75,
-    "max_drawdown_since_real_data": -0.3373,
-    "trades_since_real_data": 92,
-    "win_rate_since_real_data": 0.391,
-    "avg_pnl_per_trade_since_real_data": 2529.54,
-    "box2_profit": -15081.28,
-    "box2_max_drawdown": -0.3373,
+    "profit_full_period": 53928.33,
+    "profit_since_real_data": 53928.33,
+    "max_drawdown_since_real_data": -0.4487,
+    "trades_since_real_data": 108,
+    "win_rate_since_real_data": 0.389,
+    "avg_pnl_per_trade_since_real_data": 499.34,
+    "box2_profit": -28307.65,
+    "box2_max_drawdown": -0.4109,
     "by_year": {
-     "2024": 101943.32,
-     "2025": -6494.47,
-     "2026": 137268.9
+     "2024": 31615.03,
+     "2025": -17227.45,
+     "2026": 39540.76
     },
     "by_half_year": {
-     "2024 H1": 41953.34,
-     "2024 H2": 59989.98,
-     "2025 H1": -11665.53,
-     "2025 H2": 5171.06,
-     "2026 H1": 91685.79,
-     "2026 H2": 45583.11
+     "2024 H1": 7247.42,
+     "2024 H2": 24367.61,
+     "2025 H1": -8178.41,
+     "2025 H2": -9049.04,
+     "2026 H1": 38939.7,
+     "2026 H2": 601.06
     }
    },
    "real_prices": {
-    "profit_full_period": 80916.5,
-    "profit_since_real_data": 80916.5,
-    "max_drawdown_since_real_data": -0.3545,
-    "trades_since_real_data": 87,
-    "win_rate_since_real_data": 0.425,
-    "avg_pnl_per_trade_since_real_data": 930.07,
-    "box2_profit": -22263.81,
-    "box2_max_drawdown": -0.3055,
+    "profit_full_period": 3594.17,
+    "profit_since_real_data": 3594.17,
+    "max_drawdown_since_real_data": -0.4938,
+    "trades_since_real_data": 98,
+    "win_rate_since_real_data": 0.357,
+    "avg_pnl_per_trade_since_real_data": 36.68,
+    "box2_profit": -28737.85,
+    "box2_max_drawdown": -0.4056,
     "by_year": {
-     "2024": 61365.21,
-     "2025": -19417.25,
-     "2026": 38968.54
+     "2024": 18743.0,
+     "2025": -26747.14,
+     "2026": 11598.31
     },
     "by_half_year": {
-     "2024 H1": 25544.49,
-     "2024 H2": 35820.72,
-     "2025 H1": -15521.72,
-     "2025 H2": -3895.53,
-     "2026 H1": 33126.02,
-     "2026 H2": 5842.52
+     "2024 H1": 5884.76,
+     "2024 H2": 12858.24,
+     "2025 H1": -14186.05,
+     "2025 H2": -12561.09,
+     "2026 H1": 13864.65,
+     "2026 H2": -2266.34
     }
    },
    "book": {
-    "entries_real": 393,
-    "entries_model": 24,
-    "marks_real": 2610,
-    "marks_fallback": 46,
+    "entries_real": 394,
+    "entries_model": 23,
+    "marks_real": 2257,
+    "marks_fallback": 40,
     "no_contract": 0,
-    "no_entry_bar": 24
+    "no_entry_bar": 23
    },
-   "api_calls": 1160,
+   "api_calls": 154,
    "errors": [],
    "price_error": {
     "all": {
-     "n": 2610,
-     "median_error_pct": -3.9,
-     "mean_error_pct": -4.2,
-     "median_abs_error_pct": 17.8
+     "n": 2257,
+     "median_error_pct": -3.6,
+     "mean_error_pct": -3.3,
+     "median_abs_error_pct": 19.1
     },
     "by_symbol": {
      "AAPL": {
-      "n": 794,
+      "n": 652,
       "median_error_pct": -3.2,
-      "mean_error_pct": -8.0,
-      "median_abs_error_pct": 13.4
+      "mean_error_pct": -7.0,
+      "median_abs_error_pct": 15.5
      },
      "MSFT": {
-      "n": 977,
-      "median_error_pct": -4.7,
-      "mean_error_pct": -4.2,
-      "median_abs_error_pct": 24.8
+      "n": 886,
+      "median_error_pct": -7.6,
+      "mean_error_pct": -5.8,
+      "median_abs_error_pct": 24.6
      },
      "NVDA": {
-      "n": 85,
-      "median_error_pct": -16.2,
-      "mean_error_pct": -16.2,
-      "median_abs_error_pct": 16.6
+      "n": 55,
+      "median_error_pct": -11.5,
+      "mean_error_pct": -12.9,
+      "median_abs_error_pct": 11.9
      },
      "QQQ": {
-      "n": 754,
-      "median_error_pct": -1.6,
-      "mean_error_pct": 1.3,
-      "median_abs_error_pct": 15.2
+      "n": 664,
+      "median_error_pct": 0.6,
+      "mean_error_pct": 4.5,
+      "median_abs_error_pct": 16.5
      }
     },
     "by_kind": {
      "call": {
-      "n": 2610,
-      "median_error_pct": -3.9,
-      "mean_error_pct": -4.2,
-      "median_abs_error_pct": 17.8
+      "n": 2257,
+      "median_error_pct": -3.6,
+      "mean_error_pct": -3.3,
+      "median_abs_error_pct": 19.1
      }
     },
     "box2": {
-     "n": 836,
-     "median_error_pct": -20.0,
-     "mean_error_pct": -18.2,
-     "median_abs_error_pct": 24.6
+     "n": 688,
+     "median_error_pct": -20.9,
+     "mean_error_pct": -16.7,
+     "median_abs_error_pct": 28.9
     },
     "outside_box2": {
-     "n": 1774,
-     "median_error_pct": 1.3,
-     "mean_error_pct": 2.4,
-     "median_abs_error_pct": 14.6
+     "n": 1569,
+     "median_error_pct": 0.9,
+     "mean_error_pct": 2.6,
+     "median_abs_error_pct": 15.2
     },
     "by_moneyness": {
      "in the money": {
-      "n": 865,
-      "median_error_pct": 1.1,
-      "mean_error_pct": 2.1,
-      "median_abs_error_pct": 8.7
+      "n": 652,
+      "median_error_pct": 0.1,
+      "mean_error_pct": 1.7,
+      "median_abs_error_pct": 9.4
      },
      "near the money": {
-      "n": 630,
-      "median_error_pct": -11.3,
-      "mean_error_pct": -7.5,
-      "median_abs_error_pct": 19.2
+      "n": 558,
+      "median_error_pct": -9.0,
+      "mean_error_pct": -6.6,
+      "median_abs_error_pct": 20.1
      },
      "1-3% out": {
-      "n": 774,
-      "median_error_pct": -7.9,
-      "mean_error_pct": -4.6,
+      "n": 719,
+      "median_error_pct": -4.2,
+      "mean_error_pct": -2.2,
       "median_abs_error_pct": 24.0
      },
      "3%+ out": {
-      "n": 341,
-      "median_error_pct": -23.3,
-      "mean_error_pct": -12.9,
-      "median_abs_error_pct": 41.0
+      "n": 328,
+      "median_error_pct": -19.6,
+      "mean_error_pct": -9.8,
+      "median_abs_error_pct": 42.4
      }
     },
     "by_days_left": {
      "under 15 days": {
-      "n": 105,
-      "median_error_pct": -0.9,
-      "mean_error_pct": -2.2,
-      "median_abs_error_pct": 11.3
+      "n": 55,
+      "median_error_pct": -2.8,
+      "mean_error_pct": -12.2,
+      "median_abs_error_pct": 6.6
      },
      "15-30 days": {
-      "n": 1678,
+      "n": 1283,
       "median_error_pct": -3.6,
-      "mean_error_pct": -4.7,
-      "median_abs_error_pct": 15.6
+      "mean_error_pct": -3.4,
+      "median_abs_error_pct": 16.2
      },
      "30+ days": {
-      "n": 827,
-      "median_error_pct": -6.8,
-      "mean_error_pct": -3.4,
-      "median_abs_error_pct": 23.0
+      "n": 919,
+      "median_error_pct": -4.0,
+      "mean_error_pct": -2.5,
+      "median_abs_error_pct": 23.6
      }
     }
    },
    "entry_prices": {
     "all": {
-     "n": 896,
-     "median_error_pct": -4.5,
-     "mean_error_pct": -3.7,
-     "median_abs_error_pct": 20.2
+     "n": 733,
+     "median_error_pct": -4.0,
+     "mean_error_pct": -2.4,
+     "median_abs_error_pct": 22.2
     },
     "by_symbol": {
      "AAPL": {
-      "n": 273,
-      "median_error_pct": -6.6,
-      "mean_error_pct": -8.6,
-      "median_abs_error_pct": 16.2
+      "n": 213,
+      "median_error_pct": -6.1,
+      "mean_error_pct": -5.8,
+      "median_abs_error_pct": 20.0
      },
      "MSFT": {
-      "n": 335,
-      "median_error_pct": -4.7,
-      "mean_error_pct": -3.3,
-      "median_abs_error_pct": 28.5
+      "n": 288,
+      "median_error_pct": -6.1,
+      "mean_error_pct": -5.7,
+      "median_abs_error_pct": 26.9
      },
      "NVDA": {
-      "n": 29,
-      "median_error_pct": -17.4,
-      "mean_error_pct": -14.8,
-      "median_abs_error_pct": 18.6
+      "n": 17,
+      "median_error_pct": -11.9,
+      "mean_error_pct": -12.7,
+      "median_abs_error_pct": 12.9
      },
      "QQQ": {
-      "n": 259,
-      "median_error_pct": -2.3,
-      "mean_error_pct": 2.3,
-      "median_abs_error_pct": 16.8
+      "n": 215,
+      "median_error_pct": -0.7,
+      "mean_error_pct": 6.3,
+      "median_abs_error_pct": 18.2
      }
     },
     "by_kind": {
      "call": {
-      "n": 896,
-      "median_error_pct": -4.5,
-      "mean_error_pct": -3.7,
-      "median_abs_error_pct": 20.2
+      "n": 733,
+      "median_error_pct": -4.0,
+      "mean_error_pct": -2.4,
+      "median_abs_error_pct": 22.2
      }
     },
     "box2": {
-     "n": 287,
-     "median_error_pct": -21.6,
-     "mean_error_pct": -16.9,
-     "median_abs_error_pct": 27.7
+     "n": 223,
+     "median_error_pct": -22.5,
+     "mean_error_pct": -13.8,
+     "median_abs_error_pct": 31.1
     },
     "outside_box2": {
-     "n": 609,
-     "median_error_pct": 0.1,
-     "mean_error_pct": 2.6,
-     "median_abs_error_pct": 16.8
+     "n": 510,
+     "median_error_pct": -0.5,
+     "mean_error_pct": 2.7,
+     "median_abs_error_pct": 17.6
     },
     "by_moneyness": {
      "in the money": {
-      "n": 304,
-      "median_error_pct": 1.4,
-      "mean_error_pct": 2.9,
-      "median_abs_error_pct": 11.5
+      "n": 216,
+      "median_error_pct": 1.0,
+      "mean_error_pct": 3.8,
+      "median_abs_error_pct": 12.2
      },
      "near the money": {
-      "n": 205,
-      "median_error_pct": -11.3,
-      "mean_error_pct": -8.0,
-      "median_abs_error_pct": 21.9
+      "n": 175,
+      "median_error_pct": -9.2,
+      "mean_error_pct": -6.6,
+      "median_abs_error_pct": 21.4
      },
      "1-3% out": {
-      "n": 259,
-      "median_error_pct": -9.1,
-      "mean_error_pct": -5.4,
+      "n": 227,
+      "median_error_pct": -6.3,
+      "mean_error_pct": -3.9,
       "median_abs_error_pct": 26.2
      },
      "3%+ out": {
-      "n": 128,
-      "median_error_pct": -23.1,
-      "mean_error_pct": -9.1,
-      "median_abs_error_pct": 45.4
+      "n": 115,
+      "median_error_pct": -14.1,
+      "mean_error_pct": -4.3,
+      "median_abs_error_pct": 47.7
      }
     },
     "by_days_left": {
      "under 15 days": {
-      "n": 49,
-      "median_error_pct": 0.4,
-      "mean_error_pct": -0.2,
-      "median_abs_error_pct": 14.9
+      "n": 22,
+      "median_error_pct": -1.4,
+      "mean_error_pct": -8.5,
+      "median_abs_error_pct": 10.0
      },
      "15-30 days": {
-      "n": 594,
-      "median_error_pct": -4.3,
-      "mean_error_pct": -4.3,
-      "median_abs_error_pct": 17.9
+      "n": 437,
+      "median_error_pct": -3.9,
+      "mean_error_pct": -1.9,
+      "median_abs_error_pct": 19.5
      },
      "30+ days": {
-      "n": 253,
-      "median_error_pct": -7.5,
-      "mean_error_pct": -2.8,
-      "median_abs_error_pct": 26.2
+      "n": 274,
+      "median_error_pct": -5.8,
+      "mean_error_pct": -2.5,
+      "median_abs_error_pct": 26.9
      }
     }
    },
    "per_trade": {
-    "n": 83,
-    "median_entry_error_pct": -6.7,
-    "median_exit_error_pct": 3.0,
-    "mean_abs_pnl_gap": 1823.33,
-    "total_pnl_real": 76393.23,
-    "total_pnl_if_model_prices": 83804.22,
-    "box2_total_pnl_real": 16764.77,
-    "box2_total_pnl_if_model_prices": 29146.34
+    "n": 94,
+    "median_entry_error_pct": -1.75,
+    "median_exit_error_pct": 13.3,
+    "mean_abs_pnl_gap": 1465.55,
+    "total_pnl_real": 1775.55,
+    "total_pnl_if_model_prices": 55010.08,
+    "box2_total_pnl_real": -5379.66,
+    "box2_total_pnl_if_model_prices": 14688.47
    },
    "calibration": {
     "now": {
@@ -1554,26 +1510,26 @@
      "iv_floor": 0.12,
      "slippage_pct": 0.03
     },
-    "n": 2475,
-    "implied_multiplier_median": 1.21,
-    "p25": 1.011,
-    "p75": 1.471,
+    "n": 2153,
+    "implied_multiplier_median": 1.197,
+    "p25": 1.001,
+    "p75": 1.473,
     "by_symbol": {
-     "AAPL": 1.219,
-     "MSFT": 1.234,
-     "NVDA": 1.405,
-     "QQQ": 1.152
+     "AAPL": 1.21,
+     "MSFT": 1.251,
+     "NVDA": 1.37,
+     "QQQ": 1.121
     },
     "by_half_year": {
-     "2024 H1": 1.077,
-     "2024 H2": 1.193,
-     "2025 H1": 1.03,
-     "2025 H2": 1.396,
-     "2026 H1": 1.363,
-     "2026 H2": 1.147
+     "2024 H1": 1.121,
+     "2024 H2": 1.149,
+     "2025 H1": 1.082,
+     "2025 H2": 1.448,
+     "2026 H1": 1.328,
+     "2026 H2": 1.127
     }
    },
-   "runtime_seconds": 42.4
+   "runtime_seconds": 35.3
   }
  },
  "spy_buy_and_hold": {

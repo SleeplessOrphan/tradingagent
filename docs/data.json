@@ -141124,7 +141124,7 @@
   "live_days": 2,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-29T18:50:58+00:00",
+ "generated_at": "2026-11-29T18:52:25+00:00",
  "live_model": "c258_scale_risk_per_trade_to_2",
  "champion": {
   "key": "c258_scale_risk_per_trade_to_2",
@@ -156022,6 +156022,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-29-612",
+   "started_at": "2026-11-29T18:52:11+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "error",
+   "outcome_label": "Error",
+   "tier": "mid",
+   "windows_won": null,
+   "windows": null,
+   "reason": "google 404: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-preview is not found for API version v1, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-29-611",
    "started_at": "2026-11-29T18:50:35+00:00",
    "title": null,
@@ -169475,7 +169497,7 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 589,
+     "attempts": 590,
      "calls": 249,
      "cost_usd": 10.0911,
      "tokens": 6159885,
@@ -169495,7 +169517,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 589,
+     "attempts": 590,
      "calls": 416,
      "cost_usd": 1.573,
      "tokens": 4514341,
@@ -169521,7 +169543,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 589,
+     "attempts": 590,
      "calls": 133,
      "cost_usd": 0.352,
      "tokens": 692536,
@@ -169548,7 +169570,7 @@
    "promoted": 8,
    "planner_failed": 116,
    "failed_gate": 66,
-   "error": 80
+   "error": 81
   }
  },
  "curves": {
@@ -182366,6 +182388,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-11-29T1852",
+   "started_at": "2026-11-29T18:52:11+00:00",
+   "tier": "mid",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-11-29-612",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "error",
+     "why": "Stopped: google 404: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-preview is not found for API version v1, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "mid",
+     "cost_usd": 0
+    }
+   ],
+   "cost_usd": 0,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-11-29T1850",
    "started_at": "2026-11-29T18:50:35+00:00",
    "tier": "mid",
@@ -183046,30 +183092,6 @@
    "ideas": [
     {
      "id": "2026-11-29-583",
-     "title": null,
-     "change_type": null,
-     "hypothesis": null,
-     "built": null,
-     "outcome": "error",
-     "why": "Stopped: google 404: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-preview is not found for API version v1, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}.",
-     "numbers": null,
-     "strategy_changes": {},
-     "tier": "mid",
-     "cost_usd": 0
-    }
-   ],
-   "cost_usd": 0,
-   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-11-29T1729",
-   "started_at": "2026-11-29T17:29:56+00:00",
-   "tier": "mid",
-   "champion_key": null,
-   "champion": null,
-   "ideas": [
-    {
-     "id": "2026-11-29-582",
      "title": null,
      "change_type": null,
      "hypothesis": null,

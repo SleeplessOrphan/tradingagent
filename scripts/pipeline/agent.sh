@@ -112,7 +112,20 @@ case $role in
 
 $questions
 <!-- cost:$cost --> <!-- dispute-answered -->"
-      stall "$n" "the coder and the adversary disagree about a test, so a person needs to decide (see the last two comments)"
+      # The adversary has ruled that its tests stand. That settles it: no person is needed. If the coder
+      # already has a pull request, CI runs again and the reviewer decides; otherwise the coder gets
+      # another round with the ruling as feedback. A coder may dispute only once, so this can't loop.
+      pr=$(pr_for_branch "$branch")
+      if [[ -n $pr ]]; then
+        set_stage "$n" ci
+        dispatch pipeline-ci.yml "$branch" "$n" "issue=$n"
+      else
+        comment "$n" "**Feedback for the coder:** the adversary checked the disputed tests and kept them. Make the code pass them as they are.
+<!-- feedback -->"
+        r=$(last_round "$n"); r=${r:-1}
+        set_stage "$n" code
+        dispatch pipeline-coder.yml main "$n" "issue=$n" "round=$((r + 1))"
+      fi
       exit 0
     fi
     if git diff --cached --quiet; then

@@ -4,6 +4,9 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Pipeline: when the coder says a test is wrong and the adversary checks it and keeps it, the task no longer
+  stalls waiting for a person. The adversary's ruling stands: CI runs again and the reviewer decides (or the
+  coder gets one more round to make the tests pass).
 - Pipeline: if the reviewer crashes before it starts (nothing spent, no verdict), the review now runs again
   (at most twice per commit) instead of sending the task back to the coder as if the code were wrong.
 - Added the project spec (`spec/app.md`), the progress page (`spec/progress.md`), the pipeline settings

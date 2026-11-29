@@ -27,8 +27,11 @@ jobs:
       max-parallel: 1
       matrix:
         include:
-          - {base: v9, only: "v9", tag: cachereal_v9_from2024, years: "2.903"}
-          - {base: v9, only: "v9", tag: cachereal_v9_from2024b, years: "2.899"}
+          - {base: v9, only: "v10", tag: ms_v10_vs_v9_s0, years: "2.8988"}
+          - {base: v9, only: "v10", tag: ms_v10_vs_v9_s2, years: "2.8909"}
+          - {base: v9, only: "v10", tag: ms_v10_vs_v9_s5, years: "2.879"}
+          - {base: v9, only: "v10", tag: ms_v10_vs_v9_s10, years: "2.8591"}
+          - {base: v9, only: "v10", tag: ms_v10_vs_v9_s15, years: "2.8393"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

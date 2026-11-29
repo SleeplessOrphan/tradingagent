@@ -57,7 +57,7 @@ jobs:
             --model ${{ steps.prep.outputs.model }}
             --max-turns ${{ steps.prep.outputs.max_turns }}
             ${{ steps.prep.outputs.effort_arg }}
-            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(python -m pytest:*),Bash(python -m agent.backtest:*)"
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(python -m pytest:*),Bash(python -m agent.backtest:*),Bash(git rm:*)"
       - name: Commit, open the PR and start CI
         if: steps.prep.outputs.skip != 'true' && !cancelled()
         env:

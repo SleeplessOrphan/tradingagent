@@ -19,7 +19,8 @@ limits:
   per_task_usd: 1.5        # a task that has spent this much stalls and is flagged (a retry gets a fresh allowance)
   monthly_usd: 10          # no new task or plan starts once this month's recorded spend reaches this
                            # (separate from the improvement loop's $25; the Anthropic Console limit is the backstop)
-  max_rounds: 3            # coder rounds on the normal model, then one round on the escalation model, then stall
+  max_rounds: 2            # coder rounds on the normal model, then one round on the escalation model, then stall
+                           # (3 rounds in all; Kirsten 29 Nov: "no more than 3 coder rounds without you stepping in")
   max_changed_lines: 300   # size-check, not counting tests/
   max_changed_files: 10    # tests/, handbook/, CHANGELOG.md and CLAUDE.md don't count toward this
   wave_size: 12            # the queue is topped up to at most this many open tasks (Kirsten 29 Nov: "more issues queued up")

@@ -4,6 +4,9 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Pipeline: a task now gets at most 3 coder rounds (2 on the normal model, 1 on the stronger one), then it
+  stops and is looked at instead of spending more. Test samples must be saved by the test writer in
+  `tests/fixtures/issue_<N>/` (task #40 spent 4 rounds on a sample the coder was not allowed to save).
 - Added `research/market_types.py`: a plain-English list of every quarter since 2024 labelled smooth, flat or
   jumpy, with how each real-priced version did in each kind (`research/results/market_types.md` and `.json`).
 - The Tests workflow now runs on pushes only, so pipeline task PRs no longer show "awaiting approval from a

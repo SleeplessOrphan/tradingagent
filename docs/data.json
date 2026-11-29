@@ -101106,7 +101106,7 @@
   "live_days": 2,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-29T08:10:09+00:00",
+ "generated_at": "2026-11-29T08:13:07+00:00",
  "live_model": "c258_scale_risk_per_trade_to_2",
  "champion": {
   "key": "c439_target_40_dte_preserving_2",
@@ -114387,6 +114387,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-29-474",
+   "started_at": "2026-11-29T08:11:45+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "planner_failed",
+   "outcome_label": "No usable idea",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "planner reply had no usable idea",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.044954,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-29-473",
    "started_at": "2026-11-29T08:08:59+00:00",
    "title": null,
@@ -124804,10 +124826,10 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 451,
-     "calls": 221,
-     "cost_usd": 9.0734,
-     "tokens": 5421945,
+     "attempts": 452,
+     "calls": 222,
+     "cost_usd": 9.1184,
+     "tokens": 5449912,
      "ideas": 348,
      "passed_gate": 20,
      "promoted": 4
@@ -124824,7 +124846,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 451,
+     "attempts": 452,
      "calls": 368,
      "cost_usd": 1.4209,
      "tokens": 3977049,
@@ -124850,7 +124872,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 451,
+     "attempts": 452,
      "calls": 118,
      "cost_usd": 0.3166,
      "tokens": 603939,
@@ -124875,7 +124897,7 @@
    "rejected_by_adversary": 75,
    "not_selected": 231,
    "promoted": 8,
-   "planner_failed": 103,
+   "planner_failed": 104,
    "failed_gate": 56
   }
  },
@@ -137771,6 +137793,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-11-29T0811",
+   "started_at": "2026-11-29T08:11:45+00:00",
+   "tier": "cheap",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-11-29-474",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "planner_failed",
+     "why": "The planner's reply was unreadable, so there was nothing to build.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "cheap",
+     "cost_usd": 0.044954
+    }
+   ],
+   "cost_usd": 0.045,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-11-29T0808",
    "started_at": "2026-11-29T08:08:59+00:00",
    "tier": "cheap",
@@ -139427,117 +139473,6 @@
    ],
    "cost_usd": 0.0445,
    "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-11-29T0552",
-   "started_at": "2026-11-29T05:52:45+00:00",
-   "tier": "cheap",
-   "champion_key": "c258_scale_risk_per_trade_to_2",
-   "champion": {
-    "return": 0.8684499195812787,
-    "worst_dip": -0.14775914405395618,
-    "trades": 93,
-    "win_rate": 0.40860215053763443,
-    "score": 0.090803,
-    "dev_score": 0.093867,
-    "dev_return": 0.715186
-   },
-   "ideas": [
-    {
-     "id": "2026-11-29-420",
-     "title": "Calibrate call strike offset to 2.4pct OTM",
-     "change_type": "strategy",
-     "hypothesis": "Champion v8 established that slightly OTM calls (0.02 offset) boosted convexity and payoff per winner. Attempts 411 and 416 confirmed that a slightly higher offset (~0.025) achieved a dev score of 0.1291 (+0.035 vs champion) with massive upside in Window 5 (+34.4% return) without failing any drawdown or single-window backsliding constraints. Calibrating strike_offset_pct to 0.024 as a clean static enhancement unlocks this convexity while avoiding complex dynamic indicators that trigger adversary overfitting concerns.",
-     "built": "3 working version(s); the best one trades single options, first strike 2.4% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: The code shows no concrete look-ahead: the volatility filter uses only prior observations for each forecast date, and the runtime look-ahead check passes. Reject for overfitting risk: the rationale ties parameter selection to a standout window, and the resulting improvement is concentrated there. It had passed the score test.",
-     "numbers": {
-      "return": 1.1305176781835469,
-      "worst_dip": -0.1582977295581386,
-      "trades": 93,
-      "win_rate": 0.40860215053763443,
-      "score": 0.116225,
-      "dev_score": 0.124553,
-      "dev_return": 0.953866
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.024,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.023
-     },
-     "tier": "cheap",
-     "cost_usd": 0.035962
-    },
-    {
-     "id": "2026-11-29-421",
-     "title": "Expand portfolio concurrency to six open positions",
-     "change_type": "sizing",
-     "hypothesis": "Weak spot analysis noted that the account sat idle on 32% of days due to tight concurrency limits. In attempt 413, increasing max_open_positions improved dev score to 0.0984, beating the champion in Window 4 (0.0461 vs 0.0307) and Window 5 (0.1505 vs 0.1433) while perfectly matching Windows 1-3. Setting max_open_positions to 6 provides a measured capacity boost to capture simultaneous high-conviction signals across mega-tech while keeping total exposure well under the 25% risk ceiling (6 * 2.3% = 13.8%).",
-     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade, max 8 open, max 3 new a day.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.9076345542114566,
-      "worst_dip": -0.14980536160094837,
-      "trades": 93,
-      "win_rate": 0.40860215053763443,
-      "score": 0.094479,
-      "dev_score": 0.098623,
-      "dev_return": 0.754371
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.023,
-      "max_open_positions": 8,
-      "max_new_trades_per_day": 3
-     },
-     "tier": "cheap",
-     "cost_usd": 0.003032
-    },
-    {
-     "id": "2026-11-29-422",
-     "title": "Convexity runner windfall profit take at 250pct",
-     "change_type": "strategy",
-     "hypothesis": "Weak spots show that trading costs and late-holding theta decay degrade win quality, but attempts 395 and 406 showed that a tight 100% profit cap clipped Window 5 super-performers. Introducing a wide windfall profit target at +250% (profit_take_pct: 2.5) lets typical winners run uninterrupted across the 15-day hold while locking in rare parabolic surge gains before mean reversion or accelerating expiry decay sets in.",
-     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.8684499195812787,
-      "worst_dip": -0.14775914405395618,
-      "trades": 93,
-      "win_rate": 0.40860215053763443,
-      "score": 0.090803,
-      "dev_score": 0.093867,
-      "dev_return": 0.715186
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.023
-     },
-     "tier": "cheap",
-     "cost_usd": 0.006102
-    }
-   ],
-   "cost_usd": 0.0451,
-   "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
   }
  ],
  "promising": [
@@ -272120,13 +272055,13 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 10.810944,
+   "total_usd": 10.855898,
    "by_vendor": {
     "google": {
-     "usd": 9.073419,
-     "calls": 221,
-     "input_tokens": 3972373,
-     "output_tokens": 1449572
+     "usd": 9.118373,
+     "calls": 222,
+     "input_tokens": 3992347,
+     "output_tokens": 1457565
     },
     "anthropic": {
      "usd": 1.420912,
@@ -272143,10 +272078,10 @@
    },
    "by_role": {
     "planner": {
-     "usd": 9.073419,
-     "calls": 221,
-     "input_tokens": 3972373,
-     "output_tokens": 1449572
+     "usd": 9.118373,
+     "calls": 222,
+     "input_tokens": 3992347,
+     "output_tokens": 1457565
     },
     "coder": {
      "usd": 1.420912,
@@ -272163,21 +272098,21 @@
    },
    "by_day": {
     "2026-11-28": 5.085378,
-    "2026-11-29": 5.455792
+    "2026-11-29": 5.500746
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 10.810944,
+  "total_usd": 10.855898,
   "total_cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 10.810944,
+    "total_usd": 10.855898,
     "by_vendor": {
      "google": {
-      "usd": 9.073419,
-      "calls": 221,
-      "input_tokens": 3972373,
-      "output_tokens": 1449572
+      "usd": 9.118373,
+      "calls": 222,
+      "input_tokens": 3992347,
+      "output_tokens": 1457565
      },
      "anthropic": {
       "usd": 1.420912,
@@ -272194,10 +272129,10 @@
     },
     "by_role": {
      "planner": {
-      "usd": 9.073419,
-      "calls": 221,
-      "input_tokens": 3972373,
-      "output_tokens": 1449572
+      "usd": 9.118373,
+      "calls": 222,
+      "input_tokens": 3992347,
+      "output_tokens": 1457565
      },
      "coder": {
       "usd": 1.420912,
@@ -272214,7 +272149,7 @@
     },
     "by_day": {
      "2026-11-28": 5.085378,
-     "2026-11-29": 5.455792
+     "2026-11-29": 5.500746
     }
    }
   }

@@ -79,3 +79,18 @@ def test_quiet_days_and_sector_filter():
     assert o.adjust(0, dates[-1], Forecast("XLE", dates[-1], 0.6)) is not None
     assert o.adjust(0, dates[5], Forecast("XLE", dates[5], 0.6)) is None
     assert o.adjust(0, dates[5], Forecast("AAPL", dates[5], 0.6)) is not None
+
+
+def test_quiet_hold_stop_sells_on_a_fall_and_waits():
+    import pandas as pd
+    from types import SimpleNamespace
+    from agent.overlays import QuietIndexHold
+    ov = QuietIndexHold(n=3, stop=0.03)
+    days = pd.bdate_range("2024-01-01", periods=6)
+    ov.on = pd.Series(True, index=days)
+    ov.px = pd.Series([100, 102, 101, 98.5, 99, 100.0], index=days)
+    ov.held_from = days[0]
+    t = SimpleNamespace(style="extra", symbol="SPY", entry_date=days[0])
+    assert not ov.should_exit(t, 2, days[3])      # 101 is within 3% of 102
+    assert ov.should_exit(t, 4, days[4])          # 98.5 is 3.4% under 102
+    assert ov.stopped and ov.stops == 1

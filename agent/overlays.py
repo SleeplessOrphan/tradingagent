@@ -470,14 +470,19 @@ class QuietIndexHold(Overlay):
     `v8_off`: v8 opens no new trades while the switch is ON (a full hand-over); otherwise both run."""
 
     def __init__(self, symbol: str = "SPY", n: int = 3, risk: float = 0.05, v8_off: bool = False,
-                 offset: float = -0.05):
+                 offset: float = -0.05, stop: float | None = None):
         self.symbol, self.n, self.risk, self.v8_off, self.offset = symbol, n, risk, v8_off, offset
-        self.tickets = self.skipped = 0
+        self.stop = stop            # sell all the S&P calls once the S&P closes this far below its high since the
+        self.stopped = False        # first one was bought; no new ones until the switch goes OFF and ON again
+        self.tickets = self.skipped = self.stops = 0
         self.last_entry = -10**9
 
     def setup(self, strategy, data) -> None:
         super().setup(strategy, data)
         self.on = quiet_switch(data)
+        g = data[data["symbol"] == self.symbol].sort_values("date")
+        self.px = pd.Series(g["close"].astype(float).values, index=pd.DatetimeIndex(g["date"]))
+        self.held_from = None
         self.params, problems = resolve({**HOLD_CALL, "strike_offset_pct": self.offset, "risk_per_trade_pct": self.risk},
                                         base=strategy)
         if problems:
@@ -491,7 +496,17 @@ class QuietIndexHold(Overlay):
         if getattr(t, "style", "") != "extra" or t.symbol != self.symbol:
             return False
         s = self.on.loc[:pd.Timestamp(day) - pd.Timedelta(days=1)]   # last evening's reading
-        return not (bool(s.iloc[-1]) if len(s) else False)
+        if not (bool(s.iloc[-1]) if len(s) else False):
+            return True
+        if self.stop is not None:
+            start = self.held_from or pd.Timestamp(t.entry_date)
+            px = self.px.loc[start:pd.Timestamp(day) - pd.Timedelta(days=1)]
+            if len(px) and px.iloc[-1] < px.max() * (1 - self.stop):
+                if not self.stopped:
+                    self.stops += 1
+                self.stopped = True
+                return True
+        return False
 
     def adjust(self, i, day, fc):
         if self.v8_off and self._on(fc.date):
@@ -501,8 +516,15 @@ class QuietIndexHold(Overlay):
 
     def extra(self, i, day, forecasts) -> list:
         if not forecasts or not self._on(forecasts[0].date):
+            self.stopped, self.held_from = False, None       # the switch is OFF: a stop is forgotten
             return []
         mine = [t for t in getattr(self, "open_trades", []) if getattr(t, "style", "") == "extra" and t.symbol == self.symbol]
+        if not mine:
+            self.held_from = None
+        if self.stopped:
+            return []
+        if self.held_from is None and len(mine) < self.n and i - self.last_entry >= 10:
+            self.held_from = pd.Timestamp(forecasts[0].date)
         if len(mine) >= self.n or i - self.last_entry < 10:         # build up one call every 2 weeks
             return []
         self.last_entry, self.tickets = i, self.tickets + 1
@@ -577,6 +599,17 @@ OVERLAYS: dict[str, tuple] = {
                       lambda: QuietIndexHold(n=4, v8_off=True)),
     "quiet_hold3_qqq": ("v8 + hold 3 deep in-the-money QQQ calls (5% each) while the quiet switch is on",
                         lambda: QuietIndexHold(symbol="QQQ", n=3)),
+    # round 3: the hold lost only when a quiet stretch turned into an S&P fall, so sell early on a fall
+    "quiet_hold3_stop2": ("v8 + 3 deep in-the-money S&P calls while quiet, all sold if the S&P falls 2% from its high",
+                          lambda: QuietIndexHold(n=3, stop=0.02)),
+    "quiet_hold3_stop3": ("v8 + 3 deep in-the-money S&P calls while quiet, all sold if the S&P falls 3% from its high",
+                          lambda: QuietIndexHold(n=3, stop=0.03)),
+    "quiet_hold4_stop3": ("v8 + 4 deep in-the-money S&P calls while quiet, all sold if the S&P falls 3% from its high",
+                          lambda: QuietIndexHold(n=4, stop=0.03)),
+    "quiet_hold2_stop3": ("v8 + 2 deep in-the-money S&P calls while quiet, all sold if the S&P falls 3% from its high",
+                          lambda: QuietIndexHold(n=2, stop=0.03)),
+    "quiet_hold3_r3_stop3": ("v8 + 3 deep in-the-money S&P calls (3% each) while quiet, sold on a 3% S&P fall",
+                             lambda: QuietIndexHold(n=3, risk=0.03, stop=0.03)),
     "fix_qqq70_trend": ("QQQ call in very broad calm rallies + trend check",
                         lambda: Chain(TrendCheck(), IndexCalls("QQQ", breadth_min=0.7, vix_max=18.0))),
 }

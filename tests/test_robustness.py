@@ -39,6 +39,11 @@ def test_gate_fragility_checks():
     assert not scoring.gate(_res(0.12, 0.9, 1.2, 100), champ, 0.002, 3, 0.01, 0.05, 0.03)["checks"]["profit_factor_ok"]
     assert not scoring.gate(_res(0.12, 1.8, 0.7, 100), champ, 0.002, 3, 0.01, 0.05, 0.03)["checks"]["sharpe_not_much_worse"]
     assert not scoring.gate(_res(0.12, 1.8, 1.2, 200), champ, 0.002, 3, 0.01, 0.05, 0.03)["checks"]["recovery_not_much_longer"]
+    # a longer climb back is fine when the challenger makes more money than the champion
+    richer, poorer = _res(0.12, 1.8, 1.2, 200), _res(0.12, 1.8, 1.2, 200)
+    champ["full"]["total_return"], richer["full"]["total_return"], poorer["full"]["total_return"] = 0.9, 1.1, 0.8
+    assert "recovery_not_much_longer" not in scoring.gate(richer, champ, 0.002, 3, 0.01, 0.05, 0.03)["checks"]
+    assert not scoring.gate(poorer, champ, 0.002, 3, 0.01, 0.05, 0.03)["checks"]["recovery_not_much_longer"]
     # old results without the new numbers: the checks are skipped, not failed
     old = {"windows": good["windows"], "full": {"max_drawdown": -0.1, "trades": 5}}
     g = scoring.gate(old, champ, 0.002, 3, 0.01, 0.05, 0.03)
@@ -147,12 +152,41 @@ def test_kill_switch_stale_data_and_bad_forecasts():
     h = health.Health()
     health.check_forecasts(h, [Forecast(s, pd.Timestamp.today(), 0.5) for s in "ABC"])   # "no view" is fine
     assert not h.blocked
+    h = health.Health()   # one bad stock does not block the others (run_daily skips just that one)
+    health.check_forecasts(h, [Forecast("A", pd.Timestamp.today(), float("nan")),
+                               Forecast("B", pd.Timestamp.today(), 0.7)])
+    assert not h.blocked and h.checks["forecasts_dropped"] == "A"
+
+
+def test_bad_forecast_skips_only_that_stock(monkeypatch):
+    health.reset()
+    fcs = [Forecast("B", pd.Timestamp.today(), float("nan")), Forecast("A", pd.Timestamp.today(), 0.7)]
+    monkeypatch.setattr(run_daily, "forecasts", lambda src: (fcs, {"A": 500.0, "B": 500.0}, run_daily.STRATEGY, "x"))
+    b = FakeBroker()
+    run_daily.open_new(b, [], b.account(), "x", False, date.today())
+    assert len(b.opened) == 1
+
+
+def test_fixed_mismatch_does_not_block(monkeypatch):
+    fcs = [Forecast("A", pd.Timestamp.today(), 0.7)]
+    monkeypatch.setattr(run_daily, "forecasts", lambda src: (fcs, {"A": 500.0}, run_daily.STRATEGY, "x"))
+    health.reset()
+    run_daily.adopt_untracked({"AAPL261218C00200000": (1, 2.0)}, [], date.today())   # picked up and managed
+    b = FakeBroker()
+    run_daily.open_new(b, [], b.account(), "x", False, date.today())
+    assert len(b.opened) == 1
+    health.reset()
+    run_daily.adopt_untracked({"AAPL261218P00200000": (-1, 2.0)}, [], date.today())  # short leg: cannot fix
+    b = FakeBroker()
+    run_daily.open_new(b, [], b.account(), "x", False, date.today())
+    assert not b.opened
+    health.reset()
 
 
 def test_adopted_position_is_noted():
     health.reset()
     run_daily.adopt_untracked({"AAPL261218C00200000": (1, 2.0)}, [], date.today())
-    assert health.RUN_ISSUES
+    assert health.RUN_FIXED and not health.RUN_ISSUES   # picked up and managed: logged, does not block
 
 
 def test_alert_lists_problems_since(tmp_path):

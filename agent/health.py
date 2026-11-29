@@ -8,10 +8,13 @@ safer than making it. The checks:
                 delete it to resume);
   - failures:   the last FAILED_RUNS_LIMIT real runs of this account all ended in "run failed";
   - stale data: the latest daily bar is too old, or too many stocks had to be dropped for stale data;
-  - forecasts:  the model gave no usable forecast (none, or NaN / outside 0-1). Exactly 50% is allowed:
-                it is how a model says "no view";
-  - mismatch:   the positions file and Alpaca disagreed this run (an untracked position, a short leg, fewer
-                contracts than expected), or an entry order is still unfilled from an earlier day;
+  - forecasts:  the model gave no usable forecast at all (none, or all NaN / outside 0-1). A bad forecast for
+                one stock only skips that stock (run_daily drops it), the others still trade. Exactly 50% is
+                allowed: it is how a model says "no view";
+  - mismatch:   the positions file and Alpaca disagreed this run in a way the run could NOT fix (an untracked
+                short leg or an unreadable symbol), or an entry order is still unfilled from an earlier day.
+                Differences the run fixes itself (an untracked long option it picks up and manages, or fewer
+                contracts held than the file said) are logged as warnings and do not block new trades;
   - account:    Alpaca reports no equity.
 
 Each check is re-run every time, so the switch clears itself once the problem is gone (no stuck state to
@@ -40,16 +43,18 @@ MAX_BAR_AGE_DAYS = 5         # calendar days: Friday's bar on a Tuesday after a 
 MAX_STALE_SHARE = 0.5        # block if more than half the watchlist had stale data
 ALERT_TITLE = "Trading agent alert"
 
-# Problems found during this run (reconcile appends to it). Cleared at the start of each run.
-RUN_ISSUES: list[str] = []
+# Problems found during this run (reconcile appends to them). Cleared at the start of each run.
+RUN_ISSUES: list[str] = []   # not fixed: block new trades
+RUN_FIXED: list[str] = []    # fixed in this run (logged, shown in the health record, do not block)
 
 
-def note(issue: str) -> None:
-    RUN_ISSUES.append(issue)
+def note(issue: str, fixed: bool = False) -> None:
+    (RUN_FIXED if fixed else RUN_ISSUES).append(issue)
 
 
 def reset() -> None:
     RUN_ISSUES.clear()
+    RUN_FIXED.clear()
 
 
 @dataclass
@@ -104,6 +109,8 @@ def check_runs(h: Health, log_dir: Path) -> None:
 
 
 def check_issues(h: Health) -> None:
+    if RUN_FIXED:
+        h.checks["positions_fixed"] = "; ".join(RUN_FIXED)[:300]
     if RUN_ISSUES:
         h.fail("positions_match", "positions file and Alpaca disagree: " + "; ".join(RUN_ISSUES)[:300])
     else:
@@ -140,13 +147,24 @@ def check_data(h: Health, last_bar, today: date, stale: int, total: int) -> None
         h.ok("fresh_data")
 
 
+def usable(fc) -> bool:
+    p = getattr(fc, "p_up", None)
+    try:
+        return p is not None and math.isfinite(p) and 0 <= p <= 1
+    except TypeError:
+        return False
+
+
 def check_forecasts(h: Health, fcs) -> None:
-    ps = [getattr(f, "p_up", None) for f in fcs or []]
-    good = [p for p in ps if p is not None and math.isfinite(p) and 0 <= p <= 1]
-    if not good or len(good) < len(ps):
-        h.fail("forecasts", f"the model gave {len(good)} usable forecasts out of {len(ps)}")
+    """Blocks only when NO forecast is usable. Bad ones for single stocks are dropped by run_daily."""
+    fcs = list(fcs or [])
+    good = [f for f in fcs if usable(f)]
+    if not good:
+        h.fail("forecasts", f"the model gave {len(good)} usable forecasts out of {len(fcs)}")
     else:
         h.ok("forecasts")
+        if len(good) < len(fcs):
+            h.checks["forecasts_dropped"] = ", ".join(str(getattr(f, "symbol", "?")) for f in fcs if not usable(f))
 
 
 def before_forecasts(acct, spreads, today: date, log_dir: Path | None = None) -> Health:

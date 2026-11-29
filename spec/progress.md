@@ -20,5 +20,39 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-The pipeline has not started yet. `app.md` still says `status: draft`.
+_Updated 29 November 2026, 19:43 UTC by the pipeline. Spec status: `ready`._
+
+- Waiting in the queue: 11. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $2.25 of the $10 limit.
+
+### A1. Beat the S&P 500 by 100% (stretch)
+
+- ⬜ #38 Build a plain-English scoreboard of every version against the S&P (queued)
+
+### A2. Nothing off the table
+
+- ⬜ #40 Load company insider stock purchases by their SEC filing date (queued)
+- ⬜ #47 Test whether pausing new trades before Fed, inflation and jobs days helps (queued)
+- ⬜ #48 Load Congress members' stock trades by the date they were published (queued)
+- ⬜ #49 Load daily Wikipedia page views as a free measure of crowd interest (queued)
+- ⬜ #53 Test whether company insiders buying their own stock gives the champion an edge (queued)
+
+### A3. Real prices only, and an edge that holds from most start dates
+
+- ✅ #37 Replay every promoted version from the 5 start dates on real prices: Every promoted version can now be replayed from 5 different January 2024 start dates on real prices, with the results saved side by side. 
+- ⬜ #46 Build a with-and-without test that checks any signal from the 5 start dates (queued)
+
+### A4. Make money in every market type
+
+- ⬜ #39 Write the labelled list of smooth, flat and jumpy quarters since 2024 (queued)
+- ⬜ #50 Measure how early simple numbers warn that a jumpy market has started (queued)
+
+### A5. Spend almost nothing
+
+No tasks yet.
+
+### A6. Explain everything in plain English
+
+- ⬜ #51 Write a plain-English index of every research report (queued)
+- ⬜ #52 Add a beginner's glossary of the trading words our reports use (queued)
 <!-- pipeline:end -->

@@ -141124,7 +141124,7 @@
   "live_days": 2,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-29T16:19:58+00:00",
+ "generated_at": "2026-11-29T16:21:21+00:00",
  "live_model": "c258_scale_risk_per_trade_to_2",
  "champion": {
   "key": "c258_scale_risk_per_trade_to_2",
@@ -156022,6 +156022,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-29-538",
+   "started_at": "2026-11-29T16:21:11+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "error",
+   "outcome_label": "Error",
+   "tier": "mid",
+   "windows_won": null,
+   "windows": null,
+   "reason": "google 404: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-preview is not found for API version v1, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-29-537",
    "started_at": "2026-11-29T16:19:40+00:00",
    "title": null,
@@ -167847,7 +167869,7 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 515,
+     "attempts": 516,
      "calls": 249,
      "cost_usd": 10.0911,
      "tokens": 6159885,
@@ -167867,7 +167889,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 515,
+     "attempts": 516,
      "calls": 416,
      "cost_usd": 1.573,
      "tokens": 4514341,
@@ -167893,7 +167915,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 515,
+     "attempts": 516,
      "calls": 133,
      "cost_usd": 0.352,
      "tokens": 692536,
@@ -167920,7 +167942,7 @@
    "promoted": 8,
    "planner_failed": 116,
    "failed_gate": 66,
-   "error": 6
+   "error": 7
   }
  },
  "curves": {
@@ -180738,6 +180760,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-11-29T1621",
+   "started_at": "2026-11-29T16:21:11+00:00",
+   "tier": "mid",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-11-29-538",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "error",
+     "why": "Stopped: google 404: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-preview is not found for API version v1, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "mid",
+     "cost_usd": 0
+    }
+   ],
+   "cost_usd": 0,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-11-29T1619",
    "started_at": "2026-11-29T16:19:40+00:00",
    "tier": "mid",
@@ -182548,115 +182594,6 @@
     }
    ],
    "cost_usd": 0.044,
-   "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-11-29T0827",
-   "started_at": "2026-11-29T08:27:27+00:00",
-   "tier": "cheap",
-   "champion_key": "c439_target_40_dte_preserving_2",
-   "champion": {
-    "return": 0.6686358017724625,
-    "worst_dip": -0.16767096188570285,
-    "trades": 87,
-    "win_rate": 0.40229885057471265,
-    "score": 0.071116,
-    "dev_score": 0.081412,
-    "dev_return": 0.611943
-   },
-   "ideas": [
-    {
-     "id": "2026-11-29-480",
-     "title": "Calibrate strike offset to 2.3 percent OTM",
-     "change_type": "calibration",
-     "hypothesis": "In attempt 472, calibrating strike_offset_pct to 0.023 achieved a dev score of 0.106018 (+0.0246 over the champion) and beat the champion across all five windows without breaching the 5% max drawdown threshold. The slightly cheaper premium of 2.3% OTM options improves convex payoff multiples on winning directional swings while preserving identical trade timing.",
-     "built": "3 working version(s); the best one trades single options, first strike 2.6% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade.",
-     "outcome": "failed_gate",
-     "why": "Failed the final test: .",
-     "numbers": {
-      "return": 0.8904668448807507,
-      "worst_dip": -0.17352566154929072,
-      "trades": 87,
-      "win_rate": 0.42528735632183906,
-      "score": 0.095492,
-      "dev_score": 0.1119,
-      "dev_return": 0.83809
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.026,
-      "target_dte": 40,
-      "min_dte": 28,
-      "max_dte": 55,
-      "hold_days": 16,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.023
-     },
-     "tier": "cheap",
-     "cost_usd": 0.03537
-    },
-    {
-     "id": "2026-11-29-481",
-     "title": "Fine tune stop loss threshold to 56 percent",
-     "change_type": "calibration",
-     "hypothesis": "Attempt 470 showed that relaxing stop_loss_pct to 0.58 boosted dev score to 0.091163 and won windows 1-4 with reduced drawdowns in windows 1, 4, and 5. Attempt 475 proved that 0.65 was too wide (harming window 2). A calibrated 0.56 stop loss avoids premature shakeouts from normal intraday option volatility while keeping downside losses tightly capped.",
-     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 60% of max loss, risks 2.3% per trade.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.7563431737373967,
-      "worst_dip": -0.14920076211033917,
-      "trades": 83,
-      "win_rate": 0.43373493975903615,
-      "score": 0.080951,
-      "dev_score": 0.090488,
-      "dev_return": 0.677424
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 40,
-      "min_dte": 28,
-      "max_dte": 55,
-      "hold_days": 16,
-      "stop_loss_pct": 0.6,
-      "risk_per_trade_pct": 0.023
-     },
-     "tier": "cheap",
-     "cost_usd": 0.003004
-    },
-    {
-     "id": "2026-11-29-482",
-     "title": "Extend trade holding period to 18 days",
-     "change_type": "strategy",
-     "hypothesis": "Human analysis highlighted that the champion relies on a lottery-ticket payoff where top winning trades generate most profit. With target DTE increased to 40 in v10, theta decay remains low between days 14 and 18. Extending hold_days from 16 to 18 gives winning trends extra runway to mature into substantial multi-bagger gains without violating the 2-day pre-expiry close rule.",
-     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~40 days to expiry, holds up to 18 days, stops out at 50% of max loss, risks 2.3% per trade.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.7276478069237351,
-      "worst_dip": -0.18395622377395215,
-      "trades": 84,
-      "win_rate": 0.35714285714285715,
-      "score": 0.070546,
-      "dev_score": 0.081059,
-      "dev_return": 0.67152
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 40,
-      "min_dte": 28,
-      "max_dte": 55,
-      "hold_days": 18,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.023
-     },
-     "tier": "cheap",
-     "cost_usd": 0.00299
-    }
-   ],
-   "cost_usd": 0.0414,
    "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
   }
  ],

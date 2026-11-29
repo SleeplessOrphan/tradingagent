@@ -1,0 +1,241 @@
+name: pipeline-ci
+run-name: pipeline-ci ${{ inputs.branch || github.ref_name }}
+# The auto coding pipeline's neutral referee (see handbook/pipeline.md). The pipeline starts it on agent
+# branches (task/* and revert/*); every job below except pipeline-next posts a commit status that must be green
+# before the pipeline merges (models.yaml required_checks).
+# On pushes to other branches (Kirsten's and other threads') only the quick file checks run: no-generated
+# (no docs/data.json or docs/index.html in a PR) and vendor-data (no plain Alpaca/Databento prices). The full
+# test suite already runs there through tests.yml.
+# There is deliberately no pull_request trigger: GitHub holds pull_request runs on PRs the pipeline opens.
+on:
+  push:
+    branches-ignore: [main, "task/**", "revert/**"]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Task issue number (set by the pipeline)
+        required: false
+        default: ""
+      branch:
+        description: Agent branch to test (set by the pipeline). The workflow itself always runs from main.
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: pipeline-ci-${{ inputs.branch || github.ref }}
+  cancel-in-progress: true
+
+env:
+  GH_REPO: ${{ github.repository }}
+  BRANCH: ${{ inputs.branch || github.ref_name }}
+  PIPELINE_ON: ${{ vars.PIPELINE_ON }}
+
+jobs:
+  # The commit under test. The pipeline starts this workflow on main (so it always uses main's settings) and
+  # names the agent branch in `branch`; every job tests that branch's commit.
+  head:
+    if: vars.PIPELINE_ON == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      - id: sha
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_BRANCH: ${{ inputs.branch }}
+        run: |
+          if [[ -n $INPUT_BRANCH ]]; then sha=$(gh api "repos/$GH_REPO/commits/$INPUT_BRANCH" --jq .sha); else sha=$GITHUB_SHA; fi
+          echo "Testing $BRANCH at $sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  unit:
+    needs: head
+    if: vars.PIPELINE_ON == 'true' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.head.outputs.sha }}", persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Unit tests (pytest, offline)
+        run: python -m pytest -q --junitxml=junit/unit.xml
+      - name: Require the test log
+        if: always()
+        run: test -s junit/unit.xml || { echo "::error::No test log was written"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: junit-unit
+          path: junit/
+          retention-days: 30
+
+  # A short offline backtest on synthetic prices: proves the trading system still runs end to end
+  # (data -> forecast -> trade ideas -> risk gate -> results) without the network or private data.
+  smoke:
+    needs: head
+    if: vars.PIPELINE_ON == 'true' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.head.outputs.sha }}", persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - name: Offline backtest smoke run
+        run: python -m agent.backtest --models logreg --source synthetic --years 1
+
+  docs-check:
+    needs: head
+    if: vars.PIPELINE_ON == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.head.outputs.sha }}", fetch-depth: 0, persist-credentials: false }
+      - name: Use the guard scripts from main (agents can't change them on their branch)
+        run: |
+          git fetch -q origin main
+          mkdir -p "$RUNNER_TEMP/kit"
+          if git cat-file -e origin/main:scripts/guards/docs-check.sh 2>/dev/null; then
+            git archive origin/main scripts models.yaml prompts | tar -x -C "$RUNNER_TEMP/kit"
+          else
+            cp -r scripts models.yaml "$RUNNER_TEMP/kit/"; cp -r prompts "$RUNNER_TEMP/kit/" 2>/dev/null || true
+          fi
+          echo "BASE=$(git merge-base origin/main HEAD)" >> "$GITHUB_ENV"
+      - name: Run guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash "$RUNNER_TEMP/kit/scripts/guards/docs-check.sh" "$BASE" "$BRANCH"
+
+  size-check:
+    needs: head
+    if: vars.PIPELINE_ON == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.head.outputs.sha }}", fetch-depth: 0, persist-credentials: false }
+      - name: Use the guard scripts from main (agents can't change them on their branch)
+        run: |
+          git fetch -q origin main
+          mkdir -p "$RUNNER_TEMP/kit"
+          if git cat-file -e origin/main:scripts/guards/size-check.sh 2>/dev/null; then
+            git archive origin/main scripts models.yaml prompts | tar -x -C "$RUNNER_TEMP/kit"
+          else
+            cp -r scripts models.yaml "$RUNNER_TEMP/kit/"; cp -r prompts "$RUNNER_TEMP/kit/" 2>/dev/null || true
+          fi
+          echo "BASE=$(git merge-base origin/main HEAD)" >> "$GITHUB_ENV"
+      - name: Run guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash "$RUNNER_TEMP/kit/scripts/guards/size-check.sh" "$BASE" "$BRANCH"
+
+  protected-files:
+    needs: head
+    if: vars.PIPELINE_ON == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.head.outputs.sha }}", fetch-depth: 0, persist-credentials: false }
+      - name: Use the guard scripts from main (agents can't change them on their branch)
+        run: |
+          git fetch -q origin main
+          mkdir -p "$RUNNER_TEMP/kit"
+          if git cat-file -e origin/main:scripts/guards/protected-files.sh 2>/dev/null; then
+            git archive origin/main scripts models.yaml prompts | tar -x -C "$RUNNER_TEMP/kit"
+          else
+            cp -r scripts models.yaml "$RUNNER_TEMP/kit/"; cp -r prompts "$RUNNER_TEMP/kit/" 2>/dev/null || true
+          fi
+          echo "BASE=$(git merge-base origin/main HEAD)" >> "$GITHUB_ENV"
+      - name: Run guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash "$RUNNER_TEMP/kit/scripts/guards/protected-files.sh" "$BASE" "$BRANCH"
+
+  no-generated:
+    needs: head
+    if: vars.PIPELINE_ON == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.head.outputs.sha }}", fetch-depth: 0, persist-credentials: false }
+      - name: Use the guard scripts from main (agents can't change them on their branch)
+        run: |
+          git fetch -q origin main
+          mkdir -p "$RUNNER_TEMP/kit"
+          if git cat-file -e origin/main:scripts/guards/no-generated.sh 2>/dev/null; then
+            git archive origin/main scripts models.yaml prompts | tar -x -C "$RUNNER_TEMP/kit"
+          else
+            cp -r scripts models.yaml "$RUNNER_TEMP/kit/"; cp -r prompts "$RUNNER_TEMP/kit/" 2>/dev/null || true
+          fi
+          echo "BASE=$(git merge-base origin/main HEAD)" >> "$GITHUB_ENV"
+      - name: Run guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash "$RUNNER_TEMP/kit/scripts/guards/no-generated.sh" "$BASE" "$BRANCH"
+
+  vendor-data:
+    needs: head
+    if: vars.PIPELINE_ON == 'true' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.head.outputs.sha }}", fetch-depth: 0, persist-credentials: false }
+      - name: Use the guard scripts from main (agents can't change them on their branch)
+        run: |
+          git fetch -q origin main
+          mkdir -p "$RUNNER_TEMP/kit"
+          if git cat-file -e origin/main:scripts/guards/vendor-data.sh 2>/dev/null; then
+            git archive origin/main scripts models.yaml prompts | tar -x -C "$RUNNER_TEMP/kit"
+          else
+            cp -r scripts models.yaml "$RUNNER_TEMP/kit/"; cp -r prompts "$RUNNER_TEMP/kit/" 2>/dev/null || true
+          fi
+          echo "BASE=$(git merge-base origin/main HEAD)" >> "$GITHUB_ENV"
+      - name: Run guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash "$RUNNER_TEMP/kit/scripts/guards/vendor-data.sh" "$BASE" "$BRANCH"
+
+  # Not a required check: hands the result to the next stage of the pipeline.
+  pipeline-next:
+    needs: [head, unit, smoke, docs-check, size-check, protected-files, no-generated, vendor-data]
+    # Only this shell job may post commit statuses (the check results).
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+      actions: write
+      statuses: write
+    if: >-
+      always() && vars.PIPELINE_ON == 'true' && github.event_name == 'workflow_dispatch' &&
+      (startsWith(inputs.branch, 'task/') || startsWith(inputs.branch, 'revert/'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ inputs.issue }}
+      SHA: ${{ needs.head.outputs.sha }}
+      RESULTS: ${{ toJSON(needs) }}
+      LOGS: ${{ github.workspace }}/logs-ci
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: junit-*
+          path: logs-ci
+      - run: bash scripts/pipeline/after-ci.sh

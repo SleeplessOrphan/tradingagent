@@ -78,3 +78,10 @@ jobs:
           fi
           { echo "$msg"; echo; echo '```'; tail -15 "$RUNNER_TEMP/study.log" 2>/dev/null | sed 's/```/` ` `/g'; echo '```'; } > "$RUNNER_TEMP/body.md"
           gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/body.md"
+          # A failed study also goes on the System alerts issue, so the hourly check and Kirsten see it.
+          if [[ "${{ job.status }}" != success ]]; then
+            alerts=$(gh api "repos/$GH_REPO/issues?labels=alerts&state=open" --jq '.[0].number // empty')
+            if [[ -n $alerts ]]; then
+              gh issue comment "$alerts" --body "@${GITHUB_REPOSITORY_OWNER} Task #$ISSUE: $msg"
+            fi
+          fi

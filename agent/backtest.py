@@ -405,8 +405,17 @@ def run_backtest(
     if book is not None:
         d = {k: book.stats.get(k, 0) - stats0.get(k, 0) for k in ("entries_real", "entries_model")}
         n_real = int(tr_df["occ"].astype(str).str.len().gt(0).sum()) if "occ" in tr_df else 0
+        # trades entered inside the real-price record, and the add-on's own trades ("extra", from an overlay), so a
+        # line is only called real when its trades really were (Kirsten, 2026-11-29: no promotion on estimates)
+        in_real = pd.to_datetime(tr_df["entry_date"]) >= book.start if len(tr_df) else pd.Series(dtype=bool)
+        has_occ = tr_df["occ"].astype(str).str.len().gt(0) if "occ" in tr_df else pd.Series(False, index=tr_df.index)
+        extra = (tr_df["style"] == "extra") if "style" in tr_df else pd.Series(False, index=tr_df.index)
         pricing.update(real_from=str(book.start.date()), entries_real=d["entries_real"], entries_model=d["entries_model"],
                        trades=int(len(tr_df)), trades_real_priced=n_real,
+                       trades_in_real_period=int(in_real.sum()) if len(tr_df) else 0,
+                       extra_trades_in_real_period=int((in_real & extra).sum()) if len(tr_df) else 0,
+                       extra_trades_real_priced=int((has_occ & extra).sum()) if len(tr_df) else 0,
+                       failed_requests=book.stats.get("failed_requests", 0) - stats0.get("failed_requests", 0),
                        note="single options priced from real Alpaca option bars from real_from on; earlier periods, "
                             "spreads and days with no real trade use the Black-Scholes estimate")
     spy = learn.get("SPY")

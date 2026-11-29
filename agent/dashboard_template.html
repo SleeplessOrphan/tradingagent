@@ -1084,7 +1084,7 @@ function renderCharts() {
   const RF = (D.rules || {}).real_from || "2024-01-02";
   const realOnly = pts => { const p = (pts || []).filter(x => x[0] >= RF); if (p.length < 2) return []; const b = p[0][1];
     return p.map(([d, v]) => [d, v / b * 100000]); };
-  const est = s => /\(estimated prices\)/.test(s.name || "");
+  const est = s => /estimated prices/.test(s.name || "");
   all.splice(0, all.length, ...all.filter(s => !est(s)).map(s => ({...s, points: realOnly(s.points)})).filter(s => s.points.length));
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem("eq-toggles") || "{}"); } catch (e) { saved = {}; }

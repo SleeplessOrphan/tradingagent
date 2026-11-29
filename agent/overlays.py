@@ -702,3 +702,11 @@ def make(name: str) -> Overlay:
 
 def counts(o: Overlay) -> dict:
     return {k: getattr(o, k) for k in ("skipped", "flipped", "tickets", "switches", "half_trades", "stops") if hasattr(o, k)}
+
+
+# unusual public signals (research, branch signals-study): agent/signals.py
+try:
+    from .signals import SIGNALS as _SIGNALS
+    OVERLAYS.update(_SIGNALS)
+except ImportError:   # pragma: no cover
+    pass

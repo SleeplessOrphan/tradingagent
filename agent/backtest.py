@@ -270,8 +270,13 @@ def run_backtest(
             t = _price_trade(fc, spot, sp, day, i, vol, bt)
             if t is None:
                 continue
+            n_open = len(open_trades)
+            if getattr(overlay, "own_slots", False):   # the overlay's extra trades do not take the main strategy's slots;
+                if n_open >= risk.max_open_positions:  # the contest's limit on all positions still applies
+                    continue
+                n_open = sum(1 for o in open_trades if (o.style == "extra") == (own is not None))
             gate = check_trade(
-                equity_open, start_of_day, len(open_trades), max_loss_per_share(t.structure, t.entry_price, t.width),
+                equity_open, start_of_day, n_open, max_loss_per_share(t.structure, t.entry_price, t.width),
                 already_holding_symbol=own is None and any(t.symbol == fc.symbol and t.style != "extra" for t in open_trades),
                 limits=risk, params=sp, risk_pct=risk_fraction(fc.p_up, sp, dd_now, bounce),
                 open_risk=sum(t.max_loss for t in open_trades),

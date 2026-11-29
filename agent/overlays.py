@@ -470,8 +470,9 @@ class QuietIndexHold(Overlay):
     `v8_off`: v8 opens no new trades while the switch is ON (a full hand-over); otherwise both run."""
 
     def __init__(self, symbol: str = "SPY", n: int = 3, risk: float = 0.05, v8_off: bool = False,
-                 offset: float = -0.05, stop: float | None = None):
+                 offset: float = -0.05, stop: float | None = None, own_slots: bool = False):
         self.symbol, self.n, self.risk, self.v8_off, self.offset = symbol, n, risk, v8_off, offset
+        self.own_slots = own_slots  # True: the S&P calls do not use up v8's 5 position slots (contest limits still apply)
         self.stop = stop            # sell all the S&P calls once the S&P closes this far below its high since the
         self.stopped = False        # first one was bought; no new ones until the switch goes OFF and ON again
         self.tickets = self.skipped = self.stops = 0
@@ -608,6 +609,15 @@ OVERLAYS: dict[str, tuple] = {
                           lambda: QuietIndexHold(n=4, stop=0.03)),
     "quiet_hold2_stop3": ("v8 + 2 deep in-the-money S&P calls while quiet, all sold if the S&P falls 3% from its high",
                           lambda: QuietIndexHold(n=2, stop=0.03)),
+    # round 4: the S&P calls were taking v8's position slots, so v8 missed its own trades in quiet spells
+    "quiet_hold2_slots": ("v8 + 2 deep in-the-money S&P calls while quiet, in their own slots (v8 keeps all 5)",
+                          lambda: QuietIndexHold(n=2, own_slots=True)),
+    "quiet_hold3_slots": ("v8 + 3 deep in-the-money S&P calls while quiet, in their own slots (v8 keeps all 5)",
+                          lambda: QuietIndexHold(n=3, own_slots=True)),
+    "quiet_hold3_r3_slots": ("v8 + 3 deep in-the-money S&P calls (3% each) while quiet, in their own slots",
+                             lambda: QuietIndexHold(n=3, risk=0.03, own_slots=True)),
+    "quiet_hold2_slots_stop3": ("v8 + 2 S&P calls while quiet in their own slots, sold on a 3% S&P fall",
+                                lambda: QuietIndexHold(n=2, own_slots=True, stop=0.03)),
     "quiet_hold3_r3_stop3": ("v8 + 3 deep in-the-money S&P calls (3% each) while quiet, sold on a 3% S&P fall",
                              lambda: QuietIndexHold(n=3, risk=0.03, stop=0.03)),
     "fix_qqq70_trend": ("QQQ call in very broad calm rallies + trend check",

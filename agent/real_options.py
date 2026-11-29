@@ -552,6 +552,9 @@ def shared_book(bt=None, cache_dir: Path = BAR_CACHE):
     key = (str(cache_dir), getattr(bt, "real_prices_from", "2024-01-02"))
     if key not in _SHARED:
         keys = bool(os.environ.get("ALPACA_API_KEY") and os.environ.get("ALPACA_SECRET_KEY"))
+        # AGENT_OPTION_CACHE_ONLY=1: price from the saved cache only, never download (Kirsten, 2026-11-29: "We
+        # should be using our existing data that we have downloaded"). Missing contracts use the estimate.
+        keys = keys and os.environ.get("AGENT_OPTION_CACHE_ONLY") != "1"
         if not (cache_dir / "bars.csv.gz").exists() and not keys:
             _SHARED[key] = None
         else:

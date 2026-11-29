@@ -14,7 +14,7 @@ import re
 import traceback
 from datetime import date, datetime, timezone
 
-from . import fills, guard, health, log, portfolio
+from . import fills, gapwatch, guard, health, log, portfolio
 from .config import LIVE_TRAIN_YEARS, LOG_DIR, RISK, STATE_DIR, STRATEGY, TRAIN_UNIVERSE, WATCHLIST
 from .data import completed_bars, load_prices
 from .model import build_dataset
@@ -372,6 +372,7 @@ def _open_one(broker, spreads, acct, fc, closes, params, key, dry_run, today, st
         log.event(f"no usable option chain for {fc.symbol}", "warn")
         skip(fc, "no suitable options found (strikes or expiry dates not available, or no prices)", "options")
         return
+    gapwatch.record(q, fc.symbol, today, model_key=key)   # watch-only: logs the buy-sell gap, never changes the trade
     width = abs(q.short_strike - q.long_strike)
     limit = q.limit_price()
     logged = {"done": False}

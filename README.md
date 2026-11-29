@@ -292,7 +292,17 @@ Deploy from a branch → `main`, folder `/docs`.
 
 From the top, it shows:
 - **Money over time, real prices only** (PR #12): every line starts at $100,000 on 2 January 2024 and uses only the
-  real-price period. Lines that were never re-run on real prices are left off. The newest version is on by default;
+  real-price period;
+- **Solid lines are real, dotted lines are estimates** (PR #15), on this chart and the 3-year chart:
+  - lines that ran on real option prices are **solid** and switched on to start with. A line counts as real only if
+    at least 90% of its own trades since January 2024 used real prices (the same rule as the gate). The S&P and cash
+    need no option prices, so they count as real;
+  - lines that ran on estimated prices are **dotted**, folded away under "Ran on estimated prices" and hidden until
+    you switch them on;
+  - a strip along the top labels every 3-month block Jumpy, Smooth or Flat (the same labels as the block table
+    below). Buttons switch single blocks on or off, with shortcuts "All blocks", "Jumpy only", "Smooth only" and
+    "Flat only". The blocks left on are shown side by side, so you can see how each version does in one kind of
+    market;
 - **Three years**, then the **5-year** and **12-year** charts underneath, for information. Every line is labelled with
   its version, and with "(estimated prices)" or "(partly estimated prices: N% of trades real)" when fewer than 90% of
   its trades were real-priced (PR #13);

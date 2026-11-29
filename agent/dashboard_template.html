@@ -135,11 +135,20 @@ details.help dd { margin: 0; }
         drop is a losing stretch. A smoother line means fewer scary drops, which the contest also rewards.
         Move your mouse over the chart to see the values on any day.</p>
       <p>These are <b>simulations</b>: the program replays the past day by day. It only uses information it would have had
-        on each day, and it estimates option prices with a standard formula because real historical option prices are not
-        freely available. Real trading can turn out differently. The live section below shows how it is doing for real.</p>
+        on each day. This chart uses only real market prices for the options (from January 2024, the start of the free
+        record); lines that have not been re-run on real prices are left off it and appear in the 3-year chart below.
+        No version is ever promoted on estimated prices. Real trading can still turn out differently. The live section below shows how it is doing for real.</p>
       <p>The shaded band is the most recent six months. The AIs never see results from that stretch while they work, so it
         is the fairest test of whether a new version really is better.</p>
     </details>
+  </section>
+
+  <section>
+    <h2>Three years (real option prices from January 2024, estimated before)</h2>
+    <p class="sub" id="three-sub">The chart above shows only the stretch with real option prices. This one shows the same
+      lines over the full 3 years, from late 2023. The first weeks use our estimated option prices, which are too kind.</p>
+    <div class="chart" id="three-chart"></div>
+    <div class="toggles" id="three-legend"></div>
   </section>
 
   <section id="pack-box">
@@ -161,7 +170,7 @@ details.help dd { margin: 0; }
 
   <section>
     <h2>Five years, including the 2022 fall</h2>
-    <p class="sub">The main chart covers 3 years. This replays the main versions over 5 years, from late 2021, so it
+    <p class="sub">The charts above cover the last 3 years. This replays the main versions over 5 years, from late 2021, so it
       includes 2022, when the S&amp;P fell about a quarter. The versions were chosen on the last 3 years, so the first
       two years here are a fresh test they were never tuned on.</p>
     <div class="chart" id="five-chart"></div>
@@ -587,7 +596,7 @@ document.getElementById("updated").textContent = "Updated " + (D.generated_at ||
   const bt = S.backtest, live = S.live;
   const yrs = bt ? `${bt.from} to ${bt.to}` : "";
   document.getElementById("money-cards").innerHTML =
-    card("This program, past 3 years (simulated)", bt, bt ? yrs + (S.backtest_invested ? `. Money in a trade on ${pct(S.backtest_invested.share, 0)} of days (longest idle spell: ${S.backtest_invested.longest_idle} trading days).` : "") : "No simulation saved yet.", true) +
+    card(`This program, since ${bt ? bt.from : "–"} (simulated)`, bt, bt ? yrs + (S.backtest_invested ? `. Money in a trade on ${pct(S.backtest_invested.share, 0)} of days (longest idle spell: ${S.backtest_invested.longest_idle} trading days).` : "") : "No simulation saved yet.", true) +
     card("Buying the US market (SPY) and holding", B.spy, B.spy ? `Same dates. Share price only, dividends not included.` : "Appears after the next improvement run (needs SPY prices).") +
     card(`Leaving it in cash (${pct(B.cash_rate, 0)} a year)`, B.cash, B.cash ? "Same dates. No risk, no dips." : "") +
     card("The first version, before the AIs", S.starting_model, S.starting_model ? "Same dates, simple statistics model." : "") +
@@ -1047,17 +1056,36 @@ function renderCharts() {
   const snames = {debit: "Debit spreads", credit: "Credit spreads", single: "Single options"};
   const scolor = {debit: "--s5", credit: "--s7", single: "--s4"};
   const VC = ["--s6", "--s8", "--s4", "--s5", "--s7", "--s6", "--s8"];
+  // the newest numbered version in the versions run (shown by default: the champion's own line can be missing from
+  // the real-price chart while it has not been scored on real prices)
+  const latestV = ((S.versions || []).map(v => v.id).filter(id => /^v\d+$/.test(id || ""))
+    .sort((a, b) => +b.slice(1) - +a.slice(1)))[0];
   const all = [
     {id: "champion", name: "This program" + (D.champion && D.champion.version ? ` (${D.champion.version}, the current version)` : " (current version)") + (S.champion_real ? "" : " (estimated prices)"), short: "This program" + (D.champion && D.champion.version ? " (" + D.champion.version + ")" : ""), tiny: "Program" + (D.champion && D.champion.version ? " " + D.champion.version : ""), color: "--s1", points: C.champion || [], bold: true, on: true},
     {id: "spy", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: C.spy || [], on: true},
     {id: "cash", name: "Cash at " + pct((S.benchmarks || {}).cash_rate, 0) + " a year", short: "Cash", color: "--s3", points: C.cash || [], dash: true, on: true},
     ...(S.addons || []).map((v, i) => ({id: "add_" + v.id, name: v.name, short: v.short || v.id, tiny: v.tiny, main: v.main, color: ["--s5", "--s7", "--s4", "--s6", "--s8", "--s3"][i % 6], points: v.curve || [], dash: true, on: false})),
-    ...(S.versions || []).map((v, i) => ({id: "ver_" + v.id, name: v.name, short: /^v\d+:/.test(v.name || "") ? v.name.split(":")[0] : v.name, color: VC[i % VC.length], points: v.curve || [], dash: !!v.dash, on: false})),
+    ...(S.versions || []).map((v, i) => ({id: "ver_" + v.id, name: v.name, short: /^v\d+:/.test(v.name || "") ? v.name.split(":")[0] : v.name, color: VC[i % VC.length], points: v.curve || [], dash: !!v.dash, on: v.id === latestV, main: v.id === latestV})),
     ...fivePct(S.five_pct, id => id === ((D.champion || {}).version) ? "--s1" : ({v7: "--s4", v6: "--s8", v5: "--s6"})[id]),
     ...(S.research || []).map((v, i) => ({id: "rs_" + v.id, name: v.name, short: v.short, color: ["--s7", "--s5", "--s8", "--s6", "--s4", "--neutral", "--s3", "--s2"][i % 8], points: v.curve || [], dash: true, on: false})),
     ...(S.structures || []).filter(r => !r.own).map(r => ({id: "st_" + r.structure, name: ((D.champion || {}).version || "Current version") + " as " + snames[r.structure].toLowerCase(), color: scolor[r.structure], points: r.curve || [], dash: true, on: false})),
     {id: "first", name: "v1: first version, before the AIs", short: "v1 (first)", color: "--neutral", points: C.starting_model || [], dash: true, on: false},
   ].filter(s => s.points.length);
+  // the 3-year chart: the same lines unclipped (the champion's own backtest now covers only the real-price stretch,
+  // so its 3-year line comes from the version lines, and the S&P from the same 3-year run)
+  const T = D.three || {}, champV = (D.champion || {}).version;
+  const three = all.filter(s => !["champion", "spy", "cash", "first"].includes(s.id) && !s.id.startsWith("st_"))
+    .map(s => ({...s, on: s.on || s.id === "ver_" + champV}));
+  if ((T.spy || []).length) three.push({id: "spy3", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: T.spy, on: true});
+  toggledChart("three-toggles", document.getElementById("three-chart"), document.getElementById("three-legend"), three,
+    {baseline: 100000, height: 300, label: "Value of $100,000 over 3 years", empty: "Not run yet."});
+  // the top chart: only the stretch with real option prices, every line restarted at $100,000 there; lines never
+  // re-run on real prices are left off
+  const RF = (D.rules || {}).real_from || "2024-01-02";
+  const realOnly = pts => { const p = (pts || []).filter(x => x[0] >= RF); if (p.length < 2) return []; const b = p[0][1];
+    return p.map(([d, v]) => [d, v / b * 100000]); };
+  const est = s => /\(estimated prices\)/.test(s.name || "");
+  all.splice(0, all.length, ...all.filter(s => !est(s)).map(s => ({...s, points: realOnly(s.points)})).filter(s => s.points.length));
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem("eq-toggles") || "{}"); } catch (e) { saved = {}; }
   const isOn = s => saved[s.id] ?? s.on;
@@ -1077,9 +1105,9 @@ function renderCharts() {
   }));
   const bt = S.backtest;
   document.getElementById("chart-sub").textContent = bt ?
-    `What $100,000 would have been worth each day from ${bt.from} to ${bt.to}, for this program and the lines switched on below.` +
+    `What $100,000 would have been worth each day from ${bt.from > RF ? bt.from : RF} to ${bt.to}, for this program and the lines switched on below.` +
     (C.spy && C.spy.length ? "" : " The market (SPY) line appears after the next improvement run.") +
-    " Option prices are real market prices from January 2024 (earlier years use our estimate, which is too kind); lines marked \"estimated prices\" have not been re-run on real prices yet." +
+    " Real option prices only: every line starts at $100,000 on the first day of the real-price record (" + RF + "). Lines not yet re-run on real prices are in the 3-year chart below." +
     (S.backtest_invested ? ` Flat stretches of the blue line are days with no trade open: ${S.backtest_invested.idle_days} of ${S.backtest_invested.days} days (${pct(1 - S.backtest_invested.share, 0)}).` : "") : "";
   lineChart(document.getElementById("eq-chart"), series, {shade: D.locked_test_period, shadeLabel: "last 6 months",
     baseline: 100000, height: 320, label: "Value of $100,000 over time", empty: "No simulation saved yet."});

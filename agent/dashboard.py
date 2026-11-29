@@ -728,7 +728,12 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "spend": {"month": month_key(), "this_month": spend.get(month_key(), {}),
                   "cap_usd": IMPROVE.monthly_ai_budget_usd, "total_usd": total_spend(paths),
                   "total_cap_usd": IMPROVE.total_ai_budget_usd, "history": spend},
-        "rules": {"gate_margin": IMPROVE.gate_margin, "min_windows_won": IMPROVE.min_windows_won,
+        # the 3-year chart below the real-price one (the top chart shows only the stretch with real option prices)
+        "three": {"spy": next((c for c in (_read_json(score_dir / f, {}).get("spy") for f in
+                               ["versions.json"] + sorted((f.name for f in score_dir.glob("versions_pack*_3y.json")), reverse=True)) if c), []),
+                  "generated_at": _read_json(score_dir / "versions.json", {}).get("generated_at")},
+        "rules": {"real_from": BACKTEST.real_prices_from, "real_only": getattr(IMPROVE, "promote_on_real_prices_only", False),
+                  "min_real_share": getattr(IMPROVE, "min_real_share", None), "gate_margin": IMPROVE.gate_margin, "min_windows_won": IMPROVE.min_windows_won,
                   "wf_windows": IMPROVE.wf_windows, "holdout_tolerance": IMPROVE.holdout_tolerance,
                   "drawdown_tolerance": IMPROVE.drawdown_tolerance, "window_tolerance": IMPROVE.window_tolerance, "years": BACKTEST.years,
                   "tier_hours": IMPROVE.tier_hours, "max_risk_per_trade_pct": RISK.max_risk_per_trade_pct,

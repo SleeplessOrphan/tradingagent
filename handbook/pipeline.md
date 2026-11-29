@@ -61,6 +61,7 @@ is recorded on the alerts issue (without emailing you). To stop one PR merging, 
 | No plain vendor data | `vendor-data` fails any branch that commits Alpaca or Databento prices outside the encrypted `data/vendor/`. |
 | The merge gate | There is no branch ruleset (the trading and loop workflows push straight to main). Instead the pipeline refuses to merge unless every check in `models.yaml` `required_checks` is a green commit status on the PR's last commit. |
 | Spend | A task stalls once it has spent **$1.50**. No new task or plan starts once the month's recorded spend reaches **$10**; a "Paused: monthly AI budget reached" issue opens, and closing it means "carry on anyway this month". Your Anthropic Console limit is the hard backstop. |
+| Test disputes | If the coder says a test is wrong, the adversary re-checks it once. Its ruling stands (fixed or kept), and the task carries on without waiting for you. |
 | Retries | 3 coder rounds on Sonnet, then 1 on Opus, then stall. The same failure twice in a row skips straight to Opus. |
 | Stops are flagged | The watchdog runs hourly. It stalls a task whose workflow failed or that sat too long in one stage, and posts the last log lines. |
 

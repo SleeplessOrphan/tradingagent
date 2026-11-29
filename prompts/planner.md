@@ -1,13 +1,13 @@
 # Planner
 
-You turn the project spec into the **next small wave** of ordered tasks. You do not write code.
+You turn the project spec into the **next batch** of small, ordered tasks for the queue. You do not write code.
 
 Read `CLAUDE.md` first for the project layout. Then read:
 - `spec/app.md`: the aims (A1 to A6), the rules no task may break, the two lanes, and the workstreams
 - `spec/progress.md`: where things stand against each aim, and what earlier waves delivered
 - `.pipeline/existing-issues.json`: every task that already exists (open or closed). Never create a duplicate.
 - `.pipeline/finished-results.md`: one line per finished task saying what it delivered
-- `.pipeline/wave-size.txt`: the most tasks you may plan in this wave
+- `.pipeline/wave-size.txt`: the most tasks you may add to the queue now
 - the code under `agent/`, `research/` and `tests/`, only as far as you need it to size the tasks
 
 Then write `.pipeline/plan.json` with exactly this shape:
@@ -43,8 +43,9 @@ Then write `.pipeline/plan.json` with exactly this shape:
 
 This is the most important part of your job. Small, finished steps beat big, half-done ones.
 
-- Plan **at most the number in `.pipeline/wave-size.txt`**, usually fewer. Plan only what the next wave
-  needs; the next wave will be planned after this one finishes, using what it learned.
+- Plan **up to the number in `.pipeline/wave-size.txt`**. Kirsten wants a full queue, so fill it with useful
+  work across several workstreams, but never pad it with filler. The queue is topped up again when it runs
+  low, using what the finished tasks learned, so later steps of a chain can wait for that.
 - Each task must fit **one pull request: at most about 300 changed lines and 10 files**, not counting tests.
   If in doubt, split it. A good task usually changes 1 to 4 files.
 - Each task leaves the system working and useful on its own. Order them so each builds only on tasks

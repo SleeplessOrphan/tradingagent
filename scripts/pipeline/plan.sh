@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
 # Runs before and after the planner agent.  plan.sh prepare | plan.sh publish <execution-file>
 #
-# The planner works in rolling waves: it plans at most limits.wave_size small tasks, and only when the
-# previous wave is finished (nothing queued, in progress or stalled). Each plan is saved as a comment on the
-# "Planner output" issue, keyed by a fingerprint of spec/app.md, the planner prompt and the tasks finished so
-# far. If a run fails after planning, the next run reuses the saved plan instead of paying for the planner
+# The planner keeps a rolling queue: once fewer than limits.min_queue tasks are open (queued, in progress or
+# stalled), it tops the queue back up to limits.wave_size small tasks. Each plan is saved as a comment on the
+# "Planner output" issue, keyed by a fingerprint of spec/app.md, the planner prompt and every task so far. If a run fails after planning, the next run reuses the saved plan instead of paying for the planner
 # again, and the same wave is never planned twice.
 source "$(dirname "$0")/lib.sh"
 mkdir -p .pipeline
 
 out() { echo "$1" >> "$GITHUB_OUTPUT"; }
 
-finished_tasks() { gh issue list --label done --state all --limit 500 --json number -q 'map(.number) | sort | join(",")'; }
+finished_tasks() {   # every task issue so far, open or closed, with its state
+  for l in queued in-progress stalled done task; do
+    gh issue list --label "$l" --state all --limit 500 --json number,state -q '.[] | "\(.number):\(.state)"'
+  done | sort -u | tr '\n' ','
+}
 spec_hash() { { cat spec/app.md "$KIT/prompts/planner.md"; finished_tasks; } | sha256sum | cut -c1-16; }
 
 plans_issue() {
@@ -36,11 +39,12 @@ case "$1" in
     fi
     if paused; then log "paused"; out "skip=true"; exit 0; fi
     ensure_labels
-    open_tasks=$(for l in queued in-progress stalled; do gh issue list --label "$l" --state open --json number -q '.[].number'; done | sort -u)
-    if [[ -n $open_tasks ]]; then
-      log "the current wave is not finished yet ($(tr '\n' ' ' <<<"$open_tasks")); nothing to plan"
+    open_tasks=$(for l in queued in-progress stalled; do gh issue list --label "$l" --state open --limit 300 --json number -q '.[].number'; done | sort -u | grep -c . || true)
+    if (( open_tasks >= $(cfg .limits.min_queue) )); then
+      log "$open_tasks tasks are still open (top-up starts below $(cfg .limits.min_queue)); nothing to plan"
       out "skip=true"; exit 0
     fi
+    room=$(( $(cfg .limits.wave_size) - open_tasks ))
     spent=$(month_spend); cap=$(cfg '.limits.monthly_usd // 0')
     # Over the monthly limit, unless Kirsten closed this month's budget pause issue ("carry on anyway").
     carry_on=$(gh issue list --label pause --state closed --limit 100 --json body -q '.[].body' | grep -cF "<!-- budget-month:$(date -u +%Y-%m) -->" || true)
@@ -58,6 +62,7 @@ case "$1" in
     saved=$(last_marker "$store" "plan-$hash")
     if [[ -n $saved ]]; then
       base64 -d <<<"$saved" > .pipeline/plan.json
+      echo "$room" > .pipeline/wave-size.txt
       log "reusing the saved plan for spec $hash; the planner agent will not run"
       out "skip=false"; out "reuse=true"; exit 0
     fi
@@ -70,7 +75,8 @@ case "$1" in
       r=$(all_markers "$d" result | tail -1 | base64 -d 2>/dev/null | tr '\n' ' ' || true)
       [[ -n $r ]] && printf -- '- #%s: %s\n' "$d" "$r"
     done > .pipeline/finished-results.md
-    echo "${WAVE_SIZE:-$(cfg .limits.wave_size)}" > .pipeline/wave-size.txt
+    echo "$room" > .pipeline/wave-size.txt
+    out "room=$room"
     cp "$KIT/prompts/planner.md" .pipeline/instructions.md
     out "skip=false"
     out "reuse=false"
@@ -97,8 +103,8 @@ case "$1" in
     fi
     created=()
     count=$(jq '.tasks | length' .pipeline/plan.json)
-    wave=$(cfg .limits.wave_size)
-    (( count > wave )) && count=$wave   # never more than one wave, whatever the planner wrote
+    wave=$(cat .pipeline/wave-size.txt 2>/dev/null || cfg .limits.wave_size)
+    (( count > wave )) && count=$wave   # never more than the room in the queue, whatever the planner wrote
     for i in $(seq 0 $((count - 1))); do
       title=$(jq -r --argjson i "$i" '.tasks[$i].title' .pipeline/plan.json)
       aim=$(jq -r --argjson i "$i" '.tasks[$i].aim // ""' .pipeline/plan.json | grep -oE '^A[1-6]$' || true)

@@ -76,4 +76,6 @@ if [[ -n $n ]]; then
   fi
 fi
 bash "$KIT/scripts/pipeline/progress.sh" || echo "::warning::could not update spec/progress.md"
+# Top the queue up if it is running low (the planner does nothing, at no cost, while enough tasks are open).
+dispatch pipeline-planner.yml main ""
 dispatch pipeline-dispatcher.yml main ""

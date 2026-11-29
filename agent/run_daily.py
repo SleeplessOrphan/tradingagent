@@ -118,7 +118,7 @@ def adopt_untracked(held: dict, spreads: list[Spread], today: date) -> list[Spre
         s.close_reason = ""
         new.append(s)
         log.event(f"picked up untracked option position {sym} x{qty} from Alpaca", "warn")
-        health.note(f"picked up untracked {sym} x{qty}")
+        health.note(f"picked up untracked {sym} x{qty}", fixed=True)   # now tracked and managed: no block
         log.append("trades", {**_row(s), "action": "adopted", "price": s.entry_debit,
                               "reason": "held at Alpaca but missing from the positions file"})
     spreads.extend(new)
@@ -179,7 +179,7 @@ def _reconcile_one(broker, s: Spread, held: dict, today: date) -> None:
         q = abs(held[s.long_symbol][0])
         if 0 < q < s.qty:   # Alpaca holds fewer than we think (e.g. a partial close): close only what is held
             log.event(f"{s.long_symbol}: Alpaca holds {q}, file said {s.qty}; using {q}", "warn")
-            health.note(f"{s.long_symbol} held {q}, expected {s.qty}")
+            health.note(f"{s.long_symbol} held {q}, expected {s.qty}", fixed=True)   # corrected just below
             s.qty = q
 
 
@@ -330,6 +330,12 @@ def _open_new(broker, spreads, acct, source: str, dry_run: bool, today: date) ->
         for fc in fcs:
             skip(fc, "kill switch: " + " | ".join(h.reasons), "health")
         return
+    bad = [fc for fc in fcs if not health.usable(fc)]
+    if bad:   # one stock's broken forecast skips only that stock
+        log.event(f"unusable forecast for {', '.join(fc.symbol for fc in bad)}: skipping only those", "warn")
+        for fc in bad:
+            skip(fc, "the model gave no usable forecast for this stock", "health")
+        fcs = [fc for fc in fcs if health.usable(fc)]
     if daily_loss_hit(acct.equity, acct.last_equity, RISK, params):
         log.event("strategy's daily loss stop hit: no new trades today", "warn")
         for fc in fcs:

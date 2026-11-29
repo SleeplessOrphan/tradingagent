@@ -105,7 +105,8 @@ def gate(challenger: dict, champion: dict, margin: float, min_windows_won: int,
     Fragility checks (robustness, 2026-11-28; on by default, `fragility` overrides the tolerances, {} turns
     them off): a version must not win on profit alone while being fragile. On the full period the challenger's
     profit factor must stay above `min_profit_factor`, its Sharpe must be no more than `sharpe_tolerance` below
-    the champion's, and its longest time below a previous high no more than `recovery_tolerance_days` longer.
+    the champion's, and its longest time below a previous high no more than `recovery_tolerance_days` longer (this last check only
+    applies when the challenger's full-period return is not higher than the champion's).
     A check is skipped when either result lacks the number (results saved before these numbers existed).
     """
     cw, kw = challenger.get("windows") or [], champion.get("windows") or []
@@ -156,8 +157,12 @@ def fragility_checks(c: dict, k: dict, tol: dict | None = None) -> dict:
         out["profit_factor_ok"] = c["profit_factor"] > tol["min_profit_factor"]
     if "sharpe_tolerance" in tol and c.get("sharpe") is not None and k.get("sharpe") is not None:
         out["sharpe_not_much_worse"] = c["sharpe"] >= k["sharpe"] - tol["sharpe_tolerance"] - 1e-9
+    # Climb-back time only counts against a version that does NOT make more money than the champion
+    # (Kirsten, 2026-11-29: profit first; a longer climb back is fine when it ends higher).
+    more_money = (c.get("total_return") is not None and k.get("total_return") is not None
+                  and c["total_return"] > k["total_return"])
     if ("recovery_tolerance_days" in tol and c.get("recovery_days") is not None
-            and k.get("recovery_days") is not None):
+            and k.get("recovery_days") is not None and not more_money):
         out["recovery_not_much_longer"] = c["recovery_days"] <= k["recovery_days"] + tol["recovery_tolerance_days"]
     return out
 

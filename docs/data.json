@@ -102906,12 +102906,28 @@
    "lowest": 78043.64,
    "lowest_on": "2026-11-20"
   },
-  "live": null,
-  "live_dip_pct": null,
-  "live_days": 1,
+  "live": {
+   "from": "2026-11-28",
+   "to": "2026-11-29",
+   "days": 2,
+   "start": 100000.0,
+   "end": 100000.0,
+   "profit": 0.0,
+   "return": 0.0,
+   "worst_dip": 0.0,
+   "worst_dip_pct": 0.0,
+   "worst_dip_from": "2026-11-28",
+   "worst_dip_to": "2026-11-28",
+   "highest": 100000.0,
+   "highest_on": "2026-11-28",
+   "lowest": 100000.0,
+   "lowest_on": "2026-11-28"
+  },
+  "live_dip_pct": 0.0,
+  "live_days": 2,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-29T04:58:04+00:00",
+ "generated_at": "2026-11-29T04:59:15+00:00",
  "live_model": "c258_scale_risk_per_trade_to_2",
  "champion": {
   "key": "c258_scale_risk_per_trade_to_2",
@@ -135351,6 +135367,10 @@
    [
     "2026-11-28",
     100000.0
+   ],
+   [
+    "2026-11-29",
+    100000.0
    ]
   ],
   "trades": 0
@@ -135361,10 +135381,14 @@
     [
      "2026-11-28",
      100000.0
+    ],
+    [
+     "2026-11-29",
+     100000.0
     ]
    ],
-   "profit": null,
-   "return": null,
+   "profit": 0.0,
+   "return": 0.0,
    "worst_dip": 0.0,
    "closed": 0,
    "win_rate": null,
@@ -135375,10 +135399,14 @@
     [
      "2026-11-28",
      100000.0
+    ],
+    [
+     "2026-11-29",
+     100000.0
     ]
    ],
-   "profit": null,
-   "return": null,
+   "profit": 0.0,
+   "return": 0.0,
    "worst_dip": 0.0,
    "closed": 0,
    "win_rate": null,
@@ -135389,10 +135417,14 @@
     [
      "2026-11-28",
      100000.0
+    ],
+    [
+     "2026-11-29",
+     100000.0
     ]
    ],
-   "profit": null,
-   "return": null,
+   "profit": 0.0,
+   "return": 0.0,
    "worst_dip": 0.0,
    "closed": 0,
    "win_rate": null,
@@ -135403,13 +135435,27 @@
     [
      "2026-11-28",
      100000.0
+    ],
+    [
+     "2026-11-29",
+     100000.0
     ]
    ],
-   "profit": null,
-   "return": null,
+   "profit": 0.0,
+   "return": 0.0,
    "worst_dip": 0.0
   },
   "days": [
+   {
+    "date": "2026-11-29",
+    "a1": 100000.0,
+    "a2": 100000.0,
+    "a3": 100000.0,
+    "a1_day": 0.0,
+    "a2_day": 0.0,
+    "a3_day": 0.0,
+    "spy": 100000.0
+   },
    {
     "date": "2026-11-28",
     "a1": 100000.0,
@@ -135509,7 +135555,7 @@
   ]
  },
  "calibration": {
-  "generated_at": "2026-11-28T23:55:36+00:00",
+  "generated_at": "2026-11-29T04:59:02+00:00",
   "backtest": {
    "n": 2078,
    "claimed": 0.5611,
@@ -135559,6 +135605,106 @@
   }
  },
  "skips": [
+  {
+   "run_at": "2026-11-29T04:59:00+00:00",
+   "date": "2026-11-27",
+   "symbol": "AAPL",
+   "p_up": "0.5565",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 56% chance of up, needs at least 58% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-11-29T04:59:00+00:00",
+   "date": "2026-11-27",
+   "symbol": "QQQ",
+   "p_up": "0.5",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-11-29T04:59:00+00:00",
+   "date": "2026-11-27",
+   "symbol": "MSFT",
+   "p_up": "0.5",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-11-29T04:59:00+00:00",
+   "date": "2026-11-27",
+   "symbol": "NVDA",
+   "p_up": "0.5",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-11-29T04:59:00+00:00",
+   "date": "2026-11-27",
+   "symbol": "SPY",
+   "p_up": "0.5",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-11-29T04:56:26+00:00",
+   "date": "2026-11-27",
+   "symbol": "AAPL",
+   "p_up": "0.5565",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 56% chance of up, needs at least 58% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-11-29T04:56:26+00:00",
+   "date": "2026-11-27",
+   "symbol": "QQQ",
+   "p_up": "0.5",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-11-29T04:56:26+00:00",
+   "date": "2026-11-27",
+   "symbol": "MSFT",
+   "p_up": "0.5",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-11-29T04:56:26+00:00",
+   "date": "2026-11-27",
+   "symbol": "NVDA",
+   "p_up": "0.5",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-11-29T04:56:26+00:00",
+   "date": "2026-11-27",
+   "symbol": "SPY",
+   "p_up": "0.5",
+   "model_key": "c258_scale_risk_per_trade_to_2",
+   "stage": "signal",
+   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
+   "account": "1"
+  },
   {
    "run_at": "2026-11-28T23:55:32+00:00",
    "date": "2026-11-27",
@@ -135967,22 +136113,31 @@
    0.58
   ],
   "backtest_available": true,
-  "live_forecasts": 15,
+  "live_forecasts": 20,
   "live_trade_rows": 0,
-  "live_balance_rows": 3,
-  "live_forecasts_by_champion": 5,
+  "live_balance_rows": 4,
+  "live_forecasts_by_champion": 10,
   "forecasts": {
-   "matched": 5,
+   "matched": 10,
    "mean_abs_diff": 0.001,
    "same_direction": 1.0,
    "same_signal": 1.0,
    "live_signals": 0,
    "backtest_signals": 0
   },
-  "notes": [],
+  "returns": {
+   "live": 0.0,
+   "backtest": null,
+   "from": "2026-11-28",
+   "to": "2026-11-29",
+   "days": 2
+  },
+  "notes": [
+   "live balances are newer than the saved backtest"
+  ],
   "summary": {
    "forecasts": {
-    "matched": 5,
+    "matched": 10,
     "mean_abs_diff": 0.001,
     "same_direction": 1.0,
     "same_signal": 1.0,
@@ -135990,7 +136145,13 @@
     "backtest_signals": 0
    },
    "entries": null,
-   "returns": null
+   "returns": {
+    "live": 0.0,
+    "backtest": null,
+    "from": "2026-11-28",
+    "to": "2026-11-29",
+    "days": 2
+   }
   },
   "status": "ok"
  },
@@ -142354,14 +142515,15 @@
   "regated_at": "2026-11-28T21:20:03+00:00"
  },
  "shadow": {
-  "generated_at": "2026-11-28T23:55:39+00:00",
+  "generated_at": "2026-11-29T04:59:07+00:00",
   "start": "2026-11-30",
+  "base": "v9",
   "days": 0,
   "tracks": [],
   "note": "starts on 2026-11-30; nothing to show until two trading days have passed"
  },
  "scorecard": {
-  "generated_at": "2026-11-28T23:55:40+00:00",
+  "generated_at": "2026-11-29T04:59:07+00:00",
   "start": "2026-11-30",
   "accounts": [
    {
@@ -142478,9 +142640,26 @@
     "recovery_tolerance_days": 63
    }
   },
-  "fills": {},
+  "fills": {
+   "generated_at": "2026-11-29T04:59:03+00:00",
+   "now": {
+    "iv_multiplier": 1.15,
+    "iv_floor": 0.12,
+    "slippage_pct": 0.03
+   },
+   "quotes": 0,
+   "entries_filled": 0,
+   "exits_filled": 0,
+   "implied_multiplier": null,
+   "real_slippage": null,
+   "entry_fill_vs_backtest": null,
+   "suggested": {},
+   "recent_entries": [],
+   "recent_exits": [],
+   "verdict": "Option prices: no real quotes logged yet. Fills: no real fills yet. Needs 20 more quotes and 10 more fills before suggesting new settings."
+  },
   "drift": {
-   "generated_at": "2026-11-28T23:36:24+00:00",
+   "generated_at": "2026-11-29T04:59:03+00:00",
    "rules": {
     "window": 20,
     "min_n": 10,
@@ -142529,6 +142708,9 @@
      "flag": "right only 20% of the last 20"
     }
    ],
+   "live": [],
+   "live_account2": [],
+   "live_account3": [],
    "flags": [
     "Backtest champion MSFT: right only 30% of the last 20",
     "Backtest champion NVDA: right only 15% of the last 20",
@@ -142629,8 +142811,8 @@
    }
   },
   "montecarlo": {
-   "generated_at": "2026-11-28T23:33:40+00:00",
-   "champion": "c208_slightly_otm_calls_for_hig",
+   "generated_at": "2026-11-29T04:59:03+00:00",
+   "champion": "c258_scale_risk_per_trade_to_2",
    "period": [
     "2023-11-22",
     "2026-11-27"
@@ -142638,31 +142820,62 @@
    "trades": 92,
    "runs": 5000,
    "actual": {
-    "return": 0.8434,
-    "worst_dip": -0.1246
+    "return": 0.958,
+    "worst_dip": -0.1389
    },
    "shuffled": {
-    "worst_dip_median": -0.0881,
-    "worst_dip_bad_5pct": -0.1388,
-    "worst_dip_worst": -0.2174
+    "worst_dip_median": -0.1037,
+    "worst_dip_bad_5pct": -0.1635,
+    "worst_dip_worst": -0.258
    },
    "resampled": {
-    "return_median": 0.8321,
-    "return_bad_5pct": 0.2148,
-    "return_good_95pct": 1.803,
-    "chance_of_loss": 0.005,
-    "worst_dip_median": -0.0899,
-    "worst_dip_bad_5pct": -0.16
+    "return_median": 0.9418,
+    "return_bad_5pct": 0.2302,
+    "return_good_95pct": 2.1549,
+    "chance_of_loss": 0.0064,
+    "worst_dip_median": -0.1056,
+    "worst_dip_bad_5pct": -0.1885
    },
    "risk_of_big_dip": {
-    "20%": 0.0122,
-    "30%": 0.0,
+    "20%": 0.0348,
+    "30%": 0.001,
     "50%": 0.0
    },
-   "luck_share": 0.0984,
-   "verdict": "From 92 backtest trades, 5,000 random replays: a typical result is +83% and a bad one (1 in 20) is +21%; the chance of ending down is 0%. The same trades in a random order give a typical worst dip of -9% and a bad one of -14% (the real one was -12%): the real order of trades was unluckier than most random orders. Chance of a dip worse than 20%: 1%; worse than 30%: 0%; worse than 50%: 0%."
+   "luck_share": 0.134,
+   "verdict": "From 92 backtest trades, 5,000 random replays: a typical result is +94% and a bad one (1 in 20) is +23%; the chance of ending down is 1%. The same trades in a random order give a typical worst dip of -10% and a bad one of -16% (the real one was -14%): the real order of trades was unluckier than most random orders. Chance of a dip worse than 20%: 3%; worse than 30%: 0%; worse than 50%: 0%."
   },
-  "health": {}
+  "health": {
+   "account1": {
+    "at": "2026-11-29T04:56:26+00:00",
+    "mode": "trade",
+    "status": "ok",
+    "checks": {
+     "pause": true,
+     "recent_runs": true,
+     "positions_match": true,
+     "account": true,
+     "orders_settled": true,
+     "fresh_data": true,
+     "forecasts": true
+    },
+    "reasons": []
+   },
+   "account3": {
+    "at": "2026-11-29T04:59:00+00:00",
+    "mode": "trade",
+    "status": "ok",
+    "checks": {
+     "pause": true,
+     "recent_runs": true,
+     "positions_match": true,
+     "account": true,
+     "orders_settled": true,
+     "fresh_data": true,
+     "forecasts": true
+    },
+    "reasons": []
+   }
+  }
  },
  "study": {
   "train": [
@@ -266489,7 +266702,7 @@
   ]
  },
  "playbook": {
-  "generated_at": "2026-11-28T23:55:42+00:00",
+  "generated_at": "2026-11-29T04:59:09+00:00",
   "base": "v7",
   "as_of": "2026-11-27",
   "months": 36,

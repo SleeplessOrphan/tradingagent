@@ -667,6 +667,8 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "research": _research(score_dir),
         # add-ons rebuilt on the current champion (regimes --base v8 --tag addons), shown as their own lines
         "addons": _addons(score_dir),
+        # v9/v10 forecasts traded as call spreads, put selling and calendars, both legs on real prices (top chart only)
+        "structure_study": _structure_study(score_dir),
         # every version measured the same way: agent/version_pack.py
         "pack": _pack(score_dir),
         # the champion's own backtest (refreshed by every Improve run) priced from real option bars?
@@ -765,6 +767,22 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
                   "tier_hours": IMPROVE.tier_hours, "max_risk_per_trade_pct": RISK.max_risk_per_trade_pct,
                   "daily_loss_stop_pct": RISK.daily_loss_stop_pct},
     }
+
+
+def _structure_study(score_dir: Path) -> list[dict]:
+    """Lines from agent/structure_study.py (research): only the new trade shapes; v9/v10 as they trade now already
+    have their own lines. A line is real only if at least 90% of its trades had both legs real at entry and exit."""
+    out = []
+    for r in _read_json(score_dir / "structure_study.json", {}).get("lines", []):
+        if r.get("structure") == "single" or not r.get("curve"):
+            continue
+        share = r.get("real_share")
+        name = r.get("name") or r.get("id")
+        if not r.get("real"):
+            name += ESTIMATED if not share else f" (partly estimated prices: {share:.0%} of trades real)"
+        out.append({"id": r.get("id"), "name": name, "short": name.split(" (")[0], "curve": r["curve"],
+                    "real": bool(r.get("real")), "real_share": share})
+    return out
 
 
 def _quarter_blocks(score_dir: Path) -> dict:

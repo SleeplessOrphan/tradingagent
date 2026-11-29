@@ -156,11 +156,14 @@ class WideBook:
         short_k = next(L.k for L in legs if L.sign < 0)
         width = abs(short_k - long_k)
         if self.mode == "debit" and price > sp.max_debit_to_width * width:
+            self._why("skipped: spread cost more than 75% of its width")
             return None
         if self.mode == "credit" and price < sp.min_credit_to_width * width:
+            self._why("skipped: premium under 20% of the width")
             return None
         if self.mode == "calendar":
             if price > sp.max_premium_pct * spot:
+                self._why("skipped: cost over 5% of the share price")
                 return None
             width, short_k = 0.0, long_k      # one strike: the engine treats it as a debit trade (max loss = paid)
         expiry = min(L.expiry for L in legs)  # the trade is closed before the first leg expires

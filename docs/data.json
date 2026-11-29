@@ -141124,7 +141124,7 @@
   "live_days": 2,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-29T16:09:42+00:00",
+ "generated_at": "2026-11-29T16:11:34+00:00",
  "live_model": "c258_scale_risk_per_trade_to_2",
  "champion": {
   "key": "c258_scale_risk_per_trade_to_2",
@@ -156022,6 +156022,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-29-532",
+   "started_at": "2026-11-29T16:11:19+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "error",
+   "outcome_label": "Error",
+   "tier": "mid",
+   "windows_won": null,
+   "windows": null,
+   "reason": "google 404: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-preview is not found for API version v1, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-29-531",
    "started_at": "2026-11-29T15:48:43+00:00",
    "title": "Calibrate risk per trade to 2.25 percent",
@@ -167715,7 +167737,7 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 509,
+     "attempts": 510,
      "calls": 249,
      "cost_usd": 10.0911,
      "tokens": 6159885,
@@ -167735,7 +167757,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 509,
+     "attempts": 510,
      "calls": 416,
      "cost_usd": 1.573,
      "tokens": 4514341,
@@ -167761,7 +167783,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 509,
+     "attempts": 510,
      "calls": 133,
      "cost_usd": 0.352,
      "tokens": 692536,
@@ -167787,7 +167809,8 @@
    "not_selected": 261,
    "promoted": 8,
    "planner_failed": 116,
-   "failed_gate": 66
+   "failed_gate": 66,
+   "error": 1
   }
  },
  "curves": {
@@ -180605,6 +180628,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-11-29T1611",
+   "started_at": "2026-11-29T16:11:19+00:00",
+   "tier": "mid",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-11-29-532",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "error",
+     "why": "Stopped: google 404: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-preview is not found for API version v1, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "mid",
+     "cost_usd": 0
+    }
+   ],
+   "cost_usd": 0,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-11-29T1548",
    "started_at": "2026-11-29T15:48:43+00:00",
    "tier": "cheap",
@@ -182587,116 +182634,6 @@
    ],
    "cost_usd": 0.0454,
    "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-11-29T0801",
-   "started_at": "2026-11-29T08:01:47+00:00",
-   "tier": "cheap",
-   "champion_key": "c439_target_40_dte_preserving_2",
-   "champion": {
-    "return": 0.6686358017724625,
-    "worst_dip": -0.16767096188570285,
-    "trades": 87,
-    "win_rate": 0.40229885057471265,
-    "score": 0.071116,
-    "dev_score": 0.081412,
-    "dev_return": 0.611943
-   },
-   "ideas": [
-    {
-     "id": "2026-11-29-470",
-     "title": "Calibrate stop loss threshold to 55 percent",
-     "change_type": "calibration",
-     "hypothesis": "Attempt 465 demonstrated that granting 40 DTE single options more breathing room against intraday volatility and bid-ask bounce boosted returns across Windows 1 to 4 (W1 rose from 0.0003 to 0.029, W3 from 0.016 to 0.024, W4 from 0.017 to 0.027), lifting overall dev score to 0.0905. However, a 60% stop slightly dragged Window 5. A calibrated stop loss of 55% captures the drawdown buffer needed to keep high-convexity winners alive while preserving downside control.",
-     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 58% of max loss, risks 2.3% per trade.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.7600267087341082,
-      "worst_dip": -0.1514357697832014,
-      "trades": 83,
-      "win_rate": 0.43373493975903615,
-      "score": 0.081501,
-      "dev_score": 0.091163,
-      "dev_return": 0.681108
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 40,
-      "min_dte": 28,
-      "max_dte": 55,
-      "hold_days": 16,
-      "stop_loss_pct": 0.58,
-      "risk_per_trade_pct": 0.023
-     },
-     "tier": "cheap",
-     "cost_usd": 0.0355
-    },
-    {
-     "id": "2026-11-29-471",
-     "title": "Mild conviction threshold filter at 0.503",
-     "change_type": "trade_filter",
-     "hypothesis": "Human analysis highlights that signal accuracy fell to ~54% in later windows where slippage on coin-flip trades erodes profits, and promising rejected runs (attempts 279, 305) achieved dev scores above 0.133 by filtering low-confidence entries. Adding a gentle up_threshold of 0.503 prunes marginal, noisy calls without starving trade frequency or missing strong convexity momentum.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: The volatility filter is causal, and no protected files were changed. Reject because the claimed entry-filter effect is opposite to the change relative to the champion, and the threshold appears selected through development-score iteration. It would also have failed the score test: its worst dip was more than 5 points bigger than the champion's; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
-     "numbers": {
-      "return": 1.1660833450864692,
-      "worst_dip": -0.23189426616016517,
-      "trades": 206,
-      "win_rate": 0.33495145631067963,
-      "score": 0.104447,
-      "dev_score": 0.114838,
-      "dev_return": 1.003136
-     },
-     "strategy_changes": {
-      "up_threshold": 0.503,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 40,
-      "min_dte": 28,
-      "max_dte": 55,
-      "hold_days": 16,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.023
-     },
-     "tier": "cheap",
-     "cost_usd": 0.0059
-    },
-    {
-     "id": "2026-11-29-472",
-     "title": "Calibrate strike offset to 2.1 percent OTM",
-     "change_type": "calibration",
-     "hypothesis": "Past attempts show that convexity sensitivity is highly responsive to strike offset: 2.3% OTM (attempt 445/447) reached a dev score of 0.1060 across all windows but had elevated out-of-the-money expiration risk, while 2.2% OTM (attempt 451) scored 0.0869. Fine-tuning the strike offset to 2.1% OTM optimizes the trade-off between cheaper contract premiums (higher convexity multiplier) and delta capture for 40 DTE expirations.",
-     "built": "3 working version(s); the best one trades single options, first strike 2.3% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.832553709476485,
-      "worst_dip": -0.16519323158752364,
-      "trades": 88,
-      "win_rate": 0.42045454545454547,
-      "score": 0.089444,
-      "dev_score": 0.106018,
-      "dev_return": 0.791026
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.023,
-      "target_dte": 40,
-      "min_dte": 28,
-      "max_dte": 55,
-      "hold_days": 16,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.023
-     },
-     "tier": "cheap",
-     "cost_usd": 0.0029
-    }
-   ],
-   "cost_usd": 0.0443,
-   "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
   }
  ],
  "promising": [
@@ -322809,7 +322746,14 @@
    "tier": "cheap",
    "started_at": "2026-11-28T15:54:03+00:00",
    "spent_at_start": 1.794872,
-   "share_usd": null
+   "share_usd": null,
+   "ended_at": "2026-11-29T16:11:19+00:00"
+  },
+  {
+   "tier": "mid",
+   "started_at": "2026-11-29T16:11:19+00:00",
+   "spent_at_start": 12.016185,
+   "share_usd": 3.9919
   }
  ],
  "spend": {

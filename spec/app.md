@@ -1,6 +1,6 @@
 ---
 # The planner ignores this spec while it says `draft`. Kirsten changes it to `ready` to start the pipeline.
-status: draft
+status: ready
 ---
 
 # Trading agent: aims and objectives

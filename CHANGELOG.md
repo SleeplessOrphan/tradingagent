@@ -6,6 +6,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 - Added `research/insider_buys.py`: loads company insider share purchases (SEC Form 4) dated by the day they became
   public, so later studies cannot peek ahead.
+- Pipeline: an approved task whose PR clashes with main now catches up with main up to 3 times (was once).
+  Task #40 stalled because main moved twice while it was being checked.
 - Pipeline: fixed the research-run safety check, which failed every real-price study after it had finished
   (tasks #37 and #39), so their results were never saved.
 - Pipeline: a task now gets at most 3 coder rounds (2 on the normal model, 1 on the stronger one), then it

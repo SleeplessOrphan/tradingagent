@@ -158,6 +158,31 @@ class OfflineOptions:
                     seen.add(c["symbol"])
                     self.listed.setdefault(f"{sym}|{c['kind']}", []).append(
                         {"symbol": c["symbol"], "expiry": c["expiry"], "strike": float(c["strike"])})
+        # 2015-2023 from Databento (private copy, decrypted by the workflow): no VWAP, so the close stands in
+        self.factors: dict = {}
+        db_root = ROOT / "data" / "databento_options"
+        for bp in sorted(db_root.glob("bars_*.csv.gz")):
+            sym = bp.name[len("bars_"):-len(".csv.gz")]
+            with gzip.open(bp, "rt", newline="") as fh:
+                for r in csv.DictReader(fh):
+                    b = {k: float(r[k]) for k in ("o", "h", "l", "c", "v") if r.get(k)}
+                    b["vw"] = b.get("c", 0.0)
+                    b["t"] = r["date"]
+                    self.bars_by.setdefault(r["occ"], []).append(b)
+            cp = db_root / f"contracts_{sym}.json.gz"
+            if cp.exists():
+                seen = set()
+                for cs in json.loads(gzip.decompress(cp.read_bytes())).values():
+                    for c in cs:
+                        if c["occ"] in self.bars_by and c["occ"] not in seen:
+                            seen.add(c["occ"])
+                            self.listed.setdefault(f"{sym}|{c['kind']}", []).append(
+                                {"symbol": c["occ"], "expiry": c["expiry"], "strike": float(c["strike"])})
+        fp = db_root / "factors.csv.gz"
+        if fp.exists():      # raw close / adjusted close per day before 2024 (written by the workflow from yfinance)
+            import pandas as pd
+            df = pd.read_csv(fp, index_col="date", parse_dates=True)
+            self.factors = {c: df[c].dropna() for c in df.columns}
         print(f"offline option data: {len(self.bars_by)} contracts with bars, "
               f"{sum(len(v) for v in self.listed.values())} listed", flush=True)
 
@@ -597,9 +622,16 @@ def shared_book(bt=None, cache_dir: Path = BAR_CACHE):
             _SHARED[key] = None
         else:
             offline = os.environ.get("AGENT_OPTION_OFFLINE") == "1"   # research: saved data only, no downloads
-            _SHARED[key] = OptionBook(load_factors(cache_dir),
-                                      client=OfflineOptions() if offline else (AlpacaOptions() if keys else None),
-                                      cache_dir=cache_dir, bt=bt, start=key[1])
+            client = OfflineOptions() if offline else (AlpacaOptions() if keys else None)
+            factors = load_factors(cache_dir)
+            if offline and client.factors:      # pre-2024 factors from the Databento run, then the cached ones
+                import pandas as pd
+                for sym, f in client.factors.items():
+                    old = factors.get(sym)
+                    cut = old.index.min() if old is not None and len(old) else pd.Timestamp("2100-01-01")
+                    factors[sym] = pd.concat([f[f.index < cut], old]) if old is not None else f
+            _SHARED[key] = OptionBook(factors, client=client, cache_dir=cache_dir, bt=bt,
+                                      start=os.environ.get("AGENT_REAL_FROM") or key[1])
     book = _SHARED[key]
     if book is not None:
         book.bt = bt

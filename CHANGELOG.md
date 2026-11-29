@@ -4,6 +4,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Added `research/insider_buys.py`: loads company insider share purchases (SEC Form 4) dated by the day they became
+  public, so later studies cannot peek ahead.
 - Added `research/market_types.py`: a plain-English list of every quarter since 2024 labelled smooth, flat or
   jumpy, with how each real-priced version did in each kind (`research/results/market_types.md` and `.json`).
 - The Tests workflow now runs on pushes only, so pipeline task PRs no longer show "awaiting approval from a

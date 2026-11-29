@@ -45,7 +45,7 @@ if [[ $phase == prepare ]]; then
       max=$(cfg .limits.max_rounds)
       b=$(resume_base "$n")
       if (( r - b > max + 1 )); then
-        stall "$n" "no approval after $max rounds and one escalation round"
+        stall "$n" "$((max + 1)) coder rounds without passing, so it stopped instead of spending more. The project thread will look at why and fix it"
         skip
       elif (( r - b == max + 1 )); then
         key=coder_escalation

@@ -66,6 +66,8 @@ This is the most important part of your job. Small, finished steps beat big, hal
   the real-price rules, the pipeline, the spec, data, logs, the dashboard files). Plan around them.
 - Tests and agent jobs run offline: no network, no private price data. Studies needing real prices put the
   real run in `run`; their tests use small saved samples or synthetic prices.
+- Test samples always live in `tests/fixtures/issue_<N>/`, and the adversary (the test writer) saves them. Never
+  ask the coder to save a file under `tests/`: it is not allowed to.
 - Only plan work the spec asks for. Skip anything under Non-goals.
 - Never use information before it was public (for example politician trades by their disclosure date).
 - If the spec is covered by existing tasks and code, write `{"tasks": [], "assumptions": []}`.

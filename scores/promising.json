@@ -6972,6 +6972,35 @@
   "dev_return": 0.606861
  },
  {
+  "key": "c467_windfall_profit_take_at_20_v1",
+  "attempt_id": "2026-11-29-467",
+  "title": "Windfall profit take at 200 percent gain",
+  "change_type": "strategy",
+  "hypothesis": "In attempt 448, adding a profit-taking exit vastly improved windows 1, 3, and 4 while cutting drawdowns by roughly half, but a 100% profit cap clipped runners in window 5. Setting profit_take_pct to 2.0 (200% gain, or 3x premium) allows multi-baggers in strong regimes to capture outsized gains while securing windfall profits before mean reversion and theta erosion occur.",
+  "outcome": "rejected_by_adversary",
+  "why": "The checking AI rejected it: I found no concrete look-ahead or protected-file change, and the added volatility filter uses observations dated before each forecast row. Reject because the backtest does not evaluate the requested 200% profit take. It would also have failed the score test: its average score across the six test periods was not higher than the champion's by enough; it did clearly worse than the champion in the most recent six months; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 16,
+   "profit_take_pct": 1.0,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~40 days to expiry, holds up to 16 days, takes profit at 100%, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c467_windfall_profit_take_at_20_v1.py",
+  "return": 0.5832450251177466,
+  "worst_dip": -0.13347970669510978,
+  "trades": 101,
+  "win_rate": 0.42574257425742573,
+  "score": 0.065256,
+  "dev_score": 0.08513,
+  "dev_return": 0.606861
+ },
+ {
   "key": "c379_strike_offset_calibration_v3",
   "attempt_id": "2026-11-29-379",
   "title": "Strike offset calibration at 1.5pct OTM",
@@ -7451,6 +7480,34 @@
   "score": 0.076492,
   "dev_score": 0.082347,
   "dev_return": 0.615499
+ },
+ {
+  "key": "c469_calibrate_strike_offset_to_v1",
+  "attempt_id": "2026-11-29-469",
+  "title": "Calibrate strike offset to 1.8 percent OTM",
+  "change_type": "calibration",
+  "hypothesis": "The champion struggles in windows 1, 3, and 4 (generating scores below 0.02) where market movements are subdued and 2.0% OTM strikes suffer theta drag without reaching intrinsic value. Nudging the strike offset from 0.020 to 0.018 slightly increases delta and moneyness probability, enhancing trade realization on moderate swings while preserving convex upside leverage.",
+  "outcome": "not_selected",
+  "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.018,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 16,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 1.8% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c469_calibrate_strike_offset_to_v1.py",
+  "return": 0.679971368396056,
+  "worst_dip": -0.16054247880716643,
+  "trades": 87,
+  "win_rate": 0.40229885057471265,
+  "score": 0.073232,
+  "dev_score": 0.082309,
+  "dev_return": 0.612707
  },
  {
   "key": "c394_target_42_dte_to_reduce_th_v3",
@@ -8074,6 +8131,34 @@
   "dev_return": 0.551661
  },
  {
+  "key": "c468_extend_target_expiry_to_45_v1",
+  "attempt_id": "2026-11-29-468",
+  "title": "Extend target expiry to 45 DTE buffer",
+  "change_type": "strategy",
+  "hypothesis": "Holding single options for 16 trading days (approx 22-24 calendar days) from a 40 DTE entry exits near 24 DTE, right into the sharpest curve of theta decay. Extending target DTE to 45 with a 32 to 60 DTE window ensures positions are closed around 28-30 DTE before time decay accelerates exponentially, protecting option premium in flat periods like windows 1, 3, and 4.",
+  "outcome": "not_selected",
+  "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 45,
+   "min_dte": 32,
+   "max_dte": 60,
+   "hold_days": 16,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~45 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c468_extend_target_expiry_to_45_v1.py",
+  "return": 0.6035721021403739,
+  "worst_dip": -0.15793595047261788,
+  "trades": 87,
+  "win_rate": 0.47126436781609193,
+  "score": 0.065478,
+  "dev_score": 0.078561,
+  "dev_return": 0.582749
+ },
+ {
   "key": "c219_extend_target_dte_to_42_da_v1",
   "attempt_id": "2026-11-28-219",
   "title": "Extend target DTE to 42 days",
@@ -8128,6 +8213,34 @@
   "score": 0.054898,
   "dev_score": 0.078069,
   "dev_return": 0.54579
+ },
+ {
+  "key": "c469_calibrate_strike_offset_to_v3",
+  "attempt_id": "2026-11-29-469",
+  "title": "Calibrate strike offset to 1.8 percent OTM",
+  "change_type": "calibration",
+  "hypothesis": "The champion struggles in windows 1, 3, and 4 (generating scores below 0.02) where market movements are subdued and 2.0% OTM strikes suffer theta drag without reaching intrinsic value. Nudging the strike offset from 0.020 to 0.018 slightly increases delta and moneyness probability, enhancing trade realization on moderate swings while preserving convex upside leverage.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.012,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 16,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 1.2% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c469_calibrate_strike_offset_to_v3.py",
+  "return": 0.6352133588590065,
+  "worst_dip": -0.15995984490228454,
+  "trades": 86,
+  "win_rate": 0.45348837209302323,
+  "score": 0.069587,
+  "dev_score": 0.077871,
+  "dev_return": 0.570855
  },
  {
   "key": "c385_extend_holding_period_to_1_v1",
@@ -8578,6 +8691,34 @@
   "score": 0.064237,
   "dev_score": 0.07305,
   "dev_return": 0.572169
+ },
+ {
+  "key": "c469_calibrate_strike_offset_to_v2",
+  "attempt_id": "2026-11-29-469",
+  "title": "Calibrate strike offset to 1.8 percent OTM",
+  "change_type": "calibration",
+  "hypothesis": "The champion struggles in windows 1, 3, and 4 (generating scores below 0.02) where market movements are subdued and 2.0% OTM strikes suffer theta drag without reaching intrinsic value. Nudging the strike offset from 0.020 to 0.018 slightly increases delta and moneyness probability, enhancing trade realization on moderate swings while preserving convex upside leverage.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.016,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 16,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 1.6% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c469_calibrate_strike_offset_to_v2.py",
+  "return": 0.6011699238305575,
+  "worst_dip": -0.1621754791151221,
+  "trades": 87,
+  "win_rate": 0.41379310344827586,
+  "score": 0.064202,
+  "dev_score": 0.072549,
+  "dev_return": 0.547113
  },
  {
   "key": "c231_moderate_target_dte_extens_v2",
@@ -10723,6 +10864,35 @@
   "dev_return": 0.399492
  },
  {
+  "key": "c467_windfall_profit_take_at_20_v3",
+  "attempt_id": "2026-11-29-467",
+  "title": "Windfall profit take at 200 percent gain",
+  "change_type": "strategy",
+  "hypothesis": "In attempt 448, adding a profit-taking exit vastly improved windows 1, 3, and 4 while cutting drawdowns by roughly half, but a 100% profit cap clipped runners in window 5. Setting profit_take_pct to 2.0 (200% gain, or 3x premium) allows multi-baggers in strong regimes to capture outsized gains while securing windfall profits before mean reversion and theta erosion occur.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 16,
+   "profit_take_pct": 0.6,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~40 days to expiry, holds up to 16 days, takes profit at 60%, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c467_windfall_profit_take_at_20_v3.py",
+  "return": 0.30006808996925805,
+  "worst_dip": -0.09330223209197064,
+  "trades": 113,
+  "win_rate": 0.45132743362831856,
+  "score": 0.030505,
+  "dev_score": 0.054429,
+  "dev_return": 0.391629
+ },
+ {
   "key": "c457_equal_weight_lightgbm_and_v3",
   "attempt_id": "2026-11-29-457",
   "title": "Equal-weight LightGBM and LogReg probability ensemble",
@@ -11579,6 +11749,34 @@
   "dev_return": 0.395266
  },
  {
+  "key": "c468_extend_target_expiry_to_45_v3",
+  "attempt_id": "2026-11-29-468",
+  "title": "Extend target expiry to 45 DTE buffer",
+  "change_type": "strategy",
+  "hypothesis": "Holding single options for 16 trading days (approx 22-24 calendar days) from a 40 DTE entry exits near 24 DTE, right into the sharpest curve of theta decay. Extending target DTE to 45 with a 32 to 60 DTE window ensures positions are closed around 28-30 DTE before time decay accelerates exponentially, protecting option premium in flat periods like windows 1, 3, and 4.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 45,
+   "min_dte": 32,
+   "max_dte": 60,
+   "hold_days": 16,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~45 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c468_extend_target_expiry_to_45_v3.py",
+  "return": 0.4278093472137454,
+  "worst_dip": -0.14506024764757586,
+  "trades": 80,
+  "win_rate": 0.425,
+  "score": 0.041901,
+  "dev_score": 0.048835,
+  "dev_return": 0.397289
+ },
+ {
   "key": "c251_margin_of_safety_probabili_v3",
   "attempt_id": "2026-11-28-251",
   "title": "Margin of safety probability threshold at 0.51",
@@ -11605,6 +11803,34 @@
   "score": 0.0244,
   "dev_score": 0.048721,
   "dev_return": 0.490423
+ },
+ {
+  "key": "c468_extend_target_expiry_to_45_v2",
+  "attempt_id": "2026-11-29-468",
+  "title": "Extend target expiry to 45 DTE buffer",
+  "change_type": "strategy",
+  "hypothesis": "Holding single options for 16 trading days (approx 22-24 calendar days) from a 40 DTE entry exits near 24 DTE, right into the sharpest curve of theta decay. Extending target DTE to 45 with a 32 to 60 DTE window ensures positions are closed around 28-30 DTE before time decay accelerates exponentially, protecting option premium in flat periods like windows 1, 3, and 4.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 45,
+   "min_dte": 32,
+   "max_dte": 60,
+   "hold_days": 16,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~45 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c468_extend_target_expiry_to_45_v2.py",
+  "return": 0.4363686215430953,
+  "worst_dip": -0.15688220754227677,
+  "trades": 95,
+  "win_rate": 0.4,
+  "score": 0.041628,
+  "dev_score": 0.048518,
+  "dev_return": 0.405848
  },
  {
   "key": "c226_extend_maximum_hold_period_v3",
@@ -11883,6 +12109,35 @@
   "score": 0.046542,
   "dev_score": 0.043824,
   "dev_return": 0.354742
+ },
+ {
+  "key": "c467_windfall_profit_take_at_20_v2",
+  "attempt_id": "2026-11-29-467",
+  "title": "Windfall profit take at 200 percent gain",
+  "change_type": "strategy",
+  "hypothesis": "In attempt 448, adding a profit-taking exit vastly improved windows 1, 3, and 4 while cutting drawdowns by roughly half, but a 100% profit cap clipped runners in window 5. Setting profit_take_pct to 2.0 (200% gain, or 3x premium) allows multi-baggers in strong regimes to capture outsized gains while securing windfall profits before mean reversion and theta erosion occur.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 10,
+   "profit_take_pct": 1.0,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~40 days to expiry, holds up to 10 days, takes profit at 100%, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c467_windfall_profit_take_at_20_v2.py",
+  "return": 0.35650651075046635,
+  "worst_dip": -0.10068664441461161,
+  "trades": 109,
+  "win_rate": 0.45871559633027525,
+  "score": 0.036815,
+  "dev_score": 0.043595,
+  "dev_return": 0.337845
  },
  {
   "key": "c184_stop70_c178_exits_c177_nos_v1",

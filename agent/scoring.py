@@ -92,7 +92,7 @@ def mean_window_score(windows: list[dict], include_holdout: bool = True) -> floa
 
 def gate(challenger: dict, champion: dict, margin: float, min_windows_won: int,
          holdout_tolerance: float, drawdown_tolerance: float, window_tolerance: float | None = None,
-         fragility: dict | None = None, min_real_share: float | None = None) -> dict:
+         fragility: dict | None = None, min_real_share: float | None = None, advisory: tuple = ()) -> dict:
     """Champion/challenger gate across several walk-forward windows, both run on the same data.
 
     challenger / champion: backtest results with "windows" (per-window scores, last = holdout) and "full".
@@ -112,6 +112,10 @@ def gate(challenger: dict, champion: dict, margin: float, min_windows_won: int,
     Real prices (Kirsten, 2026-11-29: "No model will be promoted on estimated prices ever"): when `min_real_share`
     is given, both results must have been priced from real option bars, with at least that share of their trades
     real-priced (see real_priced). A result without pricing information fails this check.
+
+    advisory: names of checks that are still worked out and reported (under "flags" when they fail) but do not
+    stop a pass. Kirsten, 2026-11-29: one weaker half-year should not stop the best overall version; it is
+    flagged for the switching work instead (IMPROVE.window_blocks = False).
     """
     cw, kw = challenger.get("windows") or [], champion.get("windows") or []
     c_s, k_s = mean_window_score(cw), mean_window_score(kw)
@@ -136,8 +140,10 @@ def gate(challenger: dict, champion: dict, margin: float, min_windows_won: int,
         checks["challenger_real_prices"] = real_priced(challenger, min_real_share)
         checks["champion_real_prices"] = real_priced(champion, min_real_share)
     checks = {k: bool(v) for k, v in checks.items()}  # plain bools (numpy bools serialise as strings)
+    flags = [k for k, ok in checks.items() if not ok and k in advisory]
     return {
-        "passed": all(checks.values()),
+        "passed": all(ok for k, ok in checks.items() if k not in advisory),
+        "flags": flags,
         "checks": checks,
         "challenger_score": c_s,
         "champion_score": k_s,

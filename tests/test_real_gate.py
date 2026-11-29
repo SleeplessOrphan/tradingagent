@@ -66,3 +66,16 @@ def test_fill_wanted_needs_keys(monkeypatch, tmp_path):
     monkeypatch.delenv("ALPACA_API_KEY", raising=False)
     assert fill_wanted([{"what": "bars", "occ": "X", "date": "2024-03-05", "end": "2024-04-19"}], cache_dir=tmp_path)["error"]
     assert fill_wanted([], cache_dir=tmp_path) == {"asked": 0}
+
+
+def test_one_weak_window_is_flagged_not_blocking():
+    champ = _res(0.02, real=10)
+    weak = _res(0.06, real=10)
+    weak["windows"][2] = {"score": -0.05}           # far worse in one half-year, much better overall
+    strict = scoring.gate(weak, champ, 0.002, 3, 0.01, 0.05, 0.03, None, 0.9)
+    assert not strict["passed"] and not strict["checks"]["no_window_much_worse"]
+    soft = scoring.gate(weak, champ, 0.002, 3, 0.01, 0.05, 0.03, None, 0.9, ("no_window_much_worse",))
+    assert soft["passed"] and soft["flags"] == ["no_window_much_worse"]
+    # advisory never rescues a version that is worse overall
+    worse = _res(0.01, real=10)
+    assert not scoring.gate(worse, champ, 0.002, 3, 0.01, 0.05, 0.03, None, 0.9, ("no_window_much_worse",))["passed"]

@@ -654,7 +654,8 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
         gate = scoring.gate(evaluation["challenger"], evaluation["champion"], IMPROVE.gate_margin,
                             IMPROVE.min_windows_won, IMPROVE.holdout_tolerance, IMPROVE.drawdown_tolerance,
                                 IMPROVE.window_tolerance, None,   # None = the default fragility checks
-                            IMPROVE.min_real_share if IMPROVE.promote_on_real_prices_only else None)
+                            IMPROVE.min_real_share if IMPROVE.promote_on_real_prices_only else None,
+                            () if IMPROVE.window_blocks else ("no_window_much_worse",))
         gate["years"] = eval_years
         rec["gate"] = gate
 
@@ -675,7 +676,8 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
             key = rec["challenger_key"]
             evaluation["challenger"]["model_key"] = key
             version = promote(key, code, rec, evaluation, paths)
-            rec.update(outcome="promoted", reason=f"new champion {version} (delta {gate['delta']:+.4f})",
+            weak = f"; weaker half-year flagged (worst gap {gate['worst_window_gap']:+.3f})" if gate.get("flags") else ""
+            rec.update(outcome="promoted", reason=f"new champion {version} (delta {gate['delta']:+.4f}){weak}",
                        champion_version=version)
         export_champion_backtest(paths.results_dir / rec["id"] / rec["best_variant"],
                                  "challenger" if rec["outcome"] == "promoted" else "champion", paths, prices)

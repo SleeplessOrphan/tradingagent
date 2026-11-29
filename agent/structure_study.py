@@ -42,6 +42,7 @@ import pandas as pd
 from .config import ROOT, SCORE_DIR
 
 WIDE = ROOT / "data" / "wide_options"
+CACHE = ROOT / "data" / "structure_options"   # exact contracts these trades need (both legs), committed
 OUT = SCORE_DIR / "structure_study.json"
 MODELS = {"c258_scale_risk_per_trade_to_2": "v9", "c439_target_40_dte_preserving_2": "v10"}
 STRUCTURES = {
@@ -69,11 +70,15 @@ class Leg:
 class WideBook:
     """Prices whole trades (both legs) from data/wide_options/ for run_backtest(book=...)."""
 
-    def __init__(self, mode: str, symbols, start: str = "2024-01-02", wide_dir: Path = WIDE, factors=None):
+    def __init__(self, mode: str, symbols, start: str = "2024-01-02", wide_dir: Path = WIDE, factors=None,
+                 lookup=None):
+        """lookup: an agent.real_options.OptionBook. When given, each leg is the exact listed contract the trade
+        needs (looked up and cached the same way v9's own real prices were), not just the saved strike ladder."""
         from .real_options import load_factors
 
         assert mode in STRUCTURES
         self.mode = mode
+        self.lookup = lookup
         self.start = pd.Timestamp(start)
         self.factors = factors if factors is not None else load_factors()
         self.chains: dict[tuple, dict] = {}     # (symbol, kind) -> expiry -> sorted [(raw strike, occ)]
@@ -93,6 +98,8 @@ class WideBook:
             b = pd.read_csv(bp)
             for occ, d, o, c, vw, v in zip(b.occ, b.date, b.o, b.c, b.vw, b.v):
                 self.bars.setdefault(occ, {})[d] = (o, c, vw, v)
+        if lookup is not None:
+            self.have |= set(symbols)
         self.trades: dict[str, dict] = {}       # trade key -> legs, real flags
         self.n = 0
         self.rate = 0.04
@@ -109,10 +116,13 @@ class WideBook:
 
     def _bar(self, occ, d, field="vw"):
         b = self.bars.get(occ, {}).get(d)
-        if not b:
+        if b:
+            px, v = {"o": b[0], "c": b[1], "vw": b[2]}[field], b[3]
+        elif self.lookup is not None and (lb := self.lookup.bars.get(occ, {}).get(d)):
+            px, v = lb.get(field), lb.get("v", 0)
+        else:
             return None
-        px = {"o": b[0], "c": b[1], "vw": b[2]}[field]
-        return (float(px), float(b[3])) if px and px > 0 else None
+        return (float(px), float(v)) if px and px > 0 else None
 
     def _traded(self, occ, d):
         b = self._bar(occ, d, "vw")
@@ -182,6 +192,8 @@ class WideBook:
         if symbol not in self.have:
             self._why("no wide data for this name yet")
             return None, False
+        if self.lookup is not None:
+            return self._lookup_legs(symbol, idea, day, sp)
         d = day.strftime("%Y-%m-%d")
         f = self.factor(symbol, day)
         if self.mode in ("debit", "credit"):
@@ -225,6 +237,40 @@ class WideBook:
                             self._leg(a, idea.kind, ne, -1, f, spot, day, sp, None)], True
         self._why("calendar: no far leg traded at a matching strike")
         return None, False
+
+    def _find(self, symbol, kind, k_adj, day, lo, hi, target):
+        from types import SimpleNamespace
+        return self.lookup.entry(symbol, SimpleNamespace(kind=kind, long_strike_target=k_adj), None, day,
+                                 SimpleNamespace(min_dte=int(lo), max_dte=int(hi), target_dte=int(target)))
+
+    def _lookup_legs(self, symbol, idea, day, sp):
+        kind = idea.kind
+        mk = lambda r, sign: Leg(r["occ"], kind, r["strike"], pd.Timestamp(r["expiry"]), sign, r["price"])  # noqa: E731
+        if self.mode in ("debit", "credit"):
+            first_t, second_t = ((idea.long_strike_target, idea.short_strike_target) if self.mode == "debit"
+                                 else (idea.short_strike_target, idea.long_strike_target))
+            a = self._find(symbol, kind, first_t, day, sp.min_dte, sp.max_dte, sp.target_dte)
+            if a is None:
+                self._why("first leg: no real contract traded that day")
+                return None, False
+            dte = (pd.Timestamp(a["expiry"]) - day).days
+            b = self._find(symbol, kind, second_t, day, dte, dte, dte)
+            further = (lambda x, y: x > y) if kind == "call" else (lambda x, y: x < y)   # further out of the money
+            if b is None or not further(b["strike"], a["strike"]):
+                self._why("second leg: no real contract traded that day")
+                return None, False
+            # debit: bought a (nearer), sold b (further); credit: sold a (nearer), bought b (further)
+            return ([mk(a, +1), mk(b, -1)] if self.mode == "debit" else [mk(b, +1), mk(a, -1)]), True
+        n = self._find(symbol, kind, idea.long_strike_target, day, *CAL_NEAR)
+        if n is None:
+            self._why("calendar near leg: no real contract traded that day")
+            return None, False
+        dn = (pd.Timestamp(n["expiry"]) - day).days
+        far = self._find(symbol, kind, n["strike"], day, dn + CAL_GAP[0], dn + CAL_GAP[1], dn + CAL_GAP[2])
+        if far is None or abs(far["strike"] / n["strike"] - 1) > STRIKE_MATCH:
+            self._why("calendar far leg: no real contract traded at the same strike")
+            return None, False
+        return [mk(far, +1), mk(n, -1)], True
 
     def _leg(self, pick, kind, expiry, sign, f, spot, day, sp, vol):
         k_raw, occ, px_raw = pick
@@ -274,6 +320,10 @@ class WideBook:
         px, all_real = {}, True
         for L in rec["legs"]:
             b = self._bar(L.occ, d, field) if L.occ else None
+            if b is None and L.occ and self.lookup is not None and self.lookup.client is not None \
+                    and self.lookup.fetched.get(L.occ, "") < d:
+                self.lookup._ensure_bars([L.occ], date, min(L.expiry, date + pd.Timedelta(days=30)))
+                b = self._bar(L.occ, d, field)
             if b is not None:
                 px[id(L)] = b[0] / f
             else:
@@ -359,7 +409,9 @@ def main(argv=None) -> dict:
     from .config import BACKTEST, TRAIN_UNIVERSE, WATCHLIST
     from .data import load_prices
     from .models import get_model
-    from .real_options import shared_book
+    import os
+
+    from .real_options import BAR_CACHE, AlpacaOptions, OptionBook, load_factors, raw_factors
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", default=",".join(MODELS))
@@ -367,6 +419,7 @@ def main(argv=None) -> dict:
     ap.add_argument("--source", default="auto")
     ap.add_argument("--no-base", action="store_true", help="skip re-running the versions as they trade now")
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--fetch", action="store_true", help="download missing contracts (needs Alpaca keys; half rate)")
     a = ap.parse_args(argv)
     bt = BACKTEST                                  # same 3-year run as the version packs, so forecasts match
     start = bt.real_prices_from
@@ -377,6 +430,16 @@ def main(argv=None) -> dict:
     if a.source != "synthetic":      # same earnings dates as the version packs' runs, so forecasts match
         from .events import prefetch_earnings
         prefetch_earnings(list(allp))
+    keys = bool(os.environ.get("ALPACA_API_KEY") and os.environ.get("ALPACA_SECRET_KEY"))
+    client = AlpacaOptions(pause=0.6) if (a.fetch and keys) else None   # half the free limit: the key is shared
+    factors = load_factors() or (raw_factors(WATCHLIST, trade) if keys else {})
+    lookup = OptionBook(factors, client=client, cache_dir=CACHE, bt=bt, start=start)
+    if not (CACHE / "bars.csv.gz").exists():         # start from v9's saved real prices (data/real_options)
+        seed = OptionBook(factors, client=None, cache_dir=BAR_CACHE, bt=bt, start=start)
+        for occ, rows in seed.bars.items():
+            lookup.bars.setdefault(occ, {}).update(rows)
+        lookup.fetched = {**seed.fetched, **lookup.fetched}
+        lookup.contract_cache = {**seed.contract_cache, **lookup.contract_cache}
     out = {"generated_at": pd.Timestamp.now(tz="UTC").isoformat(timespec="seconds"), "real_from": start,
            "what": __doc__.split("\n\n")[1].strip(), "rules": {"width": WIDTH, "leg_slippage": LEG_SLIP,
            "min_volume": MIN_VOLUME, "calendar_near_days": CAL_NEAR, "calendar_gap_days": CAL_GAP},
@@ -387,18 +450,19 @@ def main(argv=None) -> dict:
         factory = get_model(key)
         if not a.no_base:
             t0 = time.time()
-            res0 = run_backtest(trade, model_factory=factory, bt=bt, train_prices=extra)
-            row = summarise(f"{v} as it trades now (single call or put)", res0, shared_book(bt), _spy(allp, res0, start), start)
+            res0 = run_backtest(trade, model_factory=factory, bt=bt, train_prices=extra, book=lookup)
+            row = summarise(f"{v} as it trades now (single call or put)", res0, lookup, _spy(allp, res0, start), start)
             out["lines"].append({"id": f"{v}_single", "version": v, "structure": "single", **row})
             print(json.dumps({k: row[k] for k in ("name", "profit", "worst_dip", "trades", "real_share")}), f"{time.time()-t0:.0f}s", flush=True)
         for st in [s for s in a.structures.split(",") if s]:
             t0 = time.time()
-            book = WideBook(st, WATCHLIST, start=start)
+            book = WideBook(st, WATCHLIST, start=start, factors=factors, lookup=lookup)
             bt_s = replace(bt, slippage_pct=0.0)     # slippage is charged on each leg by the book instead
             res = run_backtest(trade, model_factory=factory, bt=bt_s, train_prices=extra, book=book)
             res0 = res0 or res
             row = summarise(f"{v} as {STRUCTURES[st]}", res, book, _spy(allp, res, start), start)
             out["lines"].append({"id": f"{v}_{st}", "version": v, "structure": st, **row})
+            lookup.save()                            # keep what was downloaded even if a later run fails
             print(json.dumps({k: row[k] for k in ("name", "profit", "worst_dip", "trades", "entry_both_legs_real", "real_share", "missing_reasons")}),
                   f"{time.time()-t0:.0f}s", flush=True)
     if res0 is not None:
@@ -407,6 +471,9 @@ def main(argv=None) -> dict:
         out["spy"] = {"profit": round(float(sc.iloc[-1] - 100_000), 2), "worst_dip": round(_max_dip(sc), 5),
                       "quarters": _quarters(sc, spy),
                       "curve": [[d.strftime("%Y-%m-%d"), round(float(x), 2)] for d, x in sc.items()]}
+    lookup.save()
+    out["downloads"] = {"api_calls": client.calls if client else 0, "errors": lookup.errors[:10],
+                        "refused_from": lookup.refused_from}
     Path(a.out).write_text(json.dumps(out, indent=1, default=str))
     return out
 

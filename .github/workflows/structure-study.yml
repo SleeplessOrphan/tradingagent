@@ -7,19 +7,18 @@ on:
   push:
     branches: [structure-study]
     paths: [agent/structure_study.py, .github/workflows/structure-study.yml, data/wide_options/**]
-  workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
   group: structure-study
-  cancel-in-progress: true
+  cancel-in-progress: false   # never cut a download short
 
 jobs:
   study:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,7 +26,14 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - name: Run the study
-        run: python -m agent.structure_study --source yfinance | tee structure_study.txt
+        env:
+          # the shared Alpaca key is only used when the pushed commit says [fetch] (claim the slot in STATUS.md first:
+          # one download at a time). Other pushes rerun from the saved data only.
+          ALPACA_API_KEY: ${{ contains(github.event.head_commit.message, '[fetch]') && secrets.ALPACA_API_KEY || '' }}
+          ALPACA_SECRET_KEY: ${{ contains(github.event.head_commit.message, '[fetch]') && secrets.ALPACA_SECRET_KEY || '' }}
+        run: |
+          if [ -n "$ALPACA_API_KEY" ]; then FLAGS="--fetch"; else FLAGS="--source yfinance"; fi
+          python -m agent.structure_study $FLAGS | tee structure_study.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -35,12 +41,13 @@ jobs:
           path: |
             structure_study.txt
             scores/structure_study.json
+            data/structure_options/
       - name: Commit the results to the research branch
         if: always() && github.ref_name != 'main'
         run: |
           git config user.name "trading-agent-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -f scores/structure_study.json || true
+          git add -f scores/structure_study.json data/structure_options || true
           git diff --cached --quiet || git commit -q -m "Structure study: results $(date -u +%F)"
           git pull -q --rebase origin ${{ github.ref_name }} || true
           git push -q origin HEAD:${{ github.ref_name }}

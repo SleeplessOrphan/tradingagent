@@ -39,6 +39,10 @@ VERSIONS = {  # earlier champions: id -> (name, challenger file stem)
     "v8_catboost": ("v8 with CatBoost instead of LightGBM", "c301_v8_catboost"),
     "v8_ensemble": ("v8 with the average of LightGBM, the MLP and the TFT", "c302_v8_ensemble"),
     "v8_ens2": ("v8 with the average of LightGBM and the MLP", "c303_v8_ens2"),
+    "v8_agree": ("v8 trading only when LightGBM and the 3-model average agree", "c304_v8_agree"),
+    "v8_cat_agree": ("v8 trading only when LightGBM and CatBoost agree", "c305_v8_cat_agree"),
+    "v8_ensemble_brake": ("v8 with the 3-model average + halve bets after a 10% dip", "c306_v8_ensemble_brake"),
+    "v8_ensemble_strict": ("v8 with the 3-model average, trading only at 61%+ chance of a rise", "c307_v8_ensemble_strict"),
 }
 BASE = "v7"   # brakes and switches are built on this version
 BRAKES = {  # id -> (name, strategy overrides on top of v7)

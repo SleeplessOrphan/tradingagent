@@ -141124,7 +141124,7 @@
   "live_days": 2,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-29T16:46:15+00:00",
+ "generated_at": "2026-11-29T16:47:42+00:00",
  "live_model": "c258_scale_risk_per_trade_to_2",
  "champion": {
   "key": "c258_scale_risk_per_trade_to_2",
@@ -156022,6 +156022,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-29-555",
+   "started_at": "2026-11-29T16:47:29+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "error",
+   "outcome_label": "Error",
+   "tier": "mid",
+   "windows_won": null,
+   "windows": null,
+   "reason": "google 404: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-preview is not found for API version v1, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-29-554",
    "started_at": "2026-11-29T16:45:59+00:00",
    "title": null,
@@ -168221,7 +168243,7 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 532,
+     "attempts": 533,
      "calls": 249,
      "cost_usd": 10.0911,
      "tokens": 6159885,
@@ -168241,7 +168263,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 532,
+     "attempts": 533,
      "calls": 416,
      "cost_usd": 1.573,
      "tokens": 4514341,
@@ -168267,7 +168289,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 532,
+     "attempts": 533,
      "calls": 133,
      "cost_usd": 0.352,
      "tokens": 692536,
@@ -168294,7 +168316,7 @@
    "promoted": 8,
    "planner_failed": 116,
    "failed_gate": 66,
-   "error": 23
+   "error": 24
   }
  },
  "curves": {
@@ -181112,6 +181134,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-11-29T1647",
+   "started_at": "2026-11-29T16:47:29+00:00",
+   "tier": "mid",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-11-29-555",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "error",
+     "why": "Stopped: google 404: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-preview is not found for API version v1, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "mid",
+     "cost_usd": 0
+    }
+   ],
+   "cost_usd": 0,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-11-29T1645",
    "started_at": "2026-11-29T16:45:59+00:00",
    "tier": "mid",
@@ -182322,116 +182368,6 @@
     }
    ],
    "cost_usd": 0.0327,
-   "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-11-29T1232",
-   "started_at": "2026-11-29T12:32:48+00:00",
-   "tier": "cheap",
-   "champion_key": "c258_scale_risk_per_trade_to_2",
-   "champion": {
-    "return": 0.24228069539079744,
-    "worst_dip": -0.20141109510506017,
-    "trades": 91,
-    "win_rate": 0.38461538461538464,
-    "score": 0.018519,
-    "dev_score": 0.029584,
-    "dev_return": 0.267576
-   },
-   "ideas": [
-    {
-     "id": "2026-11-29-511",
-     "title": "Calibrate stop loss to 58 percent",
-     "change_type": "calibration",
-     "hypothesis": "Attempt 486 (stop loss 0.58) and attempt 502 (stop loss 0.60) both achieved substantial dev score improvements (+0.0182 and +0.0227 vs champion 0.0096) by giving single options slightly more room to breathe through mid-trade noise without blowing out drawdowns. Setting stop_loss_pct to 0.58 on the champion's exact DTE and hold parameters directly addresses the weak spot where options get stopped prematurely.",
-     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 58% of max loss, risks 2.3% per trade.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: The forecast and volatility-filter logic appears causal, and no protected files were changed. Reject because the chosen stop setting is justified by late-numbered attempts and dev-score improvements, indicating substantial tuning to historical results. It would also have failed the score test: its average score across the six test periods was not higher than the champion's by enough; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
-     "numbers": {
-      "return": 0.1782064558845995,
-      "worst_dip": -0.14485497134518566,
-      "trades": 87,
-      "win_rate": 0.41379310344827586,
-      "score": 0.009702,
-      "dev_score": 0.018241,
-      "dev_return": 0.195818
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 40,
-      "min_dte": 28,
-      "max_dte": 55,
-      "hold_days": 16,
-      "stop_loss_pct": 0.58,
-      "risk_per_trade_pct": 0.023
-     },
-     "tier": "cheap",
-     "cost_usd": 0.023625
-    },
-    {
-     "id": "2026-11-29-512",
-     "title": "Should-AI-Buy 50 pct profit take overlay",
-     "change_type": "strategy",
-     "hypothesis": "Directly testing Suggested Idea #2 (Should-AI-Buy default exits for single bought options: stop at -50%, profit-take at +50%). The champion currently lets winners run entirely until 16 days hold or 2 DTE, allowing profitable trades in volatile stretches (like windows 3 and 4) to decay back into scratch trades or losses. Locking in +50% gains provides a more consistent win rate and dampens drawdown.",
-     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~40 days to expiry, holds up to 16 days, takes profit at 50%, stops out at 50% of max loss, risks 2.3% per trade.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.050117804532278765,
-      "worst_dip": -0.11200246217218934,
-      "trades": 111,
-      "win_rate": 0.4954954954954955,
-      "score": -0.006401,
-      "dev_score": -0.000953,
-      "dev_return": 0.067641
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 40,
-      "min_dte": 28,
-      "max_dte": 55,
-      "hold_days": 16,
-      "profit_take_pct": 0.5,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.023
-     },
-     "tier": "cheap",
-     "cost_usd": 0.00304
-    },
-    {
-     "id": "2026-11-29-513",
-     "title": "Deflow tighter sizing risk overlay",
-     "change_type": "sizing",
-     "hypothesis": "Suggested Idea #5 prescribes a tighter sizing overlay (2.0% risk per trade, max 6 positions, 6% total open risk). Champion Window 3 suffers its steepest drawdown (-11.9%) due to clustered losses at 2.3% per trade. Moderating risk per trade back to 0.020 while capping concurrent positions prevents drawdown clustering while preserving positive expectancy across all 5 dev windows.",
-     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 1.7% per trade.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.1417827744646336,
-      "worst_dip": -0.14774167818925588,
-      "trades": 91,
-      "win_rate": 0.38461538461538464,
-      "score": 0.007681,
-      "dev_score": 0.014918,
-      "dev_return": 0.156084
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.017
-     },
-     "tier": "cheap",
-     "cost_usd": 0.003299
-    }
-   ],
-   "cost_usd": 0.03,
    "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
   }
  ],

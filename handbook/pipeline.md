@@ -14,7 +14,7 @@ Each task is a GitHub issue. Its labels show where it is.
 
 | Stage | Workflow | What happens |
 | --- | --- | --- |
-| plan | `pipeline-planner` | When `spec/app.md` says `status: ready` and the queue is empty, the planner (Opus) reads the spec and `spec/progress.md` and opens the next **wave** of at most 6 small tasks, labelled `queued` and `aim:A1` to `aim:A6`. |
+| plan | `pipeline-planner` | When `spec/app.md` says `status: ready` and fewer than 4 tasks are open, the planner (Opus) reads the spec and `spec/progress.md` and tops the queue up to **12** small tasks, labelled `queued` and `aim:A1` to `aim:A6`. It checks again after every finished task. |
 | pick | `pipeline-dispatcher` | Takes the oldest `queued` task, but only if nothing else is running, nothing is stalled and nothing waits for you. One task at a time, strictly in order. |
 | `stage:tests` | `pipeline-adversary-tests` | The adversary (Sonnet) writes failing tests from the acceptance criteria, before any code exists. It can only add new test files. |
 | `stage:code` | `pipeline-coder` | The coder (Sonnet) makes the tests pass, explains the change in `CHANGELOG.md` and `handbook/`, writes one sentence for you, and opens the pull request. |
@@ -72,7 +72,7 @@ A stalled task blocks the queue on purpose, so later tasks never build on unfini
 
 - `CLAUDE.md` is a one-page map every agent reads first instead of searching the repo.
 - Saved plans: each plan is kept on the closed **Planner output** issue, so a failed planner run is finished
-  for free, and the same wave is never planned twice.
+  for free, and the same top-up is never planned twice.
 - An approval is reused when the same change comes back for review.
 - A CI failure in a setup step (installing packages) reruns CI once for free.
 - Sonnet runs at medium effort. Opus is used only for planning and the one escalation round.

@@ -22,7 +22,8 @@ limits:
   max_rounds: 3            # coder rounds on the normal model, then one round on the escalation model, then stall
   max_changed_lines: 300   # size-check, not counting tests/
   max_changed_files: 10    # tests/, handbook/, CHANGELOG.md and CLAUDE.md don't count toward this
-  wave_size: 6             # the planner plans at most this many tasks at a time
+  wave_size: 12            # the queue is topped up to at most this many open tasks (Kirsten 29 Nov: "more issues queued up")
+  min_queue: 4             # the planner tops the queue up once fewer than this many tasks are open
 
 # The watchdog stalls a task that sits in one stage longer than this with no workflow running for it.
 # `kirsten` (a live-lane PR waiting for her merge) has no limit: it waits as long as she needs.

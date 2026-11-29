@@ -102911,7 +102911,7 @@
   "live_days": 1,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-29T04:32:21+00:00",
+ "generated_at": "2026-11-29T04:33:54+00:00",
  "live_model": "c258_scale_risk_per_trade_to_2",
  "champion": {
   "key": "c258_scale_risk_per_trade_to_2",
@@ -142194,161 +142194,95 @@
    "verdict": "3 warning(s): Backtest champion MSFT: right only 30% of the last 20; Backtest champion NVDA: right only 15% of the last 20; Backtest champion QQQ: right only 20% of the last 20"
   },
   "stress": {
-   "generated_at": "2026-11-29T04:17:52+00:00",
+   "generated_at": "2026-11-29T04:33:49+00:00",
    "champion": "c258_scale_risk_per_trade_to_2",
    "source": "auto",
    "years": 3.0,
    "scenarios": {
-    "normal": {
-     "name": "Normal backtest",
-     "settings": {},
-     "full": {
-      "forecasts": 3755,
-      "accuracy": 0.5728362183754994,
-      "accuracy_on_trades": 0.5568181818181818,
-      "total_return": 0.7010843914285134,
-      "cagr": 0.19373690327243098,
-      "max_drawdown": -0.156655962499618,
-      "sharpe": 1.0551807823182715,
-      "calmar": 1.2367030286057794,
-      "recovery_days": 167,
-      "trades": 89,
-      "win_rate": 0.4044943820224719,
-      "avg_trade_pnl": 787.7352712679922,
-      "profit_factor": 1.9072
-     },
-     "period": [
-      "2023-11-22",
-      "2026-11-27"
-     ],
-     "missed": 0,
-     "worst_day": -0.04350107765020461
-    },
-    "prices_2x": {
-     "name": "Fills twice as bad (2x slippage)",
-     "settings": {
-      "slippage_x": 2.0
-     },
-     "full": {
-      "forecasts": 3755,
-      "accuracy": 0.5728362183754994,
-      "accuracy_on_trades": 0.5617977528089888,
-      "total_return": 0.3312267675953233,
-      "cagr": 0.1000624668644956,
-      "max_drawdown": -0.19796083190352576,
-      "sharpe": 0.6650423830106069,
-      "calmar": 0.505465984873513,
-      "recovery_days": 392,
-      "trades": 89,
-      "win_rate": 0.38202247191011235,
-      "avg_trade_pnl": 372.1649074104755,
-      "profit_factor": 1.4478
-     },
-     "period": [
-      "2023-11-22",
-      "2026-11-27"
-     ],
-     "missed": 0,
-     "worst_day": -0.04636250164239719
-    },
-    "options_dearer": {
-     "name": "Options 25% dearer",
-     "settings": {
-      "iv_x": 1.25
-     },
-     "full": {
-      "forecasts": 3755,
-      "accuracy": 0.5728362183754994,
-      "accuracy_on_trades": 0.5487804878048781,
-      "total_return": 0.2852081492291485,
-      "cagr": 0.08723766760277729,
-      "max_drawdown": -0.13038040802396456,
-      "sharpe": 0.7028633213891203,
-      "calmar": 0.6691010476569653,
-      "recovery_days": 222,
-      "trades": 82,
-      "win_rate": 0.43902439024390244,
-      "avg_trade_pnl": 347.81481613310797,
-      "profit_factor": 1.5571
-     },
-     "period": [
-      "2023-11-22",
-      "2026-11-27"
-     ],
-     "missed": 0,
-     "worst_day": -0.034010087736917605
-    },
-    "missed_fills": {
-     "name": "A quarter of entries never fill",
-     "settings": {
-      "miss": 0.25
-     },
-     "full": {
-      "forecasts": 3755,
-      "accuracy": 0.5728362183754994,
-      "accuracy_on_trades": 0.654320987654321,
-      "total_return": 0.3864594108545807,
-      "cagr": 0.11507065472345102,
-      "max_drawdown": -0.15369422150444323,
-      "sharpe": 0.7254149259228926,
-      "calmar": 0.7486986406975904,
-      "recovery_days": 222,
-      "trades": 82,
-      "win_rate": 0.36585365853658536,
-      "avg_trade_pnl": 471.29196445680725,
-      "profit_factor": 1.5997
-     },
-     "period": [
-      "2023-11-22",
-      "2026-11-27"
-     ],
-     "missed": 949,
-     "worst_day": -0.05302885401908908
-    },
-    "all_bad": {
-     "name": "All three at once",
-     "settings": {
-      "slippage_x": 2.0,
-      "iv_x": 1.25,
-      "miss": 0.25
-     },
-     "full": {
-      "forecasts": 3755,
-      "accuracy": 0.5728362183754994,
-      "accuracy_on_trades": 0.6266666666666667,
-      "total_return": 0.013824375774731834,
-      "cagr": 0.004587052039703998,
-      "max_drawdown": -0.16057526674821487,
-      "sharpe": 0.09693105562324046,
-      "calmar": 0.02856636724070703,
-      "recovery_days": 549,
-      "trades": 75,
-      "win_rate": 0.36,
-      "avg_trade_pnl": 18.432501032975164,
-      "profit_factor": 1.0296
-     },
-     "period": [
-      "2023-11-22",
-      "2026-11-27"
-     ],
-     "missed": 949,
-     "worst_day": -0.030650869808725778
-    },
     "long_history": {
      "name": "Normal rules over 7 years (includes the crashes)",
      "settings": {
       "years": 7.0
      },
-     "error": "out).write_text(json.dumps(run_one(job, prices), default=str))\n                                      ^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/tradingagent/tradingagent/agent/stress.py\", line 104, in run_one\n    res = run_backtest(trade, model_factory=cls, bt=bt, train_prices=extra, overlay=ov)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/tradingagent/tradingagent/agent/backtest.py\", line 314, in run_backtest\n    model = model_factory().fit(data, as_of=day)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/tradingagent/tradingagent/agent/models/challengers/c258_scale_risk_per_trade_to_2.py\", line 36, in fit\n    raise ValueError(\"not enough training data\")\nValueError: not enough training data\n"
+     "full": {
+      "forecasts": 8795,
+      "accuracy": 0.5805571347356453,
+      "accuracy_on_trades": 0.5142857142857142,
+      "total_return": 2.324974002486313,
+      "cagr": 0.18724726867455765,
+      "max_drawdown": -0.29775263716652056,
+      "sharpe": 0.9562172720818936,
+      "calmar": 0.6288685482568476,
+      "recovery_days": 653,
+      "trades": 210,
+      "win_rate": 0.37142857142857144,
+      "avg_trade_pnl": 1107.130477374434,
+      "profit_factor": 1.7644
+     },
+     "period": [
+      "2019-11-20",
+      "2026-11-27"
+     ],
+     "missed": 0,
+     "worst_day": -0.05601485897466507,
+     "crashes": {
+      "covid_2020": {
+       "name": "COVID crash",
+       "from": "2020-02-19",
+       "to": "2020-04-30",
+       "ours": {
+        "return": 0.005,
+        "dip": 0.0
+       },
+       "spy": {
+        "return": -0.1323,
+        "dip": -0.3372
+       }
+      },
+      "bear_2022": {
+       "name": "2022 bear market",
+       "from": "2022-01-03",
+       "to": "2022-10-14",
+       "ours": {
+        "return": -0.1973,
+        "dip": -0.2604
+       },
+       "spy": {
+        "return": -0.2383,
+        "dip": -0.245
+       }
+      },
+      "selloff_2024": {
+       "name": "August 2024 sell-off",
+       "from": "2024-07-10",
+       "to": "2024-08-30",
+       "ours": {
+        "return": 0.0434,
+        "dip": -0.0245
+       },
+       "spy": {
+        "return": 0.0141,
+        "dip": -0.0841
+       }
+      },
+      "tariffs_2025": {
+       "name": "April 2025 tariff crash",
+       "from": "2025-03-25",
+       "to": "2025-05-15",
+       "ours": {
+        "return": 0.0467,
+        "dip": -0.0429
+       },
+       "spy": {
+        "return": 0.0285,
+        "dip": -0.1372
+       }
+      }
+     }
     }
    },
    "verdicts": {
-    "normal": "survives: +70% return, worst dip -16%",
-    "prices_2x": "survives: +33% return, worst dip -20% (keeps 47% of the normal profit)",
-    "options_dearer": "survives: +29% return, worst dip -13% (keeps 41% of the normal profit)",
-    "missed_fills": "survives: +39% return, worst dip -15% (keeps 55% of the normal profit); worst day -5.3% is beyond the contest's 5% daily limit",
-    "all_bad": "survives: +1% return, worst dip -16% (keeps 2% of the normal profit)",
-    "long_history": "did not run: out).write_text(json.dumps(run_one(job, prices), default=str))\n                                      ^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/tradingagent/tradingagent/agent/stress.py\", line 104"
+    "long_history": "survives: +232% return, worst dip -30%; worst day -5.6% is beyond the contest's 5% daily limit"
    }
   },
   "montecarlo": {

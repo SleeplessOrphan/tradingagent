@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 29 November 2026, 21:09 UTC by the pipeline. Spec status: `ready`._
+_Updated 29 November 2026, 23:06 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 9. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $3.95 of the $10 limit.
+- Waiting in the queue: 8. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $5.58 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -31,7 +31,7 @@ _Updated 29 November 2026, 21:09 UTC by the pipeline. Spec status: `ready`._
 
 ### A2. Nothing off the table
 
-- ⬜ #40 Load company insider stock purchases by their SEC filing date (queued)
+- ✅ #40 Load company insider stock purchases by their SEC filing date: There is now a loader for company insider stock purchases, dated by the day each one became public, ready for testing. 
 - ⬜ #47 Test whether pausing new trades before Fed, inflation and jobs days helps (queued)
 - ⬜ #48 Load Congress members' stock trades by the date they were published (queued)
 - ⬜ #49 Load daily Wikipedia page views as a free measure of crowd interest (queued)

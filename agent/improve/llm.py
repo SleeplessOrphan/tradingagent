@@ -94,20 +94,35 @@ def _google(a: RoleAssignment, system: str, prompt: str, max_tokens: int) -> Rep
     from google.genai import errors, types
 
     client = genai.Client(api_key=_key("google"))
+    low_thinking = a.role == "planner"
     try:
-        resp = client.models.generate_content(
-            model=a.model,
-            contents=prompt,
-            # every role except the coder answers in JSON; asking for it stops Gemini writing its working-out
-            # as plain text until it runs out of tokens (that cost ~$0.05 per failed planner call)
-            config=types.GenerateContentConfig(system_instruction=system, max_output_tokens=max_tokens,
-                                               **({"response_mime_type": "application/json"} if a.role != "coder" else {})),
-        )
+        try:
+            resp = _google_call(client, types, a, system, prompt, max_tokens, low_thinking)
+        except errors.ClientError as e:   # a model that refuses the thinking setting: ask once more without it
+            if not low_thinking or "think" not in str(e).lower():
+                raise
+            resp = _google_call(client, types, a, system, prompt, max_tokens, False)
     except errors.APIError as e:
         raise LLMError(f"google {getattr(e, 'code', '')}: {e}") from e
     u = resp.usage_metadata
     out = (getattr(u, "candidates_token_count", 0) or 0) + (getattr(u, "thoughts_token_count", 0) or 0)
     return Reply(resp.text or "", "google", a.model, getattr(u, "prompt_token_count", 0) or 0, out)
+
+
+def _google_call(client, types, a: RoleAssignment, system: str, prompt: str, max_tokens: int, low_thinking: bool):
+    return client.models.generate_content(
+            model=a.model,
+            contents=prompt,
+            # every role except the coder answers in JSON; asking for it stops Gemini writing its working-out
+            # as plain text until it runs out of tokens (that cost ~$0.05 per failed planner call)
+            config=types.GenerateContentConfig(system_instruction=system, max_output_tokens=max_tokens,
+                                               **({"response_mime_type": "application/json"} if a.role != "coder" else {}),
+                                               # the planner's thinking used up its whole 8,000-token allowance
+                                               # and cut the JSON short: 116 failed planner calls, $5.27 by
+                                               # 29 Nov. Low thinking leaves room for the answer (planner only).
+                                               **({"thinking_config": types.ThinkingConfig(thinking_level="LOW")}
+                                                  if low_thinking else {})),
+        )
 
 
 CALLERS = {"anthropic": _anthropic, "openai": _openai, "google": _google}

@@ -27,9 +27,8 @@ jobs:
       max-parallel: 1
       matrix:
         include:
-          - {base: v9, only: "earn_075,index_qqq_70,fix_streak_qqq70,trend_cut60", tag: cachereal_v9}
-          - {base: v8, only: "trend_cut60", tag: cachereal_v8}
-          - {base: v10, only: "risk5,risk3,earn_075,index_qqq_70,fix_streak_qqq70,trend_cut60", tag: cachereal_v10}
+          - {base: v9, only: "v9", tag: cachereal_v9_from2024, years: "2.903"}
+          - {base: v9, only: "v9", tag: cachereal_v9_from2024b, years: "2.899"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,6 +41,6 @@ jobs:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}        # stock prices only; options are offline
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
           AGENT_OPTION_OFFLINE: "1"
-        run: python -m agent.regimes --source auto --base ${{ matrix.base }} --only ${{ matrix.only }} --tag ${{ matrix.tag }}
+        run: python -m agent.regimes --source auto --base ${{ matrix.base }} --only ${{ matrix.only }} --tag ${{ matrix.tag }} --years ${{ matrix.years }}
       - name: Commit results to this research branch
         run: .github/scripts/commit_and_push.sh "Cache-only real prices ${{ matrix.tag }}" scores/regimes_${{ matrix.tag }}.json scores/versions_${{ matrix.tag }}.json

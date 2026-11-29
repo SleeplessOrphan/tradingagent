@@ -1,0 +1,44 @@
+name: Wide option data (research)
+
+# Research only: downloads a wide pool of REAL option prices (calls and puts, a ladder of strikes, two monthly
+# expiries, 15 liquid names, Jan 2024 on) from Alpaca's free data, for later studies. Free GitHub run time,
+# no AI calls. Runs on a push to the research branch; results are committed back to that branch only.
+on:
+  push:
+    branches: [wide-option-data]
+    paths: [agent/wide_options.py, .github/workflows/wide-option-data.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas numpy requests
+      - name: Download option bars
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: python -m agent.wide_options | tee wide_options.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wide-options
+          path: |
+            wide_options.txt
+            data/wide_options/
+      - name: Commit the data to the research branch
+        if: always() && github.ref_name != 'main'
+        run: |
+          git config user.name "trading-agent-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/wide_options
+          git diff --cached --quiet || git commit -q -m "Wide option data: download $(date -u +%F)"
+          git push -q origin HEAD:${{ github.ref_name }}

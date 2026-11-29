@@ -814,6 +814,35 @@
   "dev_return": 0.960282
  },
  {
+  "key": "c443_mild_conviction_threshold_v1",
+  "attempt_id": "2026-11-29-443",
+  "title": "Mild conviction threshold filter at 0.503",
+  "change_type": "trade_filter",
+  "hypothesis": "The champion enters single call positions whenever P(up) > 0.500, suffering drag from low-conviction marginal calls where accuracy is near 50%. Promising attempts (such as 2026-11-29-305 and 284) demonstrated that a gentle threshold filter around 0.503-0.504 lifts dev returns above 1.11 by weeding out noise without starving trade volume. Layering up_threshold = 0.503 on top of champion c439 aims to eliminate false breakouts that weigh on weak windows (Window 1: 0.0003, Window 3: 0.016).",
+  "outcome": "rejected_by_adversary",
+  "why": "The checking AI rejected it: The rolling volatility lookups appear causal, and no protected files were changed. Reject for substantial unplanned, parameterized filtering and explicit backtest-window-driven tuning. It would also have failed the score test: its worst dip was more than 5 points bigger than the champion's; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
+  "strategy_changes": {
+   "up_threshold": 0.503,
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 16,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c443_mild_conviction_threshold_v1.py",
+  "return": 1.1660833450864692,
+  "worst_dip": -0.23189426616016517,
+  "trades": 206,
+  "win_rate": 0.33495145631067963,
+  "score": 0.104447,
+  "dev_score": 0.114838,
+  "dev_return": 1.003136
+ },
+ {
   "key": "c238_calibrated_45_percent_stop_v2",
   "attempt_id": "2026-11-28-238",
   "title": "Calibrated 45 percent stop with 14-day hold",
@@ -1158,6 +1187,35 @@
   "dev_return": 1.004886
  },
  {
+  "key": "c443_mild_conviction_threshold_v2",
+  "attempt_id": "2026-11-29-443",
+  "title": "Mild conviction threshold filter at 0.503",
+  "change_type": "trade_filter",
+  "hypothesis": "The champion enters single call positions whenever P(up) > 0.500, suffering drag from low-conviction marginal calls where accuracy is near 50%. Promising attempts (such as 2026-11-29-305 and 284) demonstrated that a gentle threshold filter around 0.503-0.504 lifts dev returns above 1.11 by weeding out noise without starving trade volume. Layering up_threshold = 0.503 on top of champion c439 aims to eliminate false breakouts that weigh on weak windows (Window 1: 0.0003, Window 3: 0.016).",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "up_threshold": 0.506,
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 16,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, enters at 51% up / 58% down confidence, first strike 2% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c443_mild_conviction_threshold_v2.py",
+  "return": 1.0942899585572419,
+  "worst_dip": -0.24029338535927758,
+  "trades": 206,
+  "win_rate": 0.3300970873786408,
+  "score": 0.097289,
+  "dev_score": 0.106568,
+  "dev_return": 0.938301
+ },
+ {
   "key": "c341_target_30_dte_with_12_day_v1",
   "attempt_id": "2026-11-29-341",
   "title": "Target 30 DTE with 12-day hold horizon",
@@ -1184,6 +1242,34 @@
   "score": 0.101725,
   "dev_score": 0.106299,
   "dev_return": 0.831068
+ },
+ {
+  "key": "c445_fine_tune_strike_offset_to_v3",
+  "attempt_id": "2026-11-29-445",
+  "title": "Fine tune strike offset to 2.2pct OTM",
+  "change_type": "calibration",
+  "hypothesis": "Attempt 420 demonstrated that pushing strike offset outward generated immense convexity (Window 2: +0.279, Window 5: +0.297, overall dev score 0.1245), but 2.4% OTM with 35 DTE was slightly too aggressive in flat windows. Now that champion v10 has 40 target DTE, options enjoy higher vega and more time to reach moneyness. A modest calibration from 2.0% to 2.2% strike offset increases the payoff multiplier per dollar of premium paid while preserving high probability of moneyness.",
+  "outcome": "not_selected",
+  "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.023,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 16,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2.3% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c445_fine_tune_strike_offset_to_v3.py",
+  "return": 0.832553709476485,
+  "worst_dip": -0.16519323158752364,
+  "trades": 88,
+  "win_rate": 0.42045454545454547,
+  "score": 0.089444,
+  "dev_score": 0.106018,
+  "dev_return": 0.791026
  },
  {
   "key": "c415_conviction_hurdle_filter_a_v1",
@@ -1471,6 +1557,35 @@
   "score": 0.096934,
   "dev_score": 0.101746,
   "dev_return": 0.775123
+ },
+ {
+  "key": "c443_mild_conviction_threshold_v3",
+  "attempt_id": "2026-11-29-443",
+  "title": "Mild conviction threshold filter at 0.503",
+  "change_type": "trade_filter",
+  "hypothesis": "The champion enters single call positions whenever P(up) > 0.500, suffering drag from low-conviction marginal calls where accuracy is near 50%. Promising attempts (such as 2026-11-29-305 and 284) demonstrated that a gentle threshold filter around 0.503-0.504 lifts dev returns above 1.11 by weeding out noise without starving trade volume. Layering up_threshold = 0.503 on top of champion c439 aims to eliminate false breakouts that weigh on weak windows (Window 1: 0.0003, Window 3: 0.016).",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "up_threshold": 0.51,
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 16,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, enters at 51% up / 58% down confidence, first strike 2% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c443_mild_conviction_threshold_v3.py",
+  "return": 1.0700303378659046,
+  "worst_dip": -0.23566395604239976,
+  "trades": 205,
+  "win_rate": 0.33170731707317075,
+  "score": 0.094639,
+  "dev_score": 0.101715,
+  "dev_return": 0.902543
  },
  {
   "key": "c263_strike_offset_calibration_v2",
@@ -6039,6 +6154,34 @@
   "dev_return": 0.669093
  },
  {
+  "key": "c445_fine_tune_strike_offset_to_v2",
+  "attempt_id": "2026-11-29-445",
+  "title": "Fine tune strike offset to 2.2pct OTM",
+  "change_type": "calibration",
+  "hypothesis": "Attempt 420 demonstrated that pushing strike offset outward generated immense convexity (Window 2: +0.279, Window 5: +0.297, overall dev score 0.1245), but 2.4% OTM with 35 DTE was slightly too aggressive in flat windows. Now that champion v10 has 40 target DTE, options enjoy higher vega and more time to reach moneyness. A modest calibration from 2.0% to 2.2% strike offset increases the payoff multiplier per dollar of premium paid while preserving high probability of moneyness.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.022,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 16,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2.2% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c445_fine_tune_strike_offset_to_v2.py",
+  "return": 0.6962385002891665,
+  "worst_dip": -0.1690321431535261,
+  "trades": 87,
+  "win_rate": 0.41379310344827586,
+  "score": 0.073812,
+  "dev_score": 0.086906,
+  "dev_return": 0.655138
+ },
+ {
   "key": "c353_target_38_dte_with_1_8pct_v1",
   "attempt_id": "2026-11-29-353",
   "title": "Target 38 DTE with 1.8pct strike offset",
@@ -6620,6 +6763,34 @@
   "dev_return": 0.631405
  },
  {
+  "key": "c445_fine_tune_strike_offset_to_v1",
+  "attempt_id": "2026-11-29-445",
+  "title": "Fine tune strike offset to 2.2pct OTM",
+  "change_type": "calibration",
+  "hypothesis": "Attempt 420 demonstrated that pushing strike offset outward generated immense convexity (Window 2: +0.279, Window 5: +0.297, overall dev score 0.1245), but 2.4% OTM with 35 DTE was slightly too aggressive in flat windows. Now that champion v10 has 40 target DTE, options enjoy higher vega and more time to reach moneyness. A modest calibration from 2.0% to 2.2% strike offset increases the payoff multiplier per dollar of premium paid while preserving high probability of moneyness.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.021,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 16,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2.1% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c445_fine_tune_strike_offset_to_v1.py",
+  "return": 0.6750915649287923,
+  "worst_dip": -0.16322767727289478,
+  "trades": 87,
+  "win_rate": 0.40229885057471265,
+  "score": 0.072078,
+  "dev_score": 0.084015,
+  "dev_return": 0.628258
+ },
+ {
   "key": "c442_conservative_concurrency_e_v1",
   "attempt_id": "2026-11-29-442",
   "title": "Conservative concurrency expansion to six open positions",
@@ -6877,6 +7048,34 @@
   "score": 0.080461,
   "dev_score": 0.081353,
   "dev_return": 0.622393
+ },
+ {
+  "key": "c444_extend_holding_window_to_1_v1",
+  "attempt_id": "2026-11-29-444",
+  "title": "Extend holding window to 18 trading days",
+  "change_type": "strategy",
+  "hypothesis": "Champion v10 increased target DTE to 40 days, which significantly lowered daily theta decay. However, positions are still forced closed at hold_days = 16, when options still have over 22 DTE remaining. Past attempt 430 proved that extending hold_days to 18 unlocked massive upside in lagging periods (Window 3 jumped from 0.016 to 0.0836). Granting 2 additional trading days allows 2% OTM convex runners extra time to reach intrinsic value without prematurely taking time stops.",
+  "outcome": "not_selected",
+  "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 18,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~40 days to expiry, holds up to 18 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c444_extend_holding_window_to_1_v1.py",
+  "return": 0.7276478069237351,
+  "worst_dip": -0.18395622377395215,
+  "trades": 84,
+  "win_rate": 0.35714285714285715,
+  "score": 0.070546,
+  "dev_score": 0.081059,
+  "dev_return": 0.67152
  },
  {
   "key": "c376_strike_offset_calibration_v3",
@@ -7376,6 +7575,34 @@
   "score": 0.072773,
   "dev_score": 0.077199,
   "dev_return": 0.570794
+ },
+ {
+  "key": "c444_extend_holding_window_to_1_v3",
+  "attempt_id": "2026-11-29-444",
+  "title": "Extend holding window to 18 trading days",
+  "change_type": "strategy",
+  "hypothesis": "Champion v10 increased target DTE to 40 days, which significantly lowered daily theta decay. However, positions are still forced closed at hold_days = 16, when options still have over 22 DTE remaining. Past attempt 430 proved that extending hold_days to 18 unlocked massive upside in lagging periods (Window 3 jumped from 0.016 to 0.0836). Granting 2 additional trading days allows 2% OTM convex runners extra time to reach intrinsic value without prematurely taking time stops.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 18,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~40 days to expiry, holds up to 18 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c444_extend_holding_window_to_1_v3.py",
+  "return": 0.7116920282320744,
+  "worst_dip": -0.19483503738737606,
+  "trades": 88,
+  "win_rate": 0.3522727272727273,
+  "score": 0.068213,
+  "dev_score": 0.077009,
+  "dev_return": 0.647537
  },
  {
   "key": "c430_extend_target_dte_to_42_da_v3",
@@ -10508,6 +10735,34 @@
   "score": 0.050781,
   "dev_score": 0.048085,
   "dev_return": 0.440224
+ },
+ {
+  "key": "c444_extend_holding_window_to_1_v2",
+  "attempt_id": "2026-11-29-444",
+  "title": "Extend holding window to 18 trading days",
+  "change_type": "strategy",
+  "hypothesis": "Champion v10 increased target DTE to 40 days, which significantly lowered daily theta decay. However, positions are still forced closed at hold_days = 16, when options still have over 22 DTE remaining. Past attempt 430 proved that extending hold_days to 18 unlocked massive upside in lagging periods (Window 3 jumped from 0.016 to 0.0836). Granting 2 additional trading days allows 2% OTM convex runners extra time to reach intrinsic value without prematurely taking time stops.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 40,
+   "min_dte": 28,
+   "max_dte": 55,
+   "hold_days": 18,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~40 days to expiry, holds up to 18 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c444_extend_holding_window_to_1_v2.py",
+  "return": 0.4740692506590809,
+  "worst_dip": -0.18350605087974792,
+  "trades": 81,
+  "win_rate": 0.3333333333333333,
+  "score": 0.041081,
+  "dev_score": 0.047759,
+  "dev_return": 0.442959
  },
  {
   "key": "c209_confidence_scaled_sizing_a_v3",

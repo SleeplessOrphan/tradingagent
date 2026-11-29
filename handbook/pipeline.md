@@ -36,7 +36,18 @@ Alpaca keys or the data key.
   `needs-kirsten`, and mentions you on the alerts issue. **Merge** it to accept it (the after-merge check
   then runs), or **Close** it to drop it. Nothing else starts until you decide.
 
-The lane comes from the files actually changed, worked out from the imports in the code each time.
+The lane comes from the files actually changed, worked out from the imports in the code each time, plus
+`scores/champion.json` and `state/live_model.json` (they choose what trades).
+
+Whether live changes wait for you is one setting, `live_merge` in `models.yaml`: `kirsten` (wait for your
+click), `auto` (merge themselves), or `practice` (merge themselves until `live_merge_auto_until`, then wait).
+
+## PRs from the project threads merge themselves too
+
+`pipeline-automerge` merges a PR opened by one of your project threads once every check on it is green and it
+merges cleanly, so you don't have to click. It skips drafts, PRs from other people or forks, and PRs labelled
+`hold`, `do-not-merge` or `needs-kirsten`. A PR that changes live trading follows `live_merge`. Each merge
+is recorded on the alerts issue (without emailing you). To stop one PR merging, add the label `hold`.
 
 ## The guardrails
 

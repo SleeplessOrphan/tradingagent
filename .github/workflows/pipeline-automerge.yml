@@ -1,0 +1,40 @@
+name: pipeline-automerge
+run-name: pipeline-automerge
+# Merges green PRs opened by Kirsten's project threads, so she doesn't have to click merge (Kirsten 29 Nov).
+# Rules are in scripts/pipeline/automerge.sh; live-trading changes follow models.yaml live_merge.
+# Pipeline task PRs (task/*, revert/*) are merged by the pipeline itself, not here. No AI calls.
+on:
+  workflow_run:
+    workflows: [Tests, pipeline-ci]
+    types: [completed]
+  pull_request_target:
+    types: [opened, ready_for_review, unlabeled]
+    branches: [main]
+  schedule:
+    - cron: "37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  checks: read
+
+concurrency:
+  group: pipeline-automerge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    if: vars.PIPELINE_ON == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PIPELINE_ON: ${{ vars.PIPELINE_ON }}
+    steps:
+      # Always main's copy of the scripts, never a PR's.
+      - uses: actions/checkout@v4
+        with: { ref: main, persist-credentials: false }
+      - run: bash scripts/pipeline/automerge.sh

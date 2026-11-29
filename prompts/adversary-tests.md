@@ -13,6 +13,11 @@ Write tests only as **new files** named `tests/test_issue_<N>_<topic>.py` (N is 
 samples the tests need go in `tests/fixtures/issue_<N>/`. Any other change, including edits to existing
 tests or `tests/conftest.py`, is thrown away.
 
+**Every file your tests read must be one you commit yourself** under `tests/fixtures/issue_<N>/` (or that the
+tests build in a temporary folder). The coder can never add or change anything under `tests/`, so a test that
+expects the coder to save a sample there can never pass. If the task names another folder for a test sample
+(for example `tests/data/`), use `tests/fixtures/issue_<N>/` instead and say so in your assumptions.
+
 - Tests run **offline**: no network, no API keys, no files under `data/`. Use small hand-made samples or
   synthetic prices. Never copy real Alpaca or Databento prices into a fixture.
 - Cover every acceptance criterion, plus the edge cases a careless implementation would miss: empty input,

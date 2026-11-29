@@ -714,6 +714,7 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "shadow": {k: v for k, v in _read_json(score_dir / "shadow.json", {}).items()},
         "scorecard": _read_json(score_dir / "scorecard.json", {}),
         "robustness": _robustness(score_dir),
+        "quarter_blocks": _quarter_blocks(score_dir),
         "study": {"train": _read_json(score_dir / "regimes_train.json", {}).get("results", []),
                   "long": _read_json(score_dir / "regimes_long.json", {}).get("results", []),
                   "long_curves": _read_json(score_dir / "versions_long.json", {}),
@@ -739,6 +740,15 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
                   "tier_hours": IMPROVE.tier_hours, "max_risk_per_trade_pct": RISK.max_risk_per_trade_pct,
                   "daily_loss_stop_pct": RISK.daily_loss_stop_pct},
     }
+
+
+def _quarter_blocks(score_dir: Path) -> dict:
+    """3-month blocks for every saved line (agent/quarter_blocks.py); never lets a broken file stop the dashboard."""
+    try:
+        from .quarter_blocks import build
+        return build(score_dir)
+    except Exception as exc:
+        return {"error": repr(exc)}
 
 
 def _robustness(score_dir: Path) -> dict:

@@ -50,6 +50,12 @@ catch_up_with_main() {
   git push -q origin "HEAD:$branch"
 }
 
+# The reviewer crashed before starting (see agent.sh review): run the review again on the same commit.
+if [[ $verdict == retry ]]; then
+  dispatch pipeline-adversary-review.yml "$branch" "$n" "issue=$n" "pr=$pr"
+  exit 0
+fi
+
 # Report the verdict as a commit status on the commit the adversary reviewed (see report_status in lib.sh).
 if [[ -n $verdict ]]; then
   [[ $verdict == approve ]] && st=success || st=failure

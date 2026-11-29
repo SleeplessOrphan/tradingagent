@@ -228,6 +228,16 @@ $notes"
     summary=$(jq -r '.summary // empty' .pipeline/verdict.json 2>/dev/null || true)
     findings=$(jq -r '.findings[]? | "- **\(.severity)**: \(.detail)"' .pipeline/verdict.json 2>/dev/null || true)
     if [[ ! $verdict =~ ^(approve|request_changes|escalate)$ ]]; then
+      # The reviewer crashed before doing anything (an API hiccup: no verdict and nothing spent). That is
+      # not the coder's fault, so run the review again, at most twice for the same commit, instead of
+      # sending the task back to the coder.
+      if [[ $cost =~ ^0(\.0*)?$ ]] && (( $(markers "$n" review-crash | grep -cx "$sha_reviewed") < 2 )); then
+        comment "$n" "🔁 The review of #$pr stopped before it started (\$0 spent). Running it again. [Run]($run_url)
+<!-- review-crash:$sha_reviewed -->"
+        out "verdict=retry"
+        out "reason=the reviewer crashed before starting"
+        exit 0
+      fi
       verdict=request_changes
       summary="The reviewer did not leave a valid verdict, so this round counts as changes requested."
     fi

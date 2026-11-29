@@ -213,6 +213,8 @@ def run_backtest(
                 reason = (must_close(dte, i - t.entry_idx, sp.hold_days, risk)
                           or exit_reason(t.structure, t.entry_price, v, t.width,
                                          sp.profit_take_pct, sp.stop_loss_pct, sp.credit_stop_multiple))
+                if not reason and overlay is not None and hasattr(overlay, "should_exit") and overlay.should_exit(t, i, day):
+                    reason = "overlay exit"
                 if reason:
                     cash_in += _close(t, v, day, reason, bt)
                     t.exit_idx = i

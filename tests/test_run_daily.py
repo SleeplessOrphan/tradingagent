@@ -116,64 +116,20 @@ def test_second_account_uses_its_own_files_and_the_ai_judge(monkeypatch, isolate
     assert run_daily.main(["--account", "2", "--mode", "trade"]) == 0          # no keys yet: skipped quietly
     assert run_daily.main(["--account", "2", "--dry-run", "--source", "synthetic"]) == 0
     assert run_daily.JUDGE is True
-    assert (isolated_files / "logs" / "account2" / "forecasts.csv").exists()
+    # account 2 no longer forecasts for itself: it copies account 1's plan, and there is none here
+    assert not (isolated_files / "logs" / "account2" / "forecasts.csv").exists()
+    assert "no trade plan" in (isolated_files / "logs" / "account2" / "skips.csv").read_text()
     assert run_daily.portfolio.PATH == isolated_files / "state" / "account2" / "positions.json"
 
 
-def test_ai_judge_can_skip_or_resize_but_never_exceed_limits(monkeypatch, isolated_files):
-    import csv
+def test_judge_reply_is_checked(monkeypatch):
     from agent import judge
-
-    fcs = [Forecast(s, pd.Timestamp.today(), 0.7) for s in ["A", "B", "C"]]
-    monkeypatch.setattr(run_daily, "forecasts",
-                        lambda src: (fcs, {f.symbol: 500.0 for f in fcs}, run_daily.STRATEGY, "logreg"))
-    monkeypatch.setattr(run_daily, "JUDGE", True)
-    mult = {"A": (0.0, "earnings tomorrow"), "B": (1.5, "strong trend"), "C": (1.0, "fine")}
-    monkeypatch.setattr(judge, "review", lambda fc, *a, **k: mult[fc.symbol])
-    b = FakeBroker()
-    run_daily.open_new(b, [], b.account(), "x", dry_run=False, today=date.today())
-    qty = {q.long_symbol[0]: n for q, n, _ in b.opened}
-    assert "A" not in qty and qty["B"] > qty["C"]
-    # 1.5x of 2% = 3% of equity, below the contest's 5% per-trade ceiling
-    assert qty["B"] * 100 * 1.2 <= 100_000 * 0.05
-    rows = list(csv.DictReader((isolated_files / "logs" / "skips.csv").open()))
-    assert any(r["symbol"] == "A" and "earnings tomorrow" in r["reason"] for r in rows)
-
-
-def test_judge_reply_is_checked_and_failures_mean_no_trade(monkeypatch, isolated_files, tmp_path):
-    from agent import judge
-    from agent.broker import SpreadQuote
-    from agent.improve import history
-    from agent.improve.llm import Reply
-    from agent.strategy import TradeIdea
 
     assert judge.parse('ok {"decision": "UP", "confidence": 2, "size": 9, "reason": "x"}') == \
         {"decision": "up", "confidence": 1.0, "size": 1.5, "reason": "x"}
     assert judge.multiplier({"decision": "down", "size": 1.0}, bullish=True) == 0.0
     assert judge.multiplier({"decision": "skip", "size": 1.0}, bullish=True) == 0.0
-    from agent import log as logmod
-    real = history.Paths
-    monkeypatch.setattr(history, "Paths", lambda: real(scores=tmp_path / "scores"))   # isolated budget
-    monkeypatch.setattr(logmod, "DIR", tmp_path / "logs" / "account2")
-    monkeypatch.setenv("GEMINI_API_KEY", "x")
-    fc = Forecast("SPY", pd.Timestamp.today(), 0.7)
-    idea = TradeIdea("SPY", "call", 0.7, 0.2, 500, 525, structure="debit", bullish=True)
-    q = SpreadQuote("SPYC500", "SPYC525", 500, 525, date.today() + timedelta(days=21), mid=1.0, natural=1.2)
-
-    class Fake:
-        def __init__(self, text): self.text = text
-        def ask(self, a, system, prompt):
-            assert "SPY" in prompt and "chance_up" in prompt
-            return Reply(self.text, "google", a.model, 1000, 100)
-
-    m, why = judge.review(fc, idea, q, 500.0, llm=Fake('{"decision":"up","confidence":0.7,"size":1.2,"reason":"ok"}'))
-    assert m == 1.2 and why == "ok"
-    assert judge.review(fc, idea, q, 500.0, llm=Fake("no idea"))[0] == 0.0
-    spent = history.judge_spend(real(scores=tmp_path / "scores"))
-    assert spent > 0 and history.total_spend(real(scores=tmp_path / "scores")) == spent       # counts against the $25
-    (tmp_path / "scores").mkdir(exist_ok=True)
-    (tmp_path / "scores" / "ai_spend.json").write_text('{"2026-11": {"total_usd": 25.0}}')
-    assert judge.review(fc, idea, q, 500.0, llm=Fake('{"decision":"up","confidence":1,"size":1,"reason":"x"}'))[0] == 0.0
+    # the account 2 panel itself (plan copying, rules, budget, ledger) is tested in tests/test_judge_panel.py
 
 
 def test_runner_up_pick_sticks_for_the_day(monkeypatch, tmp_path):

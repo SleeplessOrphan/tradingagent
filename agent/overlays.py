@@ -265,8 +265,14 @@ class StopStreak(Overlay):
     """After `n` stop-losses in a row on the same stock, leave that stock alone for `days` trading days.
     A single stop does not pause it (the dip-buy straight after a stop often wins); a streak does."""
 
-    def __init__(self, n: int = 2, days: int = 10):
+    def __init__(self, n: int = 2, days: int = 10, quiet_only: bool = False):
         self.n, self.days, self.streak, self.paused_at, self.skipped = n, days, {}, {}, 0
+        self.quiet_only, self.quiet = quiet_only, None
+
+    def setup(self, strategy, data) -> None:
+        super().setup(strategy, data)
+        if self.quiet_only:
+            self.quiet = quiet_days(data)
 
     def on_close(self, t, i) -> None:
         if getattr(t, "style", "") == "extra":
@@ -281,6 +287,8 @@ class StopStreak(Overlay):
     def adjust(self, i, day, fc):
         j = self.paused_at.get(fc.symbol)
         if j is not None and i - j < self.days:
+            if self.quiet is not None and not bool(self.quiet.get(pd.Timestamp(fc.date), False)):
+                return fc        # quiet_only: after a sell-off the dip-buy is the trade we want
             self.skipped += 1
             return None
         return fc
@@ -333,6 +341,7 @@ class Chain(Overlay):
 
     def __init__(self, *parts):
         self.parts = parts
+        self.trade_extra = tuple(x for o in parts for x in getattr(o, "trade_extra", ()))
 
     def setup(self, strategy, data) -> None:
         super().setup(strategy, data)
@@ -403,6 +412,103 @@ class QuietSectors(Overlay):
         return fc
 
 
+class QuietSectorsSized(QuietSectors):
+    """QuietSectors, but the sector-fund trades use their own, smaller bet (`risk` of the account), at most
+    one open per fund, so they cannot deepen a dip as much as full-size trades."""
+
+    def __init__(self, risk: float = 0.01, **kw):
+        super().__init__(**kw)
+        self.risk, self.tickets = risk, 0
+
+    def setup(self, strategy, data) -> None:
+        super().setup(strategy, data)
+        self.params, problems = resolve({"risk_per_trade_pct": self.risk}, base=strategy)
+        if problems:
+            raise ValueError(problems)
+
+    def adjust(self, i, day, fc):
+        return None if fc.symbol in self.trade_extra else fc
+
+    def extra(self, i, day, forecasts) -> list:
+        held = {t.symbol for t in getattr(self, "open_trades", [])}
+        out = []
+        for fc in forecasts:
+            if (fc.symbol in self.trade_extra and fc.symbol not in held and fc.p_up >= self.base.up_threshold
+                    and bool(self.quiet.get(pd.Timestamp(fc.date), False))):
+                out.append((fc, self.params))
+                self.tickets += 1
+        return out
+
+
+def quiet_switch(data: pd.DataFrame, off_days: int = 3) -> pd.Series:
+    """The quiet-period switch, as it would run each evening: ON the first quiet day, OFF only after
+    `off_days` non-quiet days in a row (so one wobbly day does not cause a costly round trip)."""
+    raw = quiet_days(data)
+    state, run, out = False, 0, []
+    for x in raw.fillna(False):
+        if x:
+            state, run = True, 0
+        else:
+            run += 1
+            if run >= off_days:
+                state = False
+        out.append(state)
+    return pd.Series(out, index=raw.index, dtype=bool)
+
+
+HOLD_CALL = {"structure": "single", "strike_offset_pct": -0.05, "target_dte": 60, "min_dte": 45, "max_dte": 90,
+             "hold_days": 40, "stop_loss_pct": None, "profit_take_pct": None, "up_threshold": 0.5,
+             "down_threshold": 0.5, "direction": "long_only", "max_premium_pct": 0.15, "size_by_confidence": False,
+             "dd_brake_pct": None}
+
+
+class QuietIndexHold(Overlay):
+    """The quiet-period strategy: while the quiet switch is ON, hold `n` deep in-the-money S&P (SPY) calls
+    (5% below the price, about 2 months to expiry), each risking `risk` of the account. Deep in-the-money
+    calls move almost one-for-one with the S&P and carry little time value ("rent"), unlike the at-the-money
+    and out-of-the-money calls that lost money in calm rallies. Sold when the switch goes OFF.
+    `v8_off`: v8 opens no new trades while the switch is ON (a full hand-over); otherwise both run."""
+
+    def __init__(self, symbol: str = "SPY", n: int = 3, risk: float = 0.05, v8_off: bool = False,
+                 offset: float = -0.05):
+        self.symbol, self.n, self.risk, self.v8_off, self.offset = symbol, n, risk, v8_off, offset
+        self.tickets = self.skipped = 0
+        self.last_entry = -10**9
+
+    def setup(self, strategy, data) -> None:
+        super().setup(strategy, data)
+        self.on = quiet_switch(data)
+        self.params, problems = resolve({**HOLD_CALL, "strike_offset_pct": self.offset, "risk_per_trade_pct": self.risk},
+                                        base=strategy)
+        if problems:
+            raise ValueError(problems)
+
+    def _on(self, d) -> bool:
+        s = self.on.loc[:pd.Timestamp(d)]
+        return bool(s.iloc[-1]) if len(s) else False
+
+    def should_exit(self, t, i, day) -> bool:
+        if getattr(t, "style", "") != "extra" or t.symbol != self.symbol:
+            return False
+        s = self.on.loc[:pd.Timestamp(day) - pd.Timedelta(days=1)]   # last evening's reading
+        return not (bool(s.iloc[-1]) if len(s) else False)
+
+    def adjust(self, i, day, fc):
+        if self.v8_off and self._on(fc.date):
+            self.skipped += 1
+            return None
+        return fc
+
+    def extra(self, i, day, forecasts) -> list:
+        if not forecasts or not self._on(forecasts[0].date):
+            return []
+        mine = [t for t in getattr(self, "open_trades", []) if getattr(t, "style", "") == "extra" and t.symbol == self.symbol]
+        if len(mine) >= self.n or i - self.last_entry < 10:         # build up one call every 2 weeks
+            return []
+        self.last_entry, self.tickets = i, self.tickets + 1
+        return [(Forecast(self.symbol, forecasts[0].date, 0.99), self.params)]
+
+
 OVERLAYS: dict[str, tuple] = {
     "worst_skip60": ("Skip trades a small model expects the current version to get wrong (over 60% likely)",
                      lambda: WorstSelf(skip_above=0.6)),
@@ -445,6 +551,32 @@ OVERLAYS: dict[str, tuple] = {
                            lambda: Chain(StopStreak(2, 5), IdleIndexCall("QQQ"))),
     "fix_streak_qqq70": ("Pause 5 days after 2 stops in a row + QQQ call in very broad calm rallies",
                          lambda: Chain(StopStreak(2, 5), IndexCalls("QQQ", breadth_min=0.7, vix_max=18.0))),
+    # round 2: tuning the near-misses (Nov 29)
+    "fix_s3_qqq70": ("Pause 5 days after 3 stops in a row + QQQ call in very broad calm rallies",
+                     lambda: Chain(StopStreak(3, 5), IndexCalls("QQQ", breadth_min=0.7, vix_max=18.0))),
+    "fix_s23_qqq70": ("Pause 3 days after 2 stops in a row + QQQ call in very broad calm rallies",
+                      lambda: Chain(StopStreak(2, 3), IndexCalls("QQQ", breadth_min=0.7, vix_max=18.0))),
+    "fix_sq_qqq70": ("Pause 5 days after 2 stops in a row, on quiet days only + QQQ call in very broad calm rallies",
+                     lambda: Chain(StopStreak(2, 5, quiet_only=True), IndexCalls("QQQ", breadth_min=0.7, vix_max=18.0))),
+    "fix_sq10_qqq70": ("Pause 10 days after 2 stops in a row, on quiet days only + QQQ call in very broad calm rallies",
+                       lambda: Chain(StopStreak(2, 10, quiet_only=True), IndexCalls("QQQ", breadth_min=0.7, vix_max=18.0))),
+    "sectors_quiet_1pct": ("Also trade XLE, XLF and XLV on quiet days only, with smaller 1% bets",
+                           lambda: QuietSectorsSized(0.01)),
+    "sectors_quiet_1pct_qqq70": ("Sector funds on quiet days (1% bets) + QQQ call in very broad calm rallies",
+                                 lambda: Chain(QuietSectorsSized(0.01), IndexCalls("QQQ", breadth_min=0.7, vix_max=18.0))),
+    # quiet-period strategy and hand-over (Nov 29)
+    "quiet_hold3": ("v8 + hold 3 deep in-the-money S&P calls (5% each) while the quiet switch is on",
+                    lambda: QuietIndexHold(n=3)),
+    "quiet_hold2": ("v8 + hold 2 deep in-the-money S&P calls (5% each) while the quiet switch is on",
+                    lambda: QuietIndexHold(n=2)),
+    "quiet_hold4": ("v8 + hold 4 deep in-the-money S&P calls (5% each) while the quiet switch is on",
+                    lambda: QuietIndexHold(n=4)),
+    "quiet_switch3": ("Switch: deep in-the-money S&P calls (3 x 5%) in quiet periods, v8 the rest of the time",
+                      lambda: QuietIndexHold(n=3, v8_off=True)),
+    "quiet_switch4": ("Switch: deep in-the-money S&P calls (4 x 5%) in quiet periods, v8 the rest of the time",
+                      lambda: QuietIndexHold(n=4, v8_off=True)),
+    "quiet_hold3_qqq": ("v8 + hold 3 deep in-the-money QQQ calls (5% each) while the quiet switch is on",
+                        lambda: QuietIndexHold(symbol="QQQ", n=3)),
     "fix_qqq70_trend": ("QQQ call in very broad calm rallies + trend check",
                         lambda: Chain(TrendCheck(), IndexCalls("QQQ", breadth_min=0.7, vix_max=18.0))),
 }

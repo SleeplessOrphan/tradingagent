@@ -174,14 +174,28 @@ It shows:
 
 ### Second paper account, calibration and skip reasons
 
-- **Account 2 (champion + AI check):** a second free Alpaca paper account trades the same champion, but a cheap
-  model (Gemini Flash, else Claude Haiku) reviews each new trade first: forecast, recent prices, option prices and
-  implied volatility, upcoming events and Alpaca news headlines (`agent/judge.py`). It returns up/down/skip, a
-  confidence, a size (0-1.5x) and a reason as fixed JSON; code skips the trade or scales its risk, the contest limits
-  still apply, and any failure means no trade. Calls and reasons: `logs/account2/judgements.csv`; their cost counts
-  against the AI budget. Own logs (`logs/account2/`) and state (`state/account2/`). Needs repository secrets
-  `ALPACA_API_KEY_2` and `ALPACA_SECRET_KEY_2`; until they exist the step is skipped. (`agent/runner_up.py` can
-  pick the best non-champion version for a future account; not used now.)
+- **Account 2 (account 1 + AI Judge panel):** a second free Alpaca paper account that is an exact clone of
+  account 1 except for trade size, so the AI Judge is scored on its decisions alone (design agreed 28 Nov 2026).
+  - *Trade plan:* account 1 writes every trade it places to `state/plans/YYYY-MM-DD.json` (contract, limit price,
+    normal contract count, brake readings, code version) with a SHA-256 fingerprint (`agent/plan.py`). Account 2
+    does not run v8 itself: it may only trade contracts on today's plan, at the plan's price, and refuses a plan
+    that is missing, altered or made by other code. Exits follow the same rules on the same runs.
+  - *Panel (`agent/judge.py`):* Gemini 4 Argon and GPT-6.2 Sol each read the briefing on their own (forecast,
+    prices, option price and IV, events, Alpaca news with summaries, playbook, VIX mood, its own track record and
+    lessons); Claude Sonnet 5.5 sees both answers as "Advisor A/B" and gives the final size (0 to 1.5). Code
+    enforces the rules: size only; above 1 needs named evidence; both advisors at 0 = skip; the chair can't exceed
+    the bigger advisor size; any AI failure or an empty budget = normal size 1.0; contest limits apply afterwards.
+    Override models with repo variables `JUDGE_ADVISORS` / `JUDGE_CHAIR`.
+  - *Ledger (`agent/ledger.py`):* every decision, with the exact briefing and raw replies, is appended to
+    `logs/account2/ledger.jsonl`, each line holding the hash of the line before; `python -m agent.ledger --verify`.
+  - *Nightly (`agent/judge_score.py`, $0):* outcomes at normal size from account 1's real fills, value added per AI
+    (panel, each advisor) on the same trades, skips that dodged a loss, Brier score, and a clone check that
+    account 2 differs only in contract counts; `scores/judge_report.json`.
+  - *Fridays (`agent/judge_review.py`):* one chair call writes up to 5 lessons, each citing 3+ trades;
+    `state/account2/judge_lessons.json`, history in `logs/account2/lessons_history.jsonl`.
+  - *Budget:* the loop stops $5 short of the $25 (less what the Judges have spent), so the Judges keep their share
+    (`IMPROVE.judge_reserve_usd`). Needs secrets `ALPACA_API_KEY_2` / `ALPACA_SECRET_KEY_2`. (`agent/runner_up.py`
+    can pick the best non-champion version for a future account; not used now.)
 - **Credit spread exits:** by default credit spreads take profit at 50% of the credit and stop once the loss reaches
   2x the credit (`credit_stop_multiple`). A strategy can change or turn off both.
 - **Calibration:** `python -m agent.calibration` (run after the last trading run of each weekday) checks whether

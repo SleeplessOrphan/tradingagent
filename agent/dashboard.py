@@ -360,8 +360,11 @@ def _account2(log_dir: Path) -> dict:
         r["spy"] = spy_by_day.get(r["date"])
     debate = _read_csv(log_dir / "account3" / "judgements.csv")
     return {"account1": a1, "account2": a2, "account3": a3, "spy": spy_stats, "days": list(reversed(rows)),
-            "judgements": list(reversed(judged))[:60], "judge_calls": len(judged), "judge_cost": round(cost, 4),
-            "judge_skipped": sum(1 for j in judged if float(j.get("multiplier") or 0) <= 0),
+            "judgements": list(reversed(judged))[:60],
+            # the panel logs one row per model call plus a "final" row per trade (older rows have no persona)
+            "judge_calls": sum(1 for j in judged if j.get("persona") != "final"), "judge_cost": round(cost, 4),
+            "judge_skipped": sum(1 for j in judged if (j.get("persona") or "final") == "final"
+                                 and float(j.get("multiplier") or 0) <= 0),
             "debate": list(reversed(debate))[:60], "debate_calls": len(debate),
             "debate_cost": round(sum(float(j.get("cost_usd") or 0) for j in debate), 4)}
 
@@ -447,6 +450,29 @@ def _five_view(score_dir: Path) -> dict:
     d = _read_json(score_dir / "versions_5y.json", {})
     base = _read_json(score_dir / "regimes_5y.json", {}).get("base", "v7")
     return {**d, "versions": [{**v, "name": _with_version(v.get("name"), base, v.get("id") or "")} for v in d.get("versions", [])]}
+
+
+# research lines on the 3-year chart: (tag of regimes_<tag>.json, id, short label); the gate verdict comes from the
+# 3-year run and its 5-year twin (regimes_<tag>5y.json)
+RESEARCH_LINES = [("fixnear", "fix_streak_qqq70", "v8 + QQQ + pause"), ("fixes", "streak2_5", "v8 + pause"),
+                  ("fixes", "idle_qqq", "v8 + idle QQQ"), ("models", "v8_catboost", "v8 CatBoost"),
+                  ("models", "v8_mlp", "v8 MLP"), ("models", "v8_ens2", "v8 LGBM+MLP"),
+                  ("modelsens", "v8_ensemble", "v8 3-model avg"), ("sectors", "sectors_quiet", "v8 + sectors")]
+
+
+def _research(score_dir: Path) -> list[dict]:
+    out = []
+    for tag, key, short in RESEARCH_LINES:
+        row = next((r for r in _read_json(score_dir / f"regimes_{tag}.json", {}).get("results", []) if r.get("id") == key), None)
+        curve = _curve_of(score_dir, f"versions_{tag}.json", key)
+        if not row or not curve:
+            continue
+        five = next((r for r in _read_json(score_dir / f"regimes_{tag}5y.json", {}).get("results", []) if r.get("id") == key), {})
+        p3, p5 = (row.get("gate_vs_v7") or {}).get("passed"), (five.get("gate_vs_v7") or {}).get("passed")
+        verdict = "passed 3 and 5 years" if p3 and p5 else "passed 5 years only" if p5 else "passed 3 years only" if p3 else "did not pass"
+        name = _with_version(row.get("name"), "v8", key)
+        out.append({"id": key, "name": f"{name} (gate: {verdict})", "short": short, "curve": curve, "passed": bool(p3 and p5)})
+    return out
 
 
 def _curve_of(score_dir: Path, file: str, key: str):
@@ -541,6 +567,7 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
                       "curve": v.get("curve"), "dash": v.get("dash")}
                      for v in _read_json(score_dir / "versions.json", {}).get("versions", []) if v.get("curve") and v.get("id") != "risk5"],
         "five_pct": _five_pct(score_dir, "3y", {"v7": _curve_of(score_dir, "versions.json", "risk5")}),
+        "research": _research(score_dir),
         # add-ons rebuilt on the current champion (regimes --base v8 --tag addons), shown as their own lines
         "addons": [{"id": v.get("id"), "name": _addon_name(v.get("id"), v.get("name")), "curve": v.get("curve")}
                    for v in _read_json(score_dir / "versions_addons.json", {}).get("versions", [])

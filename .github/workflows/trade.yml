@@ -55,6 +55,31 @@ jobs:
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then FLAGS="--dry-run"; fi
           if [ "${{ github.event.inputs.force }}" = "true" ] && [ "$FLAGS" = "--dry-run" ]; then FLAGS="$FLAGS --force"; fi
           python -m agent.run_daily --mode "$MODE" $FLAGS
+      # Second free paper account: copies account 1's trade plan (state/plans/), with the AI Judge panel
+      # resizing each trade (agent/judge.py; its cost counts against the AI budget). Runs straight after
+      # account 1 so prices have barely moved. Skipped until the ALPACA_*_2 secrets exist.
+      - name: Run account 2 (champion + AI check)
+        if: always()
+        env:
+          ALPACA_API_KEY_2: ${{ secrets.ALPACA_API_KEY_2 }}
+          ALPACA_SECRET_KEY_2: ${{ secrets.ALPACA_SECRET_KEY_2 }}
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY_2 }}         # price data for this step
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY_2 }}
+          ALPACA_PAPER: "true"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          JUDGE_ADVISORS: ${{ vars.JUDGE_ADVISORS }}   # optional override, e.g. google:gemini-4-argon,openai:gpt-6.2-sol
+          JUDGE_CHAIR: ${{ vars.JUDGE_CHAIR }}         # optional override, e.g. anthropic:claude-sonnet-5-5
+        run: |
+          MODE="${{ github.event.inputs.mode }}"
+          if [ -z "$MODE" ]; then
+            if [ "${{ github.event.schedule }}" = "45 14 * * 1-5" ]; then MODE=trade; else MODE=manage; fi
+          fi
+          FLAGS=""
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then FLAGS="--dry-run"; fi
+          if [ "${{ github.event.inputs.force }}" = "true" ] && [ "$FLAGS" = "--dry-run" ]; then FLAGS="$FLAGS --force"; fi
+          python -m agent.run_daily --account 2 --mode "$MODE" $FLAGS
       # Kronos (open-source price-pattern model, MIT): logged for its live record only. Unreliable, NOT used by any decision.
       # Morning trade run only; its failure never blocks trading. Model files are cached between runs.
       - name: Cache Kronos model
@@ -71,27 +96,6 @@ jobs:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
         run: python -m agent.kronos_view --source auto
-      # Second free paper account: the same champion, with a cheap AI judging each new trade first
-      # (agent/judge.py; its cost counts against the AI budget). Skipped until the ALPACA_*_2 secrets exist.
-      - name: Run account 2 (champion + AI check)
-        if: always()
-        env:
-          ALPACA_API_KEY_2: ${{ secrets.ALPACA_API_KEY_2 }}
-          ALPACA_SECRET_KEY_2: ${{ secrets.ALPACA_SECRET_KEY_2 }}
-          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY_2 }}         # price data for this step
-          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY_2 }}
-          ALPACA_PAPER: "true"
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          MODE="${{ github.event.inputs.mode }}"
-          if [ -z "$MODE" ]; then
-            if [ "${{ github.event.schedule }}" = "45 14 * * 1-5" ]; then MODE=trade; else MODE=manage; fi
-          fi
-          FLAGS=""
-          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then FLAGS="--dry-run"; fi
-          if [ "${{ github.event.inputs.force }}" = "true" ] && [ "$FLAGS" = "--dry-run" ]; then FLAGS="$FLAGS --force"; fi
-          python -m agent.run_daily --account 2 --mode "$MODE" $FLAGS
       # Third free paper account: three cheap AIs vote on each trade (agent/debate.py). Skipped until ALPACA_*_3 exist.
       - name: Run account 3 (champion + AI debate club)
         if: always()
@@ -155,6 +159,21 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         run: python -m agent.scorecard
+      # AI Judge scoring: outcomes at normal size, value added per AI, clone check, ledger check ($0, no AI)
+      - name: Judge score and clone check
+        if: always() && (github.event.schedule == '30 19 * * 1-5' || github.event_name == 'workflow_dispatch')
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python -m agent.judge_score
+      # Fridays only: the Judge's weekly self-review (one call to the chair model, about 5 cents)
+      - name: Judge weekly review
+        if: always() && github.event.schedule == '30 19 * * 1-5'
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          JUDGE_CHAIR: ${{ vars.JUDGE_CHAIR }}
+        run: python -m agent.judge_review
       # Market playbook: when we beat or lag the S&P and which style won, plus today's readings (agent/playbook.py)
       - name: Market playbook
         if: always() && (github.event.schedule == '30 19 * * 1-5' || github.event_name == 'workflow_dispatch')
@@ -166,4 +185,4 @@ jobs:
         run: python -m agent.playbook --source auto
       - name: Commit logs, state and dashboard
         if: always()
-        run: .github/scripts/commit_and_push.sh "Agent run $(date -u +'%F %H:%M') UTC" logs state scores/calibration.json scores/kronos.json scores/shadow.json scores/scorecard.json scores/playbook.json scores/playbook.md scores/fills.json scores/drift.json scores/montecarlo.json
+        run: .github/scripts/commit_and_push.sh "Agent run $(date -u +'%F %H:%M') UTC" logs state scores/calibration.json scores/kronos.json scores/shadow.json scores/scorecard.json scores/playbook.json scores/playbook.md scores/fills.json scores/drift.json scores/montecarlo.json scores/judge_report.json

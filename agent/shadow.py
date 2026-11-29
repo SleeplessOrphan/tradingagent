@@ -24,7 +24,7 @@ import pandas as pd
 from .config import ROOT, SCORE_DIR, TRAIN_UNIVERSE, WATCHLIST
 
 START = "2026-11-30"          # first trading day of the forward test
-TRACKS = ["v8", "index_qqq_70", "earn_075", "risk3", "risk5", "trend_cut60", "v7", "v7_risk5"]  # ids from agent/regimes.py, built on BASE
+TRACKS = ["v8", "index_qqq_70", "fix_streak_qqq70", "earn_075", "risk3", "risk5", "trend_cut60", "v7", "v7_risk5"]  # ids from agent/regimes.py, built on BASE
 BASE = "v8"                   # the version the add-ons are built on (the current champion)
 OUT = SCORE_DIR / "shadow.json"
 

@@ -10,6 +10,8 @@ import argparse
 import json
 from pathlib import Path
 
+import pandas as pd
+
 from agent import quarter_blocks as qb
 from agent.config import SCORE_DIR
 
@@ -24,8 +26,46 @@ def _money(x: float) -> str:
     return sign + "$" + format(abs(x), ",.0f")
 
 
+def _build_with_first_quarter(score_dir: Path) -> dict:
+    """qb.build() treats the first quarter on record as warm-up. The real S&P record starts on 2 Jan 2024, so
+    that would drop 2024 Q1. Here the first quarter is kept, measured from its first close instead of the close
+    before it. quarter_blocks itself is not changed; the two hooks are put back straight after."""
+    orig_q, orig_b = qb.quarters, qb.block
+
+    def quarters(index):
+        if len(index) == 0:
+            return []
+        return list(pd.period_range(index[0].to_period("Q"), index[-1].to_period("Q"), freq="Q"))
+
+    def block(s, q):
+        r = orig_b(s, q)
+        if r is not None:
+            return r
+        inside = s[(s.index >= q.start_time) & (s.index <= q.end_time)]
+        if inside.empty or s.index[0] < q.start_time:
+            return None
+        start, end = float(inside.iloc[0]), float(inside.iloc[-1])
+        return {"start": round(start, 2), "end": round(end, 2), "change": round(end - start, 2),
+                "pct": round(end / start - 1, 5) if start else None}
+
+    qb.quarters, qb.block = quarters, block
+    try:
+        return qb.build(score_dir)
+    finally:
+        qb.quarters, qb.block = orig_q, orig_b
+
+
+def _last_day(score_dir: Path):
+    try:
+        b = pd.read_csv(Path(score_dir) / "champion_backtest" / "benchmark.csv", parse_dates=["date"])
+        return b["date"].max()
+    except (OSError, ValueError, KeyError):
+        return None
+
+
 def build(score_dir: Path = SCORE_DIR, out_md: Path = OUT_MD, out_json: Path = OUT_JSON) -> dict:
-    src = qb.build(Path(score_dir))
+    src = _build_with_first_quarter(Path(score_dir))
+    last = _last_day(score_dir)
     quarters = [q for q in src.get("quarters", []) if q["quarter"] >= FIRST]
     wanted = {q["quarter"] for q in quarters}
     tables = {k: [] for k in KINDS}
@@ -40,6 +80,9 @@ def build(score_dir: Path = SCORE_DIR, out_md: Path = OUT_MD, out_json: Path = O
                               "quarters_won": sum(r["change"] > 0 for r in rows),
                               "change": round(sum(r["change"] for r in rows), 2), "spy": ln["spy"]})
     rule = {"jumpy_vol": qb.JUMPY_VOL, "jumpy_dip": qb.JUMPY_DIP, "flat_move": qb.FLAT_MOVE}
+    for q in quarters:
+        end = pd.Period(q["quarter"], freq="Q").end_time.normalize()
+        q["partial"] = bool(last is not None and last < end - pd.Timedelta(days=4))
     data = {"rule": rule, "quarters": quarters, "left_out": left_out, "tables": tables}
     Path(out_md).parent.mkdir(parents=True, exist_ok=True)
     Path(out_json).parent.mkdir(parents=True, exist_ok=True)
@@ -64,7 +107,11 @@ def _report(d: dict) -> str:
            "| Quarter | Label | S&P move | Jumpiness (yearly volatility) | Biggest fall from a high |",
            "| --- | --- | --- | --- | --- |"]
     for q in qs:
-        out.append(f"| {q['quarter']} | {q['kind']} | {q['spy_pct']:+.1%} | {q['spy_vol']:.1%} | {q['spy_dip']:.1%} |")
+        part = " (part-finished)" if q.get("partial") else ""
+        out.append(f"| {q['quarter']}{part} | {q['kind']} | {q['spy_pct']:+.1%} | {q['spy_vol']:.1%} | {q['spy_dip']:.1%} |")
+    out += ["", "A quarter marked part-finished is still running, so its label and money are so far only. "
+            "Each quarter is measured from the last close before it; 2024 Q1 has no earlier close in the "
+            "record, so it is measured from its first close."]
     out += ["", "## Part 2: how each technique did in each kind", ""]
     lo = d["left_out"]
     if lo:
@@ -74,8 +121,14 @@ def _report(d: dict) -> str:
     for k in KINDS:
         out += ["", f"### {k.capitalize()} quarters", "",
                 "| Version | Name | Quarters won | Total gain or loss |", "| --- | --- | --- | --- |"]
+        if not any(row["quarters_played"] for row in d["tables"][k]):
+            out.append("| - | no quarters of this kind | - | - |")
+            continue
         for row in d["tables"][k]:
             tag = f"{row['name']} (reference)" if row["spy"] else row["name"]
+            if not row["quarters_played"]:
+                out.append(f"| {row['id']} | {tag} | no quarters of this kind | - |")
+                continue
             out.append(f"| {row['id']} | {tag} | {row['quarters_won']} of {row['quarters_played']} "
                        f"| {_money(row['change'])} |")
     return "\n".join(out) + "\n"

@@ -134,6 +134,27 @@ Every attempt, including failures, is appended to `scores/attempts.jsonl`; chall
 - Offline dry run, scripted AIs, writes only to `data/cache/fake_improve/`:
   `python -m agent.improve.loop --fake --source synthetic --years 1`
 
+## Robustness checks
+
+Shown in the dashboard's "Is it robust?" section. None of them uses AI.
+
+- **Real prices vs the backtest** (`agent/fills.py`): every live option quote and fill is logged in `logs/fills.csv`
+  next to the price the backtest would have assumed. Nightly, `scores/fills.json` says whether the backtest's
+  option prices (`BACKTEST.iv_multiplier`) and slippage (`BACKTEST.slippage_pct`) are realistic and suggests new
+  values once there are enough quotes and fills. Applying them is a manual step, because it moves every score.
+- **Fragility numbers in the gate** (`agent/scoring.py`): Sharpe, Calmar, profit factor, average profit per trade
+  and the longest time below a previous high. A new version must keep its profit factor above 1, its Sharpe no more
+  than 0.3 below the champion's and its recovery time no more than 63 trading days longer.
+- **Kill switch** (`agent/health.py`): before new trades, checks for stale prices, repeated failed runs, a model with
+  no usable forecast, and the positions file disagreeing with Alpaca. Any problem blocks new trades for that run
+  (exits keep running) and opens a GitHub issue. Add a file `state/PAUSE` to stop new trades by hand.
+- **Drift** (`agent/drift.py`): each model's recent hit rate per stock, flagged when it falls below 40% or 15 points
+  under its usual rate.
+- **Stress tests** (`agent/stress.py`, `stress.yml`, Sundays): the champion with 2x slippage, 25% dearer options,
+  a quarter of entries missed, and over 7 years with the 2020, 2022, 2024 and 2025 sell-offs.
+- **Luck check** (`agent/montecarlo.py`): the champion's backtest trades replayed in 5,000 random orders, for the
+  range of outcomes and the chance of a very large dip.
+
 ## Dashboard
 
 `python -m agent.dashboard` writes `docs/index.html`, one self-contained page built from `scores/` and `logs/`. Every workflow rebuilds and commits it. To publish: Settings → Pages → Deploy from a branch → `main`, folder `/docs`.

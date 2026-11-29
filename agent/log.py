@@ -18,6 +18,12 @@ FILES = {
                    "multiplier", "reason", "vendor", "model", "input_tokens", "output_tokens", "cost_usd", "persona"],
     "benchmark": ["run_at", "spy"],
     "skips": ["run_at", "date", "symbol", "p_up", "model_key", "stage", "reason"],
+    # real option prices next to the backtest's assumed price (agent/fills.py)
+    "fills": ["run_at", "event", "spread_id", "symbol", "structure", "kind", "long_symbol", "short_symbol",
+              "long_strike", "short_strike", "expiry", "dte", "spot", "vol20", "quote_mid", "quote_natural",
+              "limit", "model_mid", "model_price", "traded", "fill", "qty", "model_key"],
+    # kill switch and health checks before new entries (agent/health.py)
+    "health": ["run_at", "mode", "status", "blocked", "checks", "reasons"],
 }
 
 

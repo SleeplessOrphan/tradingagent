@@ -22,6 +22,7 @@ on:
 
 permissions:
   contents: write
+  issues: write     # health alerts (agent/health.py) open a GitHub issue, which GitHub emails to the owner
 
 concurrency:
   group: trading
@@ -32,6 +33,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
+      - name: Note the start time (health alerts only report problems from this run)
+        run: echo "RUN_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%S+00:00)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -114,12 +117,33 @@ jobs:
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then FLAGS="--dry-run"; fi
           if [ "${{ github.event.inputs.force }}" = "true" ] && [ "$FLAGS" = "--dry-run" ]; then FLAGS="$FLAGS --force"; fi
           python -m agent.run_daily --account 3 --mode "$MODE" $FLAGS
+      # Kill switch and health checks run inside each account's run (agent/health.py). This step emails Kirsten
+      # (through a GitHub issue) if any account was blocked from new trades or a run failed.
+      - name: Health alert
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m agent.health --alert
       - name: Nightly calibration check
         if: always() && (github.event.schedule == '30 19 * * 1-5' || github.event_name == 'workflow_dispatch')
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
         run: python -m agent.calibration --source auto
+      # Robustness: real option prices vs the backtest's price model, per-model drift, luck check. No AI calls.
+      - name: Robustness checks
+        if: always() && (github.event.schedule == '30 19 * * 1-5' || github.event_name == 'workflow_dispatch')
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: |
+          python -m agent.fills || true
+          python -m agent.drift --source auto || true
+          python -m agent.montecarlo || true
       # Shadow tracks: candidate versions forward-tested nightly on real prices with simulated fills (agent/shadow.py)
       - name: Shadow tracks
         if: always() && (github.event.schedule == '30 19 * * 1-5' || github.event_name == 'workflow_dispatch')
@@ -161,4 +185,4 @@ jobs:
         run: python -m agent.playbook --source auto
       - name: Commit logs, state and dashboard
         if: always()
-        run: .github/scripts/commit_and_push.sh "Agent run $(date -u +'%F %H:%M') UTC" logs state scores/calibration.json scores/kronos.json scores/shadow.json scores/scorecard.json scores/playbook.json scores/playbook.md scores/judge_report.json
+        run: .github/scripts/commit_and_push.sh "Agent run $(date -u +'%F %H:%M') UTC" logs state scores/calibration.json scores/kronos.json scores/shadow.json scores/scorecard.json scores/playbook.json scores/playbook.md scores/fills.json scores/drift.json scores/montecarlo.json scores/judge_report.json

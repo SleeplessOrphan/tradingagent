@@ -638,6 +638,7 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "regimes": {k: v for k, v in _read_json(score_dir / "regimes.json", {}).items()},
         "shadow": {k: v for k, v in _read_json(score_dir / "shadow.json", {}).items()},
         "scorecard": _read_json(score_dir / "scorecard.json", {}),
+        "robustness": _robustness(score_dir),
         "study": {"train": _read_json(score_dir / "regimes_train.json", {}).get("results", []),
                   "long": _read_json(score_dir / "regimes_long.json", {}).get("results", []),
                   "long_curves": _read_json(score_dir / "versions_long.json", {}),
@@ -658,6 +659,15 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
                   "tier_hours": IMPROVE.tier_hours, "max_risk_per_trade_pct": RISK.max_risk_per_trade_pct,
                   "daily_loss_stop_pct": RISK.daily_loss_stop_pct},
     }
+
+
+def _robustness(score_dir: Path) -> dict:
+    """Robustness checks (agent/robustness.py); never lets a broken file stop the dashboard."""
+    try:
+        from .robustness import summary
+        return summary(score_dir)
+    except Exception as exc:
+        return {"error": repr(exc)}
 
 
 def build(out_dir: Path = DOCS, **kw) -> Path:

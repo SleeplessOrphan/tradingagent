@@ -223,6 +223,28 @@ def _subprocess_env() -> dict:
 
 def run_evaluation(code_file: Path, key: str, champ_key: str, prices_file: Path, out_dir: Path,
                    years: float | None, champ_file: Path | None = None) -> dict:
+    """Evaluate in the keyless sandbox. Real option prices the sandbox could not look up (a new expiry window or
+    strike) are downloaded here, where the Alpaca keys are, and the evaluation runs again, so the gate never
+    judges on estimated prices by accident (Kirsten, 2026-11-29: "No model will be promoted on estimated prices ever")."""
+    res = _evaluate_once(code_file, key, champ_key, prices_file, out_dir, years, champ_file)
+    fills = []
+    for _ in range(IMPROVE.real_fetch_passes):
+        wanted = res.get("wanted") or []
+        if not wanted or res.get("error") or res.get("failed_check"):
+            break
+        from ..real_options import fill_wanted
+        f = fill_wanted(wanted, replace(BACKTEST, years=years) if years else BACKTEST)
+        fills.append({k: v for k, v in f.items() if k != "errors"} | {"errors": (f.get("errors") or [])[:3]})
+        if f.get("error") or not f.get("calls"):
+            break       # no keys, or nothing new to download: evaluating again would give the same answer
+        res = _evaluate_once(code_file, key, champ_key, prices_file, out_dir, years, champ_file)
+    if fills:
+        res["real_fetch"] = fills
+    return res
+
+
+def _evaluate_once(code_file: Path, key: str, champ_key: str, prices_file: Path, out_dir: Path,
+                   years: float | None, champ_file: Path | None = None) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / "result.json"
     cmd = [sys.executable, "-m", "agent.improve.evaluate", "--challenger-file", str(code_file),
@@ -239,6 +261,18 @@ def run_evaluation(code_file: Path, key: str, champ_key: str, prices_file: Path,
     if not out.exists():
         return {"error": f"evaluation crashed (exit {proc.returncode}): {proc.stderr[-1500:]}"}
     return json.loads(out.read_text())
+
+
+def real_years(prices: dict) -> float | None:
+    """Length (in years of 252 trading days) of the replay that starts on the first day with real option prices,
+    so that run_backtest's window (the last int(252 * years) days) begins exactly on BACKTEST.real_prices_from."""
+    import pandas as pd
+
+    spy = prices.get("SPY")
+    if spy is None or not len(spy):
+        return None
+    n = int((spy.index >= pd.Timestamp(BACKTEST.real_prices_from)).sum())
+    return round((n + 0.5) / 252, 4) if n > 252 else None
 
 
 def current_champion(paths: Paths) -> tuple[str, Path | None]:
@@ -576,6 +610,9 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
         prefetch_earnings(list(prices))
         prices_file = tmp / "prices.pkl"
         prices_file.write_bytes(pickle.dumps(prices))
+        # the gate replays only the stretch with real option prices (from BACKTEST.real_prices_from), unless a
+        # shorter quick-check run was asked for
+        eval_years = years or (real_years(prices) if IMPROVE.promote_on_real_prices_only else None)
 
         # 2. coder: variants of every idea, all checked and backtested
         candidates = []
@@ -585,7 +622,7 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
             if k == 0:
                 rec["calls"] = planner_calls
             current["rec"] = rec
-            cand = build_idea(rec, ask, champ_key, champ_file, prices_file, paths, years)
+            cand = build_idea(rec, ask, champ_key, champ_file, prices_file, paths, eval_years)
             if cand:
                 candidates.append(cand)
         if not candidates:
@@ -616,7 +653,9 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
         # 6. gate (protected scoring code)
         gate = scoring.gate(evaluation["challenger"], evaluation["champion"], IMPROVE.gate_margin,
                             IMPROVE.min_windows_won, IMPROVE.holdout_tolerance, IMPROVE.drawdown_tolerance,
-                                IMPROVE.window_tolerance)
+                                IMPROVE.window_tolerance, None,   # None = the default fragility checks
+                            IMPROVE.min_real_share if IMPROVE.promote_on_real_prices_only else None)
+        gate["years"] = eval_years
         rec["gate"] = gate
 
         if diff:
@@ -627,7 +666,7 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
             failed = [k for k, ok in gate["checks"].items() if not ok]
             rec.update(outcome="failed_gate", reason=f"failed: {', '.join(failed)} (delta {gate['delta']:+.4f})")
         elif (g5 := confirm_longer(rec, paths, champ_key, champ_file, tmp, source, years)) is not None \
-                and not g5["passed"]:
+                and not g5["passed"] and IMPROVE.confirm_blocks:
             failed = [k for k, ok in g5["checks"].items() if not ok]
             rec.update(outcome="failed_gate",
                        reason=f"passed on {BACKTEST.years:g} years but failed on {IMPROVE.confirm_years:g} years: "

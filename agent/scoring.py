@@ -92,7 +92,7 @@ def mean_window_score(windows: list[dict], include_holdout: bool = True) -> floa
 
 def gate(challenger: dict, champion: dict, margin: float, min_windows_won: int,
          holdout_tolerance: float, drawdown_tolerance: float, window_tolerance: float | None = None,
-         fragility: dict | None = None) -> dict:
+         fragility: dict | None = None, min_real_share: float | None = None) -> dict:
     """Champion/challenger gate across several walk-forward windows, both run on the same data.
 
     challenger / champion: backtest results with "windows" (per-window scores, last = holdout) and "full".
@@ -108,6 +108,10 @@ def gate(challenger: dict, champion: dict, margin: float, min_windows_won: int,
     the champion's, and its longest time below a previous high no more than `recovery_tolerance_days` longer (this last check only
     applies when the challenger's full-period return is not higher than the champion's).
     A check is skipped when either result lacks the number (results saved before these numbers existed).
+
+    Real prices (Kirsten, 2026-11-29: "No model will be promoted on estimated prices ever"): when `min_real_share`
+    is given, both results must have been priced from real option bars, with at least that share of their trades
+    real-priced (see real_priced). A result without pricing information fails this check.
     """
     cw, kw = challenger.get("windows") or [], champion.get("windows") or []
     c_s, k_s = mean_window_score(cw), mean_window_score(kw)
@@ -128,6 +132,9 @@ def gate(challenger: dict, champion: dict, margin: float, min_windows_won: int,
     if window_tolerance is not None:
         checks["no_window_much_worse"] = worst_gap >= -window_tolerance - 1e-9
     checks.update(fragility_checks(challenger.get("full") or {}, champion.get("full") or {}, fragility))
+    if min_real_share is not None:
+        checks["challenger_real_prices"] = real_priced(challenger, min_real_share)
+        checks["champion_real_prices"] = real_priced(champion, min_real_share)
     checks = {k: bool(v) for k, v in checks.items()}  # plain bools (numpy bools serialise as strings)
     return {
         "passed": all(checks.values()),
@@ -143,7 +150,22 @@ def gate(challenger: dict, champion: dict, margin: float, min_windows_won: int,
         "champion_holdout_score": k_h,
         "challenger_dev_score": mean_window_score(cw, include_holdout=False),
         "champion_dev_score": mean_window_score(kw, include_holdout=False),
+        "challenger_real_share": real_share(challenger),
+        "champion_real_share": real_share(champion),
     }
+
+
+def real_share(res: dict) -> float | None:
+    """Share of a backtest's trades priced from real option bars (None when it was not run on real prices)."""
+    p = (res or {}).get("pricing") or {}
+    if p.get("option_prices") != "real" or not p.get("trades"):
+        return None
+    return (p.get("trades_real_priced") or 0) / p["trades"]
+
+
+def real_priced(res: dict, min_share: float) -> bool:
+    s = real_share(res)
+    return s is not None and s >= min_share - 1e-9
 
 
 FRAGILITY = {"min_profit_factor": 1.0, "sharpe_tolerance": 0.3, "recovery_tolerance_days": 63}

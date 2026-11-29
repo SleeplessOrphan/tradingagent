@@ -6,6 +6,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 - Added `research/market_types.py`: a plain-English list of every quarter since 2024 labelled smooth, flat or
   jumpy, with how each real-priced version did in each kind (`research/results/market_types.md` and `.json`).
+- The Tests workflow now runs on pushes only, so pipeline task PRs no longer show "awaiting approval from a
+  maintainer" (the pipeline's own `unit` check tests them).
 - Added a scoreboard, `research/scoreboard.py`, that turns the five-start-date results into one plain-English table
   of every version against the S&P 500 (`research/results/scoreboard.md` and `.json`).
 

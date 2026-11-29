@@ -141124,7 +141124,7 @@
   "live_days": 2,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-29T16:54:12+00:00",
+ "generated_at": "2026-11-29T16:55:30+00:00",
  "live_model": "c258_scale_risk_per_trade_to_2",
  "champion": {
   "key": "c258_scale_risk_per_trade_to_2",
@@ -156022,6 +156022,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-29-560",
+   "started_at": "2026-11-29T16:55:19+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "error",
+   "outcome_label": "Error",
+   "tier": "mid",
+   "windows_won": null,
+   "windows": null,
+   "reason": "google 404: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-preview is not found for API version v1, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-29-559",
    "started_at": "2026-11-29T16:53:53+00:00",
    "title": null,
@@ -168331,7 +168353,7 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 537,
+     "attempts": 538,
      "calls": 249,
      "cost_usd": 10.0911,
      "tokens": 6159885,
@@ -168351,7 +168373,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 537,
+     "attempts": 538,
      "calls": 416,
      "cost_usd": 1.573,
      "tokens": 4514341,
@@ -168377,7 +168399,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 537,
+     "attempts": 538,
      "calls": 133,
      "cost_usd": 0.352,
      "tokens": 692536,
@@ -168404,7 +168426,7 @@
    "promoted": 8,
    "planner_failed": 116,
    "failed_gate": 66,
-   "error": 28
+   "error": 29
   }
  },
  "curves": {
@@ -181222,6 +181244,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-11-29T1655",
+   "started_at": "2026-11-29T16:55:19+00:00",
+   "tier": "mid",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-11-29-560",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "error",
+     "why": "Stopped: google 404: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-preview is not found for API version v1, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "mid",
+     "cost_usd": 0
+    }
+   ],
+   "cost_usd": 0,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-11-29T1653",
    "started_at": "2026-11-29T16:53:53+00:00",
    "tier": "mid",
@@ -182001,117 +182047,6 @@
     }
    ],
    "cost_usd": 0.0332,
-   "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-11-29T1518",
-   "started_at": "2026-11-29T15:18:28+00:00",
-   "tier": "cheap",
-   "champion_key": "c258_scale_risk_per_trade_to_2",
-   "champion": {
-    "return": 0.24228069539079744,
-    "worst_dip": -0.20141109510506017,
-    "trades": 91,
-    "win_rate": 0.38461538461538464,
-    "score": 0.018519,
-    "dev_score": 0.029584,
-    "dev_return": 0.267576
-   },
-   "ideas": [
-    {
-     "id": "2026-11-29-526",
-     "title": "Should-AI-Buy tiered take-profit 120pct 150pct",
-     "change_type": "strategy",
-     "hypothesis": "Human analysis highlights that champion payoffs are lottery-ticket driven with the median trade losing and top trades driving all profit. Capped profit takes at 50% or 100% (past attempts 504, 512) severely choked the convexity of winners in window 5. However, letting deep winners run into expiry or theta decay without any profit lock bleeds gains in windows 3 and 4. A high-hurdle windfall profit target at +140% allows outsized winners to fully express convexity while locking in gains before reversal or theta decay kicks in.",
-     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, takes profit at 100%, stops out at 50% of max loss, risks 2.3% per trade.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.12160944642834881,
-      "worst_dip": -0.180524073187746,
-      "trades": 102,
-      "win_rate": 0.38235294117647056,
-      "score": 0.001205,
-      "dev_score": 0.012923,
-      "dev_return": 0.164207
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "profit_take_pct": 1.0,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.023
-     },
-     "tier": "cheap",
-     "cost_usd": 0.027343
-    },
-    {
-     "id": "2026-11-29-527",
-     "title": "Deflow 2pct risk with 6pct open overlay",
-     "change_type": "sizing",
-     "hypothesis": "Suggested idea #5 from Kirsten's Deflow research specifies a tighter portfolio-level risk overlay: 2% risk per trade and 6% total open risk. In attempt 516, reducing risk per trade to 0.021 boosted dev score to 0.032422 and lowered drawdowns substantially across windows 1, 2, 3, and 5, but missed out on wins_enough_windows by a tiny fraction. Layering a max open portfolio risk limit of 6% (or max 3 open positions) curbs cumulative drawdowns during cluster loss periods like window 3 (-0.149) while retaining 2.0% sizing per trade.",
-     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, max 3 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.14893052244055704,
-      "worst_dip": -0.1772886140366018,
-      "trades": 91,
-      "win_rate": 0.38461538461538464,
-      "score": 0.007519,
-      "dev_score": 0.017068,
-      "dev_return": 0.174777
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "max_open_positions": 3
-     },
-     "tier": "cheap",
-     "cost_usd": 0.003199
-    },
-    {
-     "id": "2026-11-29-528",
-     "title": "Subtle 0.501 upward conviction entry gate",
-     "change_type": "trade_filter",
-     "hypothesis": "Past attempts with 0.51 or 0.503 (509, 524) increased trade count and drawdowns because thresholds were coupled with bidirectional entry or overly aggressive shifts. However, promising rejected attempts (279, 316) proved that filtering out the weakest ~5-10% of borderline trades (where P(up) is barely above 0.500) eliminates churn and slippage without missing the major directional winners. An ultra-subtle entry hurdle at 0.501 on calls filters noise trades without triggering adversarial or gate blowups.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: I found no concrete look-ahead or protected-file change. Reject because the code and reported strategy materially contradict the claimed call-only, noise-filtering change, while also adding an unplanned volatility filter. It would also have failed the score test: its worst dip was more than 5 points bigger than the champion's; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
-     "numbers": {
-      "return": 0.5236112400605288,
-      "worst_dip": -0.36859785781447096,
-      "trades": 232,
-      "win_rate": 0.3146551724137931,
-      "score": 0.057958,
-      "dev_score": 0.076449,
-      "dev_return": 0.511092
-     },
-     "strategy_changes": {
-      "up_threshold": 0.501,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.023
-     },
-     "tier": "cheap",
-     "cost_usd": 0.005924
-    }
-   ],
-   "cost_usd": 0.0365,
    "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
   }
  ],

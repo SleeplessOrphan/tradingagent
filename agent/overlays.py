@@ -537,6 +537,7 @@ WIDE_ADD_10 = ("AMZN", "GOOGL", "META", "AMD", "AVGO", "TSLA")            # alre
 WIDE_ADD_15 = WIDE_ADD_10 + ("JPM", "NFLX", "COST", "ORCL", "IWM")         # already in the training list
 WIDE_ADD_20 = WIDE_ADD_15 + ("BAC", "INTC", "MU", "XOM", "BA")             # new names
 WIDE_ADD_30 = WIDE_ADD_20 + ("C", "DIS", "WMT", "CSCO", "PFE", "UNH", "V", "CRM", "GE", "T")
+WIDE_LIQUID = WIDE_ADD_10 + ("NFLX", "ORCL", "IWM")   # the 15 minus JPM and Costco (widest buy-sell gaps, liquidity check 29 Nov)
 WIDE_NEW = tuple(s for s in WIDE_ADD_30 if s not in WIDE_ADD_15)           # not in TRAIN_UNIVERSE: loaded only for these tests
 
 
@@ -639,6 +640,8 @@ OVERLAYS: dict[str, tuple] = {
     "wide20": ("Trade 20 names: the 15 + Bank of America, Intel, Micron, Exxon, Boeing", lambda: WiderList(WIDE_ADD_20)),
     "wide30": ("Trade 30 names: the 20 + Citi, Disney, Walmart, Cisco, Pfizer, UnitedHealth, Visa, Salesforce, GE, AT&T",
                lambda: WiderList(WIDE_ADD_30)),
+    "wide13liq": ("Trade 13 names: the 15 without JPMorgan and Costco (their options are the costliest to trade)",
+                  lambda: WiderList(WIDE_LIQUID)),
     "learn30": ("Learn from all 30 names but trade only the usual ones (control)",
                 lambda: WiderList(WIDE_ADD_30, learn_only=True)),
 }

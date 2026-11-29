@@ -105,6 +105,16 @@ def jobs() -> dict[str, dict]:
                     "train_years": n} for k, n in TRAIN_LENGTHS.items()})
     from .overlays import OVERLAYS
     out.update({k: {"kind": "overlay", "name": v[0], "file": base_file, "overlay": k} for k, v in OVERLAYS.items()})
+    # wider lists with v9's usual amount at risk: at most 4 trades open (v9 trades 4 names, so it never has more),
+    # or smaller bets; the extra names only give more choice of the most confident ideas (Nov 29)
+    for w in ("wide10", "wide13liq", "wide15", "wide20", "wide30"):
+        out[f"{w}_cap4"] = {"kind": "overlay", "name": OVERLAYS[w][0] + ", at most 4 open (v9's usual risk)",
+                            "file": base_file, "overlay": w, "strategy": {"max_open_positions": 4}}
+    for w in ("wide15", "wide20"):
+        out[f"{w}_r15"] = {"kind": "overlay", "name": OVERLAYS[w][0] + ", 1.5% bets (at most 7.5% at risk)",
+                           "file": base_file, "overlay": w, "strategy": {"risk_per_trade_pct": 0.015}}
+        out[f"{w}_cap3"] = {"kind": "overlay", "name": OVERLAYS[w][0] + ", at most 3 open",
+                            "file": base_file, "overlay": w, "strategy": {"max_open_positions": 3}}
     return out
 
 

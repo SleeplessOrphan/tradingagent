@@ -24,6 +24,9 @@ FILES = {
               "limit", "model_mid", "model_price", "traded", "fill", "qty", "model_key"],
     # kill switch and health checks before new entries (agent/health.py)
     "health": ["run_at", "mode", "status", "blocked", "checks", "reasons"],
+    # watch-only buy-sell gap check at entry (agent/gapwatch.py); never changes a trade
+    "gapwatch": ["run_at", "date", "symbol", "contract", "structure", "mid", "natural", "gap", "normal_gap",
+                 "history", "would_skip", "model_key"],
 }
 
 

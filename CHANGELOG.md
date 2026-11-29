@@ -4,6 +4,7 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Pipeline: real-price studies no longer cancel each other while waiting to run (one queue per study).
 - Added `research/insider_buys.py`: loads company insider share purchases (SEC Form 4) dated by the day they became
   public, so later studies cannot peek ahead.
 - Pipeline: an approved task whose PR clashes with main now catches up with main up to 3 times (was once).

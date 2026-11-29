@@ -4,6 +4,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- The Tests workflow now runs on pushes only, so pipeline task PRs no longer show "awaiting approval from a
+  maintainer" (the pipeline's own `unit` check tests them).
 - Added a scoreboard, `research/scoreboard.py`, that turns the five-start-date results into one plain-English table
   of every version against the S&P 500 (`research/results/scoreboard.md` and `.json`).
 

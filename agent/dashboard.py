@@ -776,12 +776,13 @@ def _structure_study(score_dir: Path) -> list[dict]:
     for r in _read_json(score_dir / "structure_study.json", {}).get("lines", []):
         if r.get("structure") == "single" or not r.get("curve"):
             continue
-        share = r.get("real_share")
+        share = r.get("real_share")          # this line's own run (the usual start date)
+        real = share is not None and share >= 0.9
         name = r.get("name") or r.get("id")
-        if not r.get("real"):
-            name += ESTIMATED if not share else f" (partly estimated prices: {share:.0%} of trades real)"
+        if not real:
+            name += ESTIMATED if not share else f" (partly estimated prices: {share:.1%} of trades real)"
         out.append({"id": r.get("id"), "name": name, "short": name.split(" (")[0], "curve": r["curve"],
-                    "real": bool(r.get("real")), "real_share": share})
+                    "real": real, "real_share": share})
     return out
 
 

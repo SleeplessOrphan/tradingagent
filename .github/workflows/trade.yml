@@ -45,6 +45,12 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+      # v11 stands aside from calls while Google "stock market crash" searches are 2x usual (agent/search_signal.py).
+      # Best-effort: if Google refuses, the saved series is kept; once it is 10+ days stale v11 trades exactly as v9.
+      - name: Refresh Google crash searches
+        timeout-minutes: 3
+        continue-on-error: true
+        run: python -m agent.search_signal --refresh
       - name: Run agent
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
@@ -189,4 +195,4 @@ jobs:
         run: python -m agent.playbook --source auto
       - name: Commit logs, state and dashboard
         if: always()
-        run: .github/scripts/commit_and_push.sh "Agent run $(date -u +'%F %H:%M') UTC" logs state scores/calibration.json scores/kronos.json scores/shadow.json scores/scorecard.json scores/playbook.json scores/playbook.md scores/fills.json scores/drift.json scores/montecarlo.json scores/judge_report.json
+        run: .github/scripts/commit_and_push.sh "Agent run $(date -u +'%F %H:%M') UTC" logs state scores/calibration.json scores/kronos.json scores/shadow.json scores/scorecard.json scores/playbook.json scores/playbook.md scores/fills.json scores/drift.json scores/montecarlo.json scores/judge_report.json data/signals/google_trends.csv

@@ -1,0 +1,130 @@
+name: pipeline-adversary-review
+run-name: "pipeline-adversary-review ${{ inputs.branch || github.ref_name }} #${{ inputs.issue }}"
+# Stage 4 of a pipeline task: the adversary attacks the finished change. Its verdict is the required
+# `adversary-verdict` check. On approval a research-lane PR merges and the after-merge check starts; a
+# live-lane PR waits for Kirsten. The agent only gets the Anthropic key.
+on:
+  workflow_dispatch:
+    inputs:
+      issue: { description: Task issue number, required: false, default: "" }
+      pr: { description: Pull request number, required: false, default: "" }
+      branch: { description: "Agent branch to review (set by the pipeline; the workflow itself runs from main)", required: false, default: "" }
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  actions: write
+  id-token: write
+
+concurrency:
+  group: review-${{ inputs.branch || github.ref }}
+  cancel-in-progress: false
+
+env:
+  GH_REPO: ${{ github.repository }}
+  PIPELINE_ON: ${{ vars.PIPELINE_ON }}
+
+jobs:
+  adversary-verdict:
+    if: vars.PIPELINE_ON == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      verdict: ${{ steps.revert.outputs.verdict || steps.finish.outputs.verdict }}
+      reason: ${{ steps.finish.outputs.reason }}
+      sha: ${{ steps.head.outputs.sha }}
+    env:
+      ISSUE: ${{ inputs.issue }}
+      PR: ${{ inputs.pr }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.branch }}", fetch-depth: 0, persist-credentials: false }
+      - id: head
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Copy the pipeline kit from main, out of the agent's reach
+        run: |
+          git fetch -q origin main
+          mkdir -p "$RUNNER_TEMP/kit"
+          git archive origin/main scripts models.yaml prompts | tar -x -C "$RUNNER_TEMP/kit"
+
+      # Automatic reverts are checked mechanically: the PR must be exactly `git revert` of one commit.
+      - id: revert
+        if: startsWith(inputs.branch, 'revert/')
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: bash "$RUNNER_TEMP/kit/scripts/pipeline/verify-revert.sh"
+
+      - uses: actions/setup-python@v5
+        if: startsWith(inputs.branch, 'task/')
+        with: { python-version: "3.12", cache: pip }
+      - name: Install packages
+        if: startsWith(inputs.branch, 'task/')
+        run: pip install -r requirements.txt
+      - id: prep
+        if: startsWith(inputs.branch, 'task/')
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: bash "$RUNNER_TEMP/kit/scripts/pipeline/agent.sh" review prepare
+      - id: claude
+        if: steps.prep.outcome == 'success' && steps.prep.outputs.skip != 'true' && steps.prep.outputs.reuse != 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          allowed_bots: "*"
+          prompt: |
+            Your instructions are in .pipeline/instructions.md, the task is in .pipeline/task.md and the change is in .pipeline/diff.patch.
+            The task number N is ${{ inputs.issue }}. Follow the instructions exactly and finish by writing .pipeline/verdict.json.
+          claude_args: >-
+            --model ${{ steps.prep.outputs.model }}
+            --max-turns ${{ steps.prep.outputs.max_turns }}
+            ${{ steps.prep.outputs.effort_arg }}
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(python -m pytest:*),Bash(python -m agent.backtest:*)"
+      - id: finish
+        name: Record the verdict
+        if: steps.prep.outcome == 'success' && steps.prep.outputs.skip != 'true' && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODEL: ${{ steps.prep.outputs.model }}
+        run: bash "$RUNNER_TEMP/kit/scripts/pipeline/agent.sh" review finish "${{ steps.claude.outputs.execution_file }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adversary-review-log
+          path: |
+            .pipeline/
+            ${{ steps.claude.outputs.execution_file }}
+          include-hidden-files: true
+          if-no-files-found: ignore
+      - name: Enforce the verdict
+        if: always()
+        run: |
+          v="${{ steps.revert.outputs.verdict || steps.finish.outputs.verdict }}"
+          echo "Verdict: ${v:-none}"
+          [[ "$v" == approve ]] || { echo "::error::The adversary did not approve this change."; exit 1; }
+
+  # Not a required check: merges on approval, or sends the task back to the coder.
+  pipeline-next:
+    needs: adversary-verdict
+    if: always() && vars.PIPELINE_ON == 'true'
+    # Only this shell job may post commit statuses (the adversary-verdict status); the agent's job can't.
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      actions: write
+      statuses: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ inputs.issue }}
+      PR: ${{ inputs.pr }}
+      BRANCH: ${{ inputs.branch }}
+      SHA: ${{ needs.adversary-verdict.outputs.sha }}
+      VERDICT: ${{ needs.adversary-verdict.outputs.verdict }}
+      REASON: ${{ needs.adversary-verdict.outputs.reason }}
+      JOB_RESULT: ${{ needs.adversary-verdict.result }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0, persist-credentials: false }
+      - run: bash scripts/pipeline/after-review.sh

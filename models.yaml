@@ -40,7 +40,7 @@ stage_minutes:
 #   auto      - merges itself once every check is green (and, for task PRs, the adversary approves)
 #   kirsten   - waits for Kirsten's click (label needs-kirsten, mention on the alerts issue)
 #   practice  - auto until the date in live_merge_auto_until (UTC, inclusive), kirsten after it
-live_merge: kirsten
+live_merge: practice   # Kirsten 29 Nov: "Practice week yes, contest no"
 live_merge_auto_until: 2026-12-04
 # A thread's PR merges itself once all its checks are green, unless it is a draft or carries one of these labels.
 automerge_hold_labels: [hold, do-not-merge, needs-kirsten]

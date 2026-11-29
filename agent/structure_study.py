@@ -309,28 +309,45 @@ class WideBook:
         if self.mode != "calendar":
             first_t, second_t = ((idea.long_strike_target, idea.short_strike_target) if self.mode == "debit"
                                  else (idea.short_strike_target, idea.long_strike_target))
-            a = self._find(symbol, kind, first_t, day, sp.min_dte, sp.max_dte, sp.target_dte)
+            further = (lambda x, y: x > y) if kind == "call" else (lambda x, y: x < y)   # further out of the money
+            a = b = None
+            tried = set()
+            # the expiry nearest the usual target first; if a leg did not trade there, the next nearest ones
+            for tgt in (sp.target_dte, sp.target_dte + 7, sp.target_dte - 7, sp.target_dte + 14):
+                if not sp.min_dte <= tgt <= sp.max_dte:
+                    continue
+                a = self._find(symbol, kind, first_t, day, sp.min_dte, sp.max_dte, tgt)
+                if a is None or a["expiry"] in tried:
+                    continue
+                tried.add(a["expiry"])
+                dte = (pd.Timestamp(a["expiry"]) - day).days
+                b = self._find(symbol, kind, second_t, day, dte, dte, dte)
+                if b is not None and further(b["strike"], a["strike"]):
+                    break
+                b = None
             if a is None:
                 self._why("first leg: no real contract traded that day")
                 return None, False
-            dte = (pd.Timestamp(a["expiry"]) - day).days
-            b = self._find(symbol, kind, second_t, day, dte, dte, dte)
-            further = (lambda x, y: x > y) if kind == "call" else (lambda x, y: x < y)   # further out of the money
-            if b is None or not further(b["strike"], a["strike"]):
+            if b is None:
                 self._why("second leg: no real contract traded that day")
                 return None, False
             # debit: bought a (nearer), sold b (further); credit: sold a (nearer), bought b (further)
             return ([mk(a, +1), mk(b, -1)] if self.mode == "debit" else [mk(b, +1), mk(a, -1)]), True
-        n = self._find(symbol, kind, idea.long_strike_target, day, *CAL_NEAR)
+        n = None
+        for tgt in (CAL_NEAR[2], CAL_NEAR[2] - 7, CAL_NEAR[2] + 7):
+            n = self._find(symbol, kind, idea.long_strike_target, day, CAL_NEAR[0], CAL_NEAR[1], tgt)
+            if n is None:
+                continue
+            dn = (pd.Timestamp(n["expiry"]) - day).days
+            for gap in (CAL_GAP[2], CAL_GAP[2] + 7, CAL_GAP[2] - 7, CAL_GAP[2] + 21):
+                far = self._find(symbol, kind, n["strike"], day, dn + CAL_GAP[0], dn + CAL_GAP[1], dn + gap)
+                if far is not None and abs(far["strike"] / n["strike"] - 1) <= STRIKE_MATCH:
+                    return [mk(far, +1), mk(n, -1)], True
         if n is None:
             self._why("calendar near leg: no real contract traded that day")
-            return None, False
-        dn = (pd.Timestamp(n["expiry"]) - day).days
-        far = self._find(symbol, kind, n["strike"], day, dn + CAL_GAP[0], dn + CAL_GAP[1], dn + CAL_GAP[2])
-        if far is None or abs(far["strike"] / n["strike"] - 1) > STRIKE_MATCH:
+        else:
             self._why("calendar far leg: no real contract traded at the same strike")
-            return None, False
-        return [mk(far, +1), mk(n, -1)], True
+        return None, False
 
     def _leg(self, pick, kind, expiry, sign, f, spot, day, sp, vol):
         k_raw, occ, px_raw = pick

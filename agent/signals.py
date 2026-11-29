@@ -245,10 +245,12 @@ class InsiderWave(SignalOverlay):
         return float(w.iloc[-1]) if len(w) and pd.notna(w.iloc[-1]) else np.nan
 
     def mult(self, fc) -> float:
-        if self.mode != "boost" or fc.p_up <= 0.5:
+        if self.mode not in ("boost", "skip") or fc.p_up <= 0.5:
             return 1.0
         w = self._w(pd.Timestamp(fc.date))
-        return self.m if (pd.notna(w) and w >= self.x) else 1.0
+        if not (pd.notna(w) and w >= self.x):
+            return 1.0
+        return self.m if self.mode == "boost" else 0.0
 
     def own(self, i, day, forecasts) -> list:
         if self.mode != "spy" or not forecasts or i - self.last < 15:
@@ -388,6 +390,26 @@ class TariffPosts(SignalOverlay):
         return [self.atm_call(self.symbol, forecasts[0].date, 0.02, hold=10)]
 
 
+class _Chained(SignalOverlay):
+    """Several skip/boost signals at once: the smallest multiplier wins (any skip skips)."""
+
+    def __init__(self, *parts):
+        super().__init__()
+        self.parts = parts
+
+    def setup(self, strategy, data) -> None:
+        super().setup(strategy, data)
+        for p in self.parts:
+            p.setup(strategy, data)
+
+    def mult(self, fc) -> float:
+        return min(p.mult(fc) for p in self.parts)
+
+
+def _chain(*parts):
+    return _Chained(*parts)
+
+
 SIGNALS: dict[str, tuple] = {
     # 1. Fed days and big releases (agent/event_dates.json)
     "sig_fomc_skip": ("v9, but no new trade the day before or the day of a Fed decision", lambda: EventDays(("fomc",), "skip_before")),
@@ -415,6 +437,17 @@ SIGNALS: dict[str, tuple] = {
     "sig_fear_boost": ("v9, with calls at 1.5x when searches for 'stock market crash' are 2x usual (contrarian)",
                        lambda: SearchFear(mode="boost")),
     "sig_fear_skip": ("v9, with no calls when searches for 'stock market crash' are 2x usual", lambda: SearchFear(mode="skip")),
+    # round 3 (29 Nov): skipping calls on 'crash' search spikes beat v9 from all 5 starts; check it is not a fluke
+    "sig_fear_skip15": ("v9, with no calls when 'stock market crash' searches are 1.5x usual", lambda: SearchFear(mode="skip", x=1.5)),
+    "sig_fear_skip25": ("v9, with no calls when 'stock market crash' searches are 2.5x usual", lambda: SearchFear(mode="skip", x=2.5)),
+    "sig_fear_skip3": ("v9, with no calls when 'stock market crash' searches are 3x usual", lambda: SearchFear(mode="skip", x=3.0)),
+    "sig_dip_skip": ("v9, with no calls when 'buy the dip' searches are 2x usual", lambda: SearchFear("buy the dip", mode="skip")),
+    "sig_insider_skip": ("v9, with no calls while insiders across the market buy at 2x the usual rate (a sell-off)",
+                         lambda: InsiderWave("skip", 2.0)),
+    "sig_fear_crowd": ("'Crash' search skip + skip when our side's option buying is already 1.5x usual",
+                       lambda: _chain(SearchFear(mode="skip"), OptionVolume("crowd_skip", 1.5))),
+    "sig_fear_insider": ("'Crash' search skip + no calls during a market-wide insider buying wave",
+                         lambda: _chain(SearchFear(mode="skip"), InsiderWave("skip", 2.0))),
     # 6. Trump's tariff posts
     "sig_tariff_skip": ("v9, with no new call the day after 2+ Trump posts about tariffs", lambda: TariffPosts("skip")),
     "sig_tariff_dip": ("v9 + a QQQ call after a 2% QQQ fall on a day with 2+ Trump tariff posts", lambda: TariffPosts("dip")),

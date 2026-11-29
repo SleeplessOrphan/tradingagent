@@ -50,7 +50,8 @@ def load(path, tickers=None) -> pd.DataFrame:
     """Open-market purchases (code P) from a folder of the three .tsv files or a quarter zip."""
     d = _read_all(path)
     sub = d["SUBMISSION.tsv"]
-    sub = sub[sub["DOCUMENT_TYPE"].isin(["4", "4/A"]) & (sub["ISSUERTRADINGSYMBOL"].str.strip() != "")]
+    # Amendments (4/A) restate a purchase already filed, so keeping them would count it twice.
+    sub = sub[sub["DOCUMENT_TYPE"].isin(["4"]) & (sub["ISSUERTRADINGSYMBOL"].str.strip() != "")]
     sub = sub[["ACCESSION_NUMBER", "FILING_DATE", "ISSUERTRADINGSYMBOL"]]
     trn = d["NONDERIV_TRANS.tsv"]
     trn = trn[trn["TRANS_CODE"] == "P"].drop_duplicates()
@@ -73,7 +74,7 @@ def load(path, tickers=None) -> pd.DataFrame:
     t = t.dropna(subset=["trade_date", "filing_date"])
     if tickers is not None:
         t = t[t["ticker"].isin({str(x).upper() for x in tickers})]
-    return t.drop_duplicates().reset_index(drop=True)[COLUMNS]
+    return t.reset_index(drop=True)[COLUMNS]
 
 
 def known_by(table: pd.DataFrame, day) -> pd.DataFrame:
@@ -94,8 +95,10 @@ def _download(q: str, dest: Path) -> Path | None:
     try:
         with urllib.request.urlopen(req, timeout=120) as r:
             dest.write_bytes(r.read())
-    except urllib.error.HTTPError:
-        return None  # quarter not published yet
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return None  # quarter not published yet
+        raise  # 403/429/500 must not look like "no purchases"
     finally:
         time.sleep(PAUSE)
     return dest
@@ -113,7 +116,8 @@ def _summary(t: pd.DataFrame) -> str:
         "",
         "| Ticker | Purchases |", "| --- | --- |",
     ]
-    lines += ["| %s | %d |" % (k, v) for k, v in t["ticker"].value_counts().items()]
+    counts = t["ticker"].value_counts()
+    lines += ["| %s | %d |" % (k, counts.get(k, 0)) for k in sorted(set(TRAIN_UNIVERSE) | set(counts.index))]
     return "\n".join(lines) + "\n"
 
 
@@ -124,7 +128,9 @@ def main() -> None:
             z = _download(q, Path(tmp) / (q + ".zip"))
             if z:
                 frames.append(load(z, tickers=TRAIN_UNIVERSE))
-    t = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(columns=COLUMNS)
+    if not frames:
+        raise SystemExit("No quarter could be downloaded; nothing saved.")
+    t = pd.concat(frames, ignore_index=True)
     RESULTS.mkdir(exist_ok=True)
     t.to_csv(RESULTS / "insider_buys.csv", index=False)
     (RESULTS / "insider_buys.md").write_text(_summary(t))

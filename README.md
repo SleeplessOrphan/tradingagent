@@ -35,6 +35,13 @@ daily option prices from Alpaca, saved in `data/real_options/`. A result only co
 of its trades were priced from real data. Anything less is labelled "partly estimated prices: N% of trades real" on
 the dashboard.
 
+**The price data itself is not public.** We don't own Alpaca's or Databento's market data, so the repo only holds an
+encrypted copy (`data/vendor/real_options.tgz.enc`). Each workflow unlocks it into `data/real_options/` with the
+`DATABENTO_API_KEY` secret (`.github/scripts/vendor_data.sh unpack`) and, if new prices were downloaded, locks the
+updated copy back up (`pack`). `data/real_options/` itself is git-ignored. If that secret is ever changed, the
+encrypted copy has to be re-made with the new key first, or backtests fall back to estimated prices (they warn, they
+don't stop). A plain copy of all vendor data is kept in the project's private folder.
+
 ## How it decides
 
 1. **Data** (`agent/data.py`): daily prices from Alpaca (free IEX feed), with Yahoo Finance as a fallback.

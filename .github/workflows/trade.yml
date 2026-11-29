@@ -36,6 +36,10 @@ jobs:
       - name: Note the start time (health alerts only report problems from this run)
         run: echo "RUN_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%S+00:00)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
+      - name: Unpack the private option prices
+        env:
+          VENDOR_DATA_KEY: ${{ secrets.DATABENTO_API_KEY }}
+        run: .github/scripts/vendor_data.sh unpack
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

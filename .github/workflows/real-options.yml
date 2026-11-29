@@ -21,6 +21,10 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: Unpack the private option prices
+        env:
+          VENDOR_DATA_KEY: ${{ secrets.DATABENTO_API_KEY }}
+        run: .github/scripts/vendor_data.sh unpack
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -59,16 +63,20 @@ jobs:
           path: |
             real_options.txt
             scores/real_options/
-      # results AND the downloaded prices (data/real_options/*.gz) are committed, so later rescoring reuses them
+            !scores/real_options/*.csv
+      # results and an ENCRYPTED copy of the downloaded prices (data/vendor/) are committed, so later rescoring reuses them
       - name: Commit results and downloaded prices
         if: always()
+        env:
+          VENDOR_DATA_KEY: ${{ secrets.DATABENTO_API_KEY }}
         run: |
+          .github/scripts/vendor_data.sh pack
           if [ "${{ github.ref_name }}" = "main" ]; then
-            .github/scripts/commit_and_push.sh "Real option prices $(date -u +%F)" scores/real_options data/real_options
+            .github/scripts/commit_and_push.sh "Real option prices $(date -u +%F)" scores/real_options data/vendor
           else
             git config user.name "trading-agent-bot"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add scores/real_options data/real_options
+            git add scores/real_options data/vendor
             git diff --cached --quiet || git commit -q -m "Real option prices: results"
             git push -q origin HEAD:${{ github.ref_name }}
           fi

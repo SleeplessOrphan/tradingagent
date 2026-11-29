@@ -99,6 +99,7 @@ jobs:
           git config user.name "trading-agent-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git clean -fdq data/signals                      # downloaded signal files (some are not for the repo)
+          rm -f scores/signals_side.json
           git checkout -q -- data/signals 2>/dev/null || true
           git add -f scores/signals_study_s${{ matrix.offset }}.json || true
           git diff --cached --quiet || git commit -q -m "Signals study: start +${{ matrix.offset }} $(date -u +%F)"

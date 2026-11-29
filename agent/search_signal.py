@@ -60,3 +60,38 @@ def ratio(dates, kind: str = "weekly") -> np.ndarray:
     age = np.where(idx >= 0, (d.values - r.index.values[np.clip(idx, 0, None)]) / np.timedelta64(1, "D"), np.inf)
     limit = STALE_DAYS + (8 if kind == "weekly" else 1)
     return np.where(age <= limit, out, np.nan).astype(float)
+
+
+def refresh(tries: int = 3) -> str:
+    """Download the weekly 5-year series again (the daily trade run calls this before forecasting). Best-effort:
+    on any failure the saved file is kept, and once it is STALE_DAYS old the version simply trades as v9."""
+    import time
+    try:
+        from pytrends.request import TrendReq
+    except ImportError:
+        return "pytrends not installed"
+    last = ""
+    for k in range(tries):
+        try:
+            pt = TrendReq(hl="en-US", tz=300, timeout=(10, 30))      # no retries= (breaks on urllib3 2)
+            pt.build_payload([TERM], timeframe="today 5-y", geo="US")
+            d = pt.interest_over_time()
+            if d is not None and len(d) > 200 and TERM in d:
+                d = d[[TERM]].reset_index()
+                SIG_DIR.mkdir(parents=True, exist_ok=True)
+                d.to_csv(SIG_DIR / "google_trends.csv", index=False)
+                _series.cache_clear()
+                return f"ok: {len(d)} weeks to {pd.Timestamp(d['date'].max()).date()}"
+            last = "empty reply"
+        except Exception as e:  # noqa: BLE001 - never stop the trading run
+            last = f"{type(e).__name__}: {str(e)[:150]}"
+        time.sleep(15 * (k + 1))
+    return "failed: " + last
+
+
+if __name__ == "__main__":
+    import sys
+    if "--refresh" in sys.argv:
+        print("crash searches:", refresh())
+    r = ratio([pd.Timestamp.today().normalize()], "weekly")[0]
+    print("crash searches vs usual (known now):", None if np.isnan(r) else round(float(r), 2))

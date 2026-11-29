@@ -28,6 +28,8 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Download the crash-search series the way the live run does
+        run: python -m agent.search_signal --refresh
       - name: Gate check
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}        # stock prices only
@@ -40,8 +42,11 @@ jobs:
           git config user.name "trading-agent-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           F=research/results/gate_check_c900_v9_crash_search_skip.json
+          G=research/results/champion_record_c900_v9_crash_search_skip.json
           [ -f "$F" ] || exit 0
-          cp "$F" /tmp/r.json
+          cp "$F" /tmp/r.json; cp "$G" /tmp/g.json 2>/dev/null || true; cp data/signals/google_trends.csv /tmp/trends.csv
           git fetch -q origin gate-check && git reset -q --hard FETCH_HEAD
           cp /tmp/r.json "$F" && git add -f "$F"
+          if [ -f /tmp/g.json ]; then cp /tmp/g.json "$G" && git add -f "$G"; fi
+          cp /tmp/trends.csv data/signals/google_trends.csv && git add -f data/signals/google_trends.csv
           git diff --cached --quiet || { git commit -q -m "Gate check result $(date -u +%F)" && git push -q origin HEAD:gate-check; }

@@ -55,6 +55,10 @@ def check(code_file: Path, source: str = "auto") -> dict:
                              IMPROVE.holdout_tolerance, IMPROVE.drawdown_tolerance, IMPROVE.window_tolerance,
                              None, IMPROVE.min_real_share if IMPROVE.promote_on_real_prices_only else None,
                              () if IMPROVE.window_blocks else ("no_window_much_worse",))
+            if off == 0:     # the record a promotion would save (scores/champion.json), for a hand-promotion PR
+                OUT.mkdir(parents=True, exist_ok=True)
+                rep = {**ev["challenger"], "model_key": key}
+                (OUT / f"champion_record_{key}.json").write_text(json.dumps(rep, indent=2, default=str))
             c, h = ev["challenger"]["full"], ev["champion"]["full"]
             starts.append({"offset": off, "years": y, "passed": bool(g["passed"]), "delta": g.get("delta"),
                            "failed": [k for k, ok in g["checks"].items() if not ok],

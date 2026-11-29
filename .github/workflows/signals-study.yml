@@ -1,8 +1,8 @@
 name: Unusual signals study (research)
 
 # Research only: v9 (the champion) plus add-ons built on free public signals (agent/signals.py): Fed days,
-# unusual option buying, company insiders (SEC Form 4), Trump's disclosed trades, Google searches and Trump's
-# tariff posts. Real option prices from the saved cache only (AGENT_OPTION_CACHE_ONLY=1: no option downloads).
+# unusual option buying, company insiders (SEC Form 4), Trump's disclosed trades, Google searches, Trump's
+# tariff posts, Wikipedia reads, GDELT news mood and the AAII survey (aaii.csv is never committed: their data). Real option prices from the saved cache only (AGENT_OPTION_CACHE_ONLY=1: no option downloads).
 # Runs on a push to the research branch; results go back to that branch only. No AI calls.
 on:
   push:
@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt pytrends requests "urllib3<2"
+      - run: pip install -r requirements.txt pytrends requests "urllib3<2" xlrd
       - name: Saved real option bars (for the option-volume signal; used here, never committed)
         run: |
           git fetch -q --depth 1 origin wide-option-data
@@ -41,6 +41,8 @@ jobs:
         run: python -m agent.signals_fetch
       - name: Side checks (Congress-following funds, Trump's NVDA disclosures)
         run: python -m agent.signals_study --side --source yfinance || true
+      - name: Do the other crowd-mood readings flag the same weeks as Google?
+        run: python -m agent.signals_overlap || true
       - uses: actions/upload-artifact@v4
         with:
           name: signals
@@ -52,7 +54,9 @@ jobs:
           git config user.name "trading-agent-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           for f in data/signals/insider_market.csv data/signals/insider_names.csv data/signals/google_trends.csv \
-                   data/signals/trump_posts.csv data/signals/fetch_report.json scores/signals_side.json; do
+                   data/signals/trump_posts.csv data/signals/fetch_report.json scores/signals_side.json \
+                   data/signals/wiki_views.csv data/signals/gdelt_news.csv data/signals/google_trends_single.csv \
+                   scores/signals_overlap.json; do
             if [ -f "$f" ]; then git add -f "$f"; fi
           done
           git diff --cached --quiet || git commit -q -m "Signals study: public signal data $(date -u +%F)"

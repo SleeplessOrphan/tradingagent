@@ -7,6 +7,9 @@ Sources (all free and public; dates are when the information became PUBLIC):
   insider  - SEC "Insider Transactions Data Sets" (Form 3/4/5, quarterly zips, sec.gov). Public domain.
   trends   - Google Trends weekly search interest (pytrends). Best-effort: Google often refuses robots.
   posts    - Trump's Truth Social posts, from the public auto-updating archive (stilesdata.com). Best-effort.
+  wiki     - Wikipedia daily reads of 'scary market' articles (Wikimedia API, CC0).
+  news     - GDELT daily news timelines: share of US stories saying "stock market crash", tone of market news.
+  aaii     - AAII weekly investor sentiment survey (free download; not committed: their data).
   volume   - daily call / put volume per stock, summed from the saved real option bars (data/wide_options/).
              Derived from Alpaca data, so option_volume.csv is NOT committed to the public repo.
 politician_trades.csv is written by hand from news reports of the OGE filings (see its `source` column).
@@ -201,7 +204,104 @@ def volume(src: Path = ROOT / "data" / "wide_options") -> dict:
     return {"volume": {"names": len(files), "rows": len(d)}}
 
 
-SOURCES = {"insider": insider, "trends": trends, "trends_daily": trends_daily, "posts": posts, "volume": volume}
+WIKI_PAGES = ("Stock_market_crash", "Recession", "Bear_market", "Wall_Street_Crash_of_1929", "Black_Monday_(1987)")
+
+
+def wiki() -> dict:
+    """Daily English-Wikipedia reads (people, not bots) of a few 'scary market' articles, from the free
+    Wikimedia pageviews API (CC0). A day's count is complete at midnight UTC, so it is used from the next day."""
+    from urllib.parse import quote
+    end = pd.Timestamp.utcnow().strftime("%Y%m%d")
+    cols = {}
+    for a in WIKI_PAGES:
+        url = ("https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/"
+               f"{quote(a, safe='')}/daily/20200101/{end}")
+        r = _get(url)
+        if r is None:
+            continue
+        items = r.json().get("items", [])
+        cols[a] = pd.Series({pd.Timestamp(i["timestamp"][:8]): i["views"] for i in items}, dtype=float)
+        time.sleep(1)
+    if not cols:
+        return {"wiki": "failed"}
+    d = pd.DataFrame(cols).sort_index()
+    d.index.name = "date"
+    d.reset_index().to_csv(SIG_DIR / "wiki_views.csv", index=False)
+    return {"wiki": {"days": len(d), "pages": list(cols), "last": str(d.index.max().date())}}
+
+
+def _gdelt(query: str, mode: str, start: pd.Timestamp, end: pd.Timestamp) -> pd.Series:
+    import requests
+    from urllib.parse import quote
+    url = (f"https://api.gdeltproject.org/api/v2/doc/doc?query={quote(query)}&mode={mode}&format=csv"
+           f"&timelinesmooth=0&startdatetime={start:%Y%m%d}000000&enddatetime={end:%Y%m%d}235959")
+    for k in range(5):
+        try:
+            r = requests.get(url, headers={"User-Agent": "TradingAgent Research"}, timeout=120)
+            if r.status_code == 200 and r.text.strip() and "Date" in r.text[:200]:
+                d = pd.read_csv(io.StringIO(r.text.lstrip("\ufeff")))
+                d.columns = [c.strip() for c in d.columns]
+                d["Date"] = pd.to_datetime(d["Date"]).dt.normalize()
+                return d.groupby("Date")["Value"].mean()
+            print(f"  gdelt {mode} {start.date()}: HTTP {r.status_code} {r.text[:120]!r}")
+        except Exception as e:  # noqa: BLE001
+            print(f"  gdelt {mode} {start.date()}: {type(e).__name__}: {e}")
+        time.sleep(8 + 8 * k)
+    return pd.Series(dtype=float)
+
+
+def news() -> dict:
+    """GDELT (free, open) news timelines, US English sources, in 3-month chunks so the figures are daily:
+    crash_share = % of all monitored stories that say "stock market crash"; market_tone = average tone of
+    stories saying "stock market" (negative = gloomy). Used from the day after."""
+    q = " sourcecountry:US sourcelang:english"
+    out = {"crash_share": [], "market_tone": []}
+    t, today = pd.Timestamp("2020-01-01"), pd.Timestamp.utcnow().tz_localize(None).normalize()
+    while t <= today:
+        e = min(t + pd.DateOffset(months=3) - pd.Timedelta(days=1), today)
+        out["crash_share"].append(_gdelt('"stock market crash"' + q, "timelinevol", t, e))
+        time.sleep(6)
+        out["market_tone"].append(_gdelt('"stock market"' + q, "timelinetone", t, e))
+        time.sleep(6)
+        t = e + pd.Timedelta(days=1)
+    cols = {k: pd.concat(v) for k, v in out.items() if any(len(x) for x in v)}
+    if not cols:
+        return {"news": "failed"}
+    d = pd.DataFrame({k: v[~v.index.duplicated()] for k, v in cols.items()}).sort_index()
+    d.index.name = "date"
+    d.reset_index().to_csv(SIG_DIR / "gdelt_news.csv", index=False)
+    return {"news": {"days": len(d), "cols": list(cols), "first": str(d.index.min().date()),
+                     "last": str(d.index.max().date())}}
+
+
+def aaii() -> dict:
+    """AAII weekly Sentiment Survey (free download from aaii.com). Their data, so aaii.csv is used inside the
+    workflow only and NOT committed to the public repo. Rows are dated the Thursday the result is published."""
+    r = _get("https://www.aaii.com/files/surveys/sentiment.xls", tries=3)
+    if r is None:
+        return {"aaii": "failed (download refused)"}
+    try:
+        x = pd.read_excel(io.BytesIO(r.content), header=None)
+    except Exception as e:  # noqa: BLE001
+        return {"aaii": f"failed to read: {type(e).__name__}: {str(e)[:200]}"}
+    rows = []
+    for v in x.itertuples(index=False):
+        dt = pd.to_datetime(v[0], errors="coerce")
+        try:
+            b, n, br = float(v[1]), float(v[2]), float(v[3])
+        except (TypeError, ValueError):
+            continue
+        if pd.notna(dt) and 0 <= br <= 1 and 0 <= b <= 1:
+            rows.append({"date": dt.normalize(), "bullish": b, "neutral": n, "bearish": br})
+    if not rows:
+        return {"aaii": "failed: no rows recognised"}
+    d = pd.DataFrame(rows).drop_duplicates("date").sort_values("date")
+    d.to_csv(SIG_DIR / "aaii.csv", index=False)
+    return {"aaii": {"weeks": len(d), "first": str(d.date.min().date()), "last": str(d.date.max().date())}}
+
+
+SOURCES = {"insider": insider, "trends": trends, "trends_daily": trends_daily, "posts": posts, "volume": volume,
+           "wiki": wiki, "news": news, "aaii": aaii}
 
 
 def main(argv=None) -> int:

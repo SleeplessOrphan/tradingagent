@@ -406,6 +406,54 @@ class SearchFearDaily(SignalOverlay):
         return 0.0 if (pd.notna(r) and r >= self.x) else 1.0
 
 
+class CrowdFear(SignalOverlay):
+    """Second opinions on the Google 'crash' signal from other free crowd-mood data (Kirsten 29 Nov 22:05):
+    a column of a daily/weekly CSV in data/signals/, made into a 'how unusual is it' reading known at a day's close.
+      how="ratio": the last `win` rows' average / the median of that average over the previous `base` rows
+      how="low":   minus the z-score of the `win`-row average against the previous `base` rows (gloomy news tone)
+      how="level": the raw value (e.g. the AAII bearish share)
+    `lag` days: a row dated d is only usable from d + lag. mode "skip": no champion call when reading >= x;
+    mode "boost": calls at `m` x then (contrarian)."""
+
+    def __init__(self, file: str, col: str, x: float, how: str = "ratio", win: int = 7, base: int = 182,
+                 lag: int = 1, mode: str = "skip", m: float = 1.5):
+        super().__init__()
+        self.file, self.col, self.x, self.how, self.win, self.base, self.lag = file, col, x, how, win, base, lag
+        self.mode, self.m = mode, m
+
+    def load(self) -> None:
+        self.r = reading(self.file, self.col, self.how, self.win, self.base, self.lag)
+
+    def mult(self, fc) -> float:
+        if fc.p_up <= 0.5 or self.r.empty:
+            return 1.0
+        r = self.r.loc[:pd.Timestamp(fc.date)]
+        if not len(r) or pd.isna(r.iloc[-1]) or (pd.Timestamp(fc.date) - r.index[-1]).days > 12 or r.iloc[-1] < self.x:
+            return 1.0
+        return self.m if self.mode == "boost" else 0.0
+
+
+def reading(file: str, col: str, how: str = "ratio", win: int = 7, base: int = 182, lag: int = 1) -> pd.Series:
+    d = _read_csv(file)
+    if d.empty or col not in d.columns:
+        return pd.Series(dtype=float)
+    s = d.set_index("date")[col].astype(float).sort_index()
+    s = s[~s.index.duplicated(keep="last")].dropna()
+    if how == "level":
+        r = s
+    else:
+        a = s.rolling(win, min_periods=max(1, win - 2)).mean()
+        if how == "low":
+            mu = a.rolling(base, min_periods=base // 2).mean().shift(1)
+            sd = a.rolling(base, min_periods=base // 2).std().shift(1)
+            r = -(a - mu) / sd
+        else:
+            r = a / a.rolling(base, min_periods=base // 2).median().shift(1)
+    r = r.replace([np.inf, -np.inf], np.nan).dropna()
+    r.index = r.index + pd.Timedelta(days=lag)
+    return r
+
+
 class SellOffSkip(SignalOverlay):
     """Control for the search signal: is it just "don't buy calls in a sell-off"? No champion call when market
     fear (VIX, yesterday's close) is at least `vix`, or the S&P closed at least `dip` below its 20-day high."""
@@ -496,6 +544,27 @@ SIGNALS: dict[str, tuple] = {
     "sig_fear_d3": ("v9, no calls when daily 'stock market crash' searches (7-day average) are 3x usual", lambda: SearchFearDaily(3.0)),
     "sig_fear_w2": ("v9, no calls when weekly 'crash' searches are 2x usual (shared reader, should match sig_fear_skip)",
                     lambda: SearchFearDaily(2.0, "weekly")),
+    # round 6 (Kirsten 22:05 "yes please"): second opinions from other free crowd-mood data
+    "sig_wiki_crash2": ("v9, no calls when Wikipedia reads of 'Stock market crash' (7-day avg) are 2x usual",
+                        lambda: CrowdFear("wiki_views.csv", "Stock_market_crash", 2.0)),
+    "sig_wiki_crash15": ("v9, no calls when Wikipedia reads of 'Stock market crash' (7-day avg) are 1.5x usual",
+                         lambda: CrowdFear("wiki_views.csv", "Stock_market_crash", 1.5)),
+    "sig_wiki_crash3": ("v9, no calls when Wikipedia reads of 'Stock market crash' (7-day avg) are 3x usual",
+                        lambda: CrowdFear("wiki_views.csv", "Stock_market_crash", 3.0)),
+    "sig_wiki_recess2": ("v9, no calls when Wikipedia reads of 'Recession' (7-day avg) are 2x usual",
+                         lambda: CrowdFear("wiki_views.csv", "Recession", 2.0)),
+    "sig_news_crash2": ("v9, no calls when the share of US news stories saying 'stock market crash' (7-day avg) is 2x usual",
+                        lambda: CrowdFear("gdelt_news.csv", "crash_share", 2.0)),
+    "sig_news_crash3": ("v9, no calls when the share of US news stories saying 'stock market crash' (7-day avg) is 3x usual",
+                        lambda: CrowdFear("gdelt_news.csv", "crash_share", 3.0)),
+    "sig_news_gloom2": ("v9, no calls when the tone of US stock-market news (7-day avg) is 2 spreads gloomier than usual",
+                        lambda: CrowdFear("gdelt_news.csv", "market_tone", 2.0, how="low")),
+    "sig_aaii_bear50": ("v9, no calls in weeks when 50%+ of AAII small investors say they are bearish",
+                        lambda: CrowdFear("aaii.csv", "bearish", 0.5, how="level")),
+    "sig_aaii_bear15x": ("v9, no calls when the AAII bearish share is 1.5x its usual (26-week median) level",
+                         lambda: CrowdFear("aaii.csv", "bearish", 1.5, win=1, base=26)),
+    "sig_aaii_boost": ("v9, calls at 1.5x in weeks when 50%+ of AAII investors are bearish (the classic contrarian buy)",
+                       lambda: CrowdFear("aaii.csv", "bearish", 0.5, how="level", mode="boost")),
     # controls: does the search signal add anything to plain "skip calls in a sell-off" rules?
     "ctl_vix25": ("Control: v9 with no calls when the VIX closed at 25 or more", lambda: SellOffSkip(vix=25.0)),
     "ctl_vix22": ("Control: v9 with no calls when the VIX closed at 22 or more", lambda: SellOffSkip(vix=22.0)),

@@ -189,7 +189,7 @@ def test_missing_price_does_not_crash(tmp_path):
 
 
 def test_committed_sample_matches_task():
-    d = Path(__file__).parent / "data" / "insider_sample"
+    d = Path(__file__).parent / "fixtures" / "issue_40" / "insider_sample"
     for n in _files():
         assert (d / n).exists(), n
     t = ib.load(d)

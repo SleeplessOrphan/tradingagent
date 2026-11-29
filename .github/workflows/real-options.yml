@@ -12,7 +12,7 @@ on:
         description: "champion>challenger pairs to re-gate on real prices"
         default: "c178_exits_c177_nospy_c171_sing>c208_slightly_otm_calls_for_hig,c208_slightly_otm_calls_for_hig>c258_scale_risk_per_trade_to_2"
   push:
-    branches: [rescore-real-option-prices]
+    branches: [real-prices-default]
     paths: [".github/workflows/real-options.yml", "agent/real_options.py"]
 
 permissions:

@@ -37,6 +37,30 @@ jobs:
           git add data/databento_options.tgz.enc
           git commit -q -m "Encrypted Databento option data (private, licensed for our own use)"
           git push -q
+  # models=packmain: encrypt main's data/real_options into data/vendor/ (for the private-vendor-data PR)
+  packmain:
+    if: ${{ github.event.inputs.models == 'packmain' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Encrypt main's real option prices
+        env:
+          VENDOR_DATA_KEY: ${{ secrets.DATABENTO_API_KEY }}
+        run: |
+          git fetch -q origin main
+          rm -rf data/real_options
+          git checkout FETCH_HEAD -- data/real_options
+          git rm -r -q --cached data/real_options
+          mkdir -p data/vendor
+          tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf - data/real_options | sha256sum | cut -d' ' -f1 > data/vendor/real_options.sha256
+          tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -czf - data/real_options | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:VENDOR_DATA_KEY -out data/vendor/real_options.tgz.enc
+          git checkout HEAD -- data/real_options
+          git config user.name "trading-agent-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/vendor
+          git commit -q -m "Encrypted copy of main's real option prices (for the private-vendor-data PR)"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; sleep $((i*5)); done
+          exit 1
   # models=pre2024: v10 vs v9 over 12 years, options priced from saved real data (Databento 2015-2023 + Alpaca 2024+)
   pre2024:
     if: ${{ github.event.inputs.models == 'pre2024' }}

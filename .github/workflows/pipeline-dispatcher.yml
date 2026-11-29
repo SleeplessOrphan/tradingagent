@@ -1,0 +1,32 @@
+name: pipeline-dispatcher
+run-name: pipeline-dispatcher
+# Picks the oldest queued pipeline task when nothing else is running. Other pipeline workflows start this one
+# when they finish. When the queue is empty it asks the planner for the next wave.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: dispatcher
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    if: vars.PIPELINE_ON == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PIPELINE_ON: ${{ vars.PIPELINE_ON }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - run: bash scripts/pipeline/dispatch-next.sh

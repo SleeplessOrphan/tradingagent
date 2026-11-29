@@ -1,0 +1,79 @@
+name: pipeline-intake
+run-name: "pipeline-intake #${{ github.event.issue.number || github.event.pull_request.number }}"
+# Label events and Kirsten's merges for the auto coding pipeline (see handbook/pipeline.md):
+#   - label any issue `task` and it joins the queue; adding `queued` (to retry a stalled task) starts the dispatcher
+#   - closing the pause issue (or removing its `pause` label) resumes the pipeline
+#   - Kirsten merging a live-lane task PR starts its after-merge check; closing it unmerged stalls the task
+on:
+  issues:
+    types: [labeled, unlabeled, closed]
+  pull_request_target:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  queue:
+    if: >-
+      vars.PIPELINE_ON == 'true' && github.event_name == 'issues' && github.event.action == 'labeled' &&
+      (github.event.label.name == 'task' || github.event.label.name == 'queued')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          gh label create queued --force --color c5def5 >/dev/null 2>&1 || true
+          gh issue edit ${{ github.event.issue.number }} --add-label queued
+          # Give label edits made together (removing `stalled`, adding `restart`) a moment to land, so the
+          # dispatcher sees all of them, not just the first.
+          sleep 20
+          gh workflow run pipeline-dispatcher.yml --ref main
+
+  resume:
+    if: >-
+      vars.PIPELINE_ON == 'true' && github.event_name == 'issues' &&
+      ((github.event.action == 'unlabeled' && github.event.label.name == 'pause') ||
+       (github.event.action == 'closed' && contains(github.event.issue.labels.*.name, 'pause')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PIPELINE_ON: ${{ vars.PIPELINE_ON }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - run: bash scripts/pipeline/resume.sh
+
+  # A task PR in the live lane waits for Kirsten. pull_request_target runs main's copy of this file with
+  # main's scripts (never the PR's code), so a PR can't change what happens here.
+  kirsten-merged:
+    if: >-
+      vars.PIPELINE_ON == 'true' && github.event_name == 'pull_request_target' &&
+      startsWith(github.event.pull_request.head.ref, 'task/') &&
+      contains(github.event.pull_request.labels.*.name, 'needs-kirsten')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PIPELINE_ON: ${{ vars.PIPELINE_ON }}
+      PR: ${{ github.event.pull_request.number }}
+      BRANCH: ${{ github.event.pull_request.head.ref }}
+      MERGED: ${{ github.event.pull_request.merged }}
+      SHA: ${{ github.event.pull_request.merge_commit_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - run: bash scripts/pipeline/kirsten-merged.sh

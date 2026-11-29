@@ -1,0 +1,32 @@
+name: pipeline-watchdog
+run-name: pipeline-watchdog
+# Every hour: flags pipeline tasks that stopped moving and restarts the queue if it went idle.
+# Free GitHub time (public repo), no AI calls. Does nothing unless the repo variable PIPELINE_ON is "true".
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: pipeline-watchdog
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    if: vars.PIPELINE_ON == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PIPELINE_ON: ${{ vars.PIPELINE_ON }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, persist-credentials: false }
+      - run: bash scripts/pipeline/watchdog.sh

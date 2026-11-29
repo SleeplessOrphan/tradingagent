@@ -88,3 +88,30 @@ def test_price_error_and_calibration_summaries():
     assert err["box2"]["n"] == 3
     cal = ro.calibrate(p, BACKTEST)
     assert abs(cal["implied_multiplier_median"] - 1.3) < 0.01
+
+
+def test_default_real_pricing_uses_shared_book_and_reports_it(prices, tmp_path, monkeypatch):
+    from agent.strategy import StrategyParams
+
+    assert BACKTEST.option_prices == "real"
+    sp = StrategyParams(structure="single", hold_days=10, stop_loss_pct=0.5, target_dte=35, min_dte=25, max_dte=50,
+                        strike_offset_pct=0.02)
+    bt = replace(BACKTEST, years=1.0, real_prices_from=str(list(prices.values())[0].index[-252].date()))
+    # tests run with AGENT_OPTION_PRICES=model: no book, estimated prices, labelled as such
+    res = run_backtest(prices, strategy=sp, bt=bt)
+    assert res["pricing"]["option_prices"] == "model" and res["spy_return"] is not None
+    # switched on, with a cache built by a fake market, the shared book is used and the share is reported
+    fake = FakeAlpaca(prices)
+    seed = ro.OptionBook({}, client=fake, cache_dir=tmp_path, bt=bt, start=bt.real_prices_from)
+    run_backtest(prices, strategy=sp, bt=bt, book=seed)
+    seed.save()
+    monkeypatch.setenv("AGENT_OPTION_PRICES", "")
+    monkeypatch.delenv("ALPACA_API_KEY", raising=False)
+    monkeypatch.setattr(ro, "_SHARED", {})
+    monkeypatch.setattr(ro, "BAR_CACHE", tmp_path)
+    book = ro.shared_book(bt, cache_dir=tmp_path)
+    assert book is not None and book.client is None
+    res = run_backtest(prices, strategy=sp, bt=bt, book=book)
+    assert res["pricing"]["option_prices"] == "real" and res["pricing"]["entries_real"] > 0
+    monkeypatch.setenv("AGENT_OPTION_PRICES", "model")
+    assert ro.shared_book(bt, cache_dir=tmp_path) is None

@@ -8,9 +8,9 @@ on:
       models:
         description: "model keys, key@risk5 = 5% per trade no brakes (the current champion on main is always added)"
         default: "c208_slightly_otm_calls_for_hig,c258_scale_risk_per_trade_to_2,c178_exits_c177_nospy_c171_sing@risk5,c208_slightly_otm_calls_for_hig@risk5,c258_scale_risk_per_trade_to_2@risk5"
-  push:
-    branches: [rescore-real-option-prices]
-    paths: [".github/workflows/real-options.yml", "agent/real_options.py"]
+      verdicts:
+        description: "champion>challenger pairs to re-gate on real prices"
+        default: "c178_exits_c177_nospy_c171_sing>c208_slightly_otm_calls_for_hig,c208_slightly_otm_calls_for_hig>c258_scale_risk_per_trade_to_2"
 
 permissions:
   contents: write
@@ -43,6 +43,15 @@ jobs:
           fi
           case ",$MODELS," in *",$CHAMP,"*) ;; *) MODELS="$MODELS,$CHAMP" ;; esac
           python -m agent.real_options --models "$MODELS" | tee real_options.txt
+      - name: Would past promotions still pass the gate on real prices?
+        if: always()
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: |
+          PAIRS="${{ github.event.inputs.verdicts }}"
+          [ -z "$PAIRS" ] && PAIRS="c178_exits_c177_nospy_c171_sing>c208_slightly_otm_calls_for_hig,c208_slightly_otm_calls_for_hig>c258_scale_risk_per_trade_to_2"
+          python -m agent.real_options --verdicts "$PAIRS" | tee -a real_options.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

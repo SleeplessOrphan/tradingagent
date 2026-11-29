@@ -36,6 +36,7 @@ import json
 import math
 import os
 import time
+from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 
@@ -151,6 +152,7 @@ class OptionBook:
         self.pairs: list[dict] = []                       # real vs model, every real price used
         self.entries: list[dict] = []                     # every entry looked up, and what was found
         self.errors: list[str] = []
+        self.refused_from: str | None = None              # the free plan refuses recent data: don't keep asking
         self.stats = {"entries_real": 0, "entries_model": 0, "marks_real": 0, "marks_fallback": 0,
                       "no_contract": 0, "no_entry_bar": 0}
         self._load()
@@ -225,7 +227,7 @@ class OptionBook:
             return
         # the free plan refuses the most recent 15 minutes: never ask past yesterday
         end = min(end, pd.Timestamp.now().normalize() - timedelta(days=1))
-        if end < start:
+        if end < start or (self.refused_from and start.strftime("%Y-%m-%d") >= self.refused_from):
             return
         try:
             got = self.client.bars(need, start.strftime("%Y-%m-%d"), end.strftime("%Y-%m-%d"))
@@ -233,6 +235,9 @@ class OptionBook:
             print(f"::warning::option bars request failed ({exc!r}); using the model price there")
             self.stats["failed_requests"] = self.stats.get("failed_requests", 0) + 1
             self.errors.append(f"{need[:3]} {start.date()}..{end.date()}: {exc!r}"[:300])
+            if "403" in str(exc):
+                s0 = start.strftime("%Y-%m-%d")
+                self.refused_from = min(self.refused_from or s0, s0)
             return
         for occ in need:
             for b in got.get(occ, []):
@@ -476,6 +481,50 @@ def raw_factors(symbols, adjusted: dict[str, pd.DataFrame]) -> dict[str, pd.Seri
         return {}
 
 
+FACTORS_FILE = "factors.csv.gz"
+_SHARED: dict = {}
+
+
+def save_factors(factors: dict[str, pd.Series], cache_dir: Path = BAR_CACHE) -> None:
+    if not factors:
+        return
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    df = pd.DataFrame(factors).sort_index()
+    df.index.name = "date"
+    df.round(6).to_csv(cache_dir / FACTORS_FILE)
+
+
+def load_factors(cache_dir: Path = BAR_CACHE) -> dict[str, pd.Series]:
+    p = cache_dir / FACTORS_FILE
+    if not p.exists():
+        return {}
+    df = pd.read_csv(p, index_col="date", parse_dates=True)
+    return {c: df[c].dropna() for c in df.columns}
+
+
+def shared_book(bt=None, cache_dir: Path = BAR_CACHE):
+    """The book run_backtest uses when BACKTEST.option_prices == "real": loaded once per process from the committed
+    cache, downloading contracts it lacks when Alpaca keys are set. None (= estimated prices) when switched off with
+    env AGENT_OPTION_PRICES=model, or when there is neither a cache nor keys."""
+    if os.environ.get("AGENT_OPTION_PRICES", "").lower() == "model":
+        return None
+    from .config import BACKTEST
+
+    bt = bt or BACKTEST
+    key = (str(cache_dir), getattr(bt, "real_prices_from", "2024-01-02"))
+    if key not in _SHARED:
+        keys = bool(os.environ.get("ALPACA_API_KEY") and os.environ.get("ALPACA_SECRET_KEY"))
+        if not (cache_dir / "bars.csv.gz").exists() and not keys:
+            _SHARED[key] = None
+        else:
+            _SHARED[key] = OptionBook(load_factors(cache_dir), client=AlpacaOptions() if keys else None,
+                                      cache_dir=cache_dir, bt=bt, start=key[1])
+    book = _SHARED[key]
+    if book is not None:
+        book.bt = bt
+    return book
+
+
 def main(argv: list[str] | None = None) -> dict:
     from dataclasses import replace
 
@@ -492,7 +541,8 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--source", default="auto")
     args = ap.parse_args(argv)
 
-    bt = replace(BACKTEST, years=args.years)
+    bt = replace(BACKTEST, years=args.years, option_prices="model", real_prices_from=args.real_from)
+    # bt prices with the estimate; the "real" runs get their own OptionBook explicitly below
     universe = tuple(dict.fromkeys(WATCHLIST + TRAIN_UNIVERSE))
     allp = load_prices(universe, years=bt.years + bt.warmup_years, source=args.source)
     trade = {s: allp[s] for s in WATCHLIST}
@@ -500,7 +550,8 @@ def main(argv: list[str] | None = None) -> dict:
     if args.source != "synthetic":
         from .events import prefetch_earnings
         prefetch_earnings(list(allp))
-    factors = raw_factors(WATCHLIST, trade)
+    factors = raw_factors(WATCHLIST, trade) or load_factors()
+    save_factors(factors)
     client = AlpacaOptions() if os.environ.get("ALPACA_API_KEY") else None
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -580,5 +631,52 @@ def main(argv: list[str] | None = None) -> dict:
     return summary
 
 
+def verdicts(pairs: list[tuple[str, str]], source: str = "auto") -> dict:
+    """Would past promotions still pass the gate on real prices? For each (champion, challenger) pair, the loop's
+    gate (scoring.gate, IMPROVE tolerances) on 3 years and on IMPROVE.confirm_years, with estimated and real prices."""
+    from .backtest import run_backtest
+    from .config import BACKTEST, IMPROVE, TRAIN_UNIVERSE, WATCHLIST
+    from .data import load_prices
+    from .models import get_model
+    from . import scoring
+
+    universe = tuple(dict.fromkeys(WATCHLIST + TRAIN_UNIVERSE))
+    allp = load_prices(universe, years=IMPROVE.confirm_years + BACKTEST.warmup_years, source=source)
+    trade = {s: allp[s] for s in WATCHLIST}
+    extra = {s: df for s, df in allp.items() if s not in WATCHLIST}
+    out = {"generated_at": pd.Timestamp.now(tz="UTC").isoformat(timespec="seconds"), "pairs": []}
+    keep = ("total_return", "max_drawdown", "sharpe", "trades", "win_rate")
+    for champ, chall in pairs:
+        row = {"champion": champ, "challenger": chall, "runs": {}}
+        for mode in ("model", "real"):
+            for years in (BACKTEST.years, IMPROVE.confirm_years):
+                bt = replace(BACKTEST, years=years, option_prices=mode)
+                r = {role: run_backtest(trade, model_factory=get_model(k), bt=bt, train_prices=extra)
+                     for role, k in (("champion", champ), ("challenger", chall))}
+                g = scoring.gate(r["challenger"], r["champion"], IMPROVE.gate_margin, IMPROVE.min_windows_won,
+                                 IMPROVE.holdout_tolerance, IMPROVE.drawdown_tolerance, IMPROVE.window_tolerance)
+                row["runs"][f"{mode}_{years:g}y"] = {
+                    "passed": g["passed"], "failed": [k for k, ok in g["checks"].items() if not ok],
+                    "delta": g.get("delta"), "spy_return": r["champion"].get("spy_return"),
+                    **{role: {**{k: (r[role]["full"].get(k)) for k in keep}, "wf_score": r[role]["wf_score"],
+                              "pricing": r[role].get("pricing")} for role in r}}
+                print(champ, ">", chall, mode, years, "passed" if g["passed"] else f"FAILED {row['runs'][f'{mode}_{years:g}y']['failed']}",
+                      flush=True)
+        row["verdict_estimated"] = all(v["passed"] for k, v in row["runs"].items() if k.startswith("model"))
+        row["verdict_real"] = all(v["passed"] for k, v in row["runs"].items() if k.startswith("real"))
+        out["pairs"].append(row)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    (OUT_DIR / "verdicts.json").write_text(json.dumps(out, indent=1, default=str))
+    book = shared_book()
+    if book is not None:
+        book.save()
+    return out
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+
+    if len(sys.argv) > 2 and sys.argv[1] == "--verdicts":     # --verdicts champ>challenger,champ>challenger
+        verdicts([tuple(p.split(">")) for p in sys.argv[2].split(",")])
+    else:
+        main()

@@ -90,6 +90,11 @@ class BacktestParams:
     iv_multiplier: float = 1.15            # implied vol ~ realised vol x this
     iv_floor: float = 0.12
     slippage_pct: float = 0.03             # paid on entry and exit, as fraction of spread price
+    # Option prices: "real" = real Alpaca option bars for single options from real_prices_from on (committed cache in
+    # data/real_options/, new contracts downloaded when keys are set), Black-Scholes before that, for spreads and on days
+    # with no real trade. "model" = Black-Scholes everywhere (the old way). Kirsten, 2026-11-29: score against real prices.
+    option_prices: str = "real"
+    real_prices_from: str = "2024-01-02"
 
 
 @dataclass(frozen=True)

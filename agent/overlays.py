@@ -538,6 +538,10 @@ WIDE_ADD_15 = WIDE_ADD_10 + ("JPM", "NFLX", "COST", "ORCL", "IWM")         # alr
 WIDE_ADD_20 = WIDE_ADD_15 + ("BAC", "INTC", "MU", "XOM", "BA")             # new names
 WIDE_ADD_30 = WIDE_ADD_20 + ("C", "DIS", "WMT", "CSCO", "PFE", "UNH", "V", "CRM", "GE", "T")
 WIDE_LIQUID = WIDE_ADD_10 + ("NFLX", "ORCL", "IWM")   # the 15 minus JPM and Costco (widest buy-sell gaps, liquidity check 29 Nov)
+# Kirsten's rule (29 Nov): only names whose options are as cheap to trade as Apple's and Microsoft's or cheaper
+# (median buy-sell gap at most ~12.7% on the liquidity check of 29 Nov). LIQ11 needs no new training names.
+WIDE_LIQ11 = ("AMZN", "GOOGL", "META", "AVGO", "TSLA", "ORCL", "IWM")
+WIDE_LIQ13 = WIDE_LIQ11 + ("UNH", "MU")
 WIDE_NEW = tuple(s for s in WIDE_ADD_30 if s not in WIDE_ADD_15)           # not in TRAIN_UNIVERSE: loaded only for these tests
 
 
@@ -679,6 +683,12 @@ OVERLAYS: dict[str, tuple] = {
                     lambda: WiderListWhen(WIDE_ADD_10, "breadth50")),
     "wide15_br50": ("15 names, the extra 11 only while at least half the big names are above their 50-day average",
                     lambda: WiderListWhen(WIDE_ADD_15, "breadth50")),
+    "liq11": ("11 names with cheap options: + Amazon, Google, Meta, Broadcom, Tesla, Oracle, IWM", lambda: WiderList(WIDE_LIQ11)),
+    "liq13": ("13 names with cheap options: the 11 + UnitedHealth, Micron", lambda: WiderList(WIDE_LIQ13)),
+    "liq11_spy200": ("11 cheap-option names, the extra 7 only while the S&P is above its 200-day average",
+                     lambda: WiderListWhen(WIDE_LIQ11, "spy200")),
+    "liq13_spy200": ("13 cheap-option names, the extra 9 only while the S&P is above its 200-day average",
+                     lambda: WiderListWhen(WIDE_LIQ13, "spy200")),
     "learn30": ("Learn from all 30 names but trade only the usual ones (control)",
                 lambda: WiderList(WIDE_ADD_30, learn_only=True)),
 }

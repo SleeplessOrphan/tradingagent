@@ -87,6 +87,7 @@ class Forecast:
     symbol: str
     date: pd.Timestamp
     p_up: float
+    overrides: dict | None = None   # optional strategy settings for this one trade (e.g. strike), see strategy.resolve
 
     @property
     def direction(self) -> str:

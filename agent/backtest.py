@@ -278,6 +278,10 @@ def run_backtest(
             spot = float(bars[fc.symbol]["open"])
             vol = vol_for(fc.symbol)
             sp, style = (own, "extra") if own is not None else (strategy, "")
+            per_trade = own is None and switch is None and bool(getattr(fc, "overrides", None))
+            if per_trade:   # the model chose settings for this one trade (e.g. which strike): clamped like any strategy
+                from .strategy import resolve
+                sp, _ = resolve(fc.overrides, base=strategy)
             if own is not None and hasattr(overlay, "entry_vol"):   # e.g. options cost more before earnings
                 vol = overlay.entry_vol(fc, vol, sp.target_dte)
             if switch is not None and own is None:
@@ -308,7 +312,7 @@ def run_backtest(
                 row["traded"] = gate.allowed
             if not gate.allowed:
                 continue
-            t.qty, t.style, t.params = gate.qty, style, (sp if (switch is not None or own is not None) else None)
+            t.qty, t.style, t.params = gate.qty, style, (sp if (switch is not None or own is not None or per_trade) else None)
             cash -= t.sign * t.entry_price * 100 * gate.qty
             open_trades.append(t)
             opened_today += 1

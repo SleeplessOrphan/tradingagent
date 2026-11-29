@@ -38,7 +38,7 @@ def promoted_versions(only: list[str] | None = None) -> list[tuple[str, dict]]:
 
 
 def _row(start: str, r: dict) -> dict:
-    row = {"start": start, "end": None, "return": None, "spy_return": None, "worst_dip": None, "trades": None,
+    row = {"start": start, "planned_start": start, "end": None, "return": None, "spy_return": None, "worst_dip": None, "trades": None,
            "real_share": None, "error": None}
     if r.get("error"):
         # Short and free of Python tracebacks: this is read by a beginner.
@@ -49,7 +49,8 @@ def _row(start: str, r: dict) -> dict:
     f = r.get("full") or {}
     period = r.get("period") or [None, None]
     share = real_share(r)
-    row.update({"end": period[1], "return": f.get("total_return"), "spy_return": r.get("spy_return"),
+    # Report the day the replay really began, so a drifting window shows up instead of hiding behind the label.
+    row.update({"start": period[0] or start, "end": period[1], "return": f.get("total_return"), "spy_return": r.get("spy_return"),
                 "worst_dip": f.get("max_drawdown"), "trades": f.get("trades"),
                 "real_share": None if share is None else round(share, 4)})
     return row
@@ -66,10 +67,16 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
     from agent.data import load_prices
     from agent.improve.loop import _subprocess_env
 
-    # years = how far back the replay reaches; with none given, back to the first real-price day.
-    years = years or round((date.today() - FIRST_REAL_DAY).days / 365.25, 4)
+    from agent.improve.loop import real_years
+
     universe = tuple(dict.fromkeys(WATCHLIST + TRAIN_UNIVERSE))
-    prices = load_prices(universe, years=years + BACKTEST.warmup_years, source=source)
+    if not years:
+        # Count trading days from the first real-price day (as the improve loop does) so the window starts on 2 Jan.
+        rough = round((date.today() - FIRST_REAL_DAY).days / 365.25, 4)
+        prices = load_prices(universe, years=rough + BACKTEST.warmup_years, source=source)
+        years = real_years(prices) or rough
+    else:
+        prices = load_prices(universe, years=years + BACKTEST.warmup_years, source=source)
     results: list[dict] = []
     _write(out, results, source, years)
     with tempfile.TemporaryDirectory() as tmp:

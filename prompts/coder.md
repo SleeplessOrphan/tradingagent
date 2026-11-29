@@ -35,3 +35,8 @@ Do:
 Never hard-code answers to make a test pass, never detect the test environment, never use information before
 it was public, never commit market data, and never weaken behaviour the spec asks for.
 If you need a new package, say so in `.pipeline/coder-notes.md` instead of adding it (that is a live-lane change).
+
+## Scratch files
+
+Do not leave scratch or debug files behind. Put any throwaway script under `/tmp`, never in the repo. If you
+created a file in the repo that the task does not need, remove it with `git rm <file>` before you finish.

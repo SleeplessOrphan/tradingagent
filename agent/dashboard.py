@@ -422,6 +422,44 @@ def _addon_name(key, name):
     return ADDON_LINES.get(key, name)
 
 
+ADDON_SHORT = {"earn_075": ("+ earnings tickets", "+tickets"), "earn_1": ("+ tickets 1%", "+tickets 1%"),
+               "index_qqq_70": ("+ QQQ call", "+QQQ"), "trend_cut60": ("+ breadth rule", "+breadth"),
+               "risk3": ("at 3%", "3%"), "fix_streak_qqq70": ("+ QQQ + pause", "+QQQ+pause")}
+ADDON_MAIN = ("earn_075", "index_qqq_70")   # shown in the chart's main row for every version
+
+
+def _pack(score_dir: Path) -> dict:
+    from .version_pack import HORIZONS, PACK, champion, missing, summary
+    v = champion(score_dir)
+    if not v:
+        return {}
+    return {**summary(v, score_dir), "missing": missing(v, score_dir), "horizons_all": list(HORIZONS), "pack_ids": list(PACK)}
+
+
+def _addons(score_dir: Path) -> list[dict]:
+    """Add-on lines: the current champion's version pack (agent/version_pack.py) first, then the v8 add-ons
+    run before the pack existed. Each line names its version."""
+    from .version_pack import PACK, champion, line_name
+    out, champ = [], champion(score_dir)
+    if champ:
+        for v in _read_json(score_dir / f"versions_pack{champ}_3y.json", {}).get("versions", []):
+            k = v.get("id")
+            if v.get("curve") and k in PACK and k != "risk5":
+                sh, tiny = ADDON_SHORT.get(k, (k, k))
+                out.append({"id": f"{champ}_{k}", "name": line_name(champ, k), "curve": v.get("curve"),
+                            "short": f"{champ} {sh}", "tiny": tiny, "main": k in ADDON_MAIN})
+    old = _read_json(score_dir / "versions_addons.json", {})
+    base = _read_json(score_dir / "regimes_addons.json", {}).get("base", "v8")
+    if base != champ or not out:
+        for v in old.get("versions", []):
+            k = v.get("id")
+            if v.get("curve") and k in ADDON_LINES:
+                sh, tiny = ADDON_SHORT.get(k, (k, k))
+                out.append({"id": k, "name": _addon_name(k, v.get("name")), "curve": v.get("curve"),
+                            "short": f"{base} {sh}", "tiny": tiny, "main": k in ADDON_MAIN})
+    return out
+
+
 def _with_version(name, base, key=""):
     """Every chart line names its version: "v7 + brake: ...", "v7 at 3% per trade (no brake)"."""
     name = _on_base(name or "", base)
@@ -432,15 +470,25 @@ def _with_version(name, base, key=""):
     return f"{base} + {name[:1].lower()}{name[1:]}"
 
 
-FIVE_PCT = ("v8", "v7", "v6", "v5")
+FIRST_FIVE_PCT = 5   # v5 onwards (earlier versions traded other structures)
+
+
+def five_pct_versions(score_dir: Path) -> list[str]:
+    """Every promoted version from v5 on, newest first; each gets a "5% per trade, no brakes" line.
+    A new champion is picked up automatically (agent/five_pct.py queues its runs)."""
+    nums = sorted({int(f.stem[10:]) for f in score_dir.glob("champion_v*.json") if f.stem[10:].isdigit()}, reverse=True)
+    return [f"v{n}" for n in nums if n >= FIRST_FIVE_PCT] or ["v8", "v7", "v6", "v5"]
 
 
 def _five_pct(score_dir: Path, tag: str, fallback: dict | None = None) -> list[dict]:
     """Each version at 5% per trade with no brakes (regimes --base vN --only risk5 --tag r5vN_<tag>)."""
     out = []
-    for v in FIVE_PCT:
-        d = _read_json(score_dir / f"versions_r5{v}_{tag}.json", {})
-        curve = next((x.get("curve") for x in d.get("versions", []) if x.get("id") == "risk5"), None) or (fallback or {}).get(v)
+    for v in five_pct_versions(score_dir):
+        curve = None
+        for f in (f"versions_pack{v}_{tag}.json", f"versions_r5{v}_{tag}.json"):   # the version pack, else the older one-off run
+            d = _read_json(score_dir / f, {})
+            curve = curve or next((x.get("curve") for x in d.get("versions", []) if x.get("id") == "risk5"), None)
+        curve = curve or (fallback or {}).get(v)
         if curve:
             out.append({"id": v, "name": f"{v} at 5% per trade, no brakes", "curve": curve})
     return out
@@ -569,9 +617,9 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "five_pct": _five_pct(score_dir, "3y", {"v7": _curve_of(score_dir, "versions.json", "risk5")}),
         "research": _research(score_dir),
         # add-ons rebuilt on the current champion (regimes --base v8 --tag addons), shown as their own lines
-        "addons": [{"id": v.get("id"), "name": _addon_name(v.get("id"), v.get("name")), "curve": v.get("curve")}
-                   for v in _read_json(score_dir / "versions_addons.json", {}).get("versions", [])
-                   if v.get("curve") and v.get("id") in ADDON_LINES],
+        "addons": _addons(score_dir),
+        # every version measured the same way: agent/version_pack.py
+        "pack": _pack(score_dir),
         "benchmarks": {"spy": _money_path(spy_curve), "cash": _money_path(cash_curve),
                        "spy_recent": _money_path(recent_of(spy_curve)), "cash_recent": _money_path(recent_of(cash_curve)),
                        "cash_rate": BACKTEST.risk_free_rate},

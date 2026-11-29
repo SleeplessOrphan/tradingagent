@@ -34,6 +34,7 @@ VERSIONS = {  # earlier champions: id -> (name, challenger file stem)
     "v6": ("v6: v5 without SPY", "c177_nospy_c171_single_c040_tra"),
     "v7": ("v7: v6 + 15-day hold, -50% stop, 35-day options", "c178_exits_c177_nospy_c171_sing"),
     "v8": ("v8: v7 with calls 2% out of the money", "c208_slightly_otm_calls_for_hig"),
+    "v9": ("v9: v8 with 2.3% per trade (was 2%)", "c258_scale_risk_per_trade_to_2"),
     # new forecasters with v8's trading rules (Nov 2026)
     "v8_mlp": ("v8 with a small neural network (MLP) instead of LightGBM", "c300_v8_mlp"),
     "v8_catboost": ("v8 with CatBoost instead of LightGBM", "c301_v8_catboost"),
@@ -44,6 +45,27 @@ VERSIONS = {  # earlier champions: id -> (name, challenger file stem)
     "v8_ensemble_brake": ("v8 with the 3-model average + halve bets after a 10% dip", "c306_v8_ensemble_brake"),
     "v8_ensemble_strict": ("v8 with the 3-model average, trading only at 61%+ chance of a rise", "c307_v8_ensemble_strict"),
 }
+
+
+def champion_versions() -> dict[str, tuple[str, str]]:
+    """Every promoted version (scores/champion_vN.json), so a new champion can be used as --base without editing
+    this file: id -> (name, challenger file stem)."""
+    out = {}
+    for f in sorted(SCORE_DIR.glob("champion_v*.json"), key=lambda f: int(f.stem[10:]) if f.stem[10:].isdigit() else -1):
+        v = f.stem[9:]
+        try:
+            d = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        key = d.get("model_key")
+        if v[1:].isdigit() and key and (CHALLENGERS / f"{key}.py").exists():
+            out[v] = (f"{v}: {d.get('change') or key}", key)
+    return out
+
+
+for _v, _row in champion_versions().items():
+    VERSIONS.setdefault(_v, _row)
+
 BASE = "v7"   # brakes and switches are built on this version
 BRAKES = {  # id -> (name, strategy overrides on top of v7)
     "risk25": ("v7 with 2.5% per trade (no brake)", {"risk_per_trade_pct": 0.025}),
@@ -143,6 +165,25 @@ def run_one(job: dict, prices: dict, years: float | None, windows: int | None = 
             "period": res["period"], "curve": curve, "skim": res.get("skim"), "chosen": sw.chosen if sw else (__import__("agent.overlays", fromlist=["counts"]).counts(ov) if ov else None), **kept}
 
 
+def quiet_flags(close: pd.Series) -> pd.Series:
+    """The agreed quiet-day test (agent/overlays.quiet_days) on a plain series of SPY closes."""
+    import numpy as np
+    from .overlays import QUIET
+    c = close.astype(float)
+    vol = c.pct_change().rolling(QUIET["vol_days"]).std() * np.sqrt(252)
+    return (c > c.rolling(QUIET["sma_days"]).mean()) & (c > c.shift(QUIET["up_days"])) & (vol < QUIET["max_vol"])
+
+
+def quiet_return(curve: list, quiet: pd.Series) -> float | None:
+    """Growth earned only on the days after a quiet close (known in advance, so no peeking)."""
+    if not curve or quiet.empty:
+        return None
+    eq = pd.Series({pd.Timestamp(d): v for d, v in curve}).astype(float)
+    q = quiet.reindex(eq.index).shift(1).fillna(False).astype(bool)
+    r = eq.pct_change().fillna(0)
+    return round(float((1 + r[q]).prod() - 1), 4)
+
+
 def run(source: str = "auto", years: float | None = None, only: list[str] | None = None, workers: int = 4,
         tag: str = "", windows: int | None = None, warmup: float | None = None) -> dict:
     """tag (e.g. "5y") writes scores/regimes_<tag>.json and versions_<tag>.json: an extra view that leaves
@@ -185,6 +226,11 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
 
         results = dict(ThreadPoolExecutor(workers).map(child, todo.items()))
     base = results.get(BASE) or {}
+    quiet = pd.Series(dtype=bool)
+    if "SPY" in prices:
+        sc = prices["SPY"]["close"].astype(float)
+        sc.index = pd.DatetimeIndex(sc.index).tz_localize(None) if getattr(sc.index, "tz", None) else pd.DatetimeIndex(sc.index)
+        quiet = quiet_flags(sc)
     rows, curves = [], []
     for key, r in results.items():
         row = {"id": key, "kind": r["kind"], "name": r["name"], "strategy": r.get("strategy"), "error": r.get("error"),
@@ -194,6 +240,9 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
             row.update({"return": f.get("total_return"), "worst_dip": f.get("max_drawdown"), "trades": f.get("trades"),
                         "accuracy": f.get("accuracy"), "accuracy_on_trades": f.get("accuracy_on_trades"),
                         "win_rate": f.get("win_rate"), "score": r.get("wf_score"),
+                        "sharpe": f.get("sharpe"), "cagr": f.get("cagr"), "calmar": f.get("calmar"),
+                        "profit_factor": f.get("profit_factor"), "recovery_days": f.get("recovery_days"),
+                        "quiet_return": quiet_return(r.get("curve"), quiet),
                         "periods": [{"start": w["start"], "end": w["end"], "return": w["total_return"],
                                      "dip": w["max_drawdown"], "score": w["score"], "holdout": w["holdout"]} for w in r["windows"]]})
             if key != BASE and base.get("windows"):
@@ -216,17 +265,18 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
     order = list(jobs())
     rows.sort(key=lambda r: order.index(r["id"]) if r["id"] in order else 999)
     curves.sort(key=lambda c: order.index(c["id"]) if c["id"] in order else 999)
-    spy = []
+    spy, spy_quiet = [], None
     ref = next((r for r in results.values() if r.get("curve")), None)
     if tag and ref and "SPY" in prices:   # the S&P alongside, over the same (longer) period
         c = prices["SPY"]["close"].astype(float)
         c.index = pd.DatetimeIndex(c.index).tz_localize(None) if getattr(c.index, "tz", None) else pd.DatetimeIndex(c.index)
         c = c[c.index >= pd.Timestamp(ref["curve"][0][0])]
         spy = [[str(d.date()), round(100_000 * v / c.iloc[0], 2)] for d, v in c.items()]
+        spy_quiet = quiet_return(spy, quiet)
         spy = spy[::2] + spy[-1:]
     out = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "base": BASE, "years": bt.years,
            "windows": windows, "warmup": warmup, "source": source,
-           "results": rows, **({"tag": tag, "spy": spy} if tag else {})}
+           "results": rows, **({"tag": tag, "spy": spy, "spy_quiet_return": spy_quiet} if tag else {})}
     SCORE_DIR.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(out, indent=1, default=str))
     curves_path.write_text(json.dumps({"generated_at": out["generated_at"], "versions": curves, "spy": spy}, default=str))

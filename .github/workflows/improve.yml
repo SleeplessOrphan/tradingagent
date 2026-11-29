@@ -60,6 +60,11 @@ jobs:
             echo "::error::the loop changed a protected file; nothing will be committed"
             exit 1
           fi
+      - name: Build the version pack for a new champion
+        # every promoted version gets the same lines and numbers (agent/version_pack.py); each run starts once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m agent.version_pack queue || echo "::warning::could not start the version pack runs"
       - name: Commit attempt, challenger and dashboard
         run: .github/scripts/commit_and_push.sh "Improve attempt $(date -u +'%F %H:%M') UTC" scores agent/models/challengers
       - name: Start the next cycle

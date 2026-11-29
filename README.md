@@ -155,6 +155,38 @@ Shown in the dashboard's "Is it robust?" section. None of them uses AI.
 - **Luck check** (`agent/montecarlo.py`): the champion's backtest trades replayed in 5,000 random orders, for the
   range of outcomes and the chance of a very large dip.
 
+## Every new version is measured the same way (the version pack)
+
+When a new version takes over (v9 onwards), the Improve workflow starts its **version pack** automatically
+(`agent/version_pack.py`, step "Build the version pack for a new champion"). Nobody has to remember it. Each
+run is started once; if one fails it is asked for again after 8 hours.
+
+**Lines**, each built on the new version vN (ids from `agent/regimes.py`):
+
+| Line | id |
+|---|---|
+| vN itself | vN |
+| vN at 5% per trade, no brakes | risk5 |
+| vN at 3% per trade, no brakes | risk3 |
+| vN + earnings lottery tickets (0.75% each) | earn_075 |
+| vN + QQQ call in very broad, calm rallies | index_qqq_70 |
+| vN + QQQ call + 5-day pause after 2 stops | fix_streak_qqq70 |
+| vN + breadth 60% rule | trend_cut60 |
+
+**History lengths**: 3 years (the gate's own), 5 years (includes 2022) and 12 years (free yfinance history).
+Results: `scores/regimes_packvN_<3y|5y|12y>.json` and `versions_packvN_*.json`.
+
+**Numbers for every line**: return, worst dip, Sharpe, Calmar, profit factor, longest stretch below an earlier
+high (trading days), return on quiet days only (next to the S&P's on the same days), and the gate verdict
+against vN itself.
+
+**Where it shows**: the dashboard's "Every version measured the same way" table, the 5% and add-on lines on the
+main chart (the 5% line for every version from v5 on), and the live forward-test tracks (`agent/shadow.py`
+builds its add-ons on the current champion).
+
+To add a new standard line, add its id to `PACK` in `agent/version_pack.py`; every later version gets it.
+`python -m agent.version_pack status` shows what is missing for the current champion.
+
 ## Dashboard
 
 `python -m agent.dashboard` writes `docs/index.html`, one self-contained page built from `scores/` and `logs/`. Every workflow rebuilds and commits it. To publish: Settings → Pages → Deploy from a branch → `main`, folder `/docs`.

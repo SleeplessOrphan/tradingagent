@@ -111832,7 +111832,7 @@
   "live_days": 2,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-29T15:17:07+00:00",
+ "generated_at": "2026-11-29T15:20:52+00:00",
  "live_model": "c258_scale_risk_per_trade_to_2",
  "champion": {
   "key": "c258_scale_risk_per_trade_to_2",
@@ -158174,11 +158174,146 @@
    "verdict": "3 warning(s): Backtest champion MSFT: right only 30% of the last 20; Backtest champion NVDA: right only 15% of the last 20; Backtest champion QQQ: right only 20% of the last 20"
   },
   "stress": {
-   "generated_at": "2026-11-29T04:33:49+00:00",
+   "generated_at": "2026-11-29T15:20:39+00:00",
    "champion": "c258_scale_risk_per_trade_to_2",
    "source": "auto",
    "years": 3.0,
    "scenarios": {
+    "normal": {
+     "name": "Normal backtest",
+     "settings": {},
+     "full": {
+      "forecasts": 3755,
+      "accuracy": 0.574167776298269,
+      "accuracy_on_trades": 0.6136363636363636,
+      "total_return": 0.3729443805934043,
+      "cagr": 0.11143562871122703,
+      "max_drawdown": -0.1785077205613359,
+      "sharpe": 0.7377160487258829,
+      "calmar": 0.6242622356097889,
+      "recovery_days": 383,
+      "trades": 89,
+      "win_rate": 0.4606741573033708,
+      "avg_trade_pnl": 419.03862988022877,
+      "profit_factor": 1.576
+     },
+     "period": [
+      "2023-11-22",
+      "2026-11-27"
+     ],
+     "missed": 0,
+     "worst_day": -0.06997962839963645
+    },
+    "prices_2x": {
+     "name": "Fills twice as bad (2x slippage)",
+     "settings": {
+      "slippage_x": 2.0
+     },
+     "full": {
+      "forecasts": 3755,
+      "accuracy": 0.574167776298269,
+      "accuracy_on_trades": 0.6179775280898876,
+      "total_return": 0.1940630289106473,
+      "cagr": 0.06090317851783933,
+      "max_drawdown": -0.2088878591706127,
+      "sharpe": 0.45155972789455817,
+      "calmar": 0.29155920674209995,
+      "recovery_days": 391,
+      "trades": 90,
+      "win_rate": 0.4222222222222222,
+      "avg_trade_pnl": 215.6255876784962,
+      "profit_factor": 1.2984
+     },
+     "period": [
+      "2023-11-22",
+      "2026-11-27"
+     ],
+     "missed": 0,
+     "worst_day": -0.06432124189974875
+    },
+    "options_dearer": {
+     "name": "Options 25% dearer",
+     "settings": {
+      "iv_x": 1.25
+     },
+     "full": {
+      "forecasts": 3755,
+      "accuracy": 0.574167776298269,
+      "accuracy_on_trades": 0.6136363636363636,
+      "total_return": 0.29882303842562385,
+      "cagr": 0.09106341759132142,
+      "max_drawdown": -0.1734893479552131,
+      "sharpe": 0.6262518889513309,
+      "calmar": 0.5248934223606038,
+      "recovery_days": 384,
+      "trades": 89,
+      "win_rate": 0.449438202247191,
+      "avg_trade_pnl": 335.7562229501389,
+      "profit_factor": 1.4682
+     },
+     "period": [
+      "2023-11-22",
+      "2026-11-27"
+     ],
+     "missed": 0,
+     "worst_day": -0.0663274475508363
+    },
+    "missed_fills": {
+     "name": "A quarter of entries never fill",
+     "settings": {
+      "miss": 0.25
+     },
+     "full": {
+      "forecasts": 3755,
+      "accuracy": 0.574167776298269,
+      "accuracy_on_trades": 0.5925925925925926,
+      "total_return": -0.05097114988489437,
+      "cagr": -0.017287519450664757,
+      "max_drawdown": -0.20678378796762897,
+      "sharpe": -0.061324379345144155,
+      "calmar": -0.08360190912728147,
+      "recovery_days": 488,
+      "trades": 82,
+      "win_rate": 0.34146341463414637,
+      "avg_trade_pnl": -62.15993888401776,
+      "profit_factor": 0.9106
+     },
+     "period": [
+      "2023-11-22",
+      "2026-11-27"
+     ],
+     "missed": 949,
+     "worst_day": -0.055047929476436774
+    },
+    "all_bad": {
+     "name": "All three at once",
+     "settings": {
+      "slippage_x": 2.0,
+      "iv_x": 1.25,
+      "miss": 0.25
+     },
+     "full": {
+      "forecasts": 3755,
+      "accuracy": 0.574167776298269,
+      "accuracy_on_trades": 0.5853658536585366,
+      "total_return": -0.12918275632941234,
+      "cagr": -0.04506090547840935,
+      "max_drawdown": -0.20940013261863677,
+      "sharpe": -0.2997616417385321,
+      "calmar": -0.21519043428914666,
+      "recovery_days": 702,
+      "trades": 83,
+      "win_rate": 0.3373493975903614,
+      "avg_trade_pnl": -155.64187509567813,
+      "profit_factor": 0.7701
+     },
+     "period": [
+      "2023-11-22",
+      "2026-11-27"
+     ],
+     "missed": 949,
+     "worst_day": -0.053078864687768235
+    },
     "long_history": {
      "name": "Normal rules over 7 years (includes the crashes)",
      "settings": {
@@ -158186,33 +158321,33 @@
      },
      "full": {
       "forecasts": 8795,
-      "accuracy": 0.5805571347356453,
-      "accuracy_on_trades": 0.5142857142857142,
-      "total_return": 2.324974002486313,
-      "cagr": 0.18724726867455765,
-      "max_drawdown": -0.29775263716652056,
-      "sharpe": 0.9562172720818936,
-      "calmar": 0.6288685482568476,
-      "recovery_days": 653,
-      "trades": 210,
-      "win_rate": 0.37142857142857144,
-      "avg_trade_pnl": 1107.130477374434,
-      "profit_factor": 1.7644
+      "accuracy": 0.5804434337691871,
+      "accuracy_on_trades": 0.5024390243902439,
+      "total_return": 1.2518532744961544,
+      "cagr": 0.12295633611258472,
+      "max_drawdown": -0.1949031980046375,
+      "sharpe": 0.7563537371015289,
+      "calmar": 0.6308584844752476,
+      "recovery_days": 405,
+      "trades": 205,
+      "win_rate": 0.37073170731707317,
+      "avg_trade_pnl": 610.660133900563,
+      "profit_factor": 1.5234
      },
      "period": [
       "2019-11-20",
       "2026-11-27"
      ],
      "missed": 0,
-     "worst_day": -0.05601485897466507,
+     "worst_day": -0.05573958649461197,
      "crashes": {
       "covid_2020": {
        "name": "COVID crash",
        "from": "2020-02-19",
        "to": "2020-04-30",
        "ours": {
-        "return": 0.005,
-        "dip": 0.0
+        "return": -0.0447,
+        "dip": -0.0586
        },
        "spy": {
         "return": -0.1323,
@@ -158224,8 +158359,8 @@
        "from": "2022-01-03",
        "to": "2022-10-14",
        "ours": {
-        "return": -0.1973,
-        "dip": -0.2604
+        "return": -0.0957,
+        "dip": -0.1682
        },
        "spy": {
         "return": -0.2383,
@@ -158237,8 +158372,8 @@
        "from": "2024-07-10",
        "to": "2024-08-30",
        "ours": {
-        "return": 0.0434,
-        "dip": -0.0245
+        "return": 0.0255,
+        "dip": -0.0337
        },
        "spy": {
         "return": 0.0141,
@@ -158250,8 +158385,8 @@
        "from": "2025-03-25",
        "to": "2025-05-15",
        "ours": {
-        "return": 0.0467,
-        "dip": -0.0429
+        "return": -0.0056,
+        "dip": -0.0262
        },
        "spy": {
         "return": 0.0285,
@@ -158262,7 +158397,12 @@
     }
    },
    "verdicts": {
-    "long_history": "survives: +232% return, worst dip -30%; worst day -5.6% is beyond the contest's 5% daily limit"
+    "normal": "survives: +37% return, worst dip -18%; worst day -7.0% is beyond the contest's 5% daily limit",
+    "prices_2x": "survives: +19% return, worst dip -21% (keeps 52% of the normal profit); worst day -6.4% is beyond the contest's 5% daily limit",
+    "options_dearer": "survives: +30% return, worst dip -17% (keeps 80% of the normal profit); worst day -6.6% is beyond the contest's 5% daily limit",
+    "missed_fills": "LOSES MONEY: -5% return, worst dip -21% (keeps -14% of the normal profit); worst day -5.5% is beyond the contest's 5% daily limit",
+    "all_bad": "LOSES MONEY: -13% return, worst dip -21% (keeps -35% of the normal profit); worst day -5.3% is beyond the contest's 5% daily limit",
+    "long_history": "survives: +125% return, worst dip -19%; worst day -5.6% is beyond the contest's 5% daily limit"
    }
   },
   "montecarlo": {

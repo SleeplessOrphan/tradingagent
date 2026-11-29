@@ -418,11 +418,11 @@ class CrowdFear(SignalOverlay):
     def __init__(self, file: str, col: str, x: float, how: str = "ratio", win: int = 7, base: int = 182,
                  lag: int = 1, mode: str = "skip", m: float = 1.5):
         super().__init__()
-        self.file, self.col, self.x, self.how, self.win, self.base, self.lag = file, col, x, how, win, base, lag
+        self.file, self.col, self.x, self.how, self.win, self.nbase, self.lag = file, col, x, how, win, base, lag  # not .base (the strategy's params)
         self.mode, self.m = mode, m
 
     def load(self) -> None:
-        self.r = reading(self.file, self.col, self.how, self.win, self.base, self.lag)
+        self.r = reading(self.file, self.col, self.how, self.win, self.nbase, self.lag)
 
     def mult(self, fc) -> float:
         if fc.p_up <= 0.5 or self.r.empty:

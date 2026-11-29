@@ -51,6 +51,10 @@ DATA = "https://data.alpaca.markets/v1beta1/options/bars"
 TRADING = "https://paper-api.alpaca.markets/v2/options/contracts"
 BOX2 = ("2025-06-01", "2026-03-31")      # the weak stretch Kirsten asked about
 BAR_FIELDS = ("o", "h", "l", "c", "v", "vw", "n")
+VARIANTS = {   # "<model key>@<variant>" on the command line: strategy overrides, as in regimes/version_pack
+    "risk5": ("at 5% per trade, no brakes", {"risk_per_trade_pct": 0.05}),
+    "risk3": ("at 3% per trade, no brakes", {"risk_per_trade_pct": 0.03}),
+}
 
 
 def _session():
@@ -508,13 +512,20 @@ def main(argv: list[str] | None = None) -> dict:
     data_vol = build_dataset({**extra, **trade}, 5)
     feat_vol = {s: g.set_index("date")["vol_20"] for s, g in data_vol.groupby("symbol") if s in trade}
     all_pairs = []
+    spy = allp.get("SPY")
     for key in [k.strip() for k in args.models.split(",") if k.strip()]:
-        factory = get_model(key)
+        model_key, _, variant = key.partition("@")
+        factory = get_model(model_key)
+        strategy = None
+        if variant:
+            from .strategy import for_model, resolve
+            strategy, _ = resolve(VARIANTS[variant][1], base=for_model(factory))
         t0 = time.time()
-        res_model = run_backtest(trade, model_factory=factory, bt=bt, train_prices=extra)
+        res_model = run_backtest(trade, model_factory=factory, bt=bt, train_prices=extra, strategy=strategy)
         book = OptionBook(factors, client=client, bt=bt, start=args.real_from)
         try:
-            res_real = run_backtest(trade, model_factory=factory, bt=bt, train_prices=extra, book=book)
+            res_real = run_backtest(trade, model_factory=factory, bt=bt, train_prices=extra, book=book,
+                                    strategy=strategy)
         finally:
             book.save()            # keep what was downloaded even if the run fails
             pd.DataFrame(book.entries).to_csv(OUT_DIR / f"entries_{key}.csv", index=False)
@@ -528,6 +539,7 @@ def main(argv: list[str] | None = None) -> dict:
         res_model["_trades"].to_csv(OUT_DIR / f"trades_modelrun_{key}.csv", index=False)
         cal = calibrate(pairs, bt)
         entry = {
+            "variant": VARIANTS[variant][0] if variant else "as traded",
             "model_prices": run_summary(res_model, args.real_from),
             "real_prices": run_summary(res_real, args.real_from),
             "book": book.stats, "api_calls": client.calls if client else 0, "errors": book.errors[:20],
@@ -545,7 +557,15 @@ def main(argv: list[str] | None = None) -> dict:
             } if len(tt) else {}),
             "calibration": cal,
         }
-        if cal.get("implied_multiplier_median"):
+        if spy is not None and "spy_buy_and_hold" not in summary:
+            c = res_real["_curve"]
+            px = spy["close"].reindex(c.index).ffill()
+            hold = bt.starting_equity * px / px.iloc[0]       # $100k in SPY on day one, held
+            summary["spy_buy_and_hold"] = {"profit_full_period": round(float(hold.iloc[-1] - hold.iloc[0]), 2),
+                                           "max_drawdown": _max_dd(hold), "box2_profit": _period_profit(hold, *BOX2),
+                                           "by_year": {str(y): _period_profit(hold, f"{y}-01-01", f"{y}-12-31")
+                                                       for y in sorted({d.year for d in hold.index})}}
+        if cal.get("implied_multiplier_median") and not variant:
             bt_cal = replace(bt, iv_multiplier=cal["implied_multiplier_median"])
             res_cal = run_backtest(trade, model_factory=factory, bt=bt_cal, train_prices=extra)
             res_cal["_curve"].rename("equity").to_csv(OUT_DIR / f"equity_calibrated_{key}.csv", index_label="date")

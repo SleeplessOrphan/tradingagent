@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       models:
-        description: "model keys (the current champion on main is always added)"
-        default: "c208_slightly_otm_calls_for_hig,c258_scale_risk_per_trade_to_2"
+        description: "model keys, key@risk5 = 5% per trade no brakes (the current champion on main is always added)"
+        default: "c208_slightly_otm_calls_for_hig,c258_scale_risk_per_trade_to_2,c178_exits_c177_nospy_c171_sing@risk5,c208_slightly_otm_calls_for_hig@risk5,c258_scale_risk_per_trade_to_2@risk5"
   push:
     branches: [rescore-real-option-prices]
     paths: [".github/workflows/real-options.yml", "agent/real_options.py"]
@@ -32,7 +32,7 @@ jobs:
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
         run: |
           MODELS="${{ github.event.inputs.models }}"
-          [ -z "$MODELS" ] && MODELS="c208_slightly_otm_calls_for_hig,c258_scale_risk_per_trade_to_2"
+          [ -z "$MODELS" ] && MODELS="c208_slightly_otm_calls_for_hig,c258_scale_risk_per_trade_to_2,c178_exits_c177_nospy_c171_sing@risk5,c208_slightly_otm_calls_for_hig@risk5,c258_scale_risk_per_trade_to_2@risk5"
           # whatever is champion on main right now (a newer version than v9 if the loop has moved on)
           git fetch -q --depth=1 origin main
           CHAMP=$(git show origin/main:scores/champion.json | python -c "import json,sys; print(json.load(sys.stdin)['model_key'])")

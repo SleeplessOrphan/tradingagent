@@ -5,6 +5,10 @@ It runs on GitHub Actions, so nothing needs to stay switched on.
 
 > Paper trading only. The broker layer refuses to start unless `ALPACA_PAPER=true` and the endpoint is Alpaca's paper API.
 
+> **Auto coding pipeline:** the project's aims are in [`spec/app.md`](spec/app.md) and where things stand against
+> each aim is in [`spec/progress.md`](spec/progress.md). How the pipeline plans, builds and checks small tasks:
+> [`handbook/pipeline.md`](handbook/pipeline.md).
+
 ## Where things stand (29 Nov 2026)
 
 In plain words:

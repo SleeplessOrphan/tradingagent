@@ -1,0 +1,47 @@
+name: pipeline-aftermerge
+run-name: "pipeline-aftermerge ${{ inputs.mode }} #${{ inputs.issue }}"
+# Last stage of a pipeline task (replaces testauto's Vercel staging step): on the merged commit, run the full
+# test suite and a short offline backtest. Pass closes the task, starts its real-price study if it has one and
+# updates spec/progress.md. Fail opens a revert PR that is checked and merged automatically.
+# One at a time, in merge order. No AI calls.
+on:
+  workflow_dispatch:
+    inputs:
+      sha: { description: Merge commit on main, required: true }
+      issue: { description: Task issue number, required: false, default: "" }
+      mode: { description: "task or revert", required: false, default: task }
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: pipeline-aftermerge
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: vars.PIPELINE_ON == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PIPELINE_ON: ${{ vars.PIPELINE_ON }}
+      SHA: ${{ inputs.sha }}
+      ISSUE: ${{ inputs.issue }}
+      MODE: ${{ inputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.sha }}", fetch-depth: 30, persist-credentials: false }
+      - name: Copy the pipeline kit from main
+        run: |
+          git fetch -q --depth=30 origin main
+          mkdir -p "$RUNNER_TEMP/kit"
+          git archive origin/main scripts models.yaml prompts | tar -x -C "$RUNNER_TEMP/kit"
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: bash "$RUNNER_TEMP/kit/scripts/pipeline/aftermerge.sh"

@@ -44,7 +44,7 @@
     "Change in market fear over the last month is high: beat the S&P 58% of 12 similar months."
    ],
    "What is being tried next": [
-    "The improvement loop's latest ideas: High convexity profit target exit at 120pct (lost to another idea); Risk scaling to 2.5pct per trade (failed gate); Strike offset calibration at 1.5pct OTM (rejected by adversary); Calibrated risk scaling to 2.38pct per trade (lost to another idea); Target 38 DTE to reduce theta drag (lost to another idea).",
+    "The improvement loop's latest ideas: Calibrated risk scaling to 2.38pct per trade (lost to another idea); Target 38 DTE to reduce theta drag (lost to another idea); Expand max open positions to 7 (failed gate); Extend holding period to 17 days (lost to another idea); Fast EMA trend confirmation filter for calls (lost to another idea).",
     "Closest research near-miss: v7 with 5% per trade, the contest maximum (no brake) (+175%, worst dip 26%), held back by a bigger dip."
    ]
   },
@@ -90547,11 +90547,107 @@
        "gate": "fails: beats_by_margin, no_window_much_worse"
       }
      ]
+    },
+    "12y": {
+     "generated_at": "2026-11-29T04:27:53+00:00",
+     "spy_quiet_return": 0.709,
+     "spy_return": 3.324,
+     "lines": [
+      {
+       "id": "v9",
+       "name": "v9",
+       "error": null,
+       "return": 3.90657943395812,
+       "worst_dip": -0.25753180931917197,
+       "sharpe": 0.8328700104288888,
+       "calmar": 0.5503549945912275,
+       "profit_factor": 1.8181,
+       "recovery_days": 501,
+       "quiet_return": 0.9143,
+       "gate": null
+      },
+      {
+       "id": "risk5",
+       "name": "v9 at 5% per trade, no brakes",
+       "error": null,
+       "return": 13.678455870826427,
+       "worst_dip": -0.4825338915993279,
+       "sharpe": 0.7824267989547683,
+       "calmar": 0.5199680837162188,
+       "profit_factor": 1.6161,
+       "recovery_days": 857,
+       "quiet_return": 1.8992,
+       "gate": "fails: drawdown_not_bigger, no_window_much_worse, recovery_not_much_longer"
+      },
+      {
+       "id": "risk3",
+       "name": "v9 at 3% per trade, no brakes",
+       "error": null,
+       "return": 5.627258438323888,
+       "worst_dip": -0.32382309593259784,
+       "sharpe": 0.7994586098753964,
+       "calmar": 0.5271302959288308,
+       "profit_factor": 1.7428,
+       "recovery_days": 502,
+       "quiet_return": 1.2701,
+       "gate": "fails: drawdown_not_bigger, no_window_much_worse"
+      },
+      {
+       "id": "earn_075",
+       "name": "v9 + earnings lottery tickets (0.75% each)",
+       "error": null,
+       "return": 7.096162025374937,
+       "worst_dip": -0.2602624087464773,
+       "sharpe": 0.9467346834986817,
+       "calmar": 0.7315379019267259,
+       "profit_factor": 1.8684,
+       "recovery_days": 683,
+       "quiet_return": 1.4057,
+       "gate": "fails: no_window_much_worse, recovery_not_much_longer"
+      },
+      {
+       "id": "index_qqq_70",
+       "name": "v9 + QQQ call in very broad, calm rallies",
+       "error": null,
+       "return": 4.333665518095739,
+       "worst_dip": -0.26471286495610025,
+       "sharpe": 0.8004315315817072,
+       "calmar": 0.5655279167742815,
+       "profit_factor": 1.7299,
+       "recovery_days": 491,
+       "quiet_return": 0.9889,
+       "gate": "fails: no_window_much_worse"
+      },
+      {
+       "id": "fix_streak_qqq70",
+       "name": "v9 + QQQ call + 5-day pause after 2 stops",
+       "error": null,
+       "return": 2.9224116983185957,
+       "worst_dip": -0.2730902943397733,
+       "sharpe": 0.6917738974428674,
+       "calmar": 0.44172694618949304,
+       "profit_factor": 1.5561,
+       "recovery_days": 490,
+       "quiet_return": 0.9283,
+       "gate": "fails: beats_by_margin, no_window_much_worse"
+      },
+      {
+       "id": "trend_cut60",
+       "name": "v9 + breadth 60% rule (short holds in broad rallies)",
+       "error": null,
+       "return": 3.9251246678588245,
+       "worst_dip": -0.21096860557094776,
+       "sharpe": 0.8272176568498136,
+       "calmar": 0.6735263292685607,
+       "profit_factor": 1.7421,
+       "recovery_days": 491,
+       "quiet_return": 1.3559,
+       "gate": "fails: beats_by_margin, holdout_not_worse, no_window_much_worse"
+      }
+     ]
     }
    },
-   "missing": [
-    "12y"
-   ],
+   "missing": [],
    "horizons_all": [
     "3y",
     "5y",
@@ -102815,7 +102911,7 @@
   "live_days": 1,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-29T04:31:42+00:00",
+ "generated_at": "2026-11-29T04:30:07+00:00",
  "live_model": "c258_scale_risk_per_trade_to_2",
  "champion": {
   "key": "c258_scale_risk_per_trade_to_2",
@@ -103703,7 +103799,7 @@
    "key": "c258_scale_risk_per_trade_to_2",
    "model": "c258_scale_risk_per_trade_to_2",
    "origin": "idea google, code anthropic",
-   "evaluated": "2026-11-29T04:18:15+00:00",
+   "evaluated": "2026-11-29T04:30:00+00:00",
    "data_through": "2026-11-27",
    "locked_score": 0.073931,
    "locked_return": 0.0875631141375306,
@@ -103807,6 +103903,42 @@
    "rank": 27
   },
   {
+   "key": "c384_expand_max_open_positions",
+   "model": "c384_expand_max_open_positions",
+   "origin": "idea google, code anthropic",
+   "evaluated": "2026-11-29T04:30:00+00:00",
+   "data_through": "2026-11-27",
+   "locked_score": 0.073931,
+   "locked_return": 0.0875631141375306,
+   "locked_drawdown": -0.05452763870467314,
+   "locked_sharpe": 1.538280994938457,
+   "locked_win_rate": 0.36363636363636365,
+   "locked_trades": 11,
+   "locked_accuracy": 0.47603305785123967,
+   "full_return": 0.9035907130980183,
+   "full_drawdown": -0.14955965193676013,
+   "full_sharpe": 1.150577952062923,
+   "prelock_score": 0.712937,
+   "wf_score": 0.094688,
+   "dev_score": 0.098839,
+   "window_scores": [
+    0.010882,
+    0.276179,
+    0.02361,
+    0.028039,
+    0.155487,
+    0.073931
+   ],
+   "full_trades": 92,
+   "full_win_rate": 0.40217391304347827,
+   "strategy": "single, 5% wide, +2% offset, 35 DTE, hold 15d, stop 50%, risk 2.3%",
+   "attempt_id": "2026-11-29-384",
+   "outcome": "failed_gate",
+   "title": "Expand max open positions to 7",
+   "status": "Failed gate",
+   "rank": 28
+  },
+  {
    "key": "c267_calibrated_45_percent_stop",
    "model": "c267_calibrated_45_percent_stop",
    "origin": "idea google, code anthropic",
@@ -103840,7 +103972,7 @@
    "outcome": "failed_gate",
    "title": "Calibrated 45 percent stop loss on single calls",
    "status": "Failed gate",
-   "rank": 28
+   "rank": 29
   },
   {
    "key": "c325_tighten_stop_loss_to_45_pe",
@@ -103876,7 +104008,7 @@
    "outcome": "not_selected",
    "title": "Tighten stop loss to 45 percent",
    "status": "Built, not picked this cycle",
-   "rank": 29
+   "rank": 30
   },
   {
    "key": "c311_shorten_maximum_hold_durat",
@@ -103912,7 +104044,7 @@
    "outcome": "failed_gate",
    "title": "Shorten maximum hold duration to 12 days",
    "status": "Failed gate",
-   "rank": 30
+   "rank": 31
   },
   {
    "key": "c264_scale_risk_per_trade_to_2",
@@ -103948,7 +104080,7 @@
    "outcome": "not_selected",
    "title": "Scale risk per trade to 2.4 percent",
    "status": "Built, not picked this cycle",
-   "rank": 31
+   "rank": 32
   },
   {
    "key": "c304_strike_offset_1_8pct_with",
@@ -103984,7 +104116,7 @@
    "outcome": "not_selected",
    "title": "Strike offset 1.8pct with 2.35pct sizing",
    "status": "Built, not picked this cycle",
-   "rank": 32
+   "rank": 33
   },
   {
    "key": "c380_calibrated_risk_scaling_to",
@@ -104020,7 +104152,7 @@
    "outcome": "not_selected",
    "title": "Calibrated risk scaling to 2.38pct per trade",
    "status": "Built, not picked this cycle",
-   "rank": 33
+   "rank": 34
   },
   {
    "key": "c236_1_5_percent_otm_calls_for",
@@ -104056,7 +104188,7 @@
    "outcome": "not_selected",
    "title": "1.5 percent OTM calls for balanced convexity",
    "status": "Built, not picked this cycle",
-   "rank": 34
+   "rank": 35
   },
   {
    "key": "c241_1_5_percent_otm_strike_off",
@@ -104092,7 +104224,7 @@
    "outcome": "failed_gate",
    "title": "1.5 percent OTM strike offset for calls",
    "status": "Failed gate",
-   "rank": 35
+   "rank": 36
   },
   {
    "key": "c255_1_8_percent_otm_strike_off",
@@ -104128,7 +104260,7 @@
    "outcome": "rejected_by_adversary",
    "title": "1.8 percent OTM strike offset for calls",
    "status": "Rejected by adversary",
-   "rank": 36
+   "rank": 37
   },
   {
    "key": "c263_strike_offset_calibration",
@@ -104164,7 +104296,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Strike offset calibration at 1.8 percent OTM",
    "status": "Rejected by adversary",
-   "rank": 37
+   "rank": 38
   },
   {
    "key": "c281_tune_strike_offset_to_1_7",
@@ -104200,7 +104332,7 @@
    "outcome": "not_selected",
    "title": "Tune strike offset to 1.7 percent OTM",
    "status": "Built, not picked this cycle",
-   "rank": 38
+   "rank": 39
   },
   {
    "key": "c274_strike_offset_fine_tuning",
@@ -104236,7 +104368,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Strike offset fine-tuning at 1.8 percent OTM",
    "status": "Rejected by adversary",
-   "rank": 39
+   "rank": 40
   },
   {
    "key": "c301_tune_strike_offset_to_1_8",
@@ -104272,7 +104404,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Tune strike offset to 1.8 percent OTM",
    "status": "Rejected by adversary",
-   "rank": 40
+   "rank": 41
   },
   {
    "key": "c344_target_40_dte_to_reduce_th",
@@ -104308,7 +104440,7 @@
    "outcome": "not_selected",
    "title": "Target 40 DTE to reduce theta drag",
    "status": "Built, not picked this cycle",
-   "rank": 41
+   "rank": 42
   },
   {
    "key": "c368_target_38_dte_to_reduce_th",
@@ -104344,7 +104476,7 @@
    "outcome": "failed_gate",
    "title": "Target 38 DTE to reduce theta drag",
    "status": "Failed gate",
-   "rank": 42
+   "rank": 43
   },
   {
    "key": "c303_widen_stop_loss_to_60_perc",
@@ -104380,7 +104512,7 @@
    "outcome": "not_selected",
    "title": "Widen stop loss to 60 percent",
    "status": "Built, not picked this cycle",
-   "rank": 43
+   "rank": 44
   },
   {
    "key": "c364_dynamic_breakeven_stop_los",
@@ -104416,7 +104548,7 @@
    "outcome": "not_selected",
    "title": "Dynamic breakeven stop loss on winning positions",
    "status": "Built, not picked this cycle",
-   "rank": 44
+   "rank": 45
   },
   {
    "key": "c312_target_30_dte_for_enhanced",
@@ -104452,7 +104584,7 @@
    "outcome": "not_selected",
    "title": "Target 30 DTE for enhanced gamma responsiveness",
    "status": "Built, not picked this cycle",
-   "rank": 45
+   "rank": 46
   },
   {
    "key": "c279_probability_threshold_filt",
@@ -104488,7 +104620,7 @@
    "outcome": "failed_gate",
    "title": "Probability threshold filter at 0.508 for calls",
    "status": "Failed gate",
-   "rank": 46
+   "rank": 47
   },
   {
    "key": "c284_mild_probability_threshold",
@@ -104524,7 +104656,7 @@
    "outcome": "failed_gate",
    "title": "Mild probability threshold filter at 0.504",
    "status": "Failed gate",
-   "rank": 47
+   "rank": 48
   },
   {
    "key": "c316_mild_0_502_probability_hur",
@@ -104560,7 +104692,7 @@
    "outcome": "failed_gate",
    "title": "Mild 0.502 probability hurdle for call entry",
    "status": "Failed gate",
-   "rank": 48
+   "rank": 49
   },
   {
    "key": "c319_calibrate_strike_offset_to",
@@ -104596,7 +104728,7 @@
    "outcome": "not_selected",
    "title": "Calibrate strike offset to 1.6 percent OTM",
    "status": "Built, not picked this cycle",
-   "rank": 49
+   "rank": 50
   },
   {
    "key": "c376_strike_offset_calibration",
@@ -104632,7 +104764,7 @@
    "outcome": "not_selected",
    "title": "Strike offset calibration at 1.6 percent OTM",
    "status": "Built, not picked this cycle",
-   "rank": 50
+   "rank": 51
   },
   {
    "key": "c227_high_watermark_profit_take",
@@ -104668,7 +104800,7 @@
    "outcome": "failed_gate",
    "title": "High-watermark profit take at 200 percent",
    "status": "Failed gate",
-   "rank": 51
+   "rank": 52
   },
   {
    "key": "c293_target_42_dte_to_reduce_th",
@@ -104704,7 +104836,7 @@
    "outcome": "not_selected",
    "title": "Target 42 DTE to reduce theta decay",
    "status": "Built, not picked this cycle",
-   "rank": 52
+   "rank": 53
   },
   {
    "key": "c256_calibrated_position_sizing",
@@ -104740,7 +104872,7 @@
    "outcome": "not_selected",
    "title": "Calibrated position sizing at 2.1 percent",
    "status": "Built, not picked this cycle",
-   "rank": 53
+   "rank": 54
   },
   {
    "key": "c334_symmetric_0_505_conviction",
@@ -104776,7 +104908,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Symmetric 0.505 conviction entry hurdle filter",
    "status": "Rejected by adversary",
-   "rank": 54
+   "rank": 55
   },
   {
    "key": "c298_target_42_dte_single_optio",
@@ -104812,7 +104944,7 @@
    "outcome": "not_selected",
    "title": "Target 42 DTE single options",
    "status": "Built, not picked this cycle",
-   "rank": 55
+   "rank": 56
   },
   {
    "key": "c270_exclude_qqq_to_eliminate_i",
@@ -104848,7 +104980,7 @@
    "outcome": "not_selected",
    "title": "Exclude QQQ to eliminate index option drag",
    "status": "Built, not picked this cycle",
-   "rank": 56
+   "rank": 57
   },
   {
    "key": "c299_combine_42_dte_with_1_6pct",
@@ -104884,7 +105016,7 @@
    "outcome": "not_selected",
    "title": "Combine 42 DTE with 1.6pct strike offset",
    "status": "Built, not picked this cycle",
-   "rank": 57
+   "rank": 58
   },
   {
    "key": "c305_gentle_0_503_probability_t",
@@ -104920,7 +105052,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Gentle 0.503 probability threshold entry filter",
    "status": "Rejected by adversary",
-   "rank": 58
+   "rank": 59
   },
   {
    "key": "c363_platt_probability_calibrat",
@@ -104956,7 +105088,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Platt probability calibration with conviction entry hurdle",
    "status": "Rejected by adversary",
-   "rank": 59
+   "rank": 60
   },
   {
    "key": "c373_mild_0_504_conviction_thre",
@@ -104992,7 +105124,7 @@
    "outcome": "failed_gate",
    "title": "Mild 0.504 conviction threshold for call entry",
    "status": "Failed gate",
-   "rank": 60
+   "rank": 61
   },
   {
    "key": "c302_target_38_dte_to_mitigate",
@@ -105028,7 +105160,7 @@
    "outcome": "not_selected",
    "title": "Target 38 DTE to mitigate theta decay",
    "status": "Built, not picked this cycle",
-   "rank": 61
+   "rank": 62
   },
   {
    "key": "c266_buffer_stop_loss_to_55_per",
@@ -105064,7 +105196,7 @@
    "outcome": "failed_gate",
    "title": "Buffer stop loss to 55 percent",
    "status": "Failed gate",
-   "rank": 62
+   "rank": 63
   },
   {
    "key": "c221_filter_call_entries_above",
@@ -105100,7 +105232,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Filter call entries above 51.5 percent probability",
    "status": "Rejected by adversary",
-   "rank": 63
+   "rank": 64
   },
   {
    "key": "c251_margin_of_safety_probabili",
@@ -105136,7 +105268,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Margin of safety probability threshold at 0.51",
    "status": "Rejected by adversary",
-   "rank": 64
+   "rank": 65
   },
   {
    "key": "c242_calibrated_risk_sizing_at",
@@ -105172,7 +105304,7 @@
    "outcome": "not_selected",
    "title": "Calibrated risk sizing at 2.2 percent",
    "status": "Built, not picked this cycle",
-   "rank": 65
+   "rank": 66
   },
   {
    "key": "c220_tighten_stop_loss_to_40_pe",
@@ -105208,7 +105340,7 @@
    "outcome": "not_selected",
    "title": "Tighten stop loss to 40 percent premium",
    "status": "Built, not picked this cycle",
-   "rank": 66
+   "rank": 67
   },
   {
    "key": "c208_slightly_otm_calls_for_hig",
@@ -105243,7 +105375,7 @@
    "attempt_id": "2026-11-28-208",
    "outcome": "promoted",
    "status": "former champion",
-   "rank": 67
+   "rank": 68
   },
   {
    "key": "c217_expand_concurrent_position",
@@ -105279,7 +105411,7 @@
    "outcome": "failed_gate",
    "title": "Expand concurrent positions to seven open",
    "status": "Failed gate",
-   "rank": 68
+   "rank": 69
   },
   {
    "key": "c228_centred_down_threshold_ena",
@@ -105315,7 +105447,7 @@
    "outcome": "not_selected",
    "title": "Centred down-threshold enabling selective put entries",
    "status": "Built, not picked this cycle",
-   "rank": 69
+   "rank": 70
   },
   {
    "key": "c230_high_watermark_profit_take",
@@ -105351,7 +105483,7 @@
    "outcome": "not_selected",
    "title": "High-watermark profit take at 150 percent",
    "status": "Built, not picked this cycle",
-   "rank": 70
+   "rank": 71
   },
   {
    "key": "c243_high_tier_profit_take_at_2",
@@ -105387,7 +105519,7 @@
    "outcome": "not_selected",
    "title": "High-tier profit take at 250 percent",
    "status": "Built, not picked this cycle",
-   "rank": 71
+   "rank": 72
   },
   {
    "key": "c280_reduce_holding_period_to_1",
@@ -105423,7 +105555,7 @@
    "outcome": "not_selected",
    "title": "Reduce holding period to 13 days",
    "status": "Built, not picked this cycle",
-   "rank": 72
+   "rank": 73
   },
   {
    "key": "c179_exits3pct_c177_nospy_c171",
@@ -105459,7 +105591,7 @@
    "outcome": "failed_gate",
    "title": "No SPY + longer holds with a stop + 3% per trade, up to 7 open",
    "status": "Failed gate",
-   "rank": 73
+   "rank": 74
   },
   {
    "key": "c262_moderate_target_dte_extens",
@@ -105495,7 +105627,7 @@
    "outcome": "not_selected",
    "title": "Moderate target DTE extension to 38 days",
    "status": "Built, not picked this cycle",
-   "rank": 74
+   "rank": 75
   },
   {
    "key": "c353_target_38_dte_with_1_8pct",
@@ -105531,7 +105663,7 @@
    "outcome": "not_selected",
    "title": "Target 38 DTE with 1.8pct strike offset",
    "status": "Built, not picked this cycle",
-   "rank": 75
+   "rank": 76
   },
   {
    "key": "c219_extend_target_dte_to_42_da",
@@ -105567,7 +105699,7 @@
    "outcome": "not_selected",
    "title": "Extend target DTE to 42 days",
    "status": "Built, not picked this cycle",
-   "rank": 76
+   "rank": 77
   },
   {
    "key": "c315_target_38_dte_to_balance_g",
@@ -105603,7 +105735,7 @@
    "outcome": "not_selected",
    "title": "Target 38 DTE to balance gamma and theta",
    "status": "Built, not picked this cycle",
-   "rank": 77
+   "rank": 78
   },
   {
    "key": "c199_volatility_scaled_position",
@@ -105639,7 +105771,43 @@
    "outcome": "failed_gate",
    "title": "Volatility-scaled position sizing (1.4% to 2.4%)",
    "status": "Failed gate",
-   "rank": 78
+   "rank": 79
+  },
+  {
+   "key": "c385_extend_holding_period_to_1",
+   "model": "c385_extend_holding_period_to_1",
+   "origin": "idea google, code anthropic",
+   "evaluated": "2026-11-29T04:30:00+00:00",
+   "data_through": "2026-11-27",
+   "locked_score": 0.042257,
+   "locked_return": 0.05521861712091747,
+   "locked_drawdown": -0.051846596408484436,
+   "locked_sharpe": 0.9943373471988822,
+   "locked_win_rate": 0.36363636363636365,
+   "locked_trades": 11,
+   "locked_accuracy": 0.47603305785123967,
+   "full_return": 0.7792951700710147,
+   "full_drawdown": -0.17659172903028353,
+   "full_sharpe": 0.99724895143044,
+   "prelock_score": 0.642038,
+   "wf_score": 0.077398,
+   "dev_score": 0.084426,
+   "window_scores": [
+    0.042957,
+    0.188535,
+    0.004734,
+    0.020074,
+    0.16583,
+    0.042257
+   ],
+   "full_trades": 98,
+   "full_win_rate": 0.3469387755102041,
+   "strategy": "single, 5% wide, +2% offset, 35 DTE, hold 17d, stop 40%, risk 2.3%",
+   "attempt_id": "2026-11-29-385",
+   "outcome": "not_selected",
+   "title": "Extend holding period to 17 days",
+   "status": "Built, not picked this cycle",
+   "rank": 80
   },
   {
    "key": "c259_target_40_dte_calls_to_mit",
@@ -105675,7 +105843,7 @@
    "outcome": "not_selected",
    "title": "Target 40 DTE calls to mitigate theta",
    "status": "Built, not picked this cycle",
-   "rank": 79
+   "rank": 81
   },
   {
    "key": "c253_theta_decay_cutoff_hold_re",
@@ -105711,7 +105879,7 @@
    "outcome": "not_selected",
    "title": "Theta decay cutoff hold reduced to 13 days",
    "status": "Built, not picked this cycle",
-   "rank": 80
+   "rank": 82
   },
   {
    "key": "c283_convex_200_percent_profit",
@@ -105747,7 +105915,7 @@
    "outcome": "not_selected",
    "title": "Convex 200 percent profit take exit",
    "status": "Built, not picked this cycle",
-   "rank": 81
+   "rank": 83
   },
   {
    "key": "c273_asymmetric_stagnation_exit",
@@ -105783,7 +105951,7 @@
    "outcome": "not_selected",
    "title": "Asymmetric stagnation exit to cut theta burn",
    "status": "Built, not picked this cycle",
-   "rank": 82
+   "rank": 84
   },
   {
    "key": "c260_loosen_volatility_stand_as",
@@ -105819,7 +105987,7 @@
    "outcome": "not_selected",
    "title": "Loosen volatility stand aside percentile to 70th",
    "status": "Built, not picked this cycle",
-   "rank": 83
+   "rank": 85
   },
   {
    "key": "c231_moderate_target_dte_extens",
@@ -105855,7 +106023,7 @@
    "outcome": "not_selected",
    "title": "Moderate target DTE extension to 40 days",
    "status": "Built, not picked this cycle",
-   "rank": 84
+   "rank": 86
   },
   {
    "key": "c180_size3pct_c177_nospy_c171_s",
@@ -105891,7 +106059,7 @@
    "outcome": "failed_gate",
    "title": "No SPY + 3% per trade, up to 7 open",
    "status": "Failed gate",
-   "rank": 85
+   "rank": 87
   },
   {
    "key": "c321_extend_maximum_hold_period",
@@ -105927,7 +106095,7 @@
    "outcome": "not_selected",
    "title": "Extend maximum hold period to 18 days",
    "status": "Built, not picked this cycle",
-   "rank": 86
+   "rank": 88
   },
   {
    "key": "c187_risk25_c178_exits_c177_nos",
@@ -105963,7 +106131,7 @@
    "outcome": "failed_gate",
    "title": "v7 with 2.5% per trade",
    "status": "Failed gate",
-   "rank": 87
+   "rank": 89
   },
   {
    "key": "c372_high_profit_target_exit_at",
@@ -105999,7 +106167,7 @@
    "outcome": "not_selected",
    "title": "High profit target exit at 150 percent",
    "status": "Built, not picked this cycle",
-   "rank": 88
+   "rank": 90
   },
   {
    "key": "c215_1_otm_calls_balancing_delt",
@@ -106035,7 +106203,7 @@
    "outcome": "not_selected",
    "title": "1% OTM calls balancing delta and convexity",
    "status": "Built, not picked this cycle",
-   "rank": 89
+   "rank": 91
   },
   {
    "key": "c271_convex_profit_take_target",
@@ -106071,7 +106239,7 @@
    "outcome": "not_selected",
    "title": "Convex profit take target at 200 percent",
    "status": "Built, not picked this cycle",
-   "rank": 90
+   "rank": 92
   },
   {
    "key": "c294_high_convex_profit_take_at",
@@ -106107,7 +106275,7 @@
    "outcome": "not_selected",
    "title": "High convex profit take at 250 percent",
    "status": "Built, not picked this cycle",
-   "rank": 91
+   "rank": 93
   },
   {
    "key": "c306_convex_200_percent_profit",
@@ -106143,7 +106311,7 @@
    "outcome": "not_selected",
    "title": "Convex 200 percent profit target exit",
    "status": "Built, not picked this cycle",
-   "rank": 92
+   "rank": 94
   },
   {
    "key": "c332_add_100_percent_profit_tar",
@@ -106179,7 +106347,7 @@
    "outcome": "not_selected",
    "title": "Add 100 percent profit target to single options",
    "status": "Built, not picked this cycle",
-   "rank": 93
+   "rank": 95
   },
   {
    "key": "c337_high_convex_200_percent_pr",
@@ -106215,7 +106383,7 @@
    "outcome": "failed_gate",
    "title": "High convex 200 percent profit target exit",
    "status": "Failed gate",
-   "rank": 94
+   "rank": 96
   },
   {
    "key": "c350_add_200_percent_profit_tar",
@@ -106251,7 +106419,7 @@
    "outcome": "not_selected",
    "title": "Add 200 percent profit target exit",
    "status": "Built, not picked this cycle",
-   "rank": 95
+   "rank": 97
   },
   {
    "key": "c377_high_convexity_profit_targ",
@@ -106287,7 +106455,7 @@
    "outcome": "not_selected",
    "title": "High convexity profit target exit at 120pct",
    "status": "Built, not picked this cycle",
-   "rank": 96
+   "rank": 98
   },
   {
    "key": "c336_conviction_tiered_sizing_w",
@@ -106323,7 +106491,7 @@
    "outcome": "not_selected",
    "title": "Conviction tiered sizing with max six open",
    "status": "Built, not picked this cycle",
-   "rank": 97
+   "rank": 99
   },
   {
    "key": "c201_calibrated_position_sizing",
@@ -106359,7 +106527,7 @@
    "outcome": "failed_gate",
    "title": "Calibrated position sizing at 2.2% risk",
    "status": "Failed gate",
-   "rank": 98
+   "rank": 100
   },
   {
    "key": "c222_combine_40_dte_with_40_per",
@@ -106395,7 +106563,7 @@
    "outcome": "not_selected",
    "title": "Combine 40 DTE with 40 percent stop",
    "status": "Built, not picked this cycle",
-   "rank": 99
+   "rank": 101
   },
   {
    "key": "c275_raise_volatility_stand_asi",
@@ -106431,7 +106599,7 @@
    "outcome": "not_selected",
    "title": "Raise volatility stand-aside percentile to 85th",
    "status": "Built, not picked this cycle",
-   "rank": 100
+   "rank": 102
   },
   {
    "key": "c367_loosen_volatility_stand_as",
@@ -106467,7 +106635,7 @@
    "outcome": "not_selected",
    "title": "Loosen volatility stand-aside percentile cutoff",
    "status": "Built, not picked this cycle",
-   "rank": 101
+   "rank": 103
   },
   {
    "key": "c178_exits_c177_nospy_c171_sing",
@@ -106502,7 +106670,7 @@
    "attempt_id": "2026-11-28-178",
    "outcome": "promoted",
    "status": "former champion",
-   "rank": 102
+   "rank": 104
   },
   {
    "key": "c269_confidence_scaled_risk_siz",
@@ -106538,7 +106706,7 @@
    "outcome": "not_selected",
    "title": "Confidence scaled risk sizing from 1.8 to 2.4 pct",
    "status": "Built, not picked this cycle",
-   "rank": 103
+   "rank": 105
   },
   {
    "key": "c257_extend_hold_duration_to_17",
@@ -106574,7 +106742,7 @@
    "outcome": "not_selected",
    "title": "Extend hold duration to 17 days",
    "status": "Built, not picked this cycle",
-   "rank": 104
+   "rank": 106
   },
   {
    "key": "c224_high_watermark_profit_take",
@@ -106610,7 +106778,7 @@
    "outcome": "failed_gate",
    "title": "High-watermark profit take at 150 percent",
    "status": "Failed gate",
-   "rank": 105
+   "rank": 107
   },
   {
    "key": "c237_high_watermark_profit_take",
@@ -106646,7 +106814,7 @@
    "outcome": "not_selected",
    "title": "High-watermark profit take at 150 percent",
    "status": "Built, not picked this cycle",
-   "rank": 106
+   "rank": 108
   },
   {
    "key": "c252_calibrated_160_percent_pro",
@@ -106682,7 +106850,7 @@
    "outcome": "not_selected",
    "title": "Calibrated 160 percent profit take exit",
    "status": "Built, not picked this cycle",
-   "rank": 107
+   "rank": 109
   },
   {
    "key": "c203_fast_recovering_volatility",
@@ -106718,7 +106886,7 @@
    "outcome": "not_selected",
    "title": "Fast-recovering volatility stand-aside filter",
    "status": "Built, not picked this cycle",
-   "rank": 108
+   "rank": 110
   },
   {
    "key": "c198_ratchet_stop_to_breakeven",
@@ -106754,7 +106922,7 @@
    "outcome": "not_selected",
    "title": "Ratchet stop to breakeven after +50% gain",
    "status": "Built, not picked this cycle",
-   "rank": 109
+   "rank": 111
   },
   {
    "key": "c272_activate_single_puts_with",
@@ -106790,7 +106958,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Activate single puts with 0.485 down threshold",
    "status": "Rejected by adversary",
-   "rank": 110
+   "rank": 112
   },
   {
    "key": "c197_add_market_relative_streng",
@@ -106826,7 +106994,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Add market-relative strength and RSI to LightGBM",
    "status": "Rejected by adversary",
-   "rank": 111
+   "rank": 113
   },
   {
    "key": "c173_bigger_c171_single_c040_tr",
@@ -106862,7 +107030,7 @@
    "outcome": "failed_gate",
    "title": "Put more money to work (4% per trade, up to 8 open)",
    "status": "Failed gate",
-   "rank": 112
+   "rank": 114
   },
   {
    "key": "c207_exclude_qqq_to_trade_only",
@@ -106898,7 +107066,7 @@
    "outcome": "not_selected",
    "title": "Exclude QQQ to trade only single tech stocks",
    "status": "Built, not picked this cycle",
-   "rank": 113
+   "rank": 115
   },
   {
    "key": "c216_loosen_volatility_filter_t",
@@ -106934,7 +107102,7 @@
    "outcome": "not_selected",
    "title": "Loosen volatility filter to 85th percentile",
    "status": "Built, not picked this cycle",
-   "rank": 114
+   "rank": 116
   },
   {
    "key": "c185_nostop_c178_exits_c177_nos",
@@ -106970,7 +107138,7 @@
    "outcome": "failed_gate",
    "title": "v7 with no stop (15-day hold, 35-day options)",
    "status": "Failed gate",
-   "rank": 115
+   "rank": 117
   },
   {
    "key": "c226_extend_maximum_hold_period",
@@ -107006,7 +107174,7 @@
    "outcome": "not_selected",
    "title": "Extend maximum hold period to 18 days",
    "status": "Built, not picked this cycle",
-   "rank": 116
+   "rank": 118
   },
   {
    "key": "c177_nospy_c171_single_c040_tra",
@@ -107041,7 +107209,7 @@
    "attempt_id": "2026-11-28-177",
    "outcome": "promoted",
    "status": "former champion",
-   "rank": 117
+   "rank": 119
   },
   {
    "key": "c355_logistic_regression_and_li",
@@ -107077,7 +107245,7 @@
    "outcome": "not_selected",
    "title": "Logistic regression and LightGBM probability ensemble",
    "status": "Built, not picked this cycle",
-   "rank": 118
+   "rank": 120
   },
   {
    "key": "c188_brake3_c178_exits_c177_nos",
@@ -107113,7 +107281,7 @@
    "outcome": "failed_gate",
    "title": "v7 with 3% per trade, halved after a 5% dip",
    "status": "Failed gate",
-   "rank": 119
+   "rank": 121
   },
   {
    "key": "c182_fallbackall_c178_exits_c17",
@@ -107149,7 +107317,7 @@
    "outcome": "failed_gate",
    "title": "Never sit idle, even when markets are jumpy",
    "status": "Failed gate",
-   "rank": 120
+   "rank": 122
   },
   {
    "key": "c183_thr56_c178_exits_c177_nosp",
@@ -107185,7 +107353,7 @@
    "outcome": "failed_gate",
    "title": "Trade at 56% confidence instead of 58%",
    "status": "Failed gate",
-   "rank": 121
+   "rank": 123
   },
   {
    "key": "c369_volatility_inverse_scaled",
@@ -107221,7 +107389,7 @@
    "outcome": "not_selected",
    "title": "Volatility inverse scaled position sizing",
    "status": "Built, not picked this cycle",
-   "rank": 122
+   "rank": 124
   },
   {
    "key": "c172_exits_c171_single_c040_tra",
@@ -107257,7 +107425,7 @@
    "outcome": "not_selected",
    "title": "Let winners run, cut losers (hold up to 15 days, stop at -50%)",
    "status": "Built, not picked this cycle",
-   "rank": 123
+   "rank": 125
   },
   {
    "key": "c181_fallback_c178_exits_c177_n",
@@ -107293,7 +107461,7 @@
    "outcome": "failed_gate",
    "title": "Never sit idle: if nothing is confident, buy a call on the strongest uptrend",
    "status": "Failed gate",
-   "rank": 124
+   "rank": 126
   },
   {
    "key": "c192_add_100_profit_take_to_cha",
@@ -107329,7 +107497,7 @@
    "outcome": "failed_gate",
    "title": "Add 100% profit take to Champion v7",
    "status": "Failed gate",
-   "rank": 125
+   "rank": 127
   },
   {
    "key": "c195_trailing_profit_stop_lock",
@@ -107365,7 +107533,7 @@
    "outcome": "not_selected",
    "title": "Trailing profit stop: lock gains, keep runners",
    "status": "Built, not picked this cycle",
-   "rank": 126
+   "rank": 128
   },
   {
    "key": "c202_high_water_profit_target_a",
@@ -107401,7 +107569,7 @@
    "outcome": "not_selected",
    "title": "High-water profit target at 200% gain",
    "status": "Built, not picked this cycle",
-   "rank": 127
+   "rank": 129
   },
   {
    "key": "c209_confidence_scaled_sizing_a",
@@ -107437,7 +107605,7 @@
    "outcome": "not_selected",
    "title": "Confidence-scaled sizing around two percent base risk",
    "status": "Built, not picked this cycle",
-   "rank": 128
+   "rank": 130
   },
   {
    "key": "c186_hold10_c178_exits_c177_nos",
@@ -107473,7 +107641,7 @@
    "outcome": "failed_gate",
    "title": "v7 with a 10-day hold and 28-day options",
    "status": "Failed gate",
-   "rank": 129
+   "rank": 131
   },
   {
    "key": "c194_trade_slightly_itm_calls_t",
@@ -107509,7 +107677,7 @@
    "outcome": "not_selected",
    "title": "Trade slightly ITM calls to cut decay",
    "status": "Built, not picked this cycle",
-   "rank": 130
+   "rank": 132
   },
   {
    "key": "c189_brake25_c178_exits_c177_no",
@@ -107545,7 +107713,7 @@
    "outcome": "failed_gate",
    "title": "v7 with 2.5% per trade, halved after a 5% dip",
    "status": "Failed gate",
-   "rank": 131
+   "rank": 133
   },
   {
    "key": "c193_extend_target_expiry_to_45",
@@ -107581,7 +107749,7 @@
    "outcome": "not_selected",
    "title": "Extend target expiry to 45 DTE",
    "status": "Built, not picked this cycle",
-   "rank": 132
+   "rank": 134
   },
   {
    "key": "c184_stop70_c178_exits_c177_nos",
@@ -107617,7 +107785,7 @@
    "outcome": "failed_gate",
    "title": "v7 with a looser stop (-70% instead of -50%)",
    "status": "Failed gate",
-   "rank": 133
+   "rank": 135
   },
   {
    "key": "c171_single_c040_trailing_volat",
@@ -107652,7 +107820,7 @@
    "attempt_id": "2026-11-28-171",
    "outcome": "promoted",
    "status": "former champion",
-   "rank": 134
+   "rank": 136
   },
   {
    "key": "c200_add_parkinson_volatility_r",
@@ -107688,7 +107856,7 @@
    "outcome": "not_selected",
    "title": "Add Parkinson volatility ratio to LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 135
+   "rank": 137
   },
   {
    "key": "c308_loosen_trailing_volatility",
@@ -107724,7 +107892,7 @@
    "outcome": "not_selected",
    "title": "Loosen trailing volatility stand-aside to 90th percentile",
    "status": "Built, not picked this cycle",
-   "rank": 136
+   "rank": 138
   },
   {
    "key": "c338_relax_volatility_stand_asi",
@@ -107760,7 +107928,7 @@
    "outcome": "not_selected",
    "title": "Relax volatility stand aside filter to 88th percentile",
    "status": "Built, not picked this cycle",
-   "rank": 137
+   "rank": 139
   },
   {
    "key": "c111_causal_otm_credit_spreads",
@@ -107796,7 +107964,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Causal OTM credit spreads for theta harvesting",
    "status": "Rejected by adversary",
-   "rank": 138
+   "rank": 140
   },
   {
    "key": "c175_retrain_c171_single_c040_t",
@@ -107832,7 +108000,7 @@
    "outcome": "failed_gate",
    "title": "Retrain weekly instead of monthly",
    "status": "Failed gate",
-   "rank": 139
+   "rank": 141
   },
   {
    "key": "c190_brake2_c178_exits_c177_nos",
@@ -107868,7 +108036,7 @@
    "outcome": "failed_gate",
    "title": "v7 as it is, halved after a 4% dip",
    "status": "Failed gate",
-   "rank": 140
+   "rank": 142
   },
   {
    "key": "c040_trailing_volatility_percen",
@@ -107903,7 +108071,7 @@
    "attempt_id": "2026-11-28-040",
    "outcome": "promoted",
    "status": "former champion",
-   "rank": 141
+   "rank": 143
   },
   {
    "key": "c096_trend_aligned_otm_credit_s",
@@ -107939,7 +108107,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Trend aligned OTM credit spreads",
    "status": "Rejected by adversary",
-   "rank": 142
+   "rank": 144
   },
   {
    "key": "c169_credit_c040_trailing_volat",
@@ -107975,7 +108143,7 @@
    "outcome": "promoted",
    "title": "Champion forecasts traded as credit spreads (50% profit-take, 2x credit stop)",
    "status": "former champion",
-   "rank": 143
+   "rank": 145
   },
   {
    "key": "c170_single_c040_trailing_volat",
@@ -108011,7 +108179,7 @@
    "outcome": "failed_gate",
    "title": "Champion forecasts traded as single bought options",
    "status": "Failed gate",
-   "rank": 144
+   "rank": 146
   },
   {
    "key": "c121_deep_otm_credit_spreads_co",
@@ -108047,7 +108215,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Deep OTM credit spreads conservative sizing",
    "status": "Rejected by adversary",
-   "rank": 145
+   "rank": 147
   },
   {
    "key": "c083_otm_credit_spreads_for_pos",
@@ -108083,7 +108251,7 @@
    "outcome": "rejected_by_adversary",
    "title": "OTM credit spreads for positive theta decay",
    "status": "Rejected by adversary",
-   "rank": 146
+   "rank": 148
   },
   {
    "key": "c162_asymmetric_credit_spreads",
@@ -108119,7 +108287,7 @@
    "outcome": "failed_gate",
    "title": "Asymmetric credit spreads harvesting volatility risk premium",
    "status": "Failed gate",
-   "rank": 147
+   "rank": 149
   },
   {
    "key": "c268_50_day_moving_average_tren",
@@ -108155,7 +108323,7 @@
    "outcome": "not_selected",
    "title": "50-day moving average trend filter on calls",
    "status": "Built, not picked this cycle",
-   "rank": 148
+   "rank": 150
   },
   {
    "key": "c340_underlying_50_day_sma_tren",
@@ -108191,7 +108359,7 @@
    "outcome": "not_selected",
    "title": "Underlying 50-day SMA trend filter on calls",
    "status": "Built, not picked this cycle",
-   "rank": 149
+   "rank": 151
   },
   {
    "key": "c085_conservative_otm_credit_sp",
@@ -108227,7 +108395,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Conservative OTM credit spreads with halved sizing",
    "status": "Rejected by adversary",
-   "rank": 150
+   "rank": 152
   },
   {
    "key": "c136_high_watermark_profit_targ",
@@ -108263,7 +108431,7 @@
    "outcome": "rejected_by_adversary",
    "title": "High-watermark profit target with timed exit",
    "status": "Rejected by adversary",
-   "rank": 151
+   "rank": 153
   },
   {
    "key": "c174_volfilter_c171_single_c040",
@@ -108299,7 +108467,7 @@
    "outcome": "failed_gate",
    "title": "Looser volatility filter (stand aside only above the 90th percentile)",
    "status": "Failed gate",
-   "rank": 152
+   "rank": 154
   },
   {
    "key": "c166_calibrated_otm_credit_spre",
@@ -108335,7 +108503,43 @@
    "outcome": "rejected_by_adversary",
    "title": "Calibrated OTM credit spreads with balanced scaling",
    "status": "Rejected by adversary",
-   "rank": 153
+   "rank": 155
+  },
+  {
+   "key": "c386_fast_ema_trend_confirmatio",
+   "model": "c386_fast_ema_trend_confirmatio",
+   "origin": "idea google, code anthropic",
+   "evaluated": "2026-11-29T04:30:00+00:00",
+   "data_through": "2026-11-27",
+   "locked_score": 0.008994,
+   "locked_return": 0.016775434590826643,
+   "locked_drawdown": -0.03112469184048583,
+   "locked_sharpe": 0.43222335966512965,
+   "locked_win_rate": 0.2857142857142857,
+   "locked_trades": 7,
+   "locked_accuracy": 0.47603305785123967,
+   "full_return": 0.13656064645969046,
+   "full_drawdown": -0.14623039605973687,
+   "full_sharpe": 0.34740533266547213,
+   "prelock_score": 0.081251,
+   "wf_score": 0.003141,
+   "dev_score": 0.001971,
+   "window_scores": [
+    -0.054736,
+    0.117918,
+    0.016289,
+    0.036097,
+    -0.105715,
+    0.008994
+   ],
+   "full_trades": 66,
+   "full_win_rate": 0.3333333333333333,
+   "strategy": "single, 5% wide, +2% offset, 35 DTE, hold 15d, stop 50%, risk 2.3%",
+   "attempt_id": "2026-11-29-386",
+   "outcome": "not_selected",
+   "title": "Fast EMA trend confirmation filter for calls",
+   "status": "Built, not picked this cycle",
+   "rank": 156
   },
   {
    "key": "c309_add_spy_trend_regime_featu",
@@ -108371,7 +108575,7 @@
    "outcome": "not_selected",
    "title": "Add SPY trend regime feature to LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 154
+   "rank": 157
   },
   {
    "key": "c223_trend_regime_filter_requir",
@@ -108407,7 +108611,7 @@
    "outcome": "not_selected",
    "title": "Trend regime filter requiring price above 20 SMA",
    "status": "Built, not picked this cycle",
-   "rank": 155
+   "rank": 158
   },
   {
    "key": "c125_multi_horizon_momentum_and",
@@ -108443,7 +108647,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Multi-horizon momentum and volatility rank features",
    "status": "Rejected by adversary",
-   "rank": 156
+   "rank": 159
   },
   {
    "key": "c114_extended_dte_with_asymmetr",
@@ -108479,7 +108683,7 @@
    "outcome": "not_selected",
    "title": "Extended DTE with asymmetric profit target exit",
    "status": "Built, not picked this cycle",
-   "rank": 157
+   "rank": 160
   },
   {
    "key": "c116_slightly_itm_debit_spreads",
@@ -108515,7 +108719,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Slightly ITM debit spreads for higher delta",
    "status": "Rejected by adversary",
-   "rank": 158
+   "rank": 161
   },
   {
    "key": "c196_filter_call_entries_by_50",
@@ -108551,7 +108755,7 @@
    "outcome": "not_selected",
    "title": "Filter call entries by 50-day moving average",
    "status": "Built, not picked this cycle",
-   "rank": 159
+   "rank": 162
   },
   {
    "key": "c099_extended_dte_spreads_with",
@@ -108587,7 +108791,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Extended DTE spreads with theta protection",
    "status": "Rejected by adversary",
-   "rank": 160
+   "rank": 163
   },
   {
    "key": "c104_probability_calibration_vi",
@@ -108623,7 +108827,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Probability calibration via out-of-fold Platt scaling",
    "status": "Rejected by adversary",
-   "rank": 161
+   "rank": 164
   },
   {
    "key": "c131_l2_regularized_logreg_on_v",
@@ -108659,7 +108863,7 @@
    "outcome": "not_selected",
    "title": "L2 regularized logreg on volatility features",
    "status": "Built, not picked this cycle",
-   "rank": 162
+   "rank": 165
   },
   {
    "key": "c138_paced_debit_harvesting_wit",
@@ -108695,7 +108899,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Paced debit harvesting with strict drawdown stop",
    "status": "Rejected by adversary",
-   "rank": 163
+   "rank": 166
   },
   {
    "key": "c139_trend_filtered_volatility",
@@ -108731,7 +108935,7 @@
    "outcome": "not_selected",
    "title": "Trend-filtered volatility consensus ensemble",
    "status": "Built, not picked this cycle",
-   "rank": 164
+   "rank": 167
   },
   {
    "key": "c113_lagged_trend_strength_sign",
@@ -108767,7 +108971,7 @@
    "outcome": "not_selected",
    "title": "Lagged trend strength signal with debit spreads",
    "status": "Built, not picked this cycle",
-   "rank": 165
+   "rank": 168
   },
   {
    "key": "c141_delta_anchored_atm_debit_s",
@@ -108803,7 +109007,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Delta-anchored ATM debit spreads with disciplined exits",
    "status": "Rejected by adversary",
-   "rank": 166
+   "rank": 169
   },
   {
    "key": "c163_calibrated_otm_credit_spre",
@@ -108839,7 +109043,7 @@
    "outcome": "failed_gate",
    "title": "Calibrated OTM credit spreads with balanced protection",
    "status": "Failed gate",
-   "rank": 167
+   "rank": 170
   },
   {
    "key": "c142_garman_klass_volatility_ra",
@@ -108875,7 +109079,7 @@
    "outcome": "not_selected",
    "title": "Garman-Klass volatility ratio in regularized classifier",
    "status": "Built, not picked this cycle",
-   "rank": 168
+   "rank": 171
   },
   {
    "key": "c167_symmetric_otm_credit_sprea",
@@ -108911,7 +109115,7 @@
    "outcome": "not_selected",
    "title": "Symmetric OTM credit spreads with theta harvest",
    "status": "Built, not picked this cycle",
-   "rank": 169
+   "rank": 172
   },
   {
    "key": "c128_deep_otm_credit_spreads_wi",
@@ -108947,7 +109151,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Deep OTM credit spreads wide buffer harvesting",
    "status": "Rejected by adversary",
-   "rank": 170
+   "rank": 173
   },
   {
    "key": "c127_portfolio_concurrency_limi",
@@ -108983,7 +109187,7 @@
    "outcome": "not_selected",
    "title": "Portfolio concurrency limits with confidence scaling",
    "status": "Built, not picked this cycle",
-   "rank": 171
+   "rank": 174
   },
   {
    "key": "c124_volatility_scaled_confiden",
@@ -109019,7 +109223,7 @@
    "outcome": "not_selected",
    "title": "Volatility-scaled confidence sizing with drawdown limits",
    "status": "Built, not picked this cycle",
-   "rank": 172
+   "rank": 175
   },
   {
    "key": "c119_normalized_ema_trend_diver",
@@ -109055,7 +109259,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Normalized EMA trend divergence in regularized logreg",
    "status": "Rejected by adversary",
-   "rank": 173
+   "rank": 176
   },
   {
    "key": "c151_drawdown_dampened_debit_sp",
@@ -109091,7 +109295,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Drawdown dampened debit spreads with profit harvesting",
    "status": "Rejected by adversary",
-   "rank": 174
+   "rank": 177
   },
   {
    "key": "c161_causal_high_conviction_atm",
@@ -109127,7 +109331,7 @@
    "outcome": "not_selected",
    "title": "Causal high conviction ATM debit spreads",
    "status": "Built, not picked this cycle",
-   "rank": 175
+   "rank": 178
   },
   {
    "key": "c148_conservative_otm_credit_sp",
@@ -109163,7 +109367,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Conservative OTM credit spreads capturing theta decay",
    "status": "Rejected by adversary",
-   "rank": 176
+   "rank": 179
   },
   {
    "key": "c157_optimized_otm_credit_sprea",
@@ -109199,7 +109403,7 @@
    "outcome": "failed_gate",
    "title": "Optimized OTM credit spreads for premium capture",
    "status": "Failed gate",
-   "rank": 177
+   "rank": 180
   },
   {
    "key": "c102_rolling_normalized_rsi_and",
@@ -109235,7 +109439,7 @@
    "outcome": "not_selected",
    "title": "Rolling normalized RSI and momentum feature expansion",
    "status": "Built, not picked this cycle",
-   "rank": 178
+   "rank": 181
   },
   {
    "key": "c091_extended_40_dte_debit_spre",
@@ -109271,7 +109475,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Extended 40 DTE debit spreads for reduced theta",
    "status": "Rejected by adversary",
-   "rank": 179
+   "rank": 182
   },
   {
    "key": "c154_further_otm_credit_spreads",
@@ -109307,7 +109511,7 @@
    "outcome": "failed_gate",
    "title": "Further OTM credit spreads with tight stop",
    "status": "Failed gate",
-   "rank": 180
+   "rank": 183
   },
   {
    "key": "c122_volatility_interaction_fea",
@@ -109343,7 +109547,7 @@
    "outcome": "not_selected",
    "title": "Volatility interaction features for directional confidence",
    "status": "Built, not picked this cycle",
-   "rank": 181
+   "rank": 184
   },
   {
    "key": "c126_refined_35_dte_debit_sprea",
@@ -109379,7 +109583,7 @@
    "outcome": "not_selected",
    "title": "Refined 35 DTE debit spreads with patient exit",
    "status": "Built, not picked this cycle",
-   "rank": 182
+   "rank": 185
   },
   {
    "key": "c135_risk_capped_position_sizin",
@@ -109415,7 +109619,7 @@
    "outcome": "not_selected",
    "title": "Risk-capped position sizing to reduce drawdown penalty",
    "status": "Built, not picked this cycle",
-   "rank": 183
+   "rank": 186
   },
   {
    "key": "c134_mild_itm_delta_debit_sprea",
@@ -109451,7 +109655,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Mild ITM delta debit spreads with profit harvesting",
    "status": "Rejected by adversary",
-   "rank": 184
+   "rank": 187
   },
   {
    "key": "c095_extended_dte_debit_spreads",
@@ -109487,7 +109691,7 @@
    "outcome": "not_selected",
    "title": "Extended DTE debit spreads with defensive sizing",
    "status": "Built, not picked this cycle",
-   "rank": 185
+   "rank": 188
   },
   {
    "key": "c144_disciplined_early_profit_t",
@@ -109523,7 +109727,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Disciplined early profit-taking and 7-day holding cap",
    "status": "Rejected by adversary",
-   "rank": 186
+   "rank": 189
   },
   {
    "key": "c129_patient_38_dte_debit_profi",
@@ -109559,7 +109763,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Patient 38 DTE debit profit harvest",
    "status": "Rejected by adversary",
-   "rank": 187
+   "rank": 190
   },
   {
    "key": "c123_convex_atm_debit_spreads_r",
@@ -109595,7 +109799,7 @@
    "outcome": "not_selected",
    "title": "Convex ATM debit spreads rapid profit-taking",
    "status": "Built, not picked this cycle",
-   "rank": 188
+   "rank": 191
   },
   {
    "key": "c147_risk_bounded_mid_dte_debit",
@@ -109631,7 +109835,7 @@
    "outcome": "not_selected",
    "title": "Risk-bounded mid-DTE debit spreads with timed harvest",
    "status": "Built, not picked this cycle",
-   "rank": 189
+   "rank": 192
   },
   {
    "key": "c092_normalized_rolling_vwap_de",
@@ -109667,7 +109871,7 @@
    "outcome": "not_selected",
    "title": "Normalized rolling VWAP deviation and volume surge signals",
    "status": "Built, not picked this cycle",
-   "rank": 190
+   "rank": 193
   },
   {
    "key": "c132_mid_dte_debit_spreads_with",
@@ -109703,7 +109907,7 @@
    "outcome": "not_selected",
    "title": "Mid-DTE debit spreads with concurrency risk guard",
    "status": "Built, not picked this cycle",
-   "rank": 191
+   "rank": 194
   },
   {
    "key": "c164_high_conviction_discipline",
@@ -109739,7 +109943,7 @@
    "outcome": "not_selected",
    "title": "High-conviction disciplined ATM debit spreads",
    "status": "Built, not picked this cycle",
-   "rank": 192
+   "rank": 195
   },
   {
    "key": "c133_regularized_lightgbm_on_tr",
@@ -109775,7 +109979,7 @@
    "outcome": "not_selected",
    "title": "Regularized LightGBM on trailing volatility and momentum",
    "status": "Built, not picked this cycle",
-   "rank": 193
+   "rank": 196
   },
   {
    "key": "c115_lagged_realized_volatility",
@@ -109811,7 +110015,7 @@
    "outcome": "not_selected",
    "title": "Lagged realized volatility term structure ratio signal",
    "status": "Built, not picked this cycle",
-   "rank": 194
+   "rank": 197
   },
   {
    "key": "c140_volatility_rank_gated_debi",
@@ -109847,7 +110051,7 @@
    "outcome": "not_selected",
    "title": "Volatility rank gated debit spread sizing",
    "status": "Built, not picked this cycle",
-   "rank": 195
+   "rank": 198
   },
   {
    "key": "c152_mildly_itm_debit_spreads_f",
@@ -109883,7 +110087,7 @@
    "outcome": "not_selected",
    "title": "Mildly ITM debit spreads for higher delta",
    "status": "Built, not picked this cycle",
-   "rank": 196
+   "rank": 199
   },
   {
    "key": "c165_delta_optimized_debit_spre",
@@ -109919,7 +110123,7 @@
    "outcome": "not_selected",
    "title": "Delta-optimized debit spreads with quick harvest",
    "status": "Built, not picked this cycle",
-   "rank": 197
+   "rank": 200
   },
   {
    "key": "c109_balanced_regularized_logre",
@@ -109955,7 +110159,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Balanced regularized logreg with adaptive threshold calibration",
    "status": "Rejected by adversary",
-   "rank": 198
+   "rank": 201
   },
   {
    "key": "c143_volatility_adaptive_positi",
@@ -109991,7 +110195,7 @@
    "outcome": "not_selected",
    "title": "Volatility-adaptive position sizing and concurrency guard",
    "status": "Built, not picked this cycle",
-   "rank": 199
+   "rank": 202
   },
   {
    "key": "c160_calibrated_otm_credit_spre",
@@ -110027,7 +110231,7 @@
    "outcome": "not_selected",
    "title": "Calibrated OTM credit spreads with balanced exits",
    "status": "Built, not picked this cycle",
-   "rank": 200
+   "rank": 203
   },
   {
    "key": "c117_extended_dte_debit_spreads",
@@ -110063,7 +110267,7 @@
    "outcome": "not_selected",
    "title": "Extended DTE debit spreads with drawdown control",
    "status": "Built, not picked this cycle",
-   "rank": 201
+   "rank": 204
   },
   {
    "key": "c120_extended_dte_debit_spreads",
@@ -110099,7 +110303,7 @@
    "outcome": "not_selected",
    "title": "Extended DTE debit spreads timed exit",
    "status": "Built, not picked this cycle",
-   "rank": 202
+   "rank": 205
   },
   {
    "key": "c088_high_conviction_debit_spre",
@@ -110135,7 +110339,7 @@
    "outcome": "rejected_by_adversary",
    "title": "High conviction debit spreads with wider strikes",
    "status": "Rejected by adversary",
-   "rank": 203
+   "rank": 206
   },
   {
    "key": "c118_conviction_gated_sizing_wi",
@@ -110171,7 +110375,7 @@
    "outcome": "not_selected",
    "title": "Conviction gated sizing with symmetric loss stops",
    "status": "Built, not picked this cycle",
-   "rank": 204
+   "rank": 207
   },
   {
    "key": "c087_inverse_realized_volatilit",
@@ -110207,7 +110411,7 @@
    "outcome": "not_selected",
    "title": "Inverse realized volatility position sizing",
    "status": "Built, not picked this cycle",
-   "rank": 205
+   "rank": 208
   },
   {
    "key": "c146_slight_otm_debit_spreads_f",
@@ -110243,7 +110447,7 @@
    "outcome": "not_selected",
    "title": "Slight OTM debit spreads for asymmetric risk-reward",
    "status": "Built, not picked this cycle",
-   "rank": 206
+   "rank": 209
   },
   {
    "key": "c093_asymmetric_entry_threshold",
@@ -110279,7 +110483,7 @@
    "outcome": "not_selected",
    "title": "Asymmetric entry thresholds for down-market resilience",
    "status": "Built, not picked this cycle",
-   "rank": 207
+   "rank": 210
   },
   {
    "key": "c149_circuit_breaker_protected",
@@ -110315,7 +110519,7 @@
    "outcome": "not_selected",
    "title": "Circuit-breaker protected ATM debit spreads with cost-cap",
    "status": "Built, not picked this cycle",
-   "rank": 208
+   "rank": 211
   },
   {
    "key": "c098_defensive_position_sizing",
@@ -110351,7 +110555,7 @@
    "outcome": "not_selected",
    "title": "Defensive position sizing and exposure cap",
    "status": "Built, not picked this cycle",
-   "rank": 209
+   "rank": 212
   },
   {
    "key": "c168_asymmetric_exit_atm_debit",
@@ -110387,7 +110591,7 @@
    "outcome": "not_selected",
    "title": "Asymmetric exit ATM debit spreads with cost-cap",
    "status": "Built, not picked this cycle",
-   "rank": 210
+   "rank": 213
   },
   {
    "key": "c145_realized_volatility_percen",
@@ -110423,7 +110627,7 @@
    "outcome": "not_selected",
    "title": "Realized volatility percentile entry regime filter",
    "status": "Built, not picked this cycle",
-   "rank": 211
+   "rank": 214
   },
   {
    "key": "c155_tight_stop_atm_debit_sprea",
@@ -110459,7 +110663,7 @@
    "outcome": "not_selected",
    "title": "Tight-stop ATM debit spreads with early harvest",
    "status": "Built, not picked this cycle",
-   "rank": 212
+   "rank": 215
   },
   {
    "key": "c105_extended_35_dte_with_7_day",
@@ -110495,7 +110699,7 @@
    "outcome": "not_selected",
    "title": "Extended 35 DTE with 7-day hold",
    "status": "Built, not picked this cycle",
-   "rank": 213
+   "rank": 216
   },
   {
    "key": "c108_disciplined_profit_stop_ex",
@@ -110531,7 +110735,7 @@
    "outcome": "not_selected",
    "title": "Disciplined profit-stop exits on 35 DTE spreads",
    "status": "Built, not picked this cycle",
-   "rank": 214
+   "rank": 217
   },
   {
    "key": "c137_platt_scaled_probability_c",
@@ -110567,7 +110771,7 @@
    "outcome": "not_selected",
    "title": "Platt scaled probability calibration on champion forecast",
    "status": "Built, not picked this cycle",
-   "rank": 215
+   "rank": 218
   },
   {
    "key": "c090_asymmetric_profit_take_wit",
@@ -110603,7 +110807,7 @@
    "outcome": "not_selected",
    "title": "Asymmetric profit take with loss cap exit",
    "status": "Built, not picked this cycle",
-   "rank": 216
+   "rank": 219
   },
   {
    "key": "c176_puts_c171_single_c040_trai",
@@ -110639,7 +110843,7 @@
    "outcome": "failed_gate",
    "title": "Centre the forecasts so it can also bet on falls (puts)",
    "status": "Failed gate",
-   "rank": 217
+   "rank": 220
   },
   {
    "key": "c106_lightgbm_model_with_volati",
@@ -110675,7 +110879,7 @@
    "outcome": "rejected_by_adversary",
    "title": "LightGBM model with volatility percentile features",
    "status": "Rejected by adversary",
-   "rank": 218
+   "rank": 221
   },
   {
    "key": "c130_cost_capped_atm_debit_spre",
@@ -110711,7 +110915,7 @@
    "outcome": "not_selected",
    "title": "Cost-capped ATM debit spreads payoff filter",
    "status": "Built, not picked this cycle",
-   "rank": 219
+   "rank": 222
   },
   {
    "key": "c153_volatility_regime_dynamic",
@@ -110747,7 +110951,7 @@
    "outcome": "not_selected",
    "title": "Volatility regime dynamic thresholding on champion forecast",
    "status": "Built, not picked this cycle",
-   "rank": 220
+   "rank": 223
   },
   {
    "key": "c100_narrow_strike_width_with_c",
@@ -110783,7 +110987,7 @@
    "outcome": "not_selected",
    "title": "Narrow strike width with conviction filtering",
    "status": "Built, not picked this cycle",
-   "rank": 221
+   "rank": 224
   },
   {
    "key": "c082_dynamic_50_percent_max_pro",
@@ -110819,7 +111023,7 @@
    "outcome": "not_selected",
    "title": "Dynamic 50 percent max profit early exit",
    "status": "Built, not picked this cycle",
-   "rank": 222
+   "rank": 225
   },
   {
    "key": "c156_moving_average_trend_filte",
@@ -110855,7 +111059,7 @@
    "outcome": "not_selected",
    "title": "Moving average trend filter on champion entries",
    "status": "Built, not picked this cycle",
-   "rank": 223
+   "rank": 226
   },
   {
    "key": "c089_short_to_medium_parkinson",
@@ -110891,7 +111095,7 @@
    "outcome": "not_selected",
    "title": "Short to medium Parkinson volatility ratio feature",
    "status": "Built, not picked this cycle",
-   "rank": 224
+   "rank": 227
   },
   {
    "key": "c158_l2_regularized_multi_horiz",
@@ -110927,7 +111131,7 @@
    "outcome": "not_selected",
    "title": "L2 regularized multi-horizon volatility momentum classifier",
    "status": "Built, not picked this cycle",
-   "rank": 225
+   "rank": 228
   },
   {
    "key": "c107_mildly_otm_debit_spreads_f",
@@ -110963,7 +111167,7 @@
    "outcome": "not_selected",
    "title": "Mildly OTM debit spreads for higher payoff",
    "status": "Built, not picked this cycle",
-   "rank": 226
+   "rank": 229
   },
   {
    "key": "c094_rolling_risk_adjusted_mome",
@@ -110999,7 +111203,7 @@
    "outcome": "not_selected",
    "title": "Rolling risk adjusted momentum trend efficiency feature",
    "status": "Built, not picked this cycle",
-   "rank": 227
+   "rank": 230
   },
   {
    "key": "c086_itm_debit_spreads_for_lowe",
@@ -111035,7 +111239,7 @@
    "outcome": "not_selected",
    "title": "ITM debit spreads for lower theta drag",
    "status": "Built, not picked this cycle",
-   "rank": 228
+   "rank": 231
   },
   {
    "key": "c112_trailing_volatility_regime",
@@ -111071,7 +111275,7 @@
    "outcome": "not_selected",
    "title": "Trailing volatility regime gated entry thresholds",
    "status": "Built, not picked this cycle",
-   "rank": 229
+   "rank": 232
   },
   {
    "key": "c103_moderate_width_debit_sprea",
@@ -111107,7 +111311,7 @@
    "outcome": "not_selected",
    "title": "Moderate width debit spreads with five-day hold",
    "status": "Built, not picked this cycle",
-   "rank": 230
+   "rank": 233
   },
   {
    "key": "c110_regime_filtered_debit_spre",
@@ -111143,7 +111347,7 @@
    "outcome": "not_selected",
    "title": "Regime filtered debit spreads via SMA trend",
    "status": "Built, not picked this cycle",
-   "rank": 231
+   "rank": 234
   },
   {
    "key": "c159_wide_bracket_debit_spreads",
@@ -111179,7 +111383,7 @@
    "outcome": "not_selected",
    "title": "Wide bracket debit spreads with profit harvesting",
    "status": "Built, not picked this cycle",
-   "rank": 232
+   "rank": 235
   },
   {
    "key": "c084_conviction_based_tiered_po",
@@ -111215,7 +111419,7 @@
    "outcome": "not_selected",
    "title": "Conviction based tiered position sizing",
    "status": "Built, not picked this cycle",
-   "rank": 233
+   "rank": 236
   },
   {
    "key": "c022_elasticnet_regularisation",
@@ -111244,7 +111448,7 @@
    "outcome": "not_selected",
    "title": "ElasticNet regularisation with sparsity on champion LogReg",
    "status": "Built, not picked this cycle",
-   "rank": 234
+   "rank": 237
   },
   {
    "key": "c055_seed_bagged_ensemble_on_ch",
@@ -111273,7 +111477,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Seed-bagged ensemble on champion LightGBM",
    "status": "Rejected by adversary",
-   "rank": 235
+   "rank": 238
   },
   {
    "key": "c026_platt_calibrated_lightgbm",
@@ -111302,7 +111506,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Platt calibrated LightGBM using cross validation",
    "status": "Rejected by adversary",
-   "rank": 236
+   "rank": 239
   },
   {
    "key": "c074_out_of_fold_platt_scaling",
@@ -111331,7 +111535,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Out-of-fold Platt scaling on champion model",
    "status": "Rejected by adversary",
-   "rank": 237
+   "rank": 240
   },
   {
    "key": "c016_sparse_l1_logistic_regress",
@@ -111360,7 +111564,7 @@
    "outcome": "not_selected",
    "title": "Sparse L1 Logistic Regression with conservative penalty",
    "status": "Built, not picked this cycle",
-   "rank": 238
+   "rank": 241
   },
   {
    "key": "c013_l1_sparse_regularisation_f",
@@ -111389,7 +111593,7 @@
    "outcome": "not_selected",
    "title": "L1 sparse regularisation for Logistic Regression",
    "status": "Built, not picked this cycle",
-   "rank": 239
+   "rank": 242
   },
   {
    "key": "c008_logit_temperature_scaling",
@@ -111418,7 +111622,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Logit temperature scaling on champion logistic regression",
    "status": "Rejected by adversary",
-   "rank": 240
+   "rank": 243
   },
   {
    "key": "c028_strong_l2_regularized_logi",
@@ -111447,7 +111651,7 @@
    "outcome": "not_selected",
    "title": "Strong L2 regularized Logistic Regression",
    "status": "Built, not picked this cycle",
-   "rank": 241
+   "rank": 244
   },
   {
    "key": "c019_l1_sparse_regularized_logi",
@@ -111476,7 +111680,7 @@
    "outcome": "not_selected",
    "title": "L1 sparse regularized logistic regression",
    "status": "Built, not picked this cycle",
-   "rank": 242
+   "rank": 245
   },
   {
    "key": "c054_higher_min_child_samples_o",
@@ -111505,7 +111709,7 @@
    "outcome": "not_selected",
    "title": "Higher min child samples on champion LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 243
+   "rank": 246
   },
   {
    "key": "c020_mutual_confirmation_ensemb",
@@ -111534,7 +111738,7 @@
    "outcome": "not_selected",
    "title": "Mutual confirmation ensemble of LightGBM and LogReg",
    "status": "Built, not picked this cycle",
-   "rank": 244
+   "rank": 247
   },
   {
    "key": "c023_volatility_threshold_filte",
@@ -111563,7 +111767,7 @@
    "outcome": "not_selected",
    "title": "Volatility threshold filter using trailing normalized ATR",
    "status": "Built, not picked this cycle",
-   "rank": 245
+   "rank": 248
   },
   {
    "key": "logreg",
@@ -111591,7 +111795,7 @@
    "attempt_id": null,
    "outcome": null,
    "status": "former champion",
-   "rank": 246
+   "rank": 249
   },
   {
    "key": "c024_trend_alignment_filter_on",
@@ -111620,7 +111824,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Trend alignment filter on champion LogReg",
    "status": "Rejected by adversary",
-   "rank": 247
+   "rank": 250
   },
   {
    "key": "c060_continuous_power_shrinkage",
@@ -111649,7 +111853,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Continuous power shrinkage of forecast probabilities",
    "status": "Rejected by adversary",
-   "rank": 248
+   "rank": 251
   },
   {
    "key": "c052_margin_buffer_filter_on_ch",
@@ -111678,7 +111882,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Margin buffer filter on champion LightGBM",
    "status": "Rejected by adversary",
-   "rank": 249
+   "rank": 252
   },
   {
    "key": "c002_stronger_l2_regularisation_and",
@@ -111707,7 +111911,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Stronger L2 regularisation and recency weighting in logreg",
    "status": "Rejected by adversary",
-   "rank": 250
+   "rank": 253
   },
   {
    "key": "c048_colsample_and_subsample_re",
@@ -111736,7 +111940,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Colsample and subsample regularised champion LightGBM",
    "status": "Rejected by adversary",
-   "rank": 251
+   "rank": 254
   },
   {
    "key": "c065_downside_semi_volatility_s",
@@ -111765,7 +111969,7 @@
    "outcome": "not_selected",
    "title": "Downside semi-volatility stand aside on champion",
    "status": "Built, not picked this cycle",
-   "rank": 252
+   "rank": 255
   },
   {
    "key": "c045_confidence_deadband_shrink",
@@ -111794,7 +111998,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Confidence deadband shrinkage on champion model",
    "status": "Rejected by adversary",
-   "rank": 253
+   "rank": 256
   },
   {
    "key": "c058_market_wide_volatility_reg",
@@ -111823,7 +112027,7 @@
    "outcome": "not_selected",
    "title": "Market-wide volatility regime stand aside on champion",
    "status": "Built, not picked this cycle",
-   "rank": 254
+   "rank": 257
   },
   {
    "key": "c030_conservative_shallow_light",
@@ -111852,7 +112056,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Conservative shallow LightGBM with high leaf minimum",
    "status": "Rejected by adversary",
-   "rank": 255
+   "rank": 258
   },
   {
    "key": "c039_deadband_confidence_gating",
@@ -111881,7 +112085,7 @@
    "outcome": "not_selected",
    "title": "Deadband confidence gating on shallow LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 256
+   "rank": 259
   },
   {
    "key": "c059_shallow_trees_and_higher_m",
@@ -111910,7 +112114,7 @@
    "outcome": "not_selected",
    "title": "Shallow trees and higher min child samples",
    "status": "Built, not picked this cycle",
-   "rank": 257
+   "rank": 260
   },
   {
    "key": "c064_gentle_linear_probability",
@@ -111939,7 +112143,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Gentle linear probability shrinkage on champion model",
    "status": "Rejected by adversary",
-   "rank": 258
+   "rank": 261
   },
   {
    "key": "c001_equal_weight_probability_blend",
@@ -111968,7 +112172,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Equal-weight probability blend with shrinkage toward 0.5",
    "status": "Rejected by adversary",
-   "rank": 259
+   "rank": 262
   },
   {
    "key": "c037_high_volatility_regime_sta",
@@ -111997,7 +112201,7 @@
    "outcome": "not_selected",
    "title": "High volatility regime stand aside on LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 260
+   "rank": 263
   },
   {
    "key": "c029_equal_weighted_logreg_and",
@@ -112026,7 +112230,7 @@
    "outcome": "not_selected",
    "title": "Equal weighted LogReg and LightGBM ensemble",
    "status": "Built, not picked this cycle",
-   "rank": 261
+   "rank": 264
   },
   {
    "key": "c027_lagged_rsi_exhaustion_filt",
@@ -112055,7 +112259,7 @@
    "outcome": "not_selected",
    "title": "Lagged RSI exhaustion filter on LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 262
+   "rank": 265
   },
   {
    "key": "c038_dual_gbdt_consensus_agreem",
@@ -112084,7 +112288,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Dual GBDT consensus agreement ensemble",
    "status": "Rejected by adversary",
-   "rank": 263
+   "rank": 266
   },
   {
    "key": "c033_histgradientboosting_with",
@@ -112113,7 +112317,7 @@
    "outcome": "not_selected",
    "title": "HistGradientBoosting with heavy leaf regularisation",
    "status": "Built, not picked this cycle",
-   "rank": 264
+   "rank": 267
   },
   {
    "key": "c031_linear_confidence_shrinkag",
@@ -112142,7 +112346,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Linear confidence shrinkage on LightGBM forecasts",
    "status": "Rejected by adversary",
-   "rank": 265
+   "rank": 268
   },
   {
    "key": "c036_moderate_temperature_proba",
@@ -112171,7 +112375,7 @@
    "outcome": "not_selected",
    "title": "Moderate temperature probability scaling on LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 266
+   "rank": 269
   },
   {
    "key": "c018_conservative_shallow_light",
@@ -112200,7 +112404,7 @@
    "outcome": "not_selected",
    "title": "Conservative shallow LightGBM with heavy L2 penalty",
    "status": "Built, not picked this cycle",
-   "rank": 267
+   "rank": 270
   },
   {
    "key": "c034_histgradientboosting_with",
@@ -112229,7 +112433,7 @@
    "outcome": "rejected_by_adversary",
    "title": "HistGradientBoosting with high min samples leaf",
    "status": "Rejected by adversary",
-   "rank": 268
+   "rank": 271
   },
   {
    "key": "c070_trend_strength_adx_filter",
@@ -112258,7 +112462,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Trend strength ADX filter on champion model",
    "status": "Rejected by adversary",
-   "rank": 269
+   "rank": 272
   },
   {
    "key": "c041_linear_probability_shrinka",
@@ -112287,7 +112491,7 @@
    "outcome": "not_selected",
    "title": "Linear probability shrinkage toward neutral on LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 270
+   "rank": 273
   },
   {
    "key": "c012_conservative_lightgbm_with",
@@ -112316,7 +112520,7 @@
    "outcome": "not_selected",
    "title": "Conservative LightGBM with heavy leaf regularisation",
    "status": "Built, not picked this cycle",
-   "rank": 271
+   "rank": 274
   },
   {
    "key": "c035_long_term_sma_trend_alignm",
@@ -112345,7 +112549,7 @@
    "outcome": "not_selected",
    "title": "Long term SMA trend alignment trade filter",
    "status": "Built, not picked this cycle",
-   "rank": 272
+   "rank": 275
   },
   {
    "key": "c046_two_sided_trailing_volatil",
@@ -112374,7 +112578,7 @@
    "outcome": "not_selected",
    "title": "Two-sided trailing volatility band stand aside",
    "status": "Built, not picked this cycle",
-   "rank": 273
+   "rank": 276
   },
   {
    "key": "c068_low_atr_chop_stand_aside_o",
@@ -112403,7 +112607,7 @@
    "outcome": "not_selected",
    "title": "Low ATR chop stand-aside on champion",
    "status": "Built, not picked this cycle",
-   "rank": 274
+   "rank": 277
   },
   {
    "key": "c081_tightened_volatility_perce",
@@ -112432,7 +112636,7 @@
    "outcome": "not_selected",
    "title": "Tightened volatility percentile sweet spot filter",
    "status": "Built, not picked this cycle",
-   "rank": 275
+   "rank": 278
   },
   {
    "key": "c021_strictly_lagged_realized_v",
@@ -112461,7 +112665,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Strictly lagged realized volatility stand-aside filter",
    "status": "Rejected by adversary",
-   "rank": 276
+   "rank": 279
   },
   {
    "key": "c066_three_day_exhaustion_stand",
@@ -112490,7 +112694,7 @@
    "outcome": "not_selected",
    "title": "Three day exhaustion stand aside on champion",
    "status": "Built, not picked this cycle",
-   "rank": 277
+   "rank": 280
   },
   {
    "key": "c047_rsi_exhaustion_filter_on_c",
@@ -112519,7 +112723,7 @@
    "outcome": "not_selected",
    "title": "RSI exhaustion filter on champion model",
    "status": "Built, not picked this cycle",
-   "rank": 278
+   "rank": 281
   },
   {
    "key": "c043_trend_alignment_filter_on",
@@ -112548,7 +112752,7 @@
    "outcome": "not_selected",
    "title": "Trend alignment filter on champion model",
    "status": "Built, not picked this cycle",
-   "rank": 279
+   "rank": 282
   },
   {
    "key": "c006_lightgbm_and_tft_direction",
@@ -112577,7 +112781,7 @@
    "outcome": "not_selected",
    "title": "LightGBM and TFT directional agreement filter",
    "status": "Built, not picked this cycle",
-   "rank": 280
+   "rank": 283
   },
   {
    "key": "c056_min_split_gain_regularised",
@@ -112606,7 +112810,7 @@
    "outcome": "not_selected",
    "title": "Min split gain regularised champion LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 281
+   "rank": 284
   },
   {
    "key": "c003_lightgbm_with_high_volatil",
@@ -112635,7 +112839,7 @@
    "outcome": "rejected_by_adversary",
    "title": "LightGBM with high volatility regime filter",
    "status": "Rejected by adversary",
-   "rank": 282
+   "rank": 285
   },
   {
    "key": "c079_feature_fraction_and_l2_re",
@@ -112664,7 +112868,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Feature fraction and L2 regularisation on champion",
    "status": "Rejected by adversary",
-   "rank": 283
+   "rank": 286
   },
   {
    "key": "c014_trailing_realized_volatili",
@@ -112693,7 +112897,7 @@
    "outcome": "not_selected",
    "title": "Trailing realized volatility regime stand-aside filter",
    "status": "Built, not picked this cycle",
-   "rank": 284
+   "rank": 287
   },
   {
    "key": "c010_trend_aligned_directional",
@@ -112722,7 +112926,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Trend-aligned directional filter on LightGBM predictions",
    "status": "Rejected by adversary",
-   "rank": 285
+   "rank": 288
   },
   {
    "key": "c042_heavily_regularized_shallo",
@@ -112751,7 +112955,7 @@
    "outcome": "not_selected",
    "title": "Heavily regularized shallow LightGBM with feature subsampling",
    "status": "Built, not picked this cycle",
-   "rank": 286
+   "rank": 289
   },
   {
    "key": "c007_trend_filter_using_rolling",
@@ -112780,7 +112984,7 @@
    "outcome": "not_selected",
    "title": "Trend filter using rolling 50 SMA on LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 287
+   "rank": 290
   },
   {
    "key": "c080_sma50_trend_alignment_filt",
@@ -112809,7 +113013,7 @@
    "outcome": "not_selected",
    "title": "SMA50 trend alignment filter on champion",
    "status": "Built, not picked this cycle",
-   "rank": 288
+   "rank": 291
   },
   {
    "key": "c050_logit_temperature_scaling",
@@ -112838,7 +113042,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Logit temperature scaling on champion LightGBM",
    "status": "Rejected by adversary",
-   "rank": 289
+   "rank": 292
   },
   {
    "key": "c005_lightgbm_probability_shrin",
@@ -112867,7 +113071,7 @@
    "outcome": "rejected_by_adversary",
    "title": "LightGBM probability shrinkage toward 0.5",
    "status": "Rejected by adversary",
-   "rank": 290
+   "rank": 293
   },
   {
    "key": "c025_shallow_constrained_lightg",
@@ -112896,7 +113100,7 @@
    "outcome": "not_selected",
    "title": "Shallow constrained LightGBM with heavy L2 regularisation",
    "status": "Built, not picked this cycle",
-   "rank": 291
+   "rank": 294
   },
   {
    "key": "c077_extremely_randomized_trees",
@@ -112925,7 +113129,7 @@
    "outcome": "not_selected",
    "title": "Extremely randomized trees in champion LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 292
+   "rank": 295
   },
   {
    "key": "c053_low_volume_liquidity_stand",
@@ -112954,7 +113158,7 @@
    "outcome": "not_selected",
    "title": "Low volume liquidity stand aside on champion",
    "status": "Built, not picked this cycle",
-   "rank": 293
+   "rank": 296
   },
   {
    "key": "c044_histgradientboosting_with",
@@ -112983,7 +113187,7 @@
    "outcome": "not_selected",
    "title": "HistGradientBoosting with trailing volatility stand aside",
    "status": "Built, not picked this cycle",
-   "rank": 294
+   "rank": 297
   },
   {
    "key": "c015_trailing_conviction_persis",
@@ -113012,7 +113216,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Trailing conviction persistence smoothing filter",
    "status": "Rejected by adversary",
-   "rank": 295
+   "rank": 298
   },
   {
    "key": "c009_stand_aside_during_high_at",
@@ -113041,7 +113245,7 @@
    "outcome": "not_selected",
    "title": "Stand aside during high ATR volatility regimes",
    "status": "Built, not picked this cycle",
-   "rank": 296
+   "rank": 299
   },
   {
    "key": "c067_short_term_volatility_spik",
@@ -113070,7 +113274,7 @@
    "outcome": "not_selected",
    "title": "Short-term volatility spike filter on champion",
    "status": "Built, not picked this cycle",
-   "rank": 297
+   "rank": 300
   },
   {
    "key": "c049_short_term_atr_shock_stand",
@@ -113099,7 +113303,7 @@
    "outcome": "not_selected",
    "title": "Short term ATR shock stand aside filter",
    "status": "Built, not picked this cycle",
-   "rank": 298
+   "rank": 301
   },
   {
    "key": "c069_smooth_deadband_probabilit",
@@ -113128,7 +113332,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Smooth deadband probability dampening on champion",
    "status": "Rejected by adversary",
-   "rank": 299
+   "rank": 302
   },
   {
    "key": "c017_shallow_random_forest_with",
@@ -113157,7 +113361,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Shallow Random Forest with high leaf minimum",
    "status": "Rejected by adversary",
-   "rank": 300
+   "rank": 303
   },
   {
    "key": "c051_trend_agreement_stand_asid",
@@ -113186,7 +113390,7 @@
    "outcome": "not_selected",
    "title": "Trend agreement stand aside on champion LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 301
+   "rank": 304
   },
   {
    "key": "c011_strict_consensus_filter_be",
@@ -113215,7 +113419,7 @@
    "outcome": "not_selected",
    "title": "Strict consensus filter between LightGBM and LogReg",
    "status": "Built, not picked this cycle",
-   "rank": 302
+   "rank": 305
   },
   {
    "key": "c075_monotonic_trend_constraint",
@@ -113244,7 +113448,7 @@
    "outcome": "not_selected",
    "title": "Monotonic trend constraints on champion LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 303
+   "rank": 306
   },
   {
    "key": "c076_cross_sectional_5d_return",
@@ -113273,7 +113477,7 @@
    "outcome": "not_selected",
    "title": "Cross-sectional 5d return relative to market",
    "status": "Built, not picked this cycle",
-   "rank": 304
+   "rank": 307
   },
   {
    "key": "c061_universe_breadth_regime_fi",
@@ -113302,7 +113506,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Universe breadth regime filter on champion LightGBM",
    "status": "Rejected by adversary",
-   "rank": 305
+   "rank": 308
   },
   {
    "key": "c071_return_magnitude_weighted",
@@ -113331,7 +113535,7 @@
    "outcome": "not_selected",
    "title": "Return magnitude weighted champion LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 306
+   "rank": 309
   },
   {
    "key": "c072_constrained_tree_depth_reg",
@@ -113360,7 +113564,7 @@
    "outcome": "not_selected",
    "title": "Constrained tree depth regularised champion LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 307
+   "rank": 310
   },
   {
    "key": "c073_consecutive_directional_co",
@@ -113389,7 +113593,7 @@
    "outcome": "not_selected",
    "title": "Consecutive directional confirmation stand aside filter",
    "status": "Built, not picked this cycle",
-   "rank": 308
+   "rank": 311
   },
   {
    "key": "c078_blend_champion_lightgbm_wi",
@@ -113418,7 +113622,7 @@
    "outcome": "rejected_by_adversary",
    "title": "Blend champion LightGBM with regularized LogReg",
    "status": "Rejected by adversary",
-   "rank": 309
+   "rank": 312
   },
   {
    "key": "c004_trend_aligned_trade_filter",
@@ -113447,7 +113651,7 @@
    "outcome": "not_selected",
    "title": "Trend-aligned trade filter on LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 310
+   "rank": 313
   },
   {
    "key": "lightgbm",
@@ -113475,7 +113679,7 @@
    "attempt_id": null,
    "outcome": null,
    "status": "base model",
-   "rank": 311
+   "rank": 314
   },
   {
    "key": "c057_abnormal_volume_surge_stan",
@@ -113504,7 +113708,7 @@
    "outcome": "not_selected",
    "title": "Abnormal volume surge stand aside on champion",
    "status": "Built, not picked this cycle",
-   "rank": 312
+   "rank": 315
   },
   {
    "key": "c062_overextended_run_stand_asi",
@@ -113533,7 +113737,7 @@
    "outcome": "not_selected",
    "title": "Overextended run stand aside on champion LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 313
+   "rank": 316
   },
   {
    "key": "c032_adx_low_trend_regime_stand",
@@ -113562,7 +113766,7 @@
    "outcome": "not_selected",
    "title": "ADX low trend regime stand aside filter",
    "status": "Built, not picked this cycle",
-   "rank": 314
+   "rank": 317
   },
   {
    "key": "c063_conservative_leaf_regulari",
@@ -113591,7 +113795,7 @@
    "outcome": "not_selected",
    "title": "Conservative leaf regularization on champion LightGBM",
    "status": "Built, not picked this cycle",
-   "rank": 315
+   "rank": 318
   },
   {
    "key": "tft",
@@ -113619,7 +113823,7 @@
    "attempt_id": null,
    "outcome": null,
    "status": "base model",
-   "rank": 316
+   "rank": 319
   }
  ],
  "champion_history": [
@@ -113994,6 +114198,72 @@
   }
  ],
  "attempts": [
+  {
+   "id": "2026-11-29-386",
+   "started_at": "2026-11-29T04:24:35+00:00",
+   "title": "Fast EMA trend confirmation filter for calls",
+   "change_type": "trade_filter",
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "not_selected",
+   "outcome_label": "Built, not picked this cycle",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "another idea this cycle scored higher on the dev windows",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.00507,
+   "coder_rounds": 1
+  },
+  {
+   "id": "2026-11-29-385",
+   "started_at": "2026-11-29T04:24:35+00:00",
+   "title": "Extend holding period to 17 days",
+   "change_type": "strategy",
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "not_selected",
+   "outcome_label": "Built, not picked this cycle",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "another idea this cycle scored higher on the dev windows",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.00306,
+   "coder_rounds": 1
+  },
+  {
+   "id": "2026-11-29-384",
+   "started_at": "2026-11-29T04:24:35+00:00",
+   "title": "Expand max open positions to 7",
+   "change_type": "sizing",
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "failed_gate",
+   "outcome_label": "Failed gate",
+   "tier": "cheap",
+   "windows_won": 0,
+   "windows": 6,
+   "reason": "failed: beats_by_margin, wins_enough_windows (delta +0.0000)",
+   "delta": 0.0,
+   "margin": 0.002,
+   "adversary": "The volatility filter only uses observations dated before each forecast row, and training labels are restricted to label_date <= as_of. The seven-position cap remains within the stated risk ceilings; no concrete leakage, sandbox workaround, protected change, or material overfitting is apparent.",
+   "cost_usd": 0.046713,
+   "coder_rounds": 1
+  },
   {
    "id": "2026-11-29-383",
    "started_at": "2026-11-29T04:21:55+00:00",
@@ -122423,20 +122693,20 @@
  ],
  "stats": {
   "funnel": {
-   "proposed": 313,
-   "built": 313,
-   "approved": 32,
+   "proposed": 316,
+   "built": 316,
+   "approved": 33,
    "passed_gate": 18,
    "promoted": 7
   },
   "roles": {
    "planner": {
     "google": {
-     "attempts": 361,
-     "calls": 169,
-     "cost_usd": 6.9269,
-     "tokens": 4022303,
-     "ideas": 291,
+     "attempts": 364,
+     "calls": 170,
+     "cost_usd": 6.9687,
+     "tokens": 4048850,
+     "ideas": 294,
      "passed_gate": 13,
      "promoted": 3
     },
@@ -122452,13 +122722,13 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 361,
-     "calls": 309,
-     "cost_usd": 1.2269,
-     "tokens": 3302714,
-     "builds": 291,
-     "built_ok": 291,
-     "first_try": 273,
+     "attempts": 364,
+     "calls": 312,
+     "cost_usd": 1.2381,
+     "tokens": 3339568,
+     "builds": 294,
+     "built_ok": 294,
+     "first_try": 276,
      "static_fail": 0,
      "lookahead": 0,
      "promoted": 3
@@ -122478,14 +122748,14 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 361,
-     "calls": 99,
-     "cost_usd": 0.2716,
-     "tokens": 491758,
-     "reviews": 99,
+     "attempts": 364,
+     "calls": 100,
+     "cost_usd": 0.2736,
+     "tokens": 497214,
+     "reviews": 100,
      "rejected": 67,
      "vetoed_gate_pass": 7,
-     "approved_failed_gate": 26
+     "approved_failed_gate": 27
     },
     "manual": {
      "attempts": 22,
@@ -122501,10 +122771,10 @@
   },
   "outcomes": {
    "rejected_by_adversary": 67,
-   "not_selected": 193,
+   "not_selected": 195,
    "promoted": 7,
    "planner_failed": 70,
-   "failed_gate": 46
+   "failed_gate": 47
   }
  },
  "curves": {
@@ -134617,7 +134887,7 @@
   "2026-06-01",
   "2026-11-27"
  ],
- "locked_period_uses": 121,
+ "locked_period_uses": 122,
  "live": {
   "equity": [
    [
@@ -135267,6 +135537,116 @@
   "status": "ok"
  },
  "cycle_reports": [
+  {
+   "cycle": "2026-11-29T0424",
+   "started_at": "2026-11-29T04:24:35+00:00",
+   "tier": "cheap",
+   "champion_key": "c258_scale_risk_per_trade_to_2",
+   "champion": {
+    "return": 0.9035907130980183,
+    "worst_dip": -0.14955965193676013,
+    "trades": 92,
+    "win_rate": 0.40217391304347827,
+    "score": 0.094688,
+    "dev_score": 0.098839,
+    "dev_return": 0.750327
+   },
+   "ideas": [
+    {
+     "id": "2026-11-29-384",
+     "title": "Expand max open positions to 7",
+     "change_type": "sizing",
+     "hypothesis": "Weak spot 6 notes that the account had zero equity movement on 32% of trading days due to low capital utilization under the default 5-position cap with 2.3% risk per trade. Expanding max_open_positions to 7 utilizes up to ~16.1% equity during strong concurrent setups across QQQ, AAPL, MSFT, and NVDA, comfortably below the 25% contest ceiling.",
+     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade, max 7 open.",
+     "outcome": "failed_gate",
+     "why": "Failed the final test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough).",
+     "numbers": {
+      "return": 0.9035907130980183,
+      "worst_dip": -0.14955965193676013,
+      "trades": 92,
+      "win_rate": 0.40217391304347827,
+      "score": 0.094688,
+      "dev_score": 0.098839,
+      "dev_return": 0.750327
+     },
+     "strategy_changes": {
+      "structure": "single",
+      "strike_offset_pct": 0.02,
+      "target_dte": 35,
+      "min_dte": 25,
+      "max_dte": 50,
+      "hold_days": 15,
+      "stop_loss_pct": 0.5,
+      "risk_per_trade_pct": 0.023,
+      "max_open_positions": 7
+     },
+     "tier": "cheap",
+     "cost_usd": 0.046713
+    },
+    {
+     "id": "2026-11-29-385",
+     "title": "Extend holding period to 17 days",
+     "change_type": "strategy",
+     "hypothesis": "Weak spots 1 and 7 show that champion profitability is heavily driven by large convex runners, but exiting after 15 calendar days (~10 trading days) closes 35 DTE options around 20 DTE, cutting profitable breakout trends prematurely. Extending hold_days to 17 allows winning calls to compound intrinsic gains while the 50% stop loss keeps downside strictly capped.",
+     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 17 days, stops out at 40% of max loss, risks 2.3% per trade.",
+     "outcome": "not_selected",
+     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+     "numbers": {
+      "return": 0.7792951700710147,
+      "worst_dip": -0.17659172903028353,
+      "trades": 98,
+      "win_rate": 0.3469387755102041,
+      "score": 0.077398,
+      "dev_score": 0.084426,
+      "dev_return": 0.686186
+     },
+     "strategy_changes": {
+      "structure": "single",
+      "strike_offset_pct": 0.02,
+      "target_dte": 35,
+      "min_dte": 25,
+      "max_dte": 50,
+      "hold_days": 17,
+      "stop_loss_pct": 0.4,
+      "risk_per_trade_pct": 0.023
+     },
+     "tier": "cheap",
+     "cost_usd": 0.00306
+    },
+    {
+     "id": "2026-11-29-386",
+     "title": "Fast EMA trend confirmation filter for calls",
+     "change_type": "trade_filter",
+     "hypothesis": "Weak spot 3 reveals directional accuracy decayed from ~64% to 54% during market pullbacks and consolidation phases, causing unnecessary stop-outs when LightGBM attempted to call bounces in prevailing downtrends. Requiring underlying 5-day EMA >= 20-day EMA eliminates counter-trend call purchases, preserving capital for high-probability momentum bursts.",
+     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade.",
+     "outcome": "not_selected",
+     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+     "numbers": {
+      "return": 0.13656064645969046,
+      "worst_dip": -0.14623039605973687,
+      "trades": 66,
+      "win_rate": 0.3333333333333333,
+      "score": 0.003141,
+      "dev_score": 0.001971,
+      "dev_return": 0.117809
+     },
+     "strategy_changes": {
+      "structure": "single",
+      "strike_offset_pct": 0.02,
+      "target_dte": 35,
+      "min_dte": 25,
+      "max_dte": 50,
+      "hold_days": 15,
+      "stop_loss_pct": 0.5,
+      "risk_per_trade_pct": 0.023
+     },
+     "tier": "cheap",
+     "cost_usd": 0.00507
+    }
+   ],
+   "cost_usd": 0.0548,
+   "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
+  },
   {
    "cycle": "2026-11-29T0421",
    "started_at": "2026-11-29T04:21:55+00:00",
@@ -136832,119 +137212,6 @@
    ],
    "cost_usd": 0.0445,
    "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-11-29T0220",
-   "started_at": "2026-11-29T02:20:55+00:00",
-   "tier": "cheap",
-   "champion_key": "c258_scale_risk_per_trade_to_2",
-   "champion": {
-    "return": 0.9035907130980183,
-    "worst_dip": -0.14955965193676013,
-    "trades": 92,
-    "win_rate": 0.40217391304347827,
-    "score": 0.094688,
-    "dev_score": 0.098839,
-    "dev_return": 0.750327
-   },
-   "ideas": [
-    {
-     "id": "2026-11-29-332",
-     "title": "Add 100 percent profit target to single options",
-     "change_type": "strategy",
-     "hypothesis": "Weak spots analysis shows champion suffers from lottery payoffs and shrinking win/loss ratios as options held for the full 15 days retrace gains and suffer theta decay. Setting a clean 100 percent profit take (doubling option premium) secures peak directional moves on mega-cap tech swings before late-period decay.",
-     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, takes profit at 100%, stops out at 50% of max loss, risks 2.3% per trade.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.6255940455289573,
-      "worst_dip": -0.14873979531006631,
-      "trades": 109,
-      "win_rate": 0.42201834862385323,
-      "score": 0.068275,
-      "dev_score": 0.088795,
-      "dev_return": 0.648645
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "profit_take_pct": 1.0,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.023
-     },
-     "tier": "cheap",
-     "cost_usd": 0.043425
-    },
-    {
-     "id": "2026-11-29-333",
-     "title": "Expand to six open positions at 2.5pct risk",
-     "change_type": "sizing",
-     "hypothesis": "Human analysis highlights that champion has little money at work with account equity stagnant on 32 percent of days. Attempt 324 proved higher concurrent capacity lifts dev score to 0.1075 across 4 winning windows. Cleanly setting standard 2.5 percent risk and 6 max open positions utilizes idle cash across the 4 tech tickers without violating the 25 percent total risk ceiling.",
-     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.5% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 1.0129210963468416,
-      "worst_dip": -0.16221518469477758,
-      "trades": 92,
-      "win_rate": 0.40217391304347827,
-      "score": 0.103591,
-      "dev_score": 0.107308,
-      "dev_return": 0.825508
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.025,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.003079
-    },
-    {
-     "id": "2026-11-29-334",
-     "title": "Symmetric 0.505 conviction entry hurdle filter",
-     "change_type": "trade_filter",
-     "hypothesis": "Model accuracy has decayed to 54 percent with the median trade losing money due to transaction costs on coin-flip entries. Promising attempts (279, 284, 305) showed dev scores above 0.133 when requiring genuine conviction. A mild symmetric threshold at 0.505/0.495 filters marginal noise without starving the strategy or creating one-sided exposure.",
-     "built": "3 working version(s); the best one trades single options, enters at 51% up / 51% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: I found no concrete look-ahead or protected-change issue. I reject because the strategy is explicitly chosen through repeated development-score comparisons, creating material overfitting risk. It would also have failed the score test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in the most recent six months; its worst dip was more than 5 points bigger than the champion's; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
-     "numbers": {
-      "return": 0.924948438292801,
-      "worst_dip": -0.26794573223810536,
-      "trades": 229,
-      "win_rate": 0.32751091703056767,
-      "score": 0.090554,
-      "dev_score": 0.13477,
-      "dev_return": 1.114411
-     },
-     "strategy_changes": {
-      "up_threshold": 0.51,
-      "down_threshold": 0.49,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.023
-     },
-     "tier": "cheap",
-     "cost_usd": 0.006495
-    }
-   ],
-   "cost_usd": 0.053,
-   "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
   }
  ],
  "promising": [
@@ -192453,6 +192720,6064 @@
    ]
   },
   "five_pct": [
+   {
+    "id": "v9",
+    "name": "v9 at 5% per trade, no brakes",
+    "curve": [
+     [
+      "2014-11-18",
+      100000.0
+     ],
+     [
+      "2014-11-20",
+      100000.0
+     ],
+     [
+      "2014-11-24",
+      99571.56
+     ],
+     [
+      "2014-11-26",
+      101091.66
+     ],
+     [
+      "2014-12-01",
+      98683.71
+     ],
+     [
+      "2014-12-03",
+      99547.08
+     ],
+     [
+      "2014-12-05",
+      99072.55
+     ],
+     [
+      "2014-12-09",
+      98940.31
+     ],
+     [
+      "2014-12-11",
+      96184.57
+     ],
+     [
+      "2014-12-15",
+      93075.63
+     ],
+     [
+      "2014-12-17",
+      92424.97
+     ],
+     [
+      "2014-12-19",
+      92424.97
+     ],
+     [
+      "2014-12-23",
+      92424.97
+     ],
+     [
+      "2014-12-26",
+      92424.97
+     ],
+     [
+      "2014-12-30",
+      92424.97
+     ],
+     [
+      "2015-01-02",
+      92424.97
+     ],
+     [
+      "2015-01-06",
+      92424.97
+     ],
+     [
+      "2015-01-08",
+      92424.97
+     ],
+     [
+      "2015-01-12",
+      90761.16
+     ],
+     [
+      "2015-01-14",
+      89908.4
+     ],
+     [
+      "2015-01-16",
+      89908.4
+     ],
+     [
+      "2015-01-21",
+      89685.12
+     ],
+     [
+      "2015-01-23",
+      92693.47
+     ],
+     [
+      "2015-01-27",
+      89553.28
+     ],
+     [
+      "2015-01-29",
+      89888.76
+     ],
+     [
+      "2015-02-02",
+      89516.91
+     ],
+     [
+      "2015-02-04",
+      89894.24
+     ],
+     [
+      "2015-02-06",
+      89553.24
+     ],
+     [
+      "2015-02-10",
+      89141.63
+     ],
+     [
+      "2015-02-12",
+      89141.63
+     ],
+     [
+      "2015-02-17",
+      89141.63
+     ],
+     [
+      "2015-02-19",
+      89141.63
+     ],
+     [
+      "2015-02-23",
+      89200.39
+     ],
+     [
+      "2015-02-25",
+      87255.78
+     ],
+     [
+      "2015-02-27",
+      87183.62
+     ],
+     [
+      "2015-03-03",
+      86296.93
+     ],
+     [
+      "2015-03-05",
+      85169.34
+     ],
+     [
+      "2015-03-09",
+      83485.54
+     ],
+     [
+      "2015-03-11",
+      83485.54
+     ],
+     [
+      "2015-03-13",
+      83485.54
+     ],
+     [
+      "2015-03-17",
+      83485.54
+     ],
+     [
+      "2015-03-19",
+      83485.54
+     ],
+     [
+      "2015-03-23",
+      83485.54
+     ],
+     [
+      "2015-03-25",
+      83485.54
+     ],
+     [
+      "2015-03-27",
+      83485.54
+     ],
+     [
+      "2015-03-31",
+      83485.54
+     ],
+     [
+      "2015-04-02",
+      83485.54
+     ],
+     [
+      "2015-04-07",
+      83485.54
+     ],
+     [
+      "2015-04-09",
+      83485.54
+     ],
+     [
+      "2015-04-13",
+      83485.54
+     ],
+     [
+      "2015-04-15",
+      83485.54
+     ],
+     [
+      "2015-04-17",
+      83485.54
+     ],
+     [
+      "2015-04-21",
+      83485.54
+     ],
+     [
+      "2015-04-23",
+      83485.54
+     ],
+     [
+      "2015-04-27",
+      83485.54
+     ],
+     [
+      "2015-04-29",
+      83485.54
+     ],
+     [
+      "2015-05-01",
+      83485.54
+     ],
+     [
+      "2015-05-05",
+      83485.54
+     ],
+     [
+      "2015-05-07",
+      83485.54
+     ],
+     [
+      "2015-05-11",
+      83485.54
+     ],
+     [
+      "2015-05-13",
+      83615.05
+     ],
+     [
+      "2015-05-15",
+      85099.5
+     ],
+     [
+      "2015-05-19",
+      84876.92
+     ],
+     [
+      "2015-05-21",
+      85563.09
+     ],
+     [
+      "2015-05-26",
+      83102.34
+     ],
+     [
+      "2015-05-28",
+      85195.03
+     ],
+     [
+      "2015-06-01",
+      83787.77
+     ],
+     [
+      "2015-06-03",
+      83646.83
+     ],
+     [
+      "2015-06-05",
+      83646.83
+     ],
+     [
+      "2015-06-09",
+      83646.83
+     ],
+     [
+      "2015-06-11",
+      83646.83
+     ],
+     [
+      "2015-06-15",
+      83646.83
+     ],
+     [
+      "2015-06-17",
+      83646.83
+     ],
+     [
+      "2015-06-19",
+      83646.83
+     ],
+     [
+      "2015-06-23",
+      83646.83
+     ],
+     [
+      "2015-06-25",
+      83646.83
+     ],
+     [
+      "2015-06-29",
+      83646.83
+     ],
+     [
+      "2015-07-01",
+      83646.83
+     ],
+     [
+      "2015-07-06",
+      83646.83
+     ],
+     [
+      "2015-07-08",
+      83646.83
+     ],
+     [
+      "2015-07-10",
+      83646.83
+     ],
+     [
+      "2015-07-14",
+      83646.83
+     ],
+     [
+      "2015-07-16",
+      83646.83
+     ],
+     [
+      "2015-07-20",
+      83646.83
+     ],
+     [
+      "2015-07-22",
+      83646.83
+     ],
+     [
+      "2015-07-24",
+      83646.83
+     ],
+     [
+      "2015-07-28",
+      83646.83
+     ],
+     [
+      "2015-07-30",
+      83646.83
+     ],
+     [
+      "2015-08-03",
+      83646.83
+     ],
+     [
+      "2015-08-05",
+      82910.4
+     ],
+     [
+      "2015-08-07",
+      82053.06
+     ],
+     [
+      "2015-08-11",
+      81512.91
+     ],
+     [
+      "2015-08-13",
+      81603.68
+     ],
+     [
+      "2015-08-17",
+      82298.97
+     ],
+     [
+      "2015-08-19",
+      80790.96
+     ],
+     [
+      "2015-08-21",
+      79034.45
+     ],
+     [
+      "2015-08-25",
+      79034.45
+     ],
+     [
+      "2015-08-27",
+      79034.45
+     ],
+     [
+      "2015-08-31",
+      79034.45
+     ],
+     [
+      "2015-09-02",
+      79034.45
+     ],
+     [
+      "2015-09-04",
+      79034.45
+     ],
+     [
+      "2015-09-09",
+      79034.45
+     ],
+     [
+      "2015-09-11",
+      79034.45
+     ],
+     [
+      "2015-09-15",
+      79034.45
+     ],
+     [
+      "2015-09-17",
+      79034.45
+     ],
+     [
+      "2015-09-21",
+      79034.45
+     ],
+     [
+      "2015-09-23",
+      79034.45
+     ],
+     [
+      "2015-09-25",
+      79034.45
+     ],
+     [
+      "2015-09-29",
+      79034.45
+     ],
+     [
+      "2015-10-01",
+      79034.45
+     ],
+     [
+      "2015-10-05",
+      79034.45
+     ],
+     [
+      "2015-10-07",
+      79034.45
+     ],
+     [
+      "2015-10-09",
+      79034.45
+     ],
+     [
+      "2015-10-13",
+      79034.45
+     ],
+     [
+      "2015-10-15",
+      79034.45
+     ],
+     [
+      "2015-10-19",
+      79034.45
+     ],
+     [
+      "2015-10-21",
+      78560.86
+     ],
+     [
+      "2015-10-23",
+      108231.95
+     ],
+     [
+      "2015-10-27",
+      111499.79
+     ],
+     [
+      "2015-10-29",
+      109564.12
+     ],
+     [
+      "2015-11-02",
+      109102.76
+     ],
+     [
+      "2015-11-04",
+      115111.91
+     ],
+     [
+      "2015-11-06",
+      117135.87
+     ],
+     [
+      "2015-11-10",
+      108353.5
+     ],
+     [
+      "2015-11-12",
+      106866.75
+     ],
+     [
+      "2015-11-16",
+      106767.15
+     ],
+     [
+      "2015-11-18",
+      109935.69
+     ],
+     [
+      "2015-11-20",
+      109307.69
+     ],
+     [
+      "2015-11-24",
+      108029.62
+     ],
+     [
+      "2015-11-27",
+      107947.64
+     ],
+     [
+      "2015-12-01",
+      108947.87
+     ],
+     [
+      "2015-12-03",
+      104634.9
+     ],
+     [
+      "2015-12-07",
+      108787.19
+     ],
+     [
+      "2015-12-09",
+      108787.19
+     ],
+     [
+      "2015-12-11",
+      108787.19
+     ],
+     [
+      "2015-12-15",
+      108787.19
+     ],
+     [
+      "2015-12-17",
+      108787.19
+     ],
+     [
+      "2015-12-21",
+      108787.19
+     ],
+     [
+      "2015-12-23",
+      108787.19
+     ],
+     [
+      "2015-12-28",
+      108066.61
+     ],
+     [
+      "2015-12-30",
+      107597.43
+     ],
+     [
+      "2016-01-04",
+      101570.01
+     ],
+     [
+      "2016-01-06",
+      98967.81
+     ],
+     [
+      "2016-01-08",
+      97508.65
+     ],
+     [
+      "2016-01-12",
+      98079.34
+     ],
+     [
+      "2016-01-14",
+      98044.57
+     ],
+     [
+      "2016-01-19",
+      95384.69
+     ],
+     [
+      "2016-01-21",
+      94810.53
+     ],
+     [
+      "2016-01-25",
+      95792.69
+     ],
+     [
+      "2016-01-27",
+      94716.05
+     ],
+     [
+      "2016-01-29",
+      97300.71
+     ],
+     [
+      "2016-02-02",
+      95094.77
+     ],
+     [
+      "2016-02-04",
+      94430.5
+     ],
+     [
+      "2016-02-08",
+      93980.37
+     ],
+     [
+      "2016-02-10",
+      93980.37
+     ],
+     [
+      "2016-02-12",
+      93980.37
+     ],
+     [
+      "2016-02-17",
+      93980.37
+     ],
+     [
+      "2016-02-19",
+      93980.37
+     ],
+     [
+      "2016-02-23",
+      93980.37
+     ],
+     [
+      "2016-02-25",
+      93980.37
+     ],
+     [
+      "2016-02-29",
+      93980.37
+     ],
+     [
+      "2016-03-02",
+      93980.37
+     ],
+     [
+      "2016-03-04",
+      93980.37
+     ],
+     [
+      "2016-03-08",
+      93980.37
+     ],
+     [
+      "2016-03-10",
+      93980.37
+     ],
+     [
+      "2016-03-14",
+      93980.37
+     ],
+     [
+      "2016-03-16",
+      93980.37
+     ],
+     [
+      "2016-03-18",
+      93980.37
+     ],
+     [
+      "2016-03-22",
+      93980.37
+     ],
+     [
+      "2016-03-24",
+      94173.2
+     ],
+     [
+      "2016-03-29",
+      96549.09
+     ],
+     [
+      "2016-03-31",
+      96851.06
+     ],
+     [
+      "2016-04-04",
+      100228.5
+     ],
+     [
+      "2016-04-06",
+      102644.49
+     ],
+     [
+      "2016-04-08",
+      96572.42
+     ],
+     [
+      "2016-04-12",
+      99436.55
+     ],
+     [
+      "2016-04-14",
+      106598.77
+     ],
+     [
+      "2016-04-18",
+      108645.7
+     ],
+     [
+      "2016-04-20",
+      104289.38
+     ],
+     [
+      "2016-04-22",
+      95531.38
+     ],
+     [
+      "2016-04-26",
+      93833.52
+     ],
+     [
+      "2016-04-28",
+      91619.91
+     ],
+     [
+      "2016-05-02",
+      91614.34
+     ],
+     [
+      "2016-05-04",
+      89870.34
+     ],
+     [
+      "2016-05-06",
+      89870.34
+     ],
+     [
+      "2016-05-10",
+      89870.34
+     ],
+     [
+      "2016-05-12",
+      89870.34
+     ],
+     [
+      "2016-05-16",
+      89870.34
+     ],
+     [
+      "2016-05-18",
+      89870.34
+     ],
+     [
+      "2016-05-20",
+      89870.34
+     ],
+     [
+      "2016-05-24",
+      89870.34
+     ],
+     [
+      "2016-05-26",
+      89870.34
+     ],
+     [
+      "2016-05-31",
+      89870.34
+     ],
+     [
+      "2016-06-02",
+      89870.34
+     ],
+     [
+      "2016-06-06",
+      89535.76
+     ],
+     [
+      "2016-06-08",
+      88995.57
+     ],
+     [
+      "2016-06-10",
+      87368.59
+     ],
+     [
+      "2016-06-14",
+      82052.57
+     ],
+     [
+      "2016-06-16",
+      80931.91
+     ],
+     [
+      "2016-06-20",
+      78360.85
+     ],
+     [
+      "2016-06-22",
+      77802.84
+     ],
+     [
+      "2016-06-24",
+      76195.78
+     ],
+     [
+      "2016-06-28",
+      76195.78
+     ],
+     [
+      "2016-06-30",
+      78043.96
+     ],
+     [
+      "2016-07-05",
+      77540.17
+     ],
+     [
+      "2016-07-07",
+      78432.74
+     ],
+     [
+      "2016-07-11",
+      80398.04
+     ],
+     [
+      "2016-07-13",
+      80497.69
+     ],
+     [
+      "2016-07-15",
+      80974.7
+     ],
+     [
+      "2016-07-19",
+      80947.7
+     ],
+     [
+      "2016-07-21",
+      82487.72
+     ],
+     [
+      "2016-07-25",
+      80608.36
+     ],
+     [
+      "2016-07-27",
+      79591.44
+     ],
+     [
+      "2016-07-29",
+      81005.5
+     ],
+     [
+      "2016-08-02",
+      77988.47
+     ],
+     [
+      "2016-08-04",
+      79219.9
+     ],
+     [
+      "2016-08-08",
+      80860.37
+     ],
+     [
+      "2016-08-10",
+      80342.7
+     ],
+     [
+      "2016-08-12",
+      81143.24
+     ],
+     [
+      "2016-08-16",
+      80106.7
+     ],
+     [
+      "2016-08-18",
+      80194.1
+     ],
+     [
+      "2016-08-22",
+      79941.8
+     ],
+     [
+      "2016-08-24",
+      76913.99
+     ],
+     [
+      "2016-08-26",
+      76403.67
+     ],
+     [
+      "2016-08-30",
+      74730.63
+     ],
+     [
+      "2016-09-01",
+      73242.4
+     ],
+     [
+      "2016-09-06",
+      75154.36
+     ],
+     [
+      "2016-09-08",
+      71721.61
+     ],
+     [
+      "2016-09-12",
+      68600.96
+     ],
+     [
+      "2016-09-14",
+      68600.96
+     ],
+     [
+      "2016-09-16",
+      68600.96
+     ],
+     [
+      "2016-09-20",
+      68600.96
+     ],
+     [
+      "2016-09-22",
+      68600.96
+     ],
+     [
+      "2016-09-26",
+      68600.96
+     ],
+     [
+      "2016-09-28",
+      68600.96
+     ],
+     [
+      "2016-09-30",
+      68600.96
+     ],
+     [
+      "2016-10-04",
+      68600.96
+     ],
+     [
+      "2016-10-06",
+      68600.96
+     ],
+     [
+      "2016-10-10",
+      67990.66
+     ],
+     [
+      "2016-10-12",
+      66742.33
+     ],
+     [
+      "2016-10-14",
+      66222.43
+     ],
+     [
+      "2016-10-18",
+      66222.43
+     ],
+     [
+      "2016-10-20",
+      66222.43
+     ],
+     [
+      "2016-10-24",
+      67595.16
+     ],
+     [
+      "2016-10-26",
+      66865.43
+     ],
+     [
+      "2016-10-28",
+      65839.84
+     ],
+     [
+      "2016-11-01",
+      65471.95
+     ],
+     [
+      "2016-11-03",
+      64829.08
+     ],
+     [
+      "2016-11-07",
+      66867.58
+     ],
+     [
+      "2016-11-09",
+      66180.28
+     ],
+     [
+      "2016-11-11",
+      64884.56
+     ],
+     [
+      "2016-11-15",
+      65096.79
+     ],
+     [
+      "2016-11-17",
+      67572.48
+     ],
+     [
+      "2016-11-21",
+      66711.88
+     ],
+     [
+      "2016-11-23",
+      65771.58
+     ],
+     [
+      "2016-11-28",
+      64994.89
+     ],
+     [
+      "2016-11-30",
+      64994.89
+     ],
+     [
+      "2016-12-02",
+      64994.89
+     ],
+     [
+      "2016-12-06",
+      64994.89
+     ],
+     [
+      "2016-12-08",
+      64994.89
+     ],
+     [
+      "2016-12-12",
+      64994.89
+     ],
+     [
+      "2016-12-14",
+      64994.89
+     ],
+     [
+      "2016-12-16",
+      64994.89
+     ],
+     [
+      "2016-12-20",
+      64994.89
+     ],
+     [
+      "2016-12-22",
+      64994.89
+     ],
+     [
+      "2016-12-27",
+      64994.89
+     ],
+     [
+      "2016-12-29",
+      64994.89
+     ],
+     [
+      "2017-01-03",
+      64994.89
+     ],
+     [
+      "2017-01-05",
+      64994.89
+     ],
+     [
+      "2017-01-09",
+      64994.89
+     ],
+     [
+      "2017-01-11",
+      64994.89
+     ],
+     [
+      "2017-01-13",
+      64994.89
+     ],
+     [
+      "2017-01-18",
+      64994.89
+     ],
+     [
+      "2017-01-20",
+      64994.89
+     ],
+     [
+      "2017-01-24",
+      64994.89
+     ],
+     [
+      "2017-01-26",
+      64994.89
+     ],
+     [
+      "2017-01-30",
+      64994.89
+     ],
+     [
+      "2017-02-01",
+      64994.89
+     ],
+     [
+      "2017-02-03",
+      64994.89
+     ],
+     [
+      "2017-02-07",
+      64994.89
+     ],
+     [
+      "2017-02-09",
+      64994.89
+     ],
+     [
+      "2017-02-13",
+      64994.89
+     ],
+     [
+      "2017-02-15",
+      64994.89
+     ],
+     [
+      "2017-02-17",
+      64994.89
+     ],
+     [
+      "2017-02-22",
+      65166.35
+     ],
+     [
+      "2017-02-24",
+      64862.17
+     ],
+     [
+      "2017-02-28",
+      64714.32
+     ],
+     [
+      "2017-03-02",
+      63788.43
+     ],
+     [
+      "2017-03-06",
+      63833.93
+     ],
+     [
+      "2017-03-08",
+      63568.33
+     ],
+     [
+      "2017-03-10",
+      63859.38
+     ],
+     [
+      "2017-03-14",
+      63382.59
+     ],
+     [
+      "2017-03-16",
+      63981.17
+     ],
+     [
+      "2017-03-20",
+      63644.33
+     ],
+     [
+      "2017-03-22",
+      61636.45
+     ],
+     [
+      "2017-03-24",
+      61636.45
+     ],
+     [
+      "2017-03-28",
+      61636.45
+     ],
+     [
+      "2017-03-30",
+      61636.45
+     ],
+     [
+      "2017-04-03",
+      61636.45
+     ],
+     [
+      "2017-04-05",
+      61636.45
+     ],
+     [
+      "2017-04-07",
+      61636.45
+     ],
+     [
+      "2017-04-11",
+      61636.45
+     ],
+     [
+      "2017-04-13",
+      60613.84
+     ],
+     [
+      "2017-04-18",
+      61470.29
+     ],
+     [
+      "2017-04-20",
+      62602.18
+     ],
+     [
+      "2017-04-24",
+      71091.7
+     ],
+     [
+      "2017-04-26",
+      73364.68
+     ],
+     [
+      "2017-04-28",
+      78400.19
+     ],
+     [
+      "2017-05-02",
+      86089.42
+     ],
+     [
+      "2017-05-04",
+      81026.43
+     ],
+     [
+      "2017-05-08",
+      81095.08
+     ],
+     [
+      "2017-05-10",
+      104512.64
+     ],
+     [
+      "2017-05-12",
+      115046.31
+     ],
+     [
+      "2017-05-16",
+      134697.62
+     ],
+     [
+      "2017-05-18",
+      127059.74
+     ],
+     [
+      "2017-05-22",
+      140218.26
+     ],
+     [
+      "2017-05-24",
+      139807.33
+     ],
+     [
+      "2017-05-26",
+      154076.3
+     ],
+     [
+      "2017-05-31",
+      151857.74
+     ],
+     [
+      "2017-06-02",
+      172260.6
+     ],
+     [
+      "2017-06-06",
+      166898.82
+     ],
+     [
+      "2017-06-08",
+      169282.19
+     ],
+     [
+      "2017-06-12",
+      163584.89
+     ],
+     [
+      "2017-06-14",
+      163258.87
+     ],
+     [
+      "2017-06-16",
+      158215.56
+     ],
+     [
+      "2017-06-20",
+      163266.01
+     ],
+     [
+      "2017-06-22",
+      163894.86
+     ],
+     [
+      "2017-06-26",
+      159452.82
+     ],
+     [
+      "2017-06-28",
+      159607.48
+     ],
+     [
+      "2017-06-30",
+      155599.36
+     ],
+     [
+      "2017-07-05",
+      155539.81
+     ],
+     [
+      "2017-07-07",
+      155539.81
+     ],
+     [
+      "2017-07-11",
+      155539.81
+     ],
+     [
+      "2017-07-13",
+      155539.81
+     ],
+     [
+      "2017-07-17",
+      155539.81
+     ],
+     [
+      "2017-07-19",
+      155539.81
+     ],
+     [
+      "2017-07-21",
+      155539.81
+     ],
+     [
+      "2017-07-25",
+      155539.81
+     ],
+     [
+      "2017-07-27",
+      155539.81
+     ],
+     [
+      "2017-07-31",
+      152122.54
+     ],
+     [
+      "2017-08-02",
+      170907.68
+     ],
+     [
+      "2017-08-04",
+      168577.6
+     ],
+     [
+      "2017-08-08",
+      177678.27
+     ],
+     [
+      "2017-08-10",
+      157604.26
+     ],
+     [
+      "2017-08-14",
+      176063.84
+     ],
+     [
+      "2017-08-16",
+      180546.51
+     ],
+     [
+      "2017-08-18",
+      165832.99
+     ],
+     [
+      "2017-08-22",
+      166417.29
+     ],
+     [
+      "2017-08-24",
+      163656.51
+     ],
+     [
+      "2017-08-28",
+      163656.51
+     ],
+     [
+      "2017-08-30",
+      163656.51
+     ],
+     [
+      "2017-09-01",
+      163656.51
+     ],
+     [
+      "2017-09-06",
+      163656.51
+     ],
+     [
+      "2017-09-08",
+      163656.51
+     ],
+     [
+      "2017-09-12",
+      163272.99
+     ],
+     [
+      "2017-09-14",
+      163427.49
+     ],
+     [
+      "2017-09-18",
+      162732.46
+     ],
+     [
+      "2017-09-20",
+      161082.17
+     ],
+     [
+      "2017-09-22",
+      158452.78
+     ],
+     [
+      "2017-09-26",
+      155983.32
+     ],
+     [
+      "2017-09-28",
+      159435.88
+     ],
+     [
+      "2017-10-02",
+      162989.21
+     ],
+     [
+      "2017-10-04",
+      163890.3
+     ],
+     [
+      "2017-10-06",
+      175621.2
+     ],
+     [
+      "2017-10-10",
+      174845.86
+     ],
+     [
+      "2017-10-12",
+      179937.64
+     ],
+     [
+      "2017-10-16",
+      186800.25
+     ],
+     [
+      "2017-10-18",
+      183502.18
+     ],
+     [
+      "2017-10-20",
+      183502.18
+     ],
+     [
+      "2017-10-24",
+      181872.79
+     ],
+     [
+      "2017-10-26",
+      179936.3
+     ],
+     [
+      "2017-10-30",
+      233831.56
+     ],
+     [
+      "2017-11-01",
+      243925.36
+     ],
+     [
+      "2017-11-03",
+      269621.42
+     ],
+     [
+      "2017-11-07",
+      286012.71
+     ],
+     [
+      "2017-11-09",
+      269093.53
+     ],
+     [
+      "2017-11-13",
+      284125.48
+     ],
+     [
+      "2017-11-15",
+      266653.7
+     ],
+     [
+      "2017-11-17",
+      275620.33
+     ],
+     [
+      "2017-11-21",
+      283055.24
+     ],
+     [
+      "2017-11-24",
+      286011.25
+     ],
+     [
+      "2017-11-28",
+      275931.33
+     ],
+     [
+      "2017-11-30",
+      268382.43
+     ],
+     [
+      "2017-12-04",
+      260887.68
+     ],
+     [
+      "2017-12-06",
+      262517.18
+     ],
+     [
+      "2017-12-08",
+      266276.79
+     ],
+     [
+      "2017-12-12",
+      269675.02
+     ],
+     [
+      "2017-12-14",
+      269234.7
+     ],
+     [
+      "2017-12-18",
+      285753.46
+     ],
+     [
+      "2017-12-20",
+      277161.41
+     ],
+     [
+      "2017-12-22",
+      275152.69
+     ],
+     [
+      "2017-12-27",
+      267050.07
+     ],
+     [
+      "2017-12-29",
+      263600.01
+     ],
+     [
+      "2018-01-03",
+      269695.82
+     ],
+     [
+      "2018-01-05",
+      277420.49
+     ],
+     [
+      "2018-01-09",
+      273404.93
+     ],
+     [
+      "2018-01-11",
+      273476.12
+     ],
+     [
+      "2018-01-16",
+      274546.67
+     ],
+     [
+      "2018-01-18",
+      286396.16
+     ],
+     [
+      "2018-01-22",
+      273637.71
+     ],
+     [
+      "2018-01-24",
+      273561.56
+     ],
+     [
+      "2018-01-26",
+      266229.4
+     ],
+     [
+      "2018-01-30",
+      259138.36
+     ],
+     [
+      "2018-02-01",
+      256931.82
+     ],
+     [
+      "2018-02-05",
+      251016.53
+     ],
+     [
+      "2018-02-07",
+      274323.51
+     ],
+     [
+      "2018-02-09",
+      268850.29
+     ],
+     [
+      "2018-02-13",
+      291960.19
+     ],
+     [
+      "2018-02-15",
+      338715.33
+     ],
+     [
+      "2018-02-20",
+      325748.43
+     ],
+     [
+      "2018-02-22",
+      318968.25
+     ],
+     [
+      "2018-02-26",
+      364871.08
+     ],
+     [
+      "2018-02-28",
+      356831.61
+     ],
+     [
+      "2018-03-02",
+      356831.61
+     ],
+     [
+      "2018-03-06",
+      356831.61
+     ],
+     [
+      "2018-03-08",
+      356831.61
+     ],
+     [
+      "2018-03-12",
+      356831.61
+     ],
+     [
+      "2018-03-14",
+      356831.61
+     ],
+     [
+      "2018-03-16",
+      356831.61
+     ],
+     [
+      "2018-03-20",
+      355142.56
+     ],
+     [
+      "2018-03-22",
+      348194.09
+     ],
+     [
+      "2018-03-26",
+      347324.09
+     ],
+     [
+      "2018-03-28",
+      347324.09
+     ],
+     [
+      "2018-04-02",
+      347324.09
+     ],
+     [
+      "2018-04-04",
+      347324.09
+     ],
+     [
+      "2018-04-06",
+      347324.09
+     ],
+     [
+      "2018-04-10",
+      347324.09
+     ],
+     [
+      "2018-04-12",
+      347324.09
+     ],
+     [
+      "2018-04-16",
+      347324.09
+     ],
+     [
+      "2018-04-18",
+      347324.09
+     ],
+     [
+      "2018-04-20",
+      347324.09
+     ],
+     [
+      "2018-04-24",
+      347324.09
+     ],
+     [
+      "2018-04-26",
+      347324.09
+     ],
+     [
+      "2018-04-30",
+      353256.7
+     ],
+     [
+      "2018-05-02",
+      384259.44
+     ],
+     [
+      "2018-05-04",
+      406713.94
+     ],
+     [
+      "2018-05-08",
+      412675.77
+     ],
+     [
+      "2018-05-10",
+      426351.04
+     ],
+     [
+      "2018-05-14",
+      421141.06
+     ],
+     [
+      "2018-05-16",
+      420777.52
+     ],
+     [
+      "2018-05-18",
+      412194.64
+     ],
+     [
+      "2018-05-22",
+      412139.36
+     ],
+     [
+      "2018-05-24",
+      413172.13
+     ],
+     [
+      "2018-05-29",
+      409931.4
+     ],
+     [
+      "2018-05-31",
+      402865.39
+     ],
+     [
+      "2018-06-04",
+      403855.68
+     ],
+     [
+      "2018-06-06",
+      403855.68
+     ],
+     [
+      "2018-06-08",
+      403855.68
+     ],
+     [
+      "2018-06-12",
+      403855.68
+     ],
+     [
+      "2018-06-14",
+      405204.64
+     ],
+     [
+      "2018-06-18",
+      394183.74
+     ],
+     [
+      "2018-06-20",
+      372415.8
+     ],
+     [
+      "2018-06-22",
+      368019.58
+     ],
+     [
+      "2018-06-26",
+      361106.86
+     ],
+     [
+      "2018-06-28",
+      359636.57
+     ],
+     [
+      "2018-07-02",
+      351950.71
+     ],
+     [
+      "2018-07-05",
+      351950.71
+     ],
+     [
+      "2018-07-09",
+      351950.71
+     ],
+     [
+      "2018-07-11",
+      351950.71
+     ],
+     [
+      "2018-07-13",
+      351950.71
+     ],
+     [
+      "2018-07-17",
+      351950.71
+     ],
+     [
+      "2018-07-19",
+      351950.71
+     ],
+     [
+      "2018-07-23",
+      349676.85
+     ],
+     [
+      "2018-07-25",
+      354519.89
+     ],
+     [
+      "2018-07-27",
+      343100.79
+     ],
+     [
+      "2018-07-31",
+      338591.71
+     ],
+     [
+      "2018-08-02",
+      435422.22
+     ],
+     [
+      "2018-08-06",
+      443327.57
+     ],
+     [
+      "2018-08-08",
+      438626.81
+     ],
+     [
+      "2018-08-10",
+      430579.77
+     ],
+     [
+      "2018-08-14",
+      443121.55
+     ],
+     [
+      "2018-08-16",
+      451303.93
+     ],
+     [
+      "2018-08-20",
+      456369.87
+     ],
+     [
+      "2018-08-22",
+      456284.29
+     ],
+     [
+      "2018-08-24",
+      456284.29
+     ],
+     [
+      "2018-08-28",
+      459087.61
+     ],
+     [
+      "2018-08-30",
+      457918.28
+     ],
+     [
+      "2018-09-04",
+      466337.39
+     ],
+     [
+      "2018-09-06",
+      453278.59
+     ],
+     [
+      "2018-09-10",
+      447196.03
+     ],
+     [
+      "2018-09-12",
+      450336.81
+     ],
+     [
+      "2018-09-14",
+      457233.75
+     ],
+     [
+      "2018-09-18",
+      451298.67
+     ],
+     [
+      "2018-09-20",
+      464345.22
+     ],
+     [
+      "2018-09-24",
+      463610.16
+     ],
+     [
+      "2018-09-26",
+      461287.82
+     ],
+     [
+      "2018-09-28",
+      477863.4
+     ],
+     [
+      "2018-10-02",
+      485694.79
+     ],
+     [
+      "2018-10-04",
+      481386.84
+     ],
+     [
+      "2018-10-08",
+      452331.97
+     ],
+     [
+      "2018-10-10",
+      436300.39
+     ],
+     [
+      "2018-10-12",
+      474682.44
+     ],
+     [
+      "2018-10-16",
+      487319.12
+     ],
+     [
+      "2018-10-18",
+      460299.83
+     ],
+     [
+      "2018-10-22",
+      460836.5
+     ],
+     [
+      "2018-10-24",
+      427284.21
+     ],
+     [
+      "2018-10-26",
+      448155.97
+     ],
+     [
+      "2018-10-30",
+      438014.24
+     ],
+     [
+      "2018-11-01",
+      438014.24
+     ],
+     [
+      "2018-11-05",
+      438014.24
+     ],
+     [
+      "2018-11-07",
+      438014.24
+     ],
+     [
+      "2018-11-09",
+      438014.24
+     ],
+     [
+      "2018-11-13",
+      438014.24
+     ],
+     [
+      "2018-11-15",
+      438014.24
+     ],
+     [
+      "2018-11-19",
+      438014.24
+     ],
+     [
+      "2018-11-21",
+      438014.24
+     ],
+     [
+      "2018-11-26",
+      438014.24
+     ],
+     [
+      "2018-11-28",
+      438014.24
+     ],
+     [
+      "2018-11-30",
+      438014.24
+     ],
+     [
+      "2018-12-04",
+      438014.24
+     ],
+     [
+      "2018-12-07",
+      438014.24
+     ],
+     [
+      "2018-12-11",
+      438014.24
+     ],
+     [
+      "2018-12-13",
+      438014.24
+     ],
+     [
+      "2018-12-17",
+      438014.24
+     ],
+     [
+      "2018-12-19",
+      438014.24
+     ],
+     [
+      "2018-12-21",
+      438014.24
+     ],
+     [
+      "2018-12-26",
+      438014.24
+     ],
+     [
+      "2018-12-28",
+      438014.24
+     ],
+     [
+      "2019-01-02",
+      438014.24
+     ],
+     [
+      "2019-01-04",
+      438014.24
+     ],
+     [
+      "2019-01-08",
+      438014.24
+     ],
+     [
+      "2019-01-10",
+      438014.24
+     ],
+     [
+      "2019-01-14",
+      438014.24
+     ],
+     [
+      "2019-01-16",
+      438014.24
+     ],
+     [
+      "2019-01-18",
+      438014.24
+     ],
+     [
+      "2019-01-23",
+      438014.24
+     ],
+     [
+      "2019-01-25",
+      438014.24
+     ],
+     [
+      "2019-01-29",
+      438014.24
+     ],
+     [
+      "2019-01-31",
+      438014.24
+     ],
+     [
+      "2019-02-04",
+      438014.24
+     ],
+     [
+      "2019-02-06",
+      438014.24
+     ],
+     [
+      "2019-02-08",
+      438014.24
+     ],
+     [
+      "2019-02-12",
+      438014.24
+     ],
+     [
+      "2019-02-14",
+      438014.24
+     ],
+     [
+      "2019-02-19",
+      438014.24
+     ],
+     [
+      "2019-02-21",
+      438014.24
+     ],
+     [
+      "2019-02-25",
+      438014.24
+     ],
+     [
+      "2019-02-27",
+      435248.62
+     ],
+     [
+      "2019-03-01",
+      427638.7
+     ],
+     [
+      "2019-03-05",
+      412410.68
+     ],
+     [
+      "2019-03-07",
+      391841.15
+     ],
+     [
+      "2019-03-11",
+      403768.11
+     ],
+     [
+      "2019-03-13",
+      421484.03
+     ],
+     [
+      "2019-03-15",
+      443592.4
+     ],
+     [
+      "2019-03-19",
+      468286.58
+     ],
+     [
+      "2019-03-21",
+      534473.15
+     ],
+     [
+      "2019-03-25",
+      469172.2
+     ],
+     [
+      "2019-03-27",
+      453329.61
+     ],
+     [
+      "2019-03-29",
+      476852.24
+     ],
+     [
+      "2019-04-02",
+      501891.87
+     ],
+     [
+      "2019-04-04",
+      501891.87
+     ],
+     [
+      "2019-04-08",
+      501891.87
+     ],
+     [
+      "2019-04-10",
+      501891.87
+     ],
+     [
+      "2019-04-12",
+      501891.87
+     ],
+     [
+      "2019-04-16",
+      501891.87
+     ],
+     [
+      "2019-04-18",
+      501891.87
+     ],
+     [
+      "2019-04-23",
+      513213.13
+     ],
+     [
+      "2019-04-25",
+      512781.95
+     ],
+     [
+      "2019-04-29",
+      513312.53
+     ],
+     [
+      "2019-05-01",
+      497977.95
+     ],
+     [
+      "2019-05-03",
+      510266.78
+     ],
+     [
+      "2019-05-07",
+      486017.24
+     ],
+     [
+      "2019-05-09",
+      489491.35
+     ],
+     [
+      "2019-05-13",
+      447618.43
+     ],
+     [
+      "2019-05-15",
+      469524.74
+     ],
+     [
+      "2019-05-17",
+      473815.7
+     ],
+     [
+      "2019-05-21",
+      454419.78
+     ],
+     [
+      "2019-05-23",
+      435803.16
+     ],
+     [
+      "2019-05-28",
+      426876.95
+     ],
+     [
+      "2019-05-30",
+      418103.9
+     ],
+     [
+      "2019-06-03",
+      405095.66
+     ],
+     [
+      "2019-06-05",
+      406772.52
+     ],
+     [
+      "2019-06-07",
+      422157.86
+     ],
+     [
+      "2019-06-11",
+      420126.94
+     ],
+     [
+      "2019-06-13",
+      419766.75
+     ],
+     [
+      "2019-06-17",
+      418826.69
+     ],
+     [
+      "2019-06-19",
+      429334.5
+     ],
+     [
+      "2019-06-21",
+      431727.86
+     ],
+     [
+      "2019-06-25",
+      410177.66
+     ],
+     [
+      "2019-06-27",
+      415515.4
+     ],
+     [
+      "2019-07-01",
+      415087.97
+     ],
+     [
+      "2019-07-03",
+      419072.78
+     ],
+     [
+      "2019-07-08",
+      394721.9
+     ],
+     [
+      "2019-07-10",
+      402409.64
+     ],
+     [
+      "2019-07-12",
+      404411.69
+     ],
+     [
+      "2019-07-16",
+      399338.78
+     ],
+     [
+      "2019-07-18",
+      390212.17
+     ],
+     [
+      "2019-07-22",
+      390212.17
+     ],
+     [
+      "2019-07-24",
+      390212.17
+     ],
+     [
+      "2019-07-26",
+      390212.17
+     ],
+     [
+      "2019-07-30",
+      390212.17
+     ],
+     [
+      "2019-08-01",
+      390212.17
+     ],
+     [
+      "2019-08-05",
+      390212.17
+     ],
+     [
+      "2019-08-07",
+      390212.17
+     ],
+     [
+      "2019-08-09",
+      390212.17
+     ],
+     [
+      "2019-08-13",
+      390212.17
+     ],
+     [
+      "2019-08-15",
+      390212.17
+     ],
+     [
+      "2019-08-19",
+      390212.17
+     ],
+     [
+      "2019-08-21",
+      390212.17
+     ],
+     [
+      "2019-08-23",
+      390212.17
+     ],
+     [
+      "2019-08-27",
+      390212.17
+     ],
+     [
+      "2019-08-29",
+      390212.17
+     ],
+     [
+      "2019-09-03",
+      390212.17
+     ],
+     [
+      "2019-09-05",
+      390212.17
+     ],
+     [
+      "2019-09-09",
+      390212.17
+     ],
+     [
+      "2019-09-11",
+      386632.29
+     ],
+     [
+      "2019-09-13",
+      386201.98
+     ],
+     [
+      "2019-09-17",
+      383790.29
+     ],
+     [
+      "2019-09-19",
+      392698.89
+     ],
+     [
+      "2019-09-23",
+      383348.35
+     ],
+     [
+      "2019-09-25",
+      375565.93
+     ],
+     [
+      "2019-09-27",
+      360638.35
+     ],
+     [
+      "2019-10-01",
+      358460.7
+     ],
+     [
+      "2019-10-03",
+      356489.91
+     ],
+     [
+      "2019-10-07",
+      356489.91
+     ],
+     [
+      "2019-10-09",
+      356489.91
+     ],
+     [
+      "2019-10-11",
+      356489.91
+     ],
+     [
+      "2019-10-15",
+      356489.91
+     ],
+     [
+      "2019-10-17",
+      356489.91
+     ],
+     [
+      "2019-10-21",
+      356489.91
+     ],
+     [
+      "2019-10-23",
+      356489.91
+     ],
+     [
+      "2019-10-25",
+      356489.91
+     ],
+     [
+      "2019-10-29",
+      356489.91
+     ],
+     [
+      "2019-10-31",
+      356489.91
+     ],
+     [
+      "2019-11-04",
+      356489.91
+     ],
+     [
+      "2019-11-06",
+      356489.91
+     ],
+     [
+      "2019-11-08",
+      356489.91
+     ],
+     [
+      "2019-11-12",
+      356489.91
+     ],
+     [
+      "2019-11-14",
+      356489.91
+     ],
+     [
+      "2019-11-18",
+      356489.91
+     ],
+     [
+      "2019-11-20",
+      356489.91
+     ],
+     [
+      "2019-11-22",
+      356489.91
+     ],
+     [
+      "2019-11-26",
+      356489.91
+     ],
+     [
+      "2019-11-29",
+      356489.91
+     ],
+     [
+      "2019-12-03",
+      356489.91
+     ],
+     [
+      "2019-12-05",
+      356489.91
+     ],
+     [
+      "2019-12-09",
+      356489.91
+     ],
+     [
+      "2019-12-11",
+      356489.91
+     ],
+     [
+      "2019-12-13",
+      356489.91
+     ],
+     [
+      "2019-12-17",
+      356489.91
+     ],
+     [
+      "2019-12-19",
+      356489.91
+     ],
+     [
+      "2019-12-23",
+      356489.91
+     ],
+     [
+      "2019-12-26",
+      356489.91
+     ],
+     [
+      "2019-12-30",
+      356489.91
+     ],
+     [
+      "2020-01-02",
+      356489.91
+     ],
+     [
+      "2020-01-06",
+      356489.91
+     ],
+     [
+      "2020-01-08",
+      356489.91
+     ],
+     [
+      "2020-01-10",
+      356489.91
+     ],
+     [
+      "2020-01-14",
+      356489.91
+     ],
+     [
+      "2020-01-16",
+      356489.91
+     ],
+     [
+      "2020-01-21",
+      356489.91
+     ],
+     [
+      "2020-01-23",
+      356489.91
+     ],
+     [
+      "2020-01-27",
+      370844.64
+     ],
+     [
+      "2020-01-29",
+      413903.68
+     ],
+     [
+      "2020-01-31",
+      413226.96
+     ],
+     [
+      "2020-02-04",
+      528972.0
+     ],
+     [
+      "2020-02-06",
+      572883.36
+     ],
+     [
+      "2020-02-10",
+      621128.8
+     ],
+     [
+      "2020-02-12",
+      613114.6
+     ],
+     [
+      "2020-02-14",
+      619039.74
+     ],
+     [
+      "2020-02-19",
+      595640.8
+     ],
+     [
+      "2020-02-21",
+      595640.8
+     ],
+     [
+      "2020-02-25",
+      595640.8
+     ],
+     [
+      "2020-02-27",
+      595640.8
+     ],
+     [
+      "2020-03-02",
+      595640.8
+     ],
+     [
+      "2020-03-04",
+      595640.8
+     ],
+     [
+      "2020-03-06",
+      595640.8
+     ],
+     [
+      "2020-03-10",
+      595640.8
+     ],
+     [
+      "2020-03-12",
+      595640.8
+     ],
+     [
+      "2020-03-16",
+      595640.8
+     ],
+     [
+      "2020-03-18",
+      595640.8
+     ],
+     [
+      "2020-03-20",
+      595640.8
+     ],
+     [
+      "2020-03-24",
+      595640.8
+     ],
+     [
+      "2020-03-26",
+      595640.8
+     ],
+     [
+      "2020-03-30",
+      595640.8
+     ],
+     [
+      "2020-04-01",
+      595640.8
+     ],
+     [
+      "2020-04-03",
+      595640.8
+     ],
+     [
+      "2020-04-07",
+      595640.8
+     ],
+     [
+      "2020-04-09",
+      595640.8
+     ],
+     [
+      "2020-04-14",
+      595640.8
+     ],
+     [
+      "2020-04-16",
+      595640.8
+     ],
+     [
+      "2020-04-20",
+      595640.8
+     ],
+     [
+      "2020-04-22",
+      595640.8
+     ],
+     [
+      "2020-04-24",
+      595640.8
+     ],
+     [
+      "2020-04-28",
+      595640.8
+     ],
+     [
+      "2020-04-30",
+      595640.8
+     ],
+     [
+      "2020-05-04",
+      595640.8
+     ],
+     [
+      "2020-05-06",
+      595640.8
+     ],
+     [
+      "2020-05-08",
+      595640.8
+     ],
+     [
+      "2020-05-12",
+      595640.8
+     ],
+     [
+      "2020-05-14",
+      595640.8
+     ],
+     [
+      "2020-05-18",
+      595640.8
+     ],
+     [
+      "2020-05-20",
+      595640.8
+     ],
+     [
+      "2020-05-22",
+      595640.8
+     ],
+     [
+      "2020-05-27",
+      595640.8
+     ],
+     [
+      "2020-05-29",
+      595640.8
+     ],
+     [
+      "2020-06-02",
+      595276.83
+     ],
+     [
+      "2020-06-04",
+      592831.95
+     ],
+     [
+      "2020-06-08",
+      591692.58
+     ],
+     [
+      "2020-06-10",
+      610668.61
+     ],
+     [
+      "2020-06-12",
+      597151.35
+     ],
+     [
+      "2020-06-16",
+      596238.9
+     ],
+     [
+      "2020-06-18",
+      600709.81
+     ],
+     [
+      "2020-06-22",
+      611511.81
+     ],
+     [
+      "2020-06-24",
+      610633.97
+     ],
+     [
+      "2020-06-26",
+      610633.97
+     ],
+     [
+      "2020-06-30",
+      614550.71
+     ],
+     [
+      "2020-07-02",
+      612451.76
+     ],
+     [
+      "2020-07-07",
+      619153.38
+     ],
+     [
+      "2020-07-09",
+      630130.54
+     ],
+     [
+      "2020-07-13",
+      620828.75
+     ],
+     [
+      "2020-07-15",
+      634131.23
+     ],
+     [
+      "2020-07-17",
+      624158.39
+     ],
+     [
+      "2020-07-21",
+      626910.61
+     ],
+     [
+      "2020-07-23",
+      622953.71
+     ],
+     [
+      "2020-07-27",
+      622953.71
+     ],
+     [
+      "2020-07-29",
+      625267.02
+     ],
+     [
+      "2020-07-31",
+      629831.05
+     ],
+     [
+      "2020-08-04",
+      656504.97
+     ],
+     [
+      "2020-08-06",
+      659021.45
+     ],
+     [
+      "2020-08-10",
+      645018.33
+     ],
+     [
+      "2020-08-12",
+      662261.02
+     ],
+     [
+      "2020-08-14",
+      668367.19
+     ],
+     [
+      "2020-08-18",
+      721814.67
+     ],
+     [
+      "2020-08-20",
+      721814.67
+     ],
+     [
+      "2020-08-24",
+      721814.67
+     ],
+     [
+      "2020-08-26",
+      721814.67
+     ],
+     [
+      "2020-08-28",
+      721814.67
+     ],
+     [
+      "2020-09-01",
+      721814.67
+     ],
+     [
+      "2020-09-03",
+      721814.67
+     ],
+     [
+      "2020-09-08",
+      726236.23
+     ],
+     [
+      "2020-09-10",
+      730132.62
+     ],
+     [
+      "2020-09-14",
+      733401.67
+     ],
+     [
+      "2020-09-16",
+      730878.47
+     ],
+     [
+      "2020-09-18",
+      714400.89
+     ],
+     [
+      "2020-09-22",
+      720878.16
+     ],
+     [
+      "2020-09-24",
+      702342.03
+     ],
+     [
+      "2020-09-28",
+      702342.03
+     ],
+     [
+      "2020-09-30",
+      702342.03
+     ],
+     [
+      "2020-10-02",
+      702342.03
+     ],
+     [
+      "2020-10-06",
+      702342.03
+     ],
+     [
+      "2020-10-08",
+      702342.03
+     ],
+     [
+      "2020-10-12",
+      702342.03
+     ],
+     [
+      "2020-10-14",
+      702342.03
+     ],
+     [
+      "2020-10-16",
+      700051.91
+     ],
+     [
+      "2020-10-20",
+      694177.23
+     ],
+     [
+      "2020-10-22",
+      681490.79
+     ],
+     [
+      "2020-10-26",
+      661603.93
+     ],
+     [
+      "2020-10-28",
+      649761.92
+     ],
+     [
+      "2020-10-30",
+      646586.36
+     ],
+     [
+      "2020-11-03",
+      644666.45
+     ],
+     [
+      "2020-11-05",
+      644666.45
+     ],
+     [
+      "2020-11-09",
+      644666.45
+     ],
+     [
+      "2020-11-11",
+      644666.45
+     ],
+     [
+      "2020-11-13",
+      644666.45
+     ],
+     [
+      "2020-11-17",
+      644666.45
+     ],
+     [
+      "2020-11-19",
+      644666.45
+     ],
+     [
+      "2020-11-23",
+      644666.45
+     ],
+     [
+      "2020-11-25",
+      644666.45
+     ],
+     [
+      "2020-11-30",
+      644666.45
+     ],
+     [
+      "2020-12-02",
+      644666.45
+     ],
+     [
+      "2020-12-04",
+      644666.45
+     ],
+     [
+      "2020-12-08",
+      644666.45
+     ],
+     [
+      "2020-12-10",
+      644666.45
+     ],
+     [
+      "2020-12-14",
+      651922.54
+     ],
+     [
+      "2020-12-16",
+      671947.64
+     ],
+     [
+      "2020-12-18",
+      674595.76
+     ],
+     [
+      "2020-12-22",
+      671657.21
+     ],
+     [
+      "2020-12-24",
+      668061.96
+     ],
+     [
+      "2020-12-29",
+      684201.03
+     ],
+     [
+      "2020-12-31",
+      676369.26
+     ],
+     [
+      "2021-01-05",
+      627542.65
+     ],
+     [
+      "2021-01-07",
+      627542.65
+     ],
+     [
+      "2021-01-11",
+      627542.65
+     ],
+     [
+      "2021-01-13",
+      627542.65
+     ],
+     [
+      "2021-01-15",
+      627542.65
+     ],
+     [
+      "2021-01-20",
+      627542.65
+     ],
+     [
+      "2021-01-22",
+      627542.65
+     ],
+     [
+      "2021-01-26",
+      627542.65
+     ],
+     [
+      "2021-01-28",
+      627542.65
+     ],
+     [
+      "2021-02-01",
+      627542.65
+     ],
+     [
+      "2021-02-03",
+      627542.65
+     ],
+     [
+      "2021-02-05",
+      628635.41
+     ],
+     [
+      "2021-02-09",
+      627986.96
+     ],
+     [
+      "2021-02-11",
+      625122.69
+     ],
+     [
+      "2021-02-16",
+      616380.24
+     ],
+     [
+      "2021-02-18",
+      602606.0
+     ],
+     [
+      "2021-02-22",
+      581744.76
+     ],
+     [
+      "2021-02-24",
+      594785.88
+     ],
+     [
+      "2021-02-26",
+      569417.94
+     ],
+     [
+      "2021-03-02",
+      590984.65
+     ],
+     [
+      "2021-03-04",
+      556469.21
+     ],
+     [
+      "2021-03-08",
+      539175.88
+     ],
+     [
+      "2021-03-10",
+      570205.26
+     ],
+     [
+      "2021-03-12",
+      581185.23
+     ],
+     [
+      "2021-03-16",
+      601860.91
+     ],
+     [
+      "2021-03-18",
+      567360.05
+     ],
+     [
+      "2021-03-22",
+      573007.03
+     ],
+     [
+      "2021-03-24",
+      557909.0
+     ],
+     [
+      "2021-03-26",
+      550838.74
+     ],
+     [
+      "2021-03-30",
+      550838.74
+     ],
+     [
+      "2021-04-01",
+      557713.3
+     ],
+     [
+      "2021-04-06",
+      562276.21
+     ],
+     [
+      "2021-04-08",
+      565807.67
+     ],
+     [
+      "2021-04-12",
+      566445.14
+     ],
+     [
+      "2021-04-14",
+      565952.45
+     ],
+     [
+      "2021-04-16",
+      574944.95
+     ],
+     [
+      "2021-04-20",
+      561127.68
+     ],
+     [
+      "2021-04-22",
+      556257.6
+     ],
+     [
+      "2021-04-26",
+      569693.69
+     ],
+     [
+      "2021-04-28",
+      553778.11
+     ],
+     [
+      "2021-04-30",
+      539450.01
+     ],
+     [
+      "2021-05-04",
+      528153.34
+     ],
+     [
+      "2021-05-06",
+      529085.04
+     ],
+     [
+      "2021-05-10",
+      521984.78
+     ],
+     [
+      "2021-05-12",
+      513501.57
+     ],
+     [
+      "2021-05-14",
+      513501.57
+     ],
+     [
+      "2021-05-18",
+      513501.57
+     ],
+     [
+      "2021-05-20",
+      513501.57
+     ],
+     [
+      "2021-05-24",
+      513501.57
+     ],
+     [
+      "2021-05-26",
+      513501.57
+     ],
+     [
+      "2021-05-28",
+      513501.57
+     ],
+     [
+      "2021-06-02",
+      513501.57
+     ],
+     [
+      "2021-06-04",
+      513501.57
+     ],
+     [
+      "2021-06-08",
+      513501.57
+     ],
+     [
+      "2021-06-10",
+      513501.57
+     ],
+     [
+      "2021-06-14",
+      513501.57
+     ],
+     [
+      "2021-06-16",
+      513501.57
+     ],
+     [
+      "2021-06-18",
+      513501.57
+     ],
+     [
+      "2021-06-22",
+      513501.57
+     ],
+     [
+      "2021-06-24",
+      513501.57
+     ],
+     [
+      "2021-06-28",
+      513501.57
+     ],
+     [
+      "2021-06-30",
+      513501.57
+     ],
+     [
+      "2021-07-02",
+      513501.57
+     ],
+     [
+      "2021-07-07",
+      513501.57
+     ],
+     [
+      "2021-07-09",
+      514278.63
+     ],
+     [
+      "2021-07-13",
+      516682.73
+     ],
+     [
+      "2021-07-15",
+      501849.73
+     ],
+     [
+      "2021-07-19",
+      491821.26
+     ],
+     [
+      "2021-07-21",
+      491821.26
+     ],
+     [
+      "2021-07-23",
+      491821.26
+     ],
+     [
+      "2021-07-27",
+      491821.26
+     ],
+     [
+      "2021-07-29",
+      491821.26
+     ],
+     [
+      "2021-08-02",
+      487861.57
+     ],
+     [
+      "2021-08-04",
+      489699.72
+     ],
+     [
+      "2021-08-06",
+      486316.88
+     ],
+     [
+      "2021-08-10",
+      482920.29
+     ],
+     [
+      "2021-08-12",
+      490900.24
+     ],
+     [
+      "2021-08-16",
+      493672.76
+     ],
+     [
+      "2021-08-18",
+      477950.88
+     ],
+     [
+      "2021-08-20",
+      474474.14
+     ],
+     [
+      "2021-08-24",
+      474474.14
+     ],
+     [
+      "2021-08-26",
+      474474.14
+     ],
+     [
+      "2021-08-30",
+      474474.14
+     ],
+     [
+      "2021-09-01",
+      474474.14
+     ],
+     [
+      "2021-09-03",
+      474474.14
+     ],
+     [
+      "2021-09-08",
+      474474.14
+     ],
+     [
+      "2021-09-10",
+      475104.78
+     ],
+     [
+      "2021-09-14",
+      470982.43
+     ],
+     [
+      "2021-09-16",
+      468176.82
+     ],
+     [
+      "2021-09-20",
+      444967.2
+     ],
+     [
+      "2021-09-22",
+      459123.57
+     ],
+     [
+      "2021-09-24",
+      473292.35
+     ],
+     [
+      "2021-09-28",
+      426733.05
+     ],
+     [
+      "2021-09-30",
+      415570.82
+     ],
+     [
+      "2021-10-04",
+      406176.08
+     ],
+     [
+      "2021-10-06",
+      443791.42
+     ],
+     [
+      "2021-10-08",
+      446842.92
+     ],
+     [
+      "2021-10-12",
+      424688.03
+     ],
+     [
+      "2021-10-14",
+      473763.07
+     ],
+     [
+      "2021-10-18",
+      497790.05
+     ],
+     [
+      "2021-10-20",
+      516083.56
+     ],
+     [
+      "2021-10-22",
+      508609.55
+     ],
+     [
+      "2021-10-26",
+      506451.33
+     ],
+     [
+      "2021-10-28",
+      506451.33
+     ],
+     [
+      "2021-11-01",
+      506451.33
+     ],
+     [
+      "2021-11-03",
+      506451.33
+     ],
+     [
+      "2021-11-05",
+      503124.4
+     ],
+     [
+      "2021-11-09",
+      498698.82
+     ],
+     [
+      "2021-11-11",
+      490547.69
+     ],
+     [
+      "2021-11-15",
+      495637.82
+     ],
+     [
+      "2021-11-17",
+      514229.27
+     ],
+     [
+      "2021-11-19",
+      571561.62
+     ],
+     [
+      "2021-11-23",
+      576810.12
+     ],
+     [
+      "2021-11-26",
+      539249.13
+     ],
+     [
+      "2021-11-30",
+      612217.72
+     ],
+     [
+      "2021-12-02",
+      596616.69
+     ],
+     [
+      "2021-12-06",
+      595740.93
+     ],
+     [
+      "2021-12-08",
+      595740.93
+     ],
+     [
+      "2021-12-10",
+      595740.93
+     ],
+     [
+      "2021-12-14",
+      595740.93
+     ],
+     [
+      "2021-12-16",
+      595740.93
+     ],
+     [
+      "2021-12-20",
+      595740.93
+     ],
+     [
+      "2021-12-22",
+      595740.93
+     ],
+     [
+      "2021-12-27",
+      595740.93
+     ],
+     [
+      "2021-12-29",
+      595740.93
+     ],
+     [
+      "2021-12-31",
+      595740.93
+     ],
+     [
+      "2022-01-04",
+      595740.93
+     ],
+     [
+      "2022-01-06",
+      595740.93
+     ],
+     [
+      "2022-01-10",
+      595740.93
+     ],
+     [
+      "2022-01-12",
+      595740.93
+     ],
+     [
+      "2022-01-14",
+      595740.93
+     ],
+     [
+      "2022-01-19",
+      587920.65
+     ],
+     [
+      "2022-01-21",
+      577657.53
+     ],
+     [
+      "2022-01-25",
+      571518.94
+     ],
+     [
+      "2022-01-27",
+      555406.44
+     ],
+     [
+      "2022-01-31",
+      704571.56
+     ],
+     [
+      "2022-02-02",
+      721372.75
+     ],
+     [
+      "2022-02-04",
+      666110.85
+     ],
+     [
+      "2022-02-08",
+      671534.03
+     ],
+     [
+      "2022-02-10",
+      651135.28
+     ],
+     [
+      "2022-02-14",
+      590771.08
+     ],
+     [
+      "2022-02-16",
+      598387.75
+     ],
+     [
+      "2022-02-18",
+      598387.75
+     ],
+     [
+      "2022-02-23",
+      598387.75
+     ],
+     [
+      "2022-02-25",
+      598387.75
+     ],
+     [
+      "2022-03-01",
+      598387.75
+     ],
+     [
+      "2022-03-03",
+      598387.75
+     ],
+     [
+      "2022-03-07",
+      598387.75
+     ],
+     [
+      "2022-03-09",
+      598387.75
+     ],
+     [
+      "2022-03-11",
+      598387.75
+     ],
+     [
+      "2022-03-15",
+      598387.75
+     ],
+     [
+      "2022-03-17",
+      598387.75
+     ],
+     [
+      "2022-03-21",
+      598387.75
+     ],
+     [
+      "2022-03-23",
+      598387.75
+     ],
+     [
+      "2022-03-25",
+      598387.75
+     ],
+     [
+      "2022-03-29",
+      598387.75
+     ],
+     [
+      "2022-03-31",
+      598387.75
+     ],
+     [
+      "2022-04-04",
+      598387.75
+     ],
+     [
+      "2022-04-06",
+      578208.16
+     ],
+     [
+      "2022-04-08",
+      571543.09
+     ],
+     [
+      "2022-04-12",
+      565551.51
+     ],
+     [
+      "2022-04-14",
+      565551.51
+     ],
+     [
+      "2022-04-19",
+      565551.51
+     ],
+     [
+      "2022-04-21",
+      565551.51
+     ],
+     [
+      "2022-04-25",
+      565551.51
+     ],
+     [
+      "2022-04-27",
+      565551.51
+     ],
+     [
+      "2022-04-29",
+      565551.51
+     ],
+     [
+      "2022-05-03",
+      565551.51
+     ],
+     [
+      "2022-05-05",
+      565551.51
+     ],
+     [
+      "2022-05-09",
+      565551.51
+     ],
+     [
+      "2022-05-11",
+      565551.51
+     ],
+     [
+      "2022-05-13",
+      565551.51
+     ],
+     [
+      "2022-05-17",
+      565551.51
+     ],
+     [
+      "2022-05-19",
+      565551.51
+     ],
+     [
+      "2022-05-23",
+      565551.51
+     ],
+     [
+      "2022-05-25",
+      565551.51
+     ],
+     [
+      "2022-05-27",
+      565551.51
+     ],
+     [
+      "2022-06-01",
+      565551.51
+     ],
+     [
+      "2022-06-03",
+      565551.51
+     ],
+     [
+      "2022-06-07",
+      565551.51
+     ],
+     [
+      "2022-06-09",
+      565551.51
+     ],
+     [
+      "2022-06-13",
+      565551.51
+     ],
+     [
+      "2022-06-15",
+      565551.51
+     ],
+     [
+      "2022-06-17",
+      565551.51
+     ],
+     [
+      "2022-06-22",
+      565551.51
+     ],
+     [
+      "2022-06-24",
+      565551.51
+     ],
+     [
+      "2022-06-28",
+      565551.51
+     ],
+     [
+      "2022-06-30",
+      565551.51
+     ],
+     [
+      "2022-07-05",
+      565551.51
+     ],
+     [
+      "2022-07-07",
+      565551.51
+     ],
+     [
+      "2022-07-11",
+      565551.51
+     ],
+     [
+      "2022-07-13",
+      565551.51
+     ],
+     [
+      "2022-07-15",
+      565551.51
+     ],
+     [
+      "2022-07-19",
+      565551.51
+     ],
+     [
+      "2022-07-21",
+      565551.51
+     ],
+     [
+      "2022-07-25",
+      565551.51
+     ],
+     [
+      "2022-07-27",
+      565551.51
+     ],
+     [
+      "2022-07-29",
+      565551.51
+     ],
+     [
+      "2022-08-02",
+      565551.51
+     ],
+     [
+      "2022-08-04",
+      565551.51
+     ],
+     [
+      "2022-08-08",
+      565551.51
+     ],
+     [
+      "2022-08-10",
+      565551.51
+     ],
+     [
+      "2022-08-12",
+      565551.51
+     ],
+     [
+      "2022-08-16",
+      565551.51
+     ],
+     [
+      "2022-08-18",
+      565551.51
+     ],
+     [
+      "2022-08-22",
+      565551.51
+     ],
+     [
+      "2022-08-24",
+      565551.51
+     ],
+     [
+      "2022-08-26",
+      565551.51
+     ],
+     [
+      "2022-08-30",
+      565551.51
+     ],
+     [
+      "2022-09-01",
+      565551.51
+     ],
+     [
+      "2022-09-06",
+      546018.31
+     ],
+     [
+      "2022-09-08",
+      559787.31
+     ],
+     [
+      "2022-09-12",
+      597059.15
+     ],
+     [
+      "2022-09-14",
+      553241.72
+     ],
+     [
+      "2022-09-16",
+      532256.8
+     ],
+     [
+      "2022-09-20",
+      523731.81
+     ],
+     [
+      "2022-09-22",
+      516476.58
+     ],
+     [
+      "2022-09-26",
+      516476.58
+     ],
+     [
+      "2022-09-28",
+      516476.58
+     ],
+     [
+      "2022-09-30",
+      516476.58
+     ],
+     [
+      "2022-10-04",
+      564492.0
+     ],
+     [
+      "2022-10-06",
+      552697.14
+     ],
+     [
+      "2022-10-10",
+      506475.62
+     ],
+     [
+      "2022-10-12",
+      488736.12
+     ],
+     [
+      "2022-10-14",
+      488736.12
+     ],
+     [
+      "2022-10-18",
+      488736.12
+     ],
+     [
+      "2022-10-20",
+      488736.12
+     ],
+     [
+      "2022-10-24",
+      488736.12
+     ],
+     [
+      "2022-10-26",
+      488736.12
+     ],
+     [
+      "2022-10-28",
+      488736.12
+     ],
+     [
+      "2022-11-01",
+      488736.12
+     ],
+     [
+      "2022-11-03",
+      488736.12
+     ],
+     [
+      "2022-11-07",
+      488736.12
+     ],
+     [
+      "2022-11-09",
+      488736.12
+     ],
+     [
+      "2022-11-11",
+      488736.12
+     ],
+     [
+      "2022-11-15",
+      488736.12
+     ],
+     [
+      "2022-11-17",
+      488736.12
+     ],
+     [
+      "2022-11-21",
+      488736.12
+     ],
+     [
+      "2022-11-23",
+      488736.12
+     ],
+     [
+      "2022-11-28",
+      488736.12
+     ],
+     [
+      "2022-11-30",
+      488736.12
+     ],
+     [
+      "2022-12-02",
+      488736.12
+     ],
+     [
+      "2022-12-06",
+      488736.12
+     ],
+     [
+      "2022-12-08",
+      488736.12
+     ],
+     [
+      "2022-12-12",
+      488736.12
+     ],
+     [
+      "2022-12-14",
+      488736.12
+     ],
+     [
+      "2022-12-16",
+      488736.12
+     ],
+     [
+      "2022-12-20",
+      488736.12
+     ],
+     [
+      "2022-12-22",
+      488736.12
+     ],
+     [
+      "2022-12-27",
+      488736.12
+     ],
+     [
+      "2022-12-29",
+      488736.12
+     ],
+     [
+      "2023-01-03",
+      488736.12
+     ],
+     [
+      "2023-01-05",
+      488736.12
+     ],
+     [
+      "2023-01-09",
+      488736.12
+     ],
+     [
+      "2023-01-11",
+      488736.12
+     ],
+     [
+      "2023-01-13",
+      488736.12
+     ],
+     [
+      "2023-01-18",
+      488736.12
+     ],
+     [
+      "2023-01-20",
+      488736.12
+     ],
+     [
+      "2023-01-24",
+      488736.12
+     ],
+     [
+      "2023-01-26",
+      488736.12
+     ],
+     [
+      "2023-01-30",
+      488736.12
+     ],
+     [
+      "2023-02-01",
+      488736.12
+     ],
+     [
+      "2023-02-03",
+      488736.12
+     ],
+     [
+      "2023-02-07",
+      488736.12
+     ],
+     [
+      "2023-02-09",
+      488736.12
+     ],
+     [
+      "2023-02-13",
+      488736.12
+     ],
+     [
+      "2023-02-15",
+      488736.12
+     ],
+     [
+      "2023-02-17",
+      482322.02
+     ],
+     [
+      "2023-02-22",
+      476233.77
+     ],
+     [
+      "2023-02-24",
+      474268.57
+     ],
+     [
+      "2023-02-28",
+      474268.57
+     ],
+     [
+      "2023-03-02",
+      474268.57
+     ],
+     [
+      "2023-03-06",
+      474268.57
+     ],
+     [
+      "2023-03-08",
+      474268.57
+     ],
+     [
+      "2023-03-10",
+      474268.57
+     ],
+     [
+      "2023-03-14",
+      474268.57
+     ],
+     [
+      "2023-03-16",
+      474268.57
+     ],
+     [
+      "2023-03-20",
+      474268.57
+     ],
+     [
+      "2023-03-22",
+      474268.57
+     ],
+     [
+      "2023-03-24",
+      474268.57
+     ],
+     [
+      "2023-03-28",
+      474268.57
+     ],
+     [
+      "2023-03-30",
+      474268.57
+     ],
+     [
+      "2023-04-03",
+      474268.57
+     ],
+     [
+      "2023-04-05",
+      474268.57
+     ],
+     [
+      "2023-04-10",
+      480932.11
+     ],
+     [
+      "2023-04-12",
+      468388.09
+     ],
+     [
+      "2023-04-14",
+      465962.87
+     ],
+     [
+      "2023-04-18",
+      475760.06
+     ],
+     [
+      "2023-04-20",
+      469900.88
+     ],
+     [
+      "2023-04-24",
+      466192.22
+     ],
+     [
+      "2023-04-26",
+      466589.07
+     ],
+     [
+      "2023-04-28",
+      474700.21
+     ],
+     [
+      "2023-05-02",
+      473759.98
+     ],
+     [
+      "2023-05-04",
+      473759.98
+     ],
+     [
+      "2023-05-08",
+      473759.98
+     ],
+     [
+      "2023-05-10",
+      473759.98
+     ],
+     [
+      "2023-05-12",
+      473759.98
+     ],
+     [
+      "2023-05-16",
+      473759.98
+     ],
+     [
+      "2023-05-18",
+      473759.98
+     ],
+     [
+      "2023-05-22",
+      473759.98
+     ],
+     [
+      "2023-05-24",
+      473759.98
+     ],
+     [
+      "2023-05-26",
+      473759.98
+     ],
+     [
+      "2023-05-31",
+      473759.98
+     ],
+     [
+      "2023-06-02",
+      473759.98
+     ],
+     [
+      "2023-06-06",
+      473759.98
+     ],
+     [
+      "2023-06-08",
+      473759.98
+     ],
+     [
+      "2023-06-12",
+      473759.98
+     ],
+     [
+      "2023-06-14",
+      473759.98
+     ],
+     [
+      "2023-06-16",
+      473759.98
+     ],
+     [
+      "2023-06-21",
+      473759.98
+     ],
+     [
+      "2023-06-23",
+      473759.98
+     ],
+     [
+      "2023-06-27",
+      473759.98
+     ],
+     [
+      "2023-06-29",
+      473759.98
+     ],
+     [
+      "2023-07-03",
+      473759.98
+     ],
+     [
+      "2023-07-06",
+      473759.98
+     ],
+     [
+      "2023-07-10",
+      473759.98
+     ],
+     [
+      "2023-07-12",
+      473759.98
+     ],
+     [
+      "2023-07-14",
+      473759.98
+     ],
+     [
+      "2023-07-18",
+      473759.98
+     ],
+     [
+      "2023-07-20",
+      473759.98
+     ],
+     [
+      "2023-07-24",
+      473759.98
+     ],
+     [
+      "2023-07-26",
+      473759.98
+     ],
+     [
+      "2023-07-28",
+      473759.98
+     ],
+     [
+      "2023-08-01",
+      473759.98
+     ],
+     [
+      "2023-08-03",
+      473759.98
+     ],
+     [
+      "2023-08-07",
+      467009.7
+     ],
+     [
+      "2023-08-09",
+      464883.12
+     ],
+     [
+      "2023-08-11",
+      463598.4
+     ],
+     [
+      "2023-08-15",
+      460714.96
+     ],
+     [
+      "2023-08-17",
+      451720.86
+     ],
+     [
+      "2023-08-21",
+      463508.29
+     ],
+     [
+      "2023-08-23",
+      480143.77
+     ],
+     [
+      "2023-08-25",
+      463756.47
+     ],
+     [
+      "2023-08-29",
+      488285.87
+     ],
+     [
+      "2023-08-31",
+      496008.15
+     ],
+     [
+      "2023-09-05",
+      506426.7
+     ],
+     [
+      "2023-09-07",
+      451768.63
+     ],
+     [
+      "2023-09-11",
+      467567.48
+     ],
+     [
+      "2023-09-13",
+      475543.87
+     ],
+     [
+      "2023-09-15",
+      468084.96
+     ],
+     [
+      "2023-09-19",
+      461164.05
+     ],
+     [
+      "2023-09-21",
+      440495.74
+     ],
+     [
+      "2023-09-25",
+      441209.07
+     ],
+     [
+      "2023-09-27",
+      441209.07
+     ],
+     [
+      "2023-09-29",
+      438313.93
+     ],
+     [
+      "2023-10-03",
+      436719.43
+     ],
+     [
+      "2023-10-05",
+      444920.57
+     ],
+     [
+      "2023-10-09",
+      462130.64
+     ],
+     [
+      "2023-10-11",
+      465352.14
+     ],
+     [
+      "2023-10-13",
+      452615.35
+     ],
+     [
+      "2023-10-17",
+      459820.67
+     ],
+     [
+      "2023-10-19",
+      455269.39
+     ],
+     [
+      "2023-10-23",
+      454500.78
+     ],
+     [
+      "2023-10-25",
+      454500.78
+     ],
+     [
+      "2023-10-27",
+      453198.12
+     ],
+     [
+      "2023-10-31",
+      462569.9
+     ],
+     [
+      "2023-11-02",
+      511882.84
+     ],
+     [
+      "2023-11-06",
+      530577.33
+     ],
+     [
+      "2023-11-08",
+      565766.09
+     ],
+     [
+      "2023-11-10",
+      605316.89
+     ],
+     [
+      "2023-11-14",
+      611881.89
+     ],
+     [
+      "2023-11-16",
+      642838.03
+     ],
+     [
+      "2023-11-20",
+      630224.98
+     ],
+     [
+      "2023-11-22",
+      630224.98
+     ],
+     [
+      "2023-11-27",
+      623278.76
+     ],
+     [
+      "2023-11-29",
+      621357.01
+     ],
+     [
+      "2023-12-01",
+      611059.45
+     ],
+     [
+      "2023-12-05",
+      611059.45
+     ],
+     [
+      "2023-12-07",
+      611059.45
+     ],
+     [
+      "2023-12-11",
+      611059.45
+     ],
+     [
+      "2023-12-13",
+      611059.45
+     ],
+     [
+      "2023-12-15",
+      611059.45
+     ],
+     [
+      "2023-12-19",
+      611059.45
+     ],
+     [
+      "2023-12-21",
+      611059.45
+     ],
+     [
+      "2023-12-26",
+      611059.45
+     ],
+     [
+      "2023-12-28",
+      611059.45
+     ],
+     [
+      "2024-01-02",
+      611059.45
+     ],
+     [
+      "2024-01-04",
+      611059.45
+     ],
+     [
+      "2024-01-08",
+      627241.95
+     ],
+     [
+      "2024-01-10",
+      627637.42
+     ],
+     [
+      "2024-01-12",
+      621444.7
+     ],
+     [
+      "2024-01-17",
+      604454.48
+     ],
+     [
+      "2024-01-19",
+      656123.78
+     ],
+     [
+      "2024-01-23",
+      677517.26
+     ],
+     [
+      "2024-01-25",
+      668407.68
+     ],
+     [
+      "2024-01-29",
+      647349.69
+     ],
+     [
+      "2024-01-31",
+      647349.69
+     ],
+     [
+      "2024-02-02",
+      700552.19
+     ],
+     [
+      "2024-02-06",
+      730282.38
+     ],
+     [
+      "2024-02-08",
+      739263.35
+     ],
+     [
+      "2024-02-12",
+      762010.02
+     ],
+     [
+      "2024-02-14",
+      771205.91
+     ],
+     [
+      "2024-02-16",
+      715726.86
+     ],
+     [
+      "2024-02-21",
+      629993.14
+     ],
+     [
+      "2024-02-23",
+      795346.33
+     ],
+     [
+      "2024-02-27",
+      782089.85
+     ],
+     [
+      "2024-02-29",
+      765628.76
+     ],
+     [
+      "2024-03-04",
+      763321.84
+     ],
+     [
+      "2024-03-06",
+      730810.84
+     ],
+     [
+      "2024-03-08",
+      740502.7
+     ],
+     [
+      "2024-03-12",
+      778268.77
+     ],
+     [
+      "2024-03-14",
+      785952.18
+     ],
+     [
+      "2024-03-18",
+      760300.1
+     ],
+     [
+      "2024-03-20",
+      828182.0
+     ],
+     [
+      "2024-03-22",
+      783408.39
+     ],
+     [
+      "2024-03-26",
+      737410.21
+     ],
+     [
+      "2024-03-28",
+      731989.28
+     ],
+     [
+      "2024-04-02",
+      731989.28
+     ],
+     [
+      "2024-04-04",
+      731989.28
+     ],
+     [
+      "2024-04-08",
+      731989.28
+     ],
+     [
+      "2024-04-10",
+      731989.28
+     ],
+     [
+      "2024-04-12",
+      731989.28
+     ],
+     [
+      "2024-04-16",
+      731989.28
+     ],
+     [
+      "2024-04-18",
+      731989.28
+     ],
+     [
+      "2024-04-22",
+      731989.28
+     ],
+     [
+      "2024-04-24",
+      731989.28
+     ],
+     [
+      "2024-04-26",
+      731989.28
+     ],
+     [
+      "2024-04-30",
+      731989.28
+     ],
+     [
+      "2024-05-02",
+      731989.28
+     ],
+     [
+      "2024-05-06",
+      731989.28
+     ],
+     [
+      "2024-05-08",
+      731989.28
+     ],
+     [
+      "2024-05-10",
+      731989.28
+     ],
+     [
+      "2024-05-14",
+      731989.28
+     ],
+     [
+      "2024-05-16",
+      731989.28
+     ],
+     [
+      "2024-05-20",
+      731989.28
+     ],
+     [
+      "2024-05-22",
+      731989.28
+     ],
+     [
+      "2024-05-24",
+      731989.28
+     ],
+     [
+      "2024-05-29",
+      731989.28
+     ],
+     [
+      "2024-05-31",
+      728876.71
+     ],
+     [
+      "2024-06-04",
+      719460.87
+     ],
+     [
+      "2024-06-06",
+      738125.51
+     ],
+     [
+      "2024-06-10",
+      742857.24
+     ],
+     [
+      "2024-06-12",
+      792630.64
+     ],
+     [
+      "2024-06-14",
+      793618.79
+     ],
+     [
+      "2024-06-18",
+      806748.93
+     ],
+     [
+      "2024-06-21",
+      804234.42
+     ],
+     [
+      "2024-06-25",
+      804234.42
+     ],
+     [
+      "2024-06-27",
+      804234.42
+     ],
+     [
+      "2024-07-01",
+      838614.78
+     ],
+     [
+      "2024-07-03",
+      851897.24
+     ],
+     [
+      "2024-07-08",
+      871835.23
+     ],
+     [
+      "2024-07-10",
+      876805.86
+     ],
+     [
+      "2024-07-12",
+      824850.7
+     ],
+     [
+      "2024-07-16",
+      806394.19
+     ],
+     [
+      "2024-07-18",
+      782808.89
+     ],
+     [
+      "2024-07-22",
+      772256.83
+     ],
+     [
+      "2024-07-24",
+      754673.02
+     ],
+     [
+      "2024-07-26",
+      752349.31
+     ],
+     [
+      "2024-07-30",
+      752349.31
+     ],
+     [
+      "2024-08-01",
+      752349.31
+     ],
+     [
+      "2024-08-05",
+      766614.17
+     ],
+     [
+      "2024-08-07",
+      770860.68
+     ],
+     [
+      "2024-08-09",
+      788103.89
+     ],
+     [
+      "2024-08-13",
+      808799.98
+     ],
+     [
+      "2024-08-15",
+      831662.3
+     ],
+     [
+      "2024-08-19",
+      829268.64
+     ],
+     [
+      "2024-08-21",
+      833324.77
+     ],
+     [
+      "2024-08-23",
+      804857.39
+     ],
+     [
+      "2024-08-27",
+      798596.49
+     ],
+     [
+      "2024-08-29",
+      798596.49
+     ],
+     [
+      "2024-09-03",
+      798596.49
+     ],
+     [
+      "2024-09-05",
+      801133.29
+     ],
+     [
+      "2024-09-09",
+      781549.11
+     ],
+     [
+      "2024-09-11",
+      830423.78
+     ],
+     [
+      "2024-09-13",
+      858978.87
+     ],
+     [
+      "2024-09-17",
+      875958.34
+     ],
+     [
+      "2024-09-19",
+      892868.64
+     ],
+     [
+      "2024-09-23",
+      863245.15
+     ],
+     [
+      "2024-09-25",
+      841097.08
+     ],
+     [
+      "2024-09-27",
+      841097.08
+     ],
+     [
+      "2024-10-01",
+      841097.08
+     ],
+     [
+      "2024-10-03",
+      841097.08
+     ],
+     [
+      "2024-10-07",
+      834687.37
+     ],
+     [
+      "2024-10-09",
+      857072.08
+     ],
+     [
+      "2024-10-11",
+      854692.56
+     ],
+     [
+      "2024-10-15",
+      847022.41
+     ],
+     [
+      "2024-10-17",
+      835575.55
+     ],
+     [
+      "2024-10-21",
+      844237.99
+     ],
+     [
+      "2024-10-23",
+      826260.54
+     ],
+     [
+      "2024-10-25",
+      842974.31
+     ],
+     [
+      "2024-10-29",
+      848196.48
+     ],
+     [
+      "2024-10-31",
+      848196.48
+     ],
+     [
+      "2024-11-04",
+      848196.48
+     ],
+     [
+      "2024-11-06",
+      848196.48
+     ],
+     [
+      "2024-11-08",
+      848196.48
+     ],
+     [
+      "2024-11-12",
+      848196.48
+     ],
+     [
+      "2024-11-14",
+      848196.48
+     ],
+     [
+      "2024-11-18",
+      848196.48
+     ],
+     [
+      "2024-11-20",
+      848196.48
+     ],
+     [
+      "2024-11-22",
+      848196.48
+     ],
+     [
+      "2024-11-26",
+      848196.48
+     ],
+     [
+      "2024-11-29",
+      848196.48
+     ],
+     [
+      "2024-12-03",
+      848196.48
+     ],
+     [
+      "2024-12-05",
+      848196.48
+     ],
+     [
+      "2024-12-09",
+      886097.83
+     ],
+     [
+      "2024-12-11",
+      875465.61
+     ],
+     [
+      "2024-12-13",
+      885695.5
+     ],
+     [
+      "2024-12-17",
+      936452.97
+     ],
+     [
+      "2024-12-19",
+      902590.3
+     ],
+     [
+      "2024-12-23",
+      964872.99
+     ],
+     [
+      "2024-12-26",
+      1013988.12
+     ],
+     [
+      "2024-12-30",
+      921007.63
+     ],
+     [
+      "2025-01-02",
+      910536.79
+     ],
+     [
+      "2025-01-06",
+      934255.84
+     ],
+     [
+      "2025-01-08",
+      916311.44
+     ],
+     [
+      "2025-01-13",
+      893118.81
+     ],
+     [
+      "2025-01-15",
+      917021.95
+     ],
+     [
+      "2025-01-17",
+      902775.28
+     ],
+     [
+      "2025-01-22",
+      888754.88
+     ],
+     [
+      "2025-01-24",
+      881825.61
+     ],
+     [
+      "2025-01-28",
+      868183.0
+     ],
+     [
+      "2025-01-30",
+      865856.67
+     ],
+     [
+      "2025-02-03",
+      852081.6
+     ],
+     [
+      "2025-02-05",
+      864378.12
+     ],
+     [
+      "2025-02-07",
+      862823.16
+     ],
+     [
+      "2025-02-11",
+      862823.16
+     ],
+     [
+      "2025-02-13",
+      862823.16
+     ],
+     [
+      "2025-02-18",
+      862823.16
+     ],
+     [
+      "2025-02-20",
+      862823.16
+     ],
+     [
+      "2025-02-24",
+      862823.16
+     ],
+     [
+      "2025-02-26",
+      862823.16
+     ],
+     [
+      "2025-02-28",
+      862823.16
+     ],
+     [
+      "2025-03-04",
+      847382.49
+     ],
+     [
+      "2025-03-06",
+      886385.31
+     ],
+     [
+      "2025-03-10",
+      823004.55
+     ],
+     [
+      "2025-03-12",
+      831420.09
+     ],
+     [
+      "2025-03-14",
+      854597.91
+     ],
+     [
+      "2025-03-18",
+      824526.19
+     ],
+     [
+      "2025-03-20",
+      834241.37
+     ],
+     [
+      "2025-03-24",
+      859880.54
+     ],
+     [
+      "2025-03-26",
+      846342.09
+     ],
+     [
+      "2025-03-28",
+      834184.01
+     ],
+     [
+      "2025-04-01",
+      834184.01
+     ],
+     [
+      "2025-04-03",
+      832258.56
+     ],
+     [
+      "2025-04-07",
+      806491.9
+     ],
+     [
+      "2025-04-09",
+      926256.68
+     ],
+     [
+      "2025-04-11",
+      918635.19
+     ],
+     [
+      "2025-04-15",
+      905934.31
+     ],
+     [
+      "2025-04-17",
+      861727.23
+     ],
+     [
+      "2025-04-22",
+      853520.57
+     ],
+     [
+      "2025-04-24",
+      904679.14
+     ],
+     [
+      "2025-04-28",
+      907874.08
+     ],
+     [
+      "2025-04-30",
+      916728.19
+     ],
+     [
+      "2025-05-02",
+      1030228.4
+     ],
+     [
+      "2025-05-06",
+      1030228.4
+     ],
+     [
+      "2025-05-08",
+      1030228.4
+     ],
+     [
+      "2025-05-12",
+      1030228.4
+     ],
+     [
+      "2025-05-14",
+      1030228.4
+     ],
+     [
+      "2025-05-16",
+      1030228.4
+     ],
+     [
+      "2025-05-20",
+      1030228.4
+     ],
+     [
+      "2025-05-22",
+      1023131.84
+     ],
+     [
+      "2025-05-27",
+      1042486.19
+     ],
+     [
+      "2025-05-29",
+      1055537.41
+     ],
+     [
+      "2025-06-02",
+      1046323.89
+     ],
+     [
+      "2025-06-04",
+      1077873.11
+     ],
+     [
+      "2025-06-06",
+      1076544.42
+     ],
+     [
+      "2025-06-10",
+      1078889.03
+     ],
+     [
+      "2025-06-12",
+      1074361.45
+     ],
+     [
+      "2025-06-16",
+      1031711.98
+     ],
+     [
+      "2025-06-18",
+      1031711.98
+     ],
+     [
+      "2025-06-23",
+      1031711.98
+     ],
+     [
+      "2025-06-25",
+      1023228.47
+     ],
+     [
+      "2025-06-27",
+      1018839.08
+     ],
+     [
+      "2025-07-01",
+      1063690.38
+     ],
+     [
+      "2025-07-03",
+      1184085.48
+     ],
+     [
+      "2025-07-08",
+      1097421.53
+     ],
+     [
+      "2025-07-10",
+      1152175.19
+     ],
+     [
+      "2025-07-14",
+      1101591.69
+     ],
+     [
+      "2025-07-16",
+      1105849.24
+     ],
+     [
+      "2025-07-18",
+      1154652.35
+     ],
+     [
+      "2025-07-22",
+      1107640.38
+     ],
+     [
+      "2025-07-24",
+      1153696.25
+     ],
+     [
+      "2025-07-28",
+      1157141.73
+     ],
+     [
+      "2025-07-30",
+      1117658.07
+     ],
+     [
+      "2025-08-01",
+      1027982.94
+     ],
+     [
+      "2025-08-05",
+      1063083.48
+     ],
+     [
+      "2025-08-07",
+      1089428.52
+     ],
+     [
+      "2025-08-11",
+      1101759.64
+     ],
+     [
+      "2025-08-13",
+      1152627.6
+     ],
+     [
+      "2025-08-15",
+      1122131.3
+     ],
+     [
+      "2025-08-19",
+      1043283.91
+     ],
+     [
+      "2025-08-21",
+      1000005.54
+     ],
+     [
+      "2025-08-25",
+      1013866.81
+     ],
+     [
+      "2025-08-27",
+      1023723.72
+     ],
+     [
+      "2025-08-29",
+      977841.92
+     ],
+     [
+      "2025-09-03",
+      967665.07
+     ],
+     [
+      "2025-09-05",
+      973258.06
+     ],
+     [
+      "2025-09-09",
+      956226.08
+     ],
+     [
+      "2025-09-11",
+      959527.14
+     ],
+     [
+      "2025-09-15",
+      973579.64
+     ],
+     [
+      "2025-09-17",
+      973579.64
+     ],
+     [
+      "2025-09-19",
+      973579.64
+     ],
+     [
+      "2025-09-23",
+      973579.64
+     ],
+     [
+      "2025-09-25",
+      973579.64
+     ],
+     [
+      "2025-09-29",
+      973579.64
+     ],
+     [
+      "2025-10-01",
+      973579.64
+     ],
+     [
+      "2025-10-03",
+      962454.17
+     ],
+     [
+      "2025-10-07",
+      961224.72
+     ],
+     [
+      "2025-10-09",
+      978149.86
+     ],
+     [
+      "2025-10-13",
+      985457.61
+     ],
+     [
+      "2025-10-15",
+      983349.66
+     ],
+     [
+      "2025-10-17",
+      982658.91
+     ],
+     [
+      "2025-10-21",
+      998584.1
+     ],
+     [
+      "2025-10-23",
+      991595.17
+     ],
+     [
+      "2025-10-27",
+      1007579.06
+     ],
+     [
+      "2025-10-29",
+      1007579.06
+     ],
+     [
+      "2025-10-31",
+      990231.42
+     ],
+     [
+      "2025-11-04",
+      974421.76
+     ],
+     [
+      "2025-11-06",
+      974421.76
+     ],
+     [
+      "2025-11-10",
+      974421.76
+     ],
+     [
+      "2025-11-12",
+      974421.76
+     ],
+     [
+      "2025-11-14",
+      974421.76
+     ],
+     [
+      "2025-11-18",
+      974421.76
+     ],
+     [
+      "2025-11-20",
+      974421.76
+     ],
+     [
+      "2025-11-24",
+      974421.76
+     ],
+     [
+      "2025-11-26",
+      974421.76
+     ],
+     [
+      "2025-12-01",
+      974421.76
+     ],
+     [
+      "2025-12-03",
+      974421.76
+     ],
+     [
+      "2025-12-05",
+      974421.76
+     ],
+     [
+      "2025-12-09",
+      974421.76
+     ],
+     [
+      "2025-12-11",
+      974421.76
+     ],
+     [
+      "2025-12-15",
+      974421.76
+     ],
+     [
+      "2025-12-17",
+      974421.76
+     ],
+     [
+      "2025-12-19",
+      974421.76
+     ],
+     [
+      "2025-12-23",
+      971678.65
+     ],
+     [
+      "2025-12-26",
+      967700.55
+     ],
+     [
+      "2025-12-30",
+      961039.07
+     ],
+     [
+      "2026-01-02",
+      938386.98
+     ],
+     [
+      "2026-01-06",
+      946435.53
+     ],
+     [
+      "2026-01-08",
+      942262.2
+     ],
+     [
+      "2026-01-12",
+      924025.62
+     ],
+     [
+      "2026-01-14",
+      894745.49
+     ],
+     [
+      "2026-01-16",
+      880622.56
+     ],
+     [
+      "2026-01-21",
+      826351.96
+     ],
+     [
+      "2026-01-23",
+      906165.17
+     ],
+     [
+      "2026-01-27",
+      1049441.78
+     ],
+     [
+      "2026-01-29",
+      962217.38
+     ],
+     [
+      "2026-02-02",
+      1054744.71
+     ],
+     [
+      "2026-02-04",
+      1108301.04
+     ],
+     [
+      "2026-02-06",
+      1107559.55
+     ],
+     [
+      "2026-02-10",
+      1050250.09
+     ],
+     [
+      "2026-02-12",
+      1052804.7
+     ],
+     [
+      "2026-02-17",
+      1052804.7
+     ],
+     [
+      "2026-02-19",
+      1045990.88
+     ],
+     [
+      "2026-02-23",
+      1040162.44
+     ],
+     [
+      "2026-02-25",
+      1071285.51
+     ],
+     [
+      "2026-02-27",
+      1049878.09
+     ],
+     [
+      "2026-03-03",
+      1034402.59
+     ],
+     [
+      "2026-03-05",
+      1045081.6
+     ],
+     [
+      "2026-03-09",
+      1034969.03
+     ],
+     [
+      "2026-03-11",
+      1031584.77
+     ],
+     [
+      "2026-03-13",
+      991355.05
+     ],
+     [
+      "2026-03-17",
+      1008954.82
+     ],
+     [
+      "2026-03-19",
+      964149.65
+     ],
+     [
+      "2026-03-23",
+      943384.57
+     ],
+     [
+      "2026-03-25",
+      912799.97
+     ],
+     [
+      "2026-03-27",
+      834657.84
+     ],
+     [
+      "2026-03-31",
+      927222.66
+     ],
+     [
+      "2026-04-02",
+      953966.87
+     ],
+     [
+      "2026-04-07",
+      929626.55
+     ],
+     [
+      "2026-04-09",
+      1030751.08
+     ],
+     [
+      "2026-04-13",
+      1064110.38
+     ],
+     [
+      "2026-04-15",
+      1300913.95
+     ],
+     [
+      "2026-04-17",
+      1427185.97
+     ],
+     [
+      "2026-04-21",
+      1383469.77
+     ],
+     [
+      "2026-04-23",
+      1390050.07
+     ],
+     [
+      "2026-04-27",
+      1390050.07
+     ],
+     [
+      "2026-04-29",
+      1390050.07
+     ],
+     [
+      "2026-05-01",
+      1390050.07
+     ],
+     [
+      "2026-05-05",
+      1390050.07
+     ],
+     [
+      "2026-05-07",
+      1390050.07
+     ],
+     [
+      "2026-05-11",
+      1390050.07
+     ],
+     [
+      "2026-05-13",
+      1390050.07
+     ],
+     [
+      "2026-05-15",
+      1390050.07
+     ],
+     [
+      "2026-05-19",
+      1390050.07
+     ],
+     [
+      "2026-05-21",
+      1390050.07
+     ],
+     [
+      "2026-05-26",
+      1390050.07
+     ],
+     [
+      "2026-05-28",
+      1390050.07
+     ],
+     [
+      "2026-06-01",
+      1390050.07
+     ],
+     [
+      "2026-06-03",
+      1390050.07
+     ],
+     [
+      "2026-06-05",
+      1390050.07
+     ],
+     [
+      "2026-06-09",
+      1390050.07
+     ],
+     [
+      "2026-06-11",
+      1390050.07
+     ],
+     [
+      "2026-06-15",
+      1390050.07
+     ],
+     [
+      "2026-06-17",
+      1390050.07
+     ],
+     [
+      "2026-06-22",
+      1390050.07
+     ],
+     [
+      "2026-06-24",
+      1390050.07
+     ],
+     [
+      "2026-06-26",
+      1390050.07
+     ],
+     [
+      "2026-06-30",
+      1390050.07
+     ],
+     [
+      "2026-07-02",
+      1390050.07
+     ],
+     [
+      "2026-07-07",
+      1390050.07
+     ],
+     [
+      "2026-07-09",
+      1390050.07
+     ],
+     [
+      "2026-07-13",
+      1390050.07
+     ],
+     [
+      "2026-07-15",
+      1390050.07
+     ],
+     [
+      "2026-07-17",
+      1390050.07
+     ],
+     [
+      "2026-07-21",
+      1390050.07
+     ],
+     [
+      "2026-07-23",
+      1390050.07
+     ],
+     [
+      "2026-07-27",
+      1390050.07
+     ],
+     [
+      "2026-07-29",
+      1390050.07
+     ],
+     [
+      "2026-07-31",
+      1430404.63
+     ],
+     [
+      "2026-08-04",
+      1541535.01
+     ],
+     [
+      "2026-08-06",
+      1504549.27
+     ],
+     [
+      "2026-08-10",
+      1515687.5
+     ],
+     [
+      "2026-08-12",
+      1521454.84
+     ],
+     [
+      "2026-08-14",
+      1542399.67
+     ],
+     [
+      "2026-08-18",
+      1483202.03
+     ],
+     [
+      "2026-08-20",
+      1454823.27
+     ],
+     [
+      "2026-08-24",
+      1454823.27
+     ],
+     [
+      "2026-08-26",
+      1454823.27
+     ],
+     [
+      "2026-08-28",
+      1454823.27
+     ],
+     [
+      "2026-09-01",
+      1479413.86
+     ],
+     [
+      "2026-09-03",
+      1495670.01
+     ],
+     [
+      "2026-09-08",
+      1435556.54
+     ],
+     [
+      "2026-09-10",
+      1492072.89
+     ],
+     [
+      "2026-09-14",
+      1527151.97
+     ],
+     [
+      "2026-09-16",
+      1510736.35
+     ],
+     [
+      "2026-09-18",
+      1537989.72
+     ],
+     [
+      "2026-09-22",
+      1566952.57
+     ],
+     [
+      "2026-09-24",
+      1562141.59
+     ],
+     [
+      "2026-09-28",
+      1603369.03
+     ],
+     [
+      "2026-09-30",
+      1611510.27
+     ],
+     [
+      "2026-10-02",
+      1622020.24
+     ],
+     [
+      "2026-10-06",
+      1671988.11
+     ],
+     [
+      "2026-10-08",
+      1650501.68
+     ],
+     [
+      "2026-10-12",
+      1701944.75
+     ],
+     [
+      "2026-10-14",
+      1662607.62
+     ],
+     [
+      "2026-10-16",
+      1608314.38
+     ],
+     [
+      "2026-10-20",
+      1601805.22
+     ],
+     [
+      "2026-10-22",
+      1577743.91
+     ],
+     [
+      "2026-10-26",
+      1568554.5
+     ],
+     [
+      "2026-10-28",
+      1568554.5
+     ],
+     [
+      "2026-10-30",
+      1534925.45
+     ],
+     [
+      "2026-11-03",
+      1520182.72
+     ],
+     [
+      "2026-11-05",
+      1494694.13
+     ],
+     [
+      "2026-11-09",
+      1550822.44
+     ],
+     [
+      "2026-11-11",
+      1571477.15
+     ],
+     [
+      "2026-11-13",
+      1541513.19
+     ],
+     [
+      "2026-11-17",
+      1496060.33
+     ],
+     [
+      "2026-11-19",
+      1475970.84
+     ],
+     [
+      "2026-11-23",
+      1467845.59
+     ],
+     [
+      "2026-11-25",
+      1467845.59
+     ],
+     [
+      "2026-11-27",
+      1467845.59
+     ]
+    ]
+   },
    {
     "id": "v8",
     "name": "v8 at 5% per trade, no brakes",
@@ -260524,101 +266849,101 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 8.42543,
+   "total_usd": 8.480273,
    "by_vendor": {
     "google": {
-     "usd": 6.926939,
-     "calls": 169,
-     "input_tokens": 2938314,
-     "output_tokens": 1083989
+     "usd": 6.968656,
+     "calls": 170,
+     "input_tokens": 2957592,
+     "output_tokens": 1091258
     },
     "anthropic": {
-     "usd": 1.226876,
-     "calls": 309,
-     "input_tokens": 1362485,
-     "output_tokens": 1940229
+     "usd": 1.238064,
+     "calls": 312,
+     "input_tokens": 1380584,
+     "output_tokens": 1958984
     },
     "openai": {
-     "usd": 0.271615,
-     "calls": 99,
-     "input_tokens": 363754,
-     "output_tokens": 128004
+     "usd": 0.273553,
+     "calls": 100,
+     "input_tokens": 368151,
+     "output_tokens": 129063
     }
    },
    "by_role": {
     "planner": {
-     "usd": 6.926939,
-     "calls": 169,
-     "input_tokens": 2938314,
-     "output_tokens": 1083989
+     "usd": 6.968656,
+     "calls": 170,
+     "input_tokens": 2957592,
+     "output_tokens": 1091258
     },
     "coder": {
-     "usd": 1.226876,
-     "calls": 309,
-     "input_tokens": 1362485,
-     "output_tokens": 1940229
+     "usd": 1.238064,
+     "calls": 312,
+     "input_tokens": 1380584,
+     "output_tokens": 1958984
     },
     "adversary": {
-     "usd": 0.271615,
-     "calls": 99,
-     "input_tokens": 363754,
-     "output_tokens": 128004
+     "usd": 0.273553,
+     "calls": 100,
+     "input_tokens": 368151,
+     "output_tokens": 129063
     }
    },
    "by_day": {
     "2026-11-28": 5.085378,
-    "2026-11-29": 3.070278
+    "2026-11-29": 3.125121
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 8.42543,
+  "total_usd": 8.480273,
   "total_cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 8.42543,
+    "total_usd": 8.480273,
     "by_vendor": {
      "google": {
-      "usd": 6.926939,
-      "calls": 169,
-      "input_tokens": 2938314,
-      "output_tokens": 1083989
+      "usd": 6.968656,
+      "calls": 170,
+      "input_tokens": 2957592,
+      "output_tokens": 1091258
      },
      "anthropic": {
-      "usd": 1.226876,
-      "calls": 309,
-      "input_tokens": 1362485,
-      "output_tokens": 1940229
+      "usd": 1.238064,
+      "calls": 312,
+      "input_tokens": 1380584,
+      "output_tokens": 1958984
      },
      "openai": {
-      "usd": 0.271615,
-      "calls": 99,
-      "input_tokens": 363754,
-      "output_tokens": 128004
+      "usd": 0.273553,
+      "calls": 100,
+      "input_tokens": 368151,
+      "output_tokens": 129063
      }
     },
     "by_role": {
      "planner": {
-      "usd": 6.926939,
-      "calls": 169,
-      "input_tokens": 2938314,
-      "output_tokens": 1083989
+      "usd": 6.968656,
+      "calls": 170,
+      "input_tokens": 2957592,
+      "output_tokens": 1091258
      },
      "coder": {
-      "usd": 1.226876,
-      "calls": 309,
-      "input_tokens": 1362485,
-      "output_tokens": 1940229
+      "usd": 1.238064,
+      "calls": 312,
+      "input_tokens": 1380584,
+      "output_tokens": 1958984
      },
      "adversary": {
-      "usd": 0.271615,
-      "calls": 99,
-      "input_tokens": 363754,
-      "output_tokens": 128004
+      "usd": 0.273553,
+      "calls": 100,
+      "input_tokens": 368151,
+      "output_tokens": 129063
      }
     },
     "by_day": {
      "2026-11-28": 5.085378,
-     "2026-11-29": 3.070278
+     "2026-11-29": 3.125121
     }
    }
   }

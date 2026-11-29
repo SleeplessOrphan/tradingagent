@@ -111625,7 +111625,7 @@
   "live_days": 2,
   "live_first_equity": 100000.0
  },
- "generated_at": "2026-11-29T10:43:47+00:00",
+ "generated_at": "2026-11-29T10:46:20+00:00",
  "live_model": "c258_scale_risk_per_trade_to_2",
  "champion": {
   "key": "c439_target_40_dte_preserving_2",
@@ -125554,6 +125554,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-29-501",
+   "started_at": "2026-11-29T10:45:05+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "planner_failed",
+   "outcome_label": "No usable idea",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "planner reply had no usable idea",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.045371,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-11-29-500",
    "started_at": "2026-11-29T10:13:49+00:00",
    "title": "High windfall profit take at 250 percent",
@@ -136565,10 +136587,10 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 478,
-     "calls": 236,
-     "cost_usd": 9.7019,
-     "tokens": 5834818,
+     "attempts": 479,
+     "calls": 237,
+     "cost_usd": 9.7473,
+     "tokens": 5863340,
      "ideas": 366,
      "passed_gate": 22,
      "promoted": 4
@@ -136585,7 +136607,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 478,
+     "attempts": 479,
      "calls": 388,
      "cost_usd": 1.4826,
      "tokens": 4197578,
@@ -136611,7 +136633,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 478,
+     "attempts": 479,
      "calls": 124,
      "cost_usd": 0.3304,
      "tokens": 638965,
@@ -136636,7 +136658,7 @@
    "rejected_by_adversary": 75,
    "not_selected": 243,
    "promoted": 8,
-   "planner_failed": 112,
+   "planner_failed": 113,
    "failed_gate": 62
   }
  },
@@ -149441,6 +149463,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-11-29T1045",
+   "started_at": "2026-11-29T10:45:05+00:00",
+   "tier": "cheap",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-11-29-501",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "planner_failed",
+     "why": "The planner's reply was unreadable, so there was nothing to build.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "cheap",
+     "cost_usd": 0.045371
+    }
+   ],
+   "cost_usd": 0.0454,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-11-29T1013",
    "started_at": "2026-11-29T10:13:49+00:00",
    "tier": "cheap",
@@ -151082,118 +151128,6 @@
     }
    ],
    "cost_usd": 0.0462,
-   "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-11-29T0704",
-   "started_at": "2026-11-29T07:04:02+00:00",
-   "tier": "cheap",
-   "champion_key": "c439_target_40_dte_preserving_2",
-   "champion": {
-    "return": 0.6686358017724625,
-    "worst_dip": -0.16767096188570285,
-    "trades": 87,
-    "win_rate": 0.40229885057471265,
-    "score": 0.071116,
-    "dev_score": 0.081412,
-    "dev_return": 0.611943
-   },
-   "ideas": [
-    {
-     "id": "2026-11-29-447",
-     "title": "Calibrate strike offset to 2.2pct OTM",
-     "change_type": "calibration",
-     "hypothesis": "Attempt 445 tested 2.3% OTM and delivered a substantial dev score increase to 0.106018, beating the champion across every single dev window (w1: 0.003 vs 0.000, w2: 0.229 vs 0.207, w3: 0.028 vs 0.016, w4: 0.021 vs 0.018, w5: 0.249 vs 0.166). Shifting strike offset to 2.2% (0.022) provides cheaper option premiums and heightened convexity payoff per dollar risked on champion's 40 DTE calls while maintaining high execution probability and avoiding adversary overfitting concerns.",
-     "built": "3 working version(s); the best one trades single options, first strike 2.3% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.3% per trade.",
-     "outcome": "failed_gate",
-     "why": "Failed the final test: it did clearly worse than the champion in the most recent six months.",
-     "numbers": {
-      "return": 0.832553709476485,
-      "worst_dip": -0.16519323158752364,
-      "trades": 88,
-      "win_rate": 0.42045454545454547,
-      "score": 0.089444,
-      "dev_score": 0.106018,
-      "dev_return": 0.791026
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.023,
-      "target_dte": 40,
-      "min_dte": 28,
-      "max_dte": 55,
-      "hold_days": 16,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.023
-     },
-     "tier": "cheap",
-     "cost_usd": 0.033058
-    },
-    {
-     "id": "2026-11-29-448",
-     "title": "Windfall convexity profit take at 250 percent",
-     "change_type": "strategy",
-     "hypothesis": "Attempt 440 showed that a tight 100% profit target (profit_take_pct=1.0) prematurely cut off massive runners in Window 5, dropping w5 score to -0.044. However, attempt 422 proved that a true windfall take at 250% (profit_take_pct=2.5) captured peak gains without clipping normal multi-day runners, delivering 0.0938 dev score. On the champion's 40 DTE / 16-day hold structure, locking in gains when an option reaches 3.5x its purchase cost (+250%) monetizes deep-ITM gamma before theta decay or market pullbacks erode profits.",
-     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~40 days to expiry, holds up to 16 days, takes profit at 100%, stops out at 50% of max loss, risks 2.3% per trade.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.5832450251177466,
-      "worst_dip": -0.13347970669510978,
-      "trades": 101,
-      "win_rate": 0.42574257425742573,
-      "score": 0.065256,
-      "dev_score": 0.08513,
-      "dev_return": 0.606861
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 40,
-      "min_dte": 28,
-      "max_dte": 55,
-      "hold_days": 16,
-      "profit_take_pct": 1.0,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.023
-     },
-     "tier": "cheap",
-     "cost_usd": 0.003383
-    },
-    {
-     "id": "2026-11-29-449",
-     "title": "Expand concurrency to six with 2.4pct risk",
-     "change_type": "sizing",
-     "hypothesis": "Weak spot analysis #6 notes that with 2.3% risk and max 5 open positions, the champion keeps too little money at work (<12% capital deployed vs 25% ceiling), leaving account equity unchanged on ~32% of days. Attempt 442 tested max_open_positions=6 and improved dev score to 0.08358 with zero window backsliding. Pairing 6 concurrent positions with a measured risk increase to 2.4% puts idle capital to work while staying comfortably below the contest 5% per trade and 25% aggregate risk caps.",
-     "built": "3 working version(s); the best one trades single options, first strike 2% from the price, options ~40 days to expiry, holds up to 16 days, stops out at 50% of max loss, risks 2.4% per trade, max 6 open, max 2 new a day.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.7372175922116206,
-      "worst_dip": -0.1780124208709143,
-      "trades": 88,
-      "win_rate": 0.42045454545454547,
-      "score": 0.078269,
-      "dev_score": 0.09272,
-      "dev_return": 0.696562
-     },
-     "strategy_changes": {
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 40,
-      "min_dte": 28,
-      "max_dte": 55,
-      "hold_days": 16,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.024,
-      "max_open_positions": 6,
-      "max_new_trades_per_day": 2
-     },
-     "tier": "cheap",
-     "cost_usd": 0.003113
-    }
-   ],
-   "cost_usd": 0.0396,
    "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
   }
  ],
@@ -291322,13 +291256,13 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 11.514912,
+   "total_usd": 11.560283,
    "by_vendor": {
     "google": {
-     "usd": 9.701941,
-     "calls": 236,
-     "input_tokens": 4278957,
-     "output_tokens": 1555861
+     "usd": 9.747312,
+     "calls": 237,
+     "input_tokens": 4299486,
+     "output_tokens": 1563854
     },
     "anthropic": {
      "usd": 1.482603,
@@ -291345,10 +291279,10 @@
    },
    "by_role": {
     "planner": {
-     "usd": 9.701941,
-     "calls": 236,
-     "input_tokens": 4278957,
-     "output_tokens": 1555861
+     "usd": 9.747312,
+     "calls": 237,
+     "input_tokens": 4299486,
+     "output_tokens": 1563854
     },
     "coder": {
      "usd": 1.482603,
@@ -291365,21 +291299,21 @@
    },
    "by_day": {
     "2026-11-28": 5.085378,
-    "2026-11-29": 6.15976
+    "2026-11-29": 6.205131
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 11.514912,
+  "total_usd": 11.560283,
   "total_cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 11.514912,
+    "total_usd": 11.560283,
     "by_vendor": {
      "google": {
-      "usd": 9.701941,
-      "calls": 236,
-      "input_tokens": 4278957,
-      "output_tokens": 1555861
+      "usd": 9.747312,
+      "calls": 237,
+      "input_tokens": 4299486,
+      "output_tokens": 1563854
      },
      "anthropic": {
       "usd": 1.482603,
@@ -291396,10 +291330,10 @@
     },
     "by_role": {
      "planner": {
-      "usd": 9.701941,
-      "calls": 236,
-      "input_tokens": 4278957,
-      "output_tokens": 1555861
+      "usd": 9.747312,
+      "calls": 237,
+      "input_tokens": 4299486,
+      "output_tokens": 1563854
      },
      "coder": {
       "usd": 1.482603,
@@ -291416,7 +291350,7 @@
     },
     "by_day": {
      "2026-11-28": 5.085378,
-     "2026-11-29": 6.15976
+     "2026-11-29": 6.205131
     }
    }
   }

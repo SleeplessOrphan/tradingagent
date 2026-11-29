@@ -106,10 +106,14 @@ def run_start(offset: int, only: list[str] | None = None, workers: int = 4, sour
                         "curve": r["curve"][::3] + r["curve"][-1:],
                         "trade_list": tr})
         rows.append(row)
+    path = SCORE_DIR / f"signals_study_s{offset}.json"
+    if only and path.exists():      # a partial re-run keeps the other add-ons' earlier results
+        done = {r["id"] for r in rows}
+        rows = [r for r in json.loads(path.read_text()).get("results", []) if r["id"] not in done] + rows
     out = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "offset": offset,
            "years": years, "source": source, "results": rows}
     SCORE_DIR.mkdir(parents=True, exist_ok=True)
-    (SCORE_DIR / f"signals_study_s{offset}.json").write_text(json.dumps(out, indent=1, default=str))
+    path.write_text(json.dumps(out, indent=1, default=str))
     return out
 
 
@@ -124,10 +128,12 @@ def side_checks(source: str = "auto") -> dict:
     except Exception as e:  # noqa: BLE001
         return {"error": f"{type(e).__name__}: {e}"}
     px.index = pd.DatetimeIndex(px.index).tz_localize(None) if px.index.tz is not None else px.index
+    px = px.dropna(axis=1, how="all")
     rets = {}
     for start in ("2023-02-08", "2024-01-02"):
-        p = px[px.index >= start].dropna(how="all")
-        rets[start] = {c: round(float(p[c].dropna().iloc[-1] / p[c].dropna().iloc[0] - 1), 4) for c in p.columns}
+        p = px[px.index >= start]
+        rets[start] = {c: round(float(p[c].dropna().iloc[-1] / p[c].dropna().iloc[0] - 1), 4)
+                       for c in p.columns if p[c].notna().sum() > 1}
     out["etf_total_returns"] = rets
     q = []
     spy = px["SPY"].dropna()
@@ -135,7 +141,7 @@ def side_checks(source: str = "auto") -> dict:
         k = kind(spy, qq)
         row = {"quarter": str(qq), "kind": k["kind"]}
         for c in ("NANC", "KRUZ", "SPY", "QQQ"):
-            b = block(px[c].dropna(), qq)
+            b = block(px[c].dropna(), qq) if c in px and px[c].notna().sum() > 1 else None
             row[c] = b["pct"] if b else None
         q.append(row)
     out["etf_quarters"] = q

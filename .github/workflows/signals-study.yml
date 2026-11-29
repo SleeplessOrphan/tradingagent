@@ -9,13 +9,17 @@ on:
     branches: [signals-study]
     paths: [agent/signals*.py, .github/workflows/signals-study.yml]
   workflow_dispatch:
+    inputs:
+      only:
+        description: "add-on ids to re-run (blank = all)"
+        default: ""
 
 permissions:
   contents: write
 
 concurrency:
   group: signals-study
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   fetch:
@@ -27,7 +31,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt pytrends requests
+      - run: pip install -r requirements.txt pytrends requests "urllib3<2"
       - name: Saved real option bars (for the option-volume signal; used here, never committed)
         run: |
           git fetch -q --depth 1 origin wide-option-data
@@ -78,7 +82,10 @@ jobs:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}        # stock prices only, as the loop's gate uses
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
           AGENT_OPTION_CACHE_ONLY: "1"                          # option prices from the saved cache only
-        run: python -m agent.signals_study --offset ${{ matrix.offset }} --workers 4 | tee study.txt
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          if [ -n "$ONLY" ]; then case "$ONLY" in *[!a-z0-9_,]*) echo "bad ids"; exit 1;; esac; A="--only $ONLY"; fi
+          python -m agent.signals_study --offset ${{ matrix.offset }} --workers 4 $A | tee study.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -27,7 +27,7 @@ import pandas as pd
 from .config import ROOT
 from .signals import SIG_DIR
 
-UA = {"User-Agent": "tradingagent-research github-actions@users.noreply.github.com",
+UA = {"User-Agent": "TradingAgent Research admin@example.com",   # SEC asks for "name contact" (generic)
       "Accept-Encoding": "gzip, deflate"}
 NAMES = ("SPY", "QQQ", "AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "AMD", "AVGO", "ORCL", "NFLX")
 

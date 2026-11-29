@@ -110,6 +110,51 @@ def trends() -> dict:
     return {"trends": {"weeks": len(d)}}
 
 
+def trends_daily(term: str = "stock market crash", start: str = "2022-06-01", days: int = 240, step: int = 180,
+                 tries: int = 4) -> dict:
+    """Daily US search interest, stitched from overlapping windows of `days` (Google only gives daily figures
+    for windows under ~9 months, each scaled 0-100 on its own). Each new window is rescaled so that its overlap
+    with what is already stitched has the same average."""
+    try:
+        from pytrends.request import TrendReq
+    except ImportError:
+        return {"trends_daily": "pytrends not installed"}
+    pt = TrendReq(hl="en-US", tz=300, timeout=(10, 30), retries=3, backoff_factor=2)
+    end = pd.Timestamp.today().normalize()
+    out, a, windows = None, pd.Timestamp(start), 0
+    while a < end:
+        b = min(a + pd.Timedelta(days=days), end)
+        d = None
+        for k in range(tries):
+            try:
+                pt.build_payload([term], timeframe=f"{a.date()} {b.date()}", geo="US")
+                d = pt.interest_over_time()
+                break
+            except Exception as e:  # noqa: BLE001
+                print(f"  trends {a.date()}..{b.date()}: {type(e).__name__}: {str(e)[:120]}")
+                time.sleep(20 * (k + 1))
+        if d is None or d.empty:
+            return {"trends_daily": f"failed at {a.date()}"}
+        s = d[term].astype(float)
+        if out is None:
+            out = s
+        else:
+            ov = out.index.intersection(s.index)
+            m_old, m_new = out.loc[ov].mean(), s.loc[ov].mean()
+            scale = (m_old / m_new) if m_new > 0 else 1.0
+            out = pd.concat([out, s[s.index > out.index.max()] * scale])
+        windows += 1
+        if b >= end:
+            break
+        a = a + pd.Timedelta(days=step)
+        time.sleep(3)
+    f = out.rename(term).rename_axis("date").reset_index()
+    f[term] = f[term].round(3)
+    f.to_csv(SIG_DIR / "google_trends_daily.csv", index=False)
+    return {"trends_daily": {"days": len(f), "first": str(f["date"].min().date()), "last": str(f["date"].max().date()),
+                             "windows": windows}}
+
+
 def posts() -> dict:
     r = _get("https://stilesdata.com/trump-truth-social-archive/truth_archive.json")
     if r is None:
@@ -156,7 +201,7 @@ def volume(src: Path = ROOT / "data" / "wide_options") -> dict:
     return {"volume": {"names": len(files), "rows": len(d)}}
 
 
-SOURCES = {"insider": insider, "trends": trends, "posts": posts, "volume": volume}
+SOURCES = {"insider": insider, "trends": trends, "trends_daily": trends_daily, "posts": posts, "volume": volume}
 
 
 def main(argv=None) -> int:

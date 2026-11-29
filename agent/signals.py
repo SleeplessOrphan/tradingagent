@@ -390,6 +390,22 @@ class TariffPosts(SignalOverlay):
         return [self.atm_call(self.symbol, forecasts[0].date, 0.02, hold=10)]
 
 
+class SearchFearDaily(SignalOverlay):
+    """The same 'stock market crash' search signal on DAILY Google figures (agent/search_signal.py): no champion
+    call when the last 7 days' searches are at least `x` times their usual (182-day median) level."""
+
+    def __init__(self, x: float = 2.0, kind: str = "daily"):
+        super().__init__()
+        self.x, self.kind = x, kind
+
+    def mult(self, fc) -> float:
+        if fc.p_up <= 0.5:
+            return 1.0
+        from .search_signal import ratio
+        r = ratio([pd.Timestamp(fc.date)], self.kind)[0]
+        return 0.0 if (pd.notna(r) and r >= self.x) else 1.0
+
+
 class SellOffSkip(SignalOverlay):
     """Control for the search signal: is it just "don't buy calls in a sell-off"? No champion call when market
     fear (VIX, yesterday's close) is at least `vix`, or the S&P closed at least `dip` below its 20-day high."""
@@ -473,6 +489,13 @@ SIGNALS: dict[str, tuple] = {
                        lambda: _chain(SearchFear(mode="skip"), OptionVolume("crowd_skip", 1.5))),
     "sig_fear_insider": ("'Crash' search skip + no calls during a market-wide insider buying wave",
                          lambda: _chain(SearchFear(mode="skip"), InsiderWave("skip", 2.0))),
+    # round 5 (Kirsten 18:32 "yes please"): the same signal on finer daily Google figures
+    "sig_fear_d15": ("v9, no calls when daily 'stock market crash' searches (7-day average) are 1.5x usual", lambda: SearchFearDaily(1.5)),
+    "sig_fear_d2": ("v9, no calls when daily 'stock market crash' searches (7-day average) are 2x usual", lambda: SearchFearDaily(2.0)),
+    "sig_fear_d25": ("v9, no calls when daily 'stock market crash' searches (7-day average) are 2.5x usual", lambda: SearchFearDaily(2.5)),
+    "sig_fear_d3": ("v9, no calls when daily 'stock market crash' searches (7-day average) are 3x usual", lambda: SearchFearDaily(3.0)),
+    "sig_fear_w2": ("v9, no calls when weekly 'crash' searches are 2x usual (shared reader, should match sig_fear_skip)",
+                    lambda: SearchFearDaily(2.0, "weekly")),
     # controls: does the search signal add anything to plain "skip calls in a sell-off" rules?
     "ctl_vix25": ("Control: v9 with no calls when the VIX closed at 25 or more", lambda: SellOffSkip(vix=25.0)),
     "ctl_vix22": ("Control: v9 with no calls when the VIX closed at 22 or more", lambda: SellOffSkip(vix=22.0)),

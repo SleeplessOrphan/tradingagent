@@ -14,7 +14,7 @@ Saved (gzipped, committed on the research branch): data/wide_options/
   contracts_<SYM>.json.gz the listed contracts found each month
   spot_<SYM>.csv.gz       the stock's daily raw (unadjusted) close, from Alpaca, to place strikes
   summary.json            counts per name, API calls, errors
-Run: python -m agent.wide_options [--symbols SPY,QQQ] [--start 2024-01-01] [--strikes 25] [--width 0.15]
+Run (names already saved are skipped): python -m agent.wide_options [--symbols SPY,QQQ] [--start 2024-01-01] [--strikes 25] [--width 0.15]
 Needs ALPACA_API_KEY / ALPACA_SECRET_KEY (repo secrets; the workflow wide-option-data.yml passes them).
 """
 from __future__ import annotations

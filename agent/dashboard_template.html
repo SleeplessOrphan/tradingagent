@@ -395,6 +395,25 @@ details.help dd { margin: 0; }
     <div class="scroll" style="margin-top:16px"><table id="roles"></table></div>
   </section>
 
+  <section id="qb-box">
+    <h2>Every 3 months on its own</h2>
+    <p class="sub">The last 3 years cut into 3-month blocks. Each block is judged on its own: what the account held at
+      the start, what it held at the end, the money won or lost, and that as a share of the start. Pick a version.</p>
+    <p><select id="qb-pick"></select> <span class="small" id="qb-prices"></span></p>
+    <div class="scroll"><table id="qb"></table></div>
+    <h3 style="margin-top:16px">Totals by kind of block, every version</h3>
+    <p class="sub">Each block's gain or loss added up within jumpy, smooth and flat blocks. "Won" counts the blocks that
+      ended above where they started.</p>
+    <div class="scroll"><table id="qb-sum"></table></div>
+    <details class="help"><summary>What jumpy, smooth and flat mean</summary>
+      <p>The kind of block is set by the S&amp;P 500 alone, so it is the same for every version. <b>Jumpy</b>: the
+        S&amp;P's daily moves in the block work out at 15% a year or more, or it fell 8% or more from a high inside the
+        block. <b>Flat</b>: not jumpy, and the S&amp;P ended the block less than 3% up or down. <b>Smooth</b>: not jumpy,
+        and the S&amp;P moved more than 3% (a steady climb or slide). The latest block may be only part over.
+        "Estimated" lines were priced with our estimate of option prices, not real ones, and do not count.</p>
+    </details>
+  </section>
+
   <section>
     <h2>Every attempt</h2>
     <p class="sub">Newest first, including failures, with the reason. The planner AI reads this list before suggesting the next idea.</p>
@@ -787,6 +806,42 @@ function renderPack() {
   document.getElementById("pack-note").textContent = miss.length ? `Still running for ${v}: ${miss.join(", ")}.` : `Simulation with estimated option prices.`;
 }
 renderPack();
+
+function renderQuarterBlocks() {
+  const Q = D.quarter_blocks || {}, L = Q.lines || [];
+  const box = document.getElementById("qb-box");
+  if (!L.length) { box.style.display = "none"; return; }
+  const pick = document.getElementById("qb-pick");
+  pick.innerHTML = L.map((l, i) => `<option value="${i}">${esc(l.name)}${l.spy ? "" : l.real ? " (real prices)" : " (estimated)"}</option>`).join("");
+  const label = {jumpy: "Jumpy", smooth: "Smooth", flat: "Flat"};
+  const draw = () => {
+    const l = L[+pick.value] || L[0];
+    document.getElementById("qb-prices").textContent = l.spy ? "" : l.real ? "Real option prices from Jan 2024." : "Estimated option prices: does not count.";
+    const old = document.getElementById("qb"), t = document.createElement("table");
+    t.id = "qb"; old.replaceWith(t);
+    document.querySelectorAll("#qb-box > button.more").forEach(b => b.remove());
+    table(t, [
+      {label: "Block", f: r => esc(r.quarter.replace("Q", " Q"))},
+      {label: "Kind", f: r => label[r.kind] || esc(r.kind)},
+      {label: "Start", f: r => money(r.start), num: true},
+      {label: "End", f: r => money(r.end), num: true},
+      {label: "Won or lost", f: r => (r.change >= 0 ? "+" : "−") + money(Math.abs(r.change)), num: true, color: true, sort: "change"},
+      {label: "% of start", f: r => sgnPct(r.pct), num: true, color: true, sort: "pct"},
+      {label: "S&P in the block", f: r => sgnPct(r.spy_pct), num: true},
+    ], l.blocks || [], {limit: 20, noun: "blocks"});
+  };
+  pick.onchange = draw;
+  draw();
+  const sum = (l, k) => (l.by_kind || {})[k] || {};
+  table(document.getElementById("qb-sum"), [
+    {label: "Line", f: r => esc(r.name) + (r.spy ? "" : r.real ? "" : " (estimated)"), wrap: true},
+    ...["flat", "smooth", "jumpy"].flatMap(k => [
+      {label: label[k] + " won/lost", f: r => { const s = sum(r, k); return s.change == null ? "–" : (s.change >= 0 ? "+" : "−") + money(Math.abs(s.change)); }, num: true},
+      {label: label[k] + " blocks won", f: r => { const s = sum(r, k); return s.blocks ? `${s.won} of ${s.blocks}` : "–"; }, num: true},
+    ]),
+  ], L.map(l => ({...l, flat_change: sum(l, "flat").change})), {limit: 12, noun: "lines", sortKey: "flat_change"});
+}
+renderQuarterBlocks();
 
 function renderStudy() {
   const T = (D.study || {}).train || [], L = (D.study || {}).long || [], LC = (D.study || {}).long_curves || {};

@@ -31,14 +31,15 @@ merge() {
 
 # If main moved on while this task ran (for example your own PR merged), the PR can conflict with main.
 # Merge main into the task branch (CHANGELOG.md lines from both sides are kept, see .gitattributes) and
-# send it round CI and review again. Only once per attempt, and only when git can merge cleanly.
+# send it round CI and review again. Up to 3 times per attempt (main moves often: every merged PR adds a
+# CHANGELOG line, and GitHub's own merge ignores the union rule), and only when git can merge cleanly.
 catch_up_with_main() {
   local state
   state=$(gh api "repos/$GH_REPO/pulls/$pr" --jq .mergeable_state)
   # GitHub works the state out lazily, so the first answer can be "unknown".
   if [[ $state == unknown ]]; then sleep 10; state=$(gh api "repos/$GH_REPO/pulls/$pr" --jq .mergeable_state); fi
   [[ $state =~ ^(dirty|behind)$ ]] || return 1
-  [[ -z $(markers "$n" caught-up) ]] || return 1
+  (( $(markers "$n" caught-up | wc -l) < 3 )) || return 1
   git_push_setup "pipeline-bot"
   git fetch -q origin main "$branch"
   git checkout -q -B catch-up "origin/$branch"

@@ -1,0 +1,75 @@
+name: pipeline-coder
+run-name: "pipeline-coder #${{ inputs.issue }} round ${{ inputs.round }}"
+# Stage 2 of a pipeline task: the coder makes the adversary's tests pass and opens (or updates) the pull request.
+# The agent only gets the Anthropic key: never the Alpaca keys or the data key.
+on:
+  workflow_dispatch:
+    inputs:
+      issue: { description: Task issue number, required: true }
+      round: { description: Round number (1 = first try), required: true, default: "1" }
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  actions: write
+  id-token: write
+
+concurrency:
+  group: task-${{ inputs.issue }}
+  cancel-in-progress: false
+
+jobs:
+  code:
+    if: vars.PIPELINE_ON == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ inputs.issue }}
+      ROUND: ${{ inputs.round }}
+      PIPELINE_ON: ${{ vars.PIPELINE_ON }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "task/${{ inputs.issue }}", fetch-depth: 0, persist-credentials: false }
+      - name: Copy the pipeline kit from main, out of the agent's reach
+        run: |
+          git fetch -q origin main
+          mkdir -p "$RUNNER_TEMP/kit"
+          git archive origin/main scripts models.yaml prompts | tar -x -C "$RUNNER_TEMP/kit"
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - id: prep
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: bash "$RUNNER_TEMP/kit/scripts/pipeline/agent.sh" code prepare
+      - id: claude
+        if: steps.prep.outputs.skip != 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ github.token }}
+          allowed_bots: "*"
+          prompt: |
+            Your instructions are in .pipeline/instructions.md and the task is in .pipeline/task.md.
+            If .pipeline/feedback.md exists, it explains why the last round was rejected. Follow the instructions exactly.
+          claude_args: >-
+            --model ${{ steps.prep.outputs.model }}
+            --max-turns ${{ steps.prep.outputs.max_turns }}
+            ${{ steps.prep.outputs.effort_arg }}
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash(python -m pytest:*),Bash(python -m agent.backtest:*)"
+      - name: Commit, open the PR and start CI
+        if: steps.prep.outputs.skip != 'true' && !cancelled()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODEL: ${{ steps.prep.outputs.model }}
+        run: bash "$RUNNER_TEMP/kit/scripts/pipeline/agent.sh" code finish "${{ steps.claude.outputs.execution_file }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coder-log-round-${{ inputs.round }}
+          path: |
+            .pipeline/
+            ${{ steps.claude.outputs.execution_file }}
+          include-hidden-files: true
+          if-no-files-found: ignore

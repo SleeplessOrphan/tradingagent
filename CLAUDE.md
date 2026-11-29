@@ -1,0 +1,35 @@
+# Project map (read this first)
+
+An options trading agent on Alpaca **paper** accounts, entered in a contest. Python 3.12, run by GitHub Actions.
+The owner, Kirsten, is a beginner: write every user-facing text in plain English.
+
+- Aims and rules: `spec/app.md`. Where things stand: `spec/progress.md`. People-facing docs: `README.md`, `handbook/`.
+- How the auto coding pipeline works: `handbook/pipeline.md`. Its settings and file rules: `models.yaml`.
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `agent/run_daily.py` | Daily live entry point (trades the champion). `agent/guard.py`: -4% daily close-all guard. `agent/health.py`: kill switch. |
+| `agent/config.py`, `agent/risk.py` | Contest risk limits and the risk gate every trade passes. Protected. |
+| `agent/scoring.py`, `agent/improve/` | Scoring and the self-improvement loop with its promotion gate. Protected. |
+| `agent/real_options.py` | Real historical option prices and the "at least 90% of trades real" count. Protected. |
+| `agent/model.py`, `agent/models/` | Forecast models. `agent/models/challengers/` holds promoted versions (protected). |
+| `agent/strategy.py`, `agent/portfolio.py`, `agent/broker.py` | Forecast to trade idea, open positions, Alpaca paper wrapper. |
+| `agent/backtest.py` | Walk-forward backtest. `--source synthetic` works offline. |
+| `agent/regimes.py`, `agent/styles.py`, `agent/overlays.py`, `agent/structure_study.py`, `agent/version_pack.py` | Research studies (most are still imported by live code, so changing them is live-lane work). |
+| `agent/dashboard.py` | Builds `docs/index.html` and `docs/data.json` (GitHub Pages). Generated on main only. |
+| `research/` | Studies live trading never loads. Results from real-price runs go in `research/results/`. |
+| `scores/` | Saved results. `scores/champion.json` says which version trades live (protected). |
+| `state/`, `logs/` | Live trading state and logs, written by workflows (protected). |
+| `data/vendor/` | Encrypted copy of market data we don't own. Plain copies are never committed. |
+| `tests/` | pytest. Tests run offline (no network, no private data). |
+
+## Rules
+
+- Paper trading only. Never add real-money endpoints, never print or commit secrets.
+- Never commit `docs/data.json`, `docs/index.html`, or plain vendor price data (`real_options/`, `wide_options/`,
+  `structure_options/`, `option_surface/`, `databento_options/`).
+- A result counts as "real" only with at least 90% of trades priced from real option prices (Jan 2024 onwards),
+  and a new version must win from 3 of 5 start dates.
+- Run the tests with `python -m pytest -q` (or one file: `python -m pytest -q tests/test_x.py`).

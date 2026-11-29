@@ -119,7 +119,30 @@ class ImproveLimits:
     eval_timeout_seconds: int = 3600       # challenger evaluation subprocess time limit
 
 
+@dataclass(frozen=True)
+class GuardLimits:
+    """Daily loss guard (Kirsten, 2026-11-29: stay inside the contest's 5% max daily loss). Applies to every
+    account, live and in backtests. TO BE REVIEWED AFTER THE CONTEST, once the other fixes are in.
+
+    - stop_pct: at this loss on the day (vs yesterday's close), no new trades, and every open position is
+      closed, biggest losers first. Checked every 15 minutes while the market is open (guard.yml) and in every
+      trading run. 4% leaves room under the contest's 5% for fast markets and late fills.
+    There is deliberately NO cap on total open risk: a blanket cap cost profit on every day to fix a handful of
+    bad ones (Kirsten chose "close at -4%, no cap", 2026-11-29). Normal days trade exactly as before."""
+
+    stop_pct: float = 0.04
+
+
 RISK = RiskLimits()
+GUARD = GuardLimits()
+
+
+def research_without_guard() -> None:
+    """For research lines only (Kirsten, 2026-11-29): turn the daily loss guard off in THIS process, e.g. a
+    "5% per trade, no brakes" chart line. Such lines must be labelled "breaks the 5% daily rule, not for the
+    contest". Never call this in a trading run."""
+    global GUARD
+    GUARD = GuardLimits(stop_pct=1.0)
 STRATEGY = StrategyParams()
 BACKTEST = BacktestParams()
 IMPROVE = ImproveLimits()

@@ -390,6 +390,31 @@ class TariffPosts(SignalOverlay):
         return [self.atm_call(self.symbol, forecasts[0].date, 0.02, hold=10)]
 
 
+class SellOffSkip(SignalOverlay):
+    """Control for the search signal: is it just "don't buy calls in a sell-off"? No champion call when market
+    fear (VIX, yesterday's close) is at least `vix`, or the S&P closed at least `dip` below its 20-day high."""
+
+    def __init__(self, vix: float | None = 25.0, dip: float | None = None):
+        super().__init__()
+        self.vix, self.dip = vix, dip
+
+    def setup(self, strategy, data) -> None:
+        super().setup(strategy, data)
+        self.v = data.groupby("date")["mk_vix"].first() if "mk_vix" in data else pd.Series(dtype=float)
+        spy = self.closes["SPY"].dropna() if "SPY" in self.closes else pd.Series(dtype=float)
+        self.dd = spy / spy.rolling(20).max() - 1
+
+    def mult(self, fc) -> float:
+        if fc.p_up <= 0.5:
+            return 1.0
+        d = pd.Timestamp(fc.date)
+        if self.vix is not None and d in self.v.index and pd.notna(self.v.loc[d]) and self.v.loc[d] >= self.vix:
+            return 0.0
+        if self.dip is not None and d in self.dd.index and pd.notna(self.dd.loc[d]) and self.dd.loc[d] <= -self.dip:
+            return 0.0
+        return 1.0
+
+
 class _Chained(SignalOverlay):
     """Several skip/boost signals at once: the smallest multiplier wins (any skip skips)."""
 
@@ -448,6 +473,11 @@ SIGNALS: dict[str, tuple] = {
                        lambda: _chain(SearchFear(mode="skip"), OptionVolume("crowd_skip", 1.5))),
     "sig_fear_insider": ("'Crash' search skip + no calls during a market-wide insider buying wave",
                          lambda: _chain(SearchFear(mode="skip"), InsiderWave("skip", 2.0))),
+    # controls: does the search signal add anything to plain "skip calls in a sell-off" rules?
+    "ctl_vix25": ("Control: v9 with no calls when the VIX closed at 25 or more", lambda: SellOffSkip(vix=25.0)),
+    "ctl_vix22": ("Control: v9 with no calls when the VIX closed at 22 or more", lambda: SellOffSkip(vix=22.0)),
+    "ctl_spy5": ("Control: v9 with no calls when the S&P is 5% or more below its 20-day high", lambda: SellOffSkip(vix=None, dip=0.05)),
+    "ctl_spy3": ("Control: v9 with no calls when the S&P is 3% or more below its 20-day high", lambda: SellOffSkip(vix=None, dip=0.03)),
     # 6. Trump's tariff posts
     "sig_tariff_skip": ("v9, with no new call the day after 2+ Trump posts about tariffs", lambda: TariffPosts("skip")),
     "sig_tariff_dip": ("v9 + a QQQ call after a 2% QQQ fall on a day with 2+ Trump tariff posts", lambda: TariffPosts("dip")),

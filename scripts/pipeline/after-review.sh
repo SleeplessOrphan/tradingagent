@@ -89,6 +89,13 @@ case $verdict in
       exit 0
     fi
     live=$(lane_files)
+    if [[ -n $live ]] && live_merge_auto; then
+      add_labels "$n" lane:live
+      comment "$n" "This change touches live-trading files, and live changes merge on their own right now (models.yaml live_merge):
+$(sed 's/^/- \`/; s/$/\`/' <<<"$live")"
+      alert "Task #$n changes live-trading files and is merging on its own (live_merge setting): #$pr."
+      live=""
+    fi
     if [[ -n $live ]]; then
       add_labels "$pr" needs-kirsten lane:live
       add_labels "$n" lane:live
@@ -102,7 +109,7 @@ Kirsten: read the plain-English summary in the task, then click **Merge pull req
       alert "Task #$n is ready but changes live-trading files, so it waits for you: #$pr. Merge it to accept, or close it to drop it."
       exit 0
     fi
-    add_labels "$n" lane:research
+    labels_of "$n" | grep -qx lane:live || add_labels "$n" lane:research
     if sha=$(merge); then
       comment "$n" "🔀 Merged #$pr as ${sha:0:7} (research lane). Next: the after-merge check on main.
 <!-- merged:$sha -->"

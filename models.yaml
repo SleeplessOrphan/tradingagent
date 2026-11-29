@@ -34,6 +34,17 @@ stage_minutes:
   review: 45
   aftermerge: 60
 
+# Who merges a change to live trading (a file the live entry points load, or requirements.txt), for the pipeline's
+# own task PRs and for PRs opened by Kirsten's project threads (Kirsten 29 Nov: "the auto dev should be doing the
+# merging not me"):
+#   auto      - merges itself once every check is green (and, for task PRs, the adversary approves)
+#   kirsten   - waits for Kirsten's click (label needs-kirsten, mention on the alerts issue)
+#   practice  - auto until the date in live_merge_auto_until (UTC, inclusive), kirsten after it
+live_merge: practice   # Kirsten 29 Nov: "Practice week yes, contest no"
+live_merge_auto_until: 2026-12-04
+# A thread's PR merges itself once all its checks are green, unless it is a draft or carries one of these labels.
+automerge_hold_labels: [hold, do-not-merge, needs-kirsten]
+
 # Every one of these must be a green commit status on the PR's last commit before the pipeline merges.
 required_checks: [unit, smoke, docs-check, size-check, protected-files, no-generated, vendor-data, adversary-verdict]
 
@@ -72,7 +83,8 @@ paths:
   # Files that don't count toward the size-check file limit (they still count toward lines, except tests/).
   free_files: [^tests/, ^handbook/, ^CHANGELOG\.md$, ^CLAUDE\.md$]
 
-# The live lane: a change to any file these entry points load (or to requirements.txt) waits for Kirsten.
+# The live lane: a change to any file these entry points load, or to requirements.txt, scores/champion.json or
+# state/live_model.json, is a live-trading change (see live_merge above).
 # The list of loaded files is worked out from main's imports each time, so new imports are caught.
 live_entrypoints: [agent.run_daily, agent.guard, agent.health, agent.kronos_view, agent.calibration, agent.fills,
                    agent.drift, agent.montecarlo, agent.shadow, agent.scorecard, agent.judge_score,

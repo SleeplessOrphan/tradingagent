@@ -163,8 +163,21 @@ missing_checks() { # sha -> prints each required check that isn't green
   done
 }
 
+# Does a live-trading change merge itself today? (models.yaml live_merge)
+live_merge_auto() {
+  case $(cfg '.live_merge // "kirsten"') in
+    auto) return 0 ;;
+    practice) [[ $(date -u +%F) < "$(cfg '.live_merge_auto_until')" || $(date -u +%F) == "$(cfg '.live_merge_auto_until')" ]] ;;
+    *) return 1 ;;
+  esac
+}
+
 # Files the live trading run loads, worked out from imports on the checked-out commit (one path per line).
-live_files() { python3 "$KIT/scripts/pipeline/live_files.py" . $(cfg '.live_entrypoints | join(" ")'); echo requirements.txt; }
+# Also the files that pick what trades: the champion and the live model switch.
+live_files() {
+  python3 "$KIT/scripts/pipeline/live_files.py" . $(cfg '.live_entrypoints | join(" ")')
+  printf '%s\n' requirements.txt scores/champion.json state/live_model.json
+}
 
 # Start the next workflow, unless the kill switch is on. When paused, leave a note so resume.sh can pick it up.
 dispatch() { # workflow ref issue-or-empty key=value...

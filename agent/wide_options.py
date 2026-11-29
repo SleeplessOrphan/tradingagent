@@ -134,7 +134,7 @@ def main(argv: list[str] | None = None) -> dict:
     ap.add_argument("--strikes", type=int, default=25, help="strikes kept on each side of the price")
     ap.add_argument("--width", type=float, default=0.15, help="strikes within this share of the price")
     a = ap.parse_args(argv)
-    client = AlpacaOptions()
+    client = AlpacaOptions(pause=0.6)   # half the free limit: the Alpaca key is shared with other research jobs
     end = date.today() - timedelta(days=35)   # the free plan refuses roughly the last month of option bars
     out = {"start": a.start, "end": end.isoformat(), "strikes_per_side": a.strikes, "width": a.width, "names": [],
            "errors": []}

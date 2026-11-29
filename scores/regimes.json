@@ -1,7 +1,10 @@
 {
- "generated_at": "2026-11-28T21:19:18+00:00",
+ "generated_at": "2026-11-29T06:00:04+00:00",
  "base": "v7",
  "years": 3.0,
+ "windows": null,
+ "warmup": null,
+ "source": "auto",
  "results": [
   {
    "id": "v5",
@@ -13,8 +16,26 @@
    "return": 0.2939219840109728,
    "worst_dip": -0.14482535298749322,
    "trades": 180,
+   "accuracy": 0.574167776298269,
+   "accuracy_on_trades": 0.6312849162011173,
    "win_rate": 0.4888888888888889,
    "score": 0.027938,
+   "sharpe": 0.7375350488237395,
+   "cagr": 0.08968932705668764,
+   "calmar": 0.6192929981288083,
+   "profit_factor": 1.376,
+   "recovery_days": 353,
+   "quiet_return": 0.0802,
+   "pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 0,
+    "entries_model": 548,
+    "trades": 180,
+    "trades_real_priced": 0,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "spy_return": 0.661106,
    "periods": [
     {
      "start": "2023-11-22",
@@ -68,14 +89,10 @@
    "gate_vs_v7": {
     "passed": false,
     "failed": [
-     "beats_by_margin",
-     "wins_enough_windows",
-     "holdout_not_worse",
-     "drawdown_not_bigger",
      "no_window_much_worse"
     ],
-    "worst_window_gap": -0.143201,
-    "windows_won": 2
+    "worst_window_gap": -0.043733,
+    "windows_won": 3
    }
   },
   {
@@ -88,8 +105,26 @@
    "return": 0.42899753084505043,
    "worst_dip": -0.1003314573671199,
    "trades": 141,
+   "accuracy": 0.574167776298269,
+   "accuracy_on_trades": 0.65,
    "win_rate": 0.5319148936170213,
    "score": 0.048389,
+   "sharpe": 1.076258557173311,
+   "cagr": 0.12635984522829347,
+   "calmar": 1.2594239986561129,
+   "profit_factor": 1.6634,
+   "recovery_days": 249,
+   "quiet_return": 0.1514,
+   "pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 0,
+    "entries_model": 417,
+    "trades": 141,
+    "trades_real_priced": 0,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "spy_return": 0.661106,
    "periods": [
     {
      "start": "2023-11-22",
@@ -143,13 +178,10 @@
    "gate_vs_v7": {
     "passed": false,
     "failed": [
-     "beats_by_margin",
-     "wins_enough_windows",
-     "holdout_not_worse",
      "no_window_much_worse"
     ],
-    "worst_window_gap": -0.110263,
-    "windows_won": 2
+    "worst_window_gap": -0.030604,
+    "windows_won": 3
    }
   },
   {
@@ -159,61 +191,255 @@
    "strategy": null,
    "error": null,
    "chosen": null,
-   "return": 0.5503411767538051,
-   "worst_dip": -0.09215715807742164,
-   "trades": 88,
-   "win_rate": 0.45454545454545453,
-   "score": 0.06348,
+   "return": 0.16483766873128358,
+   "worst_dip": -0.1253522087994393,
+   "trades": 85,
+   "accuracy": 0.574167776298269,
+   "accuracy_on_trades": 0.6309523809523809,
+   "win_rate": 0.4470588235294118,
+   "score": 0.01062,
+   "sharpe": 0.5588414591513213,
+   "cagr": 0.05217618765781884,
+   "calmar": 0.4162366834819764,
+   "profit_factor": 1.4066,
+   "recovery_days": 154,
+   "quiet_return": 0.0369,
+   "pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 400,
+    "entries_model": 17,
+    "trades": 85,
+    "trades_real_priced": 83,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "spy_return": 0.661106,
    "periods": [
     {
      "start": "2023-11-22",
      "end": "2024-05-23",
-     "return": 0.030879326621563452,
-     "dip": -0.07227717137658829,
-     "score": 0.01281,
+     "return": 0.02076380495418939,
+     "dip": -0.07911862395095182,
+     "score": 0.000984,
      "holdout": false
     },
     {
      "start": "2024-05-24",
      "end": "2024-11-21",
-     "return": 0.13990678698794157,
-     "dip": -0.0472724704139188,
-     "score": 0.128089,
+     "return": 0.054203667462609406,
+     "dip": -0.05600218007814006,
+     "score": 0.040203,
      "holdout": false
     },
     {
      "start": "2024-11-22",
      "end": "2025-05-28",
-     "return": 0.04203454970754961,
-     "dip": -0.04736849197990545,
-     "score": 0.030192,
+     "return": 0.03643818292746048,
+     "dip": -0.04674063941261808,
+     "score": 0.024753,
      "holdout": false
     },
     {
      "start": "2025-05-29",
      "end": "2025-11-25",
-     "return": 0.05650624961548356,
-     "dip": -0.025895310543479932,
-     "score": 0.050032,
+     "return": 0.018797792895816956,
+     "dip": -0.028244031876355158,
+     "score": 0.011737,
      "holdout": false
     },
     {
      "start": "2025-11-26",
      "end": "2026-05-29",
-     "return": 0.12964381865702723,
-     "dip": -0.08753612901814367,
-     "score": 0.10776,
+     "return": 0.0360418833671281,
+     "dip": -0.11100115744628636,
+     "score": 0.008292,
      "holdout": false
     },
     {
      "start": "2026-06-01",
      "end": "2026-11-27",
-     "return": 0.06085100680263977,
-     "dip": -0.03541354339858516,
-     "score": 0.051998,
+     "return": -0.010520253196369844,
+     "dip": -0.046909788547281006,
+     "score": -0.022248,
      "holdout": true
     }
    ]
+  },
+  {
+   "id": "v8",
+   "kind": "version",
+   "name": "v8: v7 with calls 2% out of the money",
+   "strategy": null,
+   "error": null,
+   "chosen": null,
+   "return": 0.3465848744129776,
+   "worst_dip": -0.16476743582975084,
+   "trades": 89,
+   "accuracy": 0.574167776298269,
+   "accuracy_on_trades": 0.6136363636363636,
+   "win_rate": 0.4606741573033708,
+   "score": 0.031455,
+   "sharpe": 0.7874667351512081,
+   "cagr": 0.10427670482573648,
+   "calmar": 0.6328720496292872,
+   "profit_factor": 1.6473,
+   "recovery_days": 341,
+   "quiet_return": 0.0983,
+   "pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 394,
+    "entries_model": 23,
+    "trades": 89,
+    "trades_real_priced": 86,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "spy_return": 0.661106,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.033465552449633895,
+     "dip": -0.09210976732392129,
+     "score": 0.010438,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.11184899488916389,
+     "dip": -0.088128305742884,
+     "score": 0.089817,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.035346882632769194,
+     "dip": -0.10492032755219727,
+     "score": 0.009117,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": 0.008067771460176232,
+     "dip": -0.04804042481867532,
+     "score": -0.003942,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.0961285697378631,
+     "dip": -0.09269958767269904,
+     "score": 0.072954,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.024365187771085317,
+     "dip": -0.05608415936873834,
+     "score": 0.010344,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": true,
+    "failed": [],
+    "worst_window_gap": -0.015679,
+    "windows_won": 4
+   }
+  },
+  {
+   "id": "v9",
+   "kind": "version",
+   "name": "v9: v8 with 2.3% per trade (was 2%)",
+   "strategy": null,
+   "error": null,
+   "chosen": null,
+   "return": 0.3729443805934043,
+   "worst_dip": -0.1785077205613359,
+   "trades": 89,
+   "accuracy": 0.574167776298269,
+   "accuracy_on_trades": 0.6136363636363636,
+   "win_rate": 0.4606741573033708,
+   "score": 0.031728,
+   "sharpe": 0.7377160487258829,
+   "cagr": 0.11143562871122703,
+   "calmar": 0.6242622356097889,
+   "profit_factor": 1.576,
+   "recovery_days": 383,
+   "quiet_return": 0.1197,
+   "pricing": {
+    "option_prices": "real",
+    "real_from": "2024-01-02",
+    "entries_real": 395,
+    "entries_model": 22,
+    "trades": 89,
+    "trades_real_priced": 86,
+    "note": "single options priced from real Alpaca option bars from real_from on; earlier periods, spreads and days with no real trade use the Black-Scholes estimate"
+   },
+   "spy_return": 0.661106,
+   "periods": [
+    {
+     "start": "2023-11-22",
+     "end": "2024-05-23",
+     "return": 0.04069908180720683,
+     "dip": -0.1143204125410866,
+     "score": 0.012119,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2024-11-21",
+     "return": 0.13567273485963627,
+     "dip": -0.10330935224909965,
+     "score": 0.109845,
+     "holdout": false
+    },
+    {
+     "start": "2024-11-22",
+     "end": "2025-05-28",
+     "return": 0.04329356232909487,
+     "dip": -0.12574165374779744,
+     "score": 0.011858,
+     "holdout": false
+    },
+    {
+     "start": "2025-05-29",
+     "end": "2025-11-25",
+     "return": 0.01044756717408224,
+     "dip": -0.05528202420064299,
+     "score": -0.003373,
+     "holdout": false
+    },
+    {
+     "start": "2025-11-26",
+     "end": "2026-05-29",
+     "return": 0.0884468317879199,
+     "dip": -0.09879094415556922,
+     "score": 0.063749,
+     "holdout": false
+    },
+    {
+     "start": "2026-06-01",
+     "end": "2026-11-27",
+     "return": 0.012388127263029958,
+     "dip": -0.06486837054077466,
+     "score": -0.003829,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "drawdown_not_bigger"
+    ],
+    "worst_window_gap": -0.01511,
+    "windows_won": 4
+   }
   },
   {
    "id": "risk25",
@@ -2815,6 +3041,5 @@
     "windows_won": 1
    }
   }
- ],
- "regated_at": "2026-11-28T21:20:03+00:00"
+ ]
 }

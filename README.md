@@ -184,6 +184,13 @@ Each cycle:
    - **not fragile:** profit factor above 1, Sharpe no more than 0.3 below the champion's, and (only when it is not
      more profitable than the champion) a climb-back time no more than 63 trading days longer.
 
+   **Several start dates** (Kirsten, 2026-11-29): moving the replay's first day by just 2 trading days moved v9 from
+   +24% to +54%, because the walk-forward model learns from slightly different data and picks other trades. So a
+   challenger the adversary approved is replayed from **5 start dates** (0, 2, 5, 10 and 15 trading days after
+   2 January 2024, `IMPROVE.multi_start_offsets`). It is promoted only if it passes the rules above from at least
+   **3 of the 5** starts *and* its average lead over all 5 is at least the 0.002 margin (`scoring.multi_start_verdict`).
+   The details are saved with the attempt as `gate_multi`.
+
    **Getting real prices for new ideas:** the test runs in a sandbox with no API keys, so AI-written code never sees
    them. The sandbox lists the option prices it couldn't find, the loop downloads them with the Alpaca keys
    (`real_options.fill_wanted`) and tests again, up to 2 times. New prices are committed to `data/real_options/`.

@@ -93,3 +93,37 @@ def test_cache_only_never_downloads(monkeypatch, tmp_path):
     (tmp_path / "bars.csv.gz").write_bytes(__import__("gzip").compress(b"occ,date\n"))
     book = real_options.shared_book(cache_dir=tmp_path)
     assert book is not None and book.client is None
+
+
+def test_multi_start_verdict_needs_most_starts_and_average():
+    """Kirsten, 2026-11-29: judge on several start dates, because a 2-day shift moved v9 from +24% to +54%."""
+    ok = {"passed": True, "delta": 0.01}
+    bad = {"passed": False, "delta": -0.004}
+    v = scoring.multi_start_verdict([ok, ok, ok, bad, bad], 0.002, 3)
+    assert v["passed"] and v["passed_starts"] == 3 and v["avg_delta"] > 0.002
+    assert not scoring.multi_start_verdict([ok, ok, bad, bad, bad], 0.002, 3)["passed"]          # only 2 starts pass
+    lucky = {"passed": True, "delta": 0.003}
+    assert not scoring.multi_start_verdict([lucky, lucky, lucky, {"passed": False, "delta": -0.05},
+                                            {"passed": False, "delta": -0.05}], 0.002, 3)["passed"]  # average too low
+    assert not scoring.multi_start_verdict([], 0.002, 3)["passed"]
+
+
+def test_multi_start_runs_each_offset(monkeypatch, tmp_path):
+    calls = []
+
+    def fake_eval(code_file, key, champ_key, prices_file, out_dir, years, champ_file=None):
+        calls.append(years)
+        return {"challenger": _res(0.05, real=10) | {"full": {"max_drawdown": -0.1, "trades": 10, "total_return": 0.3}},
+                "champion": _res(0.01, real=10) | {"full": {"max_drawdown": -0.1, "trades": 10, "total_return": 0.2}}}
+
+    monkeypatch.setattr(loop, "run_evaluation", fake_eval)
+    paths = SimpleNamespace(code_dir=tmp_path, results_dir=tmp_path)
+    rec = {"best_variant": "c1", "id": "a1"}
+    ev = fake_eval(None, None, None, None, None, 2.9)
+    calls.clear()
+    g0 = scoring.gate(ev["challenger"], ev["champion"], 0.002, 3, 0.01, 0.05, 0.03, None, 0.9)
+    v = loop.multi_start(rec, ev, g0, paths, "champ", None, tmp_path / "p.pkl", 2.9)
+    assert v["passed"] and v["starts"] == len(loop.IMPROVE.multi_start_offsets)
+    assert len(calls) == len(loop.IMPROVE.multi_start_offsets) - 1 and all(y < 2.9 for y in calls)
+    assert rec["gate_multi"]["detail"][0]["offset"] == 0
+    assert loop.multi_start(rec, ev, g0, paths, "champ", None, tmp_path / "p.pkl", None) is None

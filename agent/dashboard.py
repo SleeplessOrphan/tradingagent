@@ -701,7 +701,7 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "locked_test_period": lock_period,
         "locked_period_uses": sum(1 for a in attempts if a.get("gate")),
         "live": {"equity": sorted(by_day.items()), "trades": len(_read_csv(log_dir / "trades.csv"))},
-        "account2": _account2(log_dir),
+        "account2": {**_account2(log_dir), "judge_report": _read_json(score_dir / "judge_report.json", {})},
         "kronos": {**{k: v for k, v in _read_json(score_dir / "kronos.json", {}).items() if k != "rows"},
                    "latest": list(reversed(_read_csv(log_dir / "kronos.csv")))[:10]},
         "calibration": _read_json(score_dir / "calibration.json", {}),

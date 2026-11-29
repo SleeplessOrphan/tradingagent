@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-29T05:11:50+00:00",
+ "generated_at": "2026-11-29T05:17:43+00:00",
  "base": "v9",
  "years": 5.0,
  "windows": null,
@@ -962,6 +962,187 @@
    }
   },
   {
+   "id": "wide13liq",
+   "kind": "overlay",
+   "name": "Trade 13 names: the 15 without JPMorgan and Costco (their options are the costliest to trade)",
+   "strategy": null,
+   "error": null,
+   "chosen": {},
+   "by_symbol": {
+    "SPY": {
+     "calls": 0,
+     "accuracy": null,
+     "trades": 0,
+     "pnl": 0.0,
+     "win_rate": null
+    },
+    "QQQ": {
+     "calls": 869,
+     "accuracy": 0.5535,
+     "trades": 38,
+     "pnl": 11243.4,
+     "win_rate": 0.3947
+    },
+    "AAPL": {
+     "calls": 892,
+     "accuracy": 0.5493,
+     "trades": 41,
+     "pnl": 89046.17,
+     "win_rate": 0.439
+    },
+    "MSFT": {
+     "calls": 860,
+     "accuracy": 0.5593,
+     "trades": 40,
+     "pnl": 41766.96,
+     "win_rate": 0.375
+    },
+    "NVDA": {
+     "calls": 854,
+     "accuracy": 0.5234,
+     "trades": 7,
+     "pnl": -21076.24,
+     "win_rate": 0.0
+    },
+    "AMZN": {
+     "calls": 929,
+     "accuracy": 0.5231,
+     "trades": 45,
+     "pnl": -21081.82,
+     "win_rate": 0.2444
+    },
+    "GOOGL": {
+     "calls": 883,
+     "accuracy": 0.5255,
+     "trades": 42,
+     "pnl": 6994.21,
+     "win_rate": 0.2857
+    },
+    "META": {
+     "calls": 912,
+     "accuracy": 0.5154,
+     "trades": 31,
+     "pnl": 3565.29,
+     "win_rate": 0.2258
+    },
+    "AMD": {
+     "calls": 873,
+     "accuracy": 0.5407,
+     "trades": 8,
+     "pnl": 10584.55,
+     "win_rate": 0.375
+    },
+    "AVGO": {
+     "calls": 860,
+     "accuracy": 0.5465,
+     "trades": 12,
+     "pnl": 67318.96,
+     "win_rate": 0.6667
+    },
+    "TSLA": {
+     "calls": 898,
+     "accuracy": 0.4955,
+     "trades": 8,
+     "pnl": 8620.38,
+     "win_rate": 0.5
+    },
+    "NFLX": {
+     "calls": 961,
+     "accuracy": 0.4828,
+     "trades": 43,
+     "pnl": 21205.06,
+     "win_rate": 0.186
+    },
+    "ORCL": {
+     "calls": 882,
+     "accuracy": 0.4853,
+     "trades": 32,
+     "pnl": 27235.85,
+     "win_rate": 0.2188
+    },
+    "IWM": {
+     "calls": 907,
+     "accuracy": 0.4884,
+     "trades": 53,
+     "pnl": -25152.83,
+     "win_rate": 0.2453
+    }
+   },
+   "return": 2.2026992940870462,
+   "worst_dip": -0.5167718694600327,
+   "trades": 400,
+   "accuracy": 0.5296093838970505,
+   "accuracy_on_trades": 0.47619047619047616,
+   "win_rate": 0.3025,
+   "score": 0.218879,
+   "sharpe": 0.7709493023275655,
+   "cagr": 0.26212750959295317,
+   "calmar": 0.5072402835449351,
+   "profit_factor": 1.3193,
+   "recovery_days": 426,
+   "quiet_return": 0.2324,
+   "periods": [
+    {
+     "start": "2021-11-19",
+     "end": "2022-09-21",
+     "return": -0.2759590940038853,
+     "dip": -0.4400785429253836,
+     "score": -0.385979,
+     "holdout": false
+    },
+    {
+     "start": "2022-09-22",
+     "end": "2023-07-25",
+     "return": 0.5647055574856128,
+     "dip": -0.16721878774161514,
+     "score": 0.522901,
+     "holdout": false
+    },
+    {
+     "start": "2023-07-26",
+     "end": "2024-05-23",
+     "return": 0.27403622756072865,
+     "dip": -0.1952330019164148,
+     "score": 0.225228,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2025-03-27",
+     "return": 1.0160859671344111,
+     "dip": -0.242851648999025,
+     "score": 0.955373,
+     "holdout": false
+    },
+    {
+     "start": "2025-03-28",
+     "end": "2026-01-28",
+     "return": -0.07508386417500124,
+     "dip": -0.2632856914495486,
+     "score": -0.140905,
+     "holdout": false
+    },
+    {
+     "start": "2026-01-29",
+     "end": "2026-11-27",
+     "return": 0.18994600569546716,
+     "dip": -0.2131550544686357,
+     "score": 0.136657,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "holdout_not_worse",
+     "drawdown_not_bigger",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.256741,
+    "windows_won": 3
+   }
+  },
+  {
    "id": "learn30",
    "kind": "overlay",
    "name": "Learn from all 30 names but trade only the usual ones (control)",
@@ -1039,6 +1220,1941 @@
      "no_window_much_worse"
     ],
     "worst_window_gap": -0.330217,
+    "windows_won": 3
+   }
+  },
+  {
+   "id": "wide10_cap4",
+   "kind": "overlay",
+   "name": "Trade 10 names: + Amazon, Google, Meta, AMD, Broadcom, Tesla, at most 4 open (v9's usual risk)",
+   "strategy": {
+    "max_open_positions": 4
+   },
+   "error": null,
+   "chosen": {},
+   "by_symbol": {
+    "SPY": {
+     "calls": 0,
+     "accuracy": null,
+     "trades": 0,
+     "pnl": 0.0,
+     "win_rate": null
+    },
+    "QQQ": {
+     "calls": 869,
+     "accuracy": 0.5535,
+     "trades": 42,
+     "pnl": 11541.27,
+     "win_rate": 0.3571
+    },
+    "AAPL": {
+     "calls": 892,
+     "accuracy": 0.5493,
+     "trades": 42,
+     "pnl": 79442.09,
+     "win_rate": 0.4286
+    },
+    "MSFT": {
+     "calls": 860,
+     "accuracy": 0.5593,
+     "trades": 43,
+     "pnl": 22785.97,
+     "win_rate": 0.3488
+    },
+    "NVDA": {
+     "calls": 854,
+     "accuracy": 0.5234,
+     "trades": 6,
+     "pnl": -16280.31,
+     "win_rate": 0.0
+    },
+    "AMZN": {
+     "calls": 929,
+     "accuracy": 0.5231,
+     "trades": 44,
+     "pnl": -13545.03,
+     "win_rate": 0.25
+    },
+    "GOOGL": {
+     "calls": 883,
+     "accuracy": 0.5255,
+     "trades": 43,
+     "pnl": 5625.48,
+     "win_rate": 0.2558
+    },
+    "META": {
+     "calls": 912,
+     "accuracy": 0.5154,
+     "trades": 31,
+     "pnl": 3096.9,
+     "win_rate": 0.2258
+    },
+    "AMD": {
+     "calls": 873,
+     "accuracy": 0.5407,
+     "trades": 8,
+     "pnl": 7503.52,
+     "win_rate": 0.375
+    },
+    "AVGO": {
+     "calls": 860,
+     "accuracy": 0.5465,
+     "trades": 11,
+     "pnl": 60633.16,
+     "win_rate": 0.7273
+    },
+    "TSLA": {
+     "calls": 898,
+     "accuracy": 0.4955,
+     "trades": 7,
+     "pnl": 19698.47,
+     "win_rate": 0.5714
+    }
+   },
+   "return": 1.805015215048126,
+   "worst_dip": -0.34873486137380016,
+   "trades": 277,
+   "accuracy": 0.5365270329033193,
+   "accuracy_on_trades": 0.4963768115942029,
+   "win_rate": 0.33212996389891697,
+   "score": 0.160957,
+   "sharpe": 0.8172459905226949,
+   "cagr": 0.22909950639981735,
+   "calmar": 0.656944664199348,
+   "profit_factor": 1.4693,
+   "recovery_days": 371,
+   "quiet_return": 0.6493,
+   "periods": [
+    {
+     "start": "2021-11-19",
+     "end": "2022-09-21",
+     "return": -0.13834731275436507,
+     "dip": -0.2477207723679079,
+     "score": -0.200278,
+     "holdout": false
+    },
+    {
+     "start": "2022-09-22",
+     "end": "2023-07-25",
+     "return": 0.4818571694125857,
+     "dip": -0.1506917849959738,
+     "score": 0.444184,
+     "holdout": false
+    },
+    {
+     "start": "2023-07-26",
+     "end": "2024-05-23",
+     "return": 0.2462724958983904,
+     "dip": -0.13345596872986,
+     "score": 0.212909,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2025-03-27",
+     "return": 0.39336812534394294,
+     "dip": -0.20561827941409772,
+     "score": 0.341964,
+     "holdout": false
+    },
+    {
+     "start": "2025-03-28",
+     "end": "2026-01-28",
+     "return": 0.025583570222799557,
+     "dip": -0.198456595603957,
+     "score": -0.024031,
+     "holdout": false
+    },
+    {
+     "start": "2026-01-29",
+     "end": "2026-11-27",
+     "return": 0.23352141025773876,
+     "dip": -0.17011156148884043,
+     "score": 0.190994,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "holdout_not_worse",
+     "drawdown_not_bigger",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.142163,
+    "windows_won": 3
+   }
+  },
+  {
+   "id": "wide13liq_cap4",
+   "kind": "overlay",
+   "name": "Trade 13 names: the 15 without JPMorgan and Costco (their options are the costliest to trade), at most 4 open (v9's usual risk)",
+   "strategy": {
+    "max_open_positions": 4
+   },
+   "error": null,
+   "chosen": {},
+   "by_symbol": {
+    "SPY": {
+     "calls": 0,
+     "accuracy": null,
+     "trades": 0,
+     "pnl": 0.0,
+     "win_rate": null
+    },
+    "QQQ": {
+     "calls": 869,
+     "accuracy": 0.5535,
+     "trades": 29,
+     "pnl": 27216.86,
+     "win_rate": 0.4483
+    },
+    "AAPL": {
+     "calls": 892,
+     "accuracy": 0.5493,
+     "trades": 39,
+     "pnl": 67652.49,
+     "win_rate": 0.3846
+    },
+    "MSFT": {
+     "calls": 860,
+     "accuracy": 0.5593,
+     "trades": 35,
+     "pnl": 28219.49,
+     "win_rate": 0.3714
+    },
+    "NVDA": {
+     "calls": 854,
+     "accuracy": 0.5234,
+     "trades": 5,
+     "pnl": -15397.66,
+     "win_rate": 0.0
+    },
+    "AMZN": {
+     "calls": 929,
+     "accuracy": 0.5231,
+     "trades": 43,
+     "pnl": -11100.23,
+     "win_rate": 0.2558
+    },
+    "GOOGL": {
+     "calls": 883,
+     "accuracy": 0.5255,
+     "trades": 37,
+     "pnl": 10736.35,
+     "win_rate": 0.2703
+    },
+    "META": {
+     "calls": 912,
+     "accuracy": 0.5154,
+     "trades": 25,
+     "pnl": -12045.13,
+     "win_rate": 0.16
+    },
+    "AMD": {
+     "calls": 873,
+     "accuracy": 0.5407,
+     "trades": 6,
+     "pnl": 13473.62,
+     "win_rate": 0.5
+    },
+    "AVGO": {
+     "calls": 860,
+     "accuracy": 0.5465,
+     "trades": 11,
+     "pnl": 59067.13,
+     "win_rate": 0.7273
+    },
+    "TSLA": {
+     "calls": 898,
+     "accuracy": 0.4955,
+     "trades": 5,
+     "pnl": 5695.3,
+     "win_rate": 0.6
+    },
+    "NFLX": {
+     "calls": 961,
+     "accuracy": 0.4828,
+     "trades": 41,
+     "pnl": 20168.29,
+     "win_rate": 0.1951
+    },
+    "ORCL": {
+     "calls": 882,
+     "accuracy": 0.4853,
+     "trades": 31,
+     "pnl": 25246.11,
+     "win_rate": 0.2581
+    },
+    "IWM": {
+     "calls": 907,
+     "accuracy": 0.4884,
+     "trades": 51,
+     "pnl": -49035.06,
+     "win_rate": 0.2157
+    }
+   },
+   "return": 1.69897547497964,
+   "worst_dip": -0.47626189212532066,
+   "trades": 358,
+   "accuracy": 0.5296093838970505,
+   "accuracy_on_trades": 0.48179271708683474,
+   "win_rate": 0.2988826815642458,
+   "score": 0.156682,
+   "sharpe": 0.7178273083290443,
+   "cagr": 0.21966282727021813,
+   "calmar": 0.46122276609193286,
+   "profit_factor": 1.3155,
+   "recovery_days": 475,
+   "quiet_return": 0.0645,
+   "periods": [
+    {
+     "start": "2021-11-19",
+     "end": "2022-09-21",
+     "return": -0.21009421092335678,
+     "dip": -0.39515430073326585,
+     "score": -0.308883,
+     "holdout": false
+    },
+    {
+     "start": "2022-09-22",
+     "end": "2023-07-25",
+     "return": 0.4092291561265238,
+     "dip": -0.15353529428123613,
+     "score": 0.370845,
+     "holdout": false
+    },
+    {
+     "start": "2023-07-26",
+     "end": "2024-05-23",
+     "return": 0.23964843578023887,
+     "dip": -0.2028467877427017,
+     "score": 0.188937,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2025-03-27",
+     "return": 0.6355574817103515,
+     "dip": -0.21848904849339112,
+     "score": 0.580935,
+     "holdout": false
+    },
+    {
+     "start": "2025-03-28",
+     "end": "2026-01-28",
+     "return": -0.07236789755486539,
+     "dip": -0.2362534579590816,
+     "score": -0.131431,
+     "holdout": false
+    },
+    {
+     "start": "2026-01-29",
+     "end": "2026-11-27",
+     "return": 0.28914539939253103,
+     "dip": -0.1978313567633092,
+     "score": 0.239688,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "holdout_not_worse",
+     "drawdown_not_bigger",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.179645,
+    "windows_won": 3
+   }
+  },
+  {
+   "id": "wide15_cap4",
+   "kind": "overlay",
+   "name": "Trade 15 names: the 10 + JPMorgan, Netflix, Costco, Oracle, small-company fund (IWM), at most 4 open (v9's usual risk)",
+   "strategy": {
+    "max_open_positions": 4
+   },
+   "error": null,
+   "chosen": {},
+   "by_symbol": {
+    "SPY": {
+     "calls": 0,
+     "accuracy": null,
+     "trades": 0,
+     "pnl": 0.0,
+     "win_rate": null
+    },
+    "QQQ": {
+     "calls": 869,
+     "accuracy": 0.5535,
+     "trades": 30,
+     "pnl": 28127.33,
+     "win_rate": 0.4
+    },
+    "AAPL": {
+     "calls": 892,
+     "accuracy": 0.5493,
+     "trades": 33,
+     "pnl": 59964.57,
+     "win_rate": 0.3636
+    },
+    "MSFT": {
+     "calls": 860,
+     "accuracy": 0.5593,
+     "trades": 33,
+     "pnl": 31253.99,
+     "win_rate": 0.3636
+    },
+    "NVDA": {
+     "calls": 854,
+     "accuracy": 0.5234,
+     "trades": 4,
+     "pnl": -10585.72,
+     "win_rate": 0.0
+    },
+    "AMZN": {
+     "calls": 929,
+     "accuracy": 0.5231,
+     "trades": 34,
+     "pnl": 3053.05,
+     "win_rate": 0.2647
+    },
+    "GOOGL": {
+     "calls": 883,
+     "accuracy": 0.5255,
+     "trades": 31,
+     "pnl": 8471.52,
+     "win_rate": 0.2258
+    },
+    "META": {
+     "calls": 912,
+     "accuracy": 0.5154,
+     "trades": 22,
+     "pnl": -23311.15,
+     "win_rate": 0.1364
+    },
+    "AMD": {
+     "calls": 873,
+     "accuracy": 0.5407,
+     "trades": 6,
+     "pnl": 12469.01,
+     "win_rate": 0.5
+    },
+    "AVGO": {
+     "calls": 860,
+     "accuracy": 0.5465,
+     "trades": 8,
+     "pnl": 21854.37,
+     "win_rate": 0.75
+    },
+    "TSLA": {
+     "calls": 898,
+     "accuracy": 0.4955,
+     "trades": 5,
+     "pnl": 5695.3,
+     "win_rate": 0.6
+    },
+    "JPM": {
+     "calls": 879,
+     "accuracy": 0.5791,
+     "trades": 33,
+     "pnl": -23539.73,
+     "win_rate": 0.1212
+    },
+    "NFLX": {
+     "calls": 961,
+     "accuracy": 0.4828,
+     "trades": 37,
+     "pnl": 22250.58,
+     "win_rate": 0.2162
+    },
+    "COST": {
+     "calls": 886,
+     "accuracy": 0.5542,
+     "trades": 30,
+     "pnl": 25560.9,
+     "win_rate": 0.3667
+    },
+    "ORCL": {
+     "calls": 882,
+     "accuracy": 0.4853,
+     "trades": 30,
+     "pnl": 27122.4,
+     "win_rate": 0.2667
+    },
+    "IWM": {
+     "calls": 907,
+     "accuracy": 0.4884,
+     "trades": 42,
+     "pnl": -26295.76,
+     "win_rate": 0.2619
+    }
+   },
+   "return": 1.6209064659512147,
+   "worst_dip": -0.5039855276628205,
+   "trades": 378,
+   "accuracy": 0.5354491554979821,
+   "accuracy_on_trades": 0.5278514588859416,
+   "win_rate": 0.28835978835978837,
+   "score": 0.158796,
+   "sharpe": 0.7135608266326894,
+   "cagr": 0.21252389088895707,
+   "calmar": 0.4216864953930604,
+   "profit_factor": 1.3058,
+   "recovery_days": 478,
+   "quiet_return": 0.1486,
+   "periods": [
+    {
+     "start": "2021-11-19",
+     "end": "2022-09-21",
+     "return": -0.28956812295203005,
+     "dip": -0.42120445447482535,
+     "score": -0.394869,
+     "holdout": false
+    },
+    {
+     "start": "2022-09-22",
+     "end": "2023-07-25",
+     "return": 0.5661787612946669,
+     "dip": -0.15795495363899337,
+     "score": 0.52669,
+     "holdout": false
+    },
+    {
+     "start": "2023-07-26",
+     "end": "2024-05-23",
+     "return": 0.2390736497731869,
+     "dip": -0.17612724008711245,
+     "score": 0.195042,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2025-03-27",
+     "return": 0.5474634479487779,
+     "dip": -0.18238885009314998,
+     "score": 0.501866,
+     "holdout": false
+    },
+    {
+     "start": "2025-03-28",
+     "end": "2026-01-28",
+     "return": -0.005906757026712506,
+     "dip": -0.20804672538308244,
+     "score": -0.057918,
+     "holdout": false
+    },
+    {
+     "start": "2026-01-29",
+     "end": "2026-11-27",
+     "return": 0.2357855403684812,
+     "dip": -0.21527218810519433,
+     "score": 0.181967,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "holdout_not_worse",
+     "drawdown_not_bigger",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.265631,
+    "windows_won": 3
+   }
+  },
+  {
+   "id": "wide20_cap4",
+   "kind": "overlay",
+   "name": "Trade 20 names: the 15 + Bank of America, Intel, Micron, Exxon, Boeing, at most 4 open (v9's usual risk)",
+   "strategy": {
+    "max_open_positions": 4
+   },
+   "error": null,
+   "chosen": {},
+   "by_symbol": {
+    "SPY": {
+     "calls": 0,
+     "accuracy": null,
+     "trades": 0,
+     "pnl": 0.0,
+     "win_rate": null
+    },
+    "QQQ": {
+     "calls": 869,
+     "accuracy": 0.5328,
+     "trades": 22,
+     "pnl": 31680.55,
+     "win_rate": 0.5
+    },
+    "AAPL": {
+     "calls": 892,
+     "accuracy": 0.5437,
+     "trades": 27,
+     "pnl": 42950.82,
+     "win_rate": 0.4074
+    },
+    "MSFT": {
+     "calls": 860,
+     "accuracy": 0.5523,
+     "trades": 26,
+     "pnl": 25931.99,
+     "win_rate": 0.4231
+    },
+    "NVDA": {
+     "calls": 854,
+     "accuracy": 0.5152,
+     "trades": 1,
+     "pnl": 7304.51,
+     "win_rate": 1.0
+    },
+    "AMZN": {
+     "calls": 929,
+     "accuracy": 0.521,
+     "trades": 27,
+     "pnl": -22233.2,
+     "win_rate": 0.1852
+    },
+    "GOOGL": {
+     "calls": 883,
+     "accuracy": 0.5243,
+     "trades": 22,
+     "pnl": 17003.34,
+     "win_rate": 0.2727
+    },
+    "META": {
+     "calls": 912,
+     "accuracy": 0.5307,
+     "trades": 12,
+     "pnl": -1171.25,
+     "win_rate": 0.25
+    },
+    "AMD": {
+     "calls": 873,
+     "accuracy": 0.5223,
+     "trades": 2,
+     "pnl": -16.69,
+     "win_rate": 0.5
+    },
+    "AVGO": {
+     "calls": 860,
+     "accuracy": 0.5186,
+     "trades": 3,
+     "pnl": 13323.11,
+     "win_rate": 1.0
+    },
+    "TSLA": {
+     "calls": 898,
+     "accuracy": 0.4833,
+     "trades": 4,
+     "pnl": 3386.26,
+     "win_rate": 0.5
+    },
+    "JPM": {
+     "calls": 879,
+     "accuracy": 0.5688,
+     "trades": 24,
+     "pnl": -16178.99,
+     "win_rate": 0.2083
+    },
+    "NFLX": {
+     "calls": 961,
+     "accuracy": 0.4839,
+     "trades": 27,
+     "pnl": 28462.9,
+     "win_rate": 0.2963
+    },
+    "COST": {
+     "calls": 886,
+     "accuracy": 0.553,
+     "trades": 26,
+     "pnl": 51919.06,
+     "win_rate": 0.5
+    },
+    "ORCL": {
+     "calls": 882,
+     "accuracy": 0.4853,
+     "trades": 17,
+     "pnl": 20873.14,
+     "win_rate": 0.4118
+    },
+    "IWM": {
+     "calls": 907,
+     "accuracy": 0.4829,
+     "trades": 26,
+     "pnl": -22935.65,
+     "win_rate": 0.1923
+    },
+    "BAC": {
+     "calls": 917,
+     "accuracy": 0.5354,
+     "trades": 31,
+     "pnl": -10197.71,
+     "win_rate": 0.2258
+    },
+    "INTC": {
+     "calls": 895,
+     "accuracy": 0.4771,
+     "trades": 13,
+     "pnl": 3546.16,
+     "win_rate": 0.3846
+    },
+    "MU": {
+     "calls": 806,
+     "accuracy": 0.4913,
+     "trades": 6,
+     "pnl": -5848.81,
+     "win_rate": 0.1667
+    },
+    "XOM": {
+     "calls": 878,
+     "accuracy": 0.549,
+     "trades": 23,
+     "pnl": -1780.15,
+     "win_rate": 0.2609
+    },
+    "BA": {
+     "calls": 917,
+     "accuracy": 0.47,
+     "trades": 30,
+     "pnl": -13089.1,
+     "win_rate": 0.1667
+    }
+   },
+   "return": 1.5293028457013151,
+   "worst_dip": -0.3207964099410475,
+   "trades": 369,
+   "accuracy": 0.5282238165736628,
+   "accuracy_on_trades": 0.4742547425474255,
+   "win_rate": 0.3143631436314363,
+   "score": 0.155988,
+   "sharpe": 0.7438606158769453,
+   "cagr": 0.20392703385735533,
+   "calmar": 0.6356898878476565,
+   "profit_factor": 1.3449,
+   "recovery_days": 377,
+   "quiet_return": 0.3531,
+   "periods": [
+    {
+     "start": "2021-11-19",
+     "end": "2022-09-21",
+     "return": -0.24759193697539983,
+     "dip": -0.2792373956051176,
+     "score": -0.317401,
+     "holdout": false
+    },
+    {
+     "start": "2022-09-22",
+     "end": "2023-07-25",
+     "return": 0.5945509569290617,
+     "dip": -0.11519861272031284,
+     "score": 0.565751,
+     "holdout": false
+    },
+    {
+     "start": "2023-07-26",
+     "end": "2024-05-23",
+     "return": 0.19099194465153135,
+     "dip": -0.1959878290603161,
+     "score": 0.141995,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2025-03-27",
+     "return": 0.4042262804691219,
+     "dip": -0.158278655132579,
+     "score": 0.364657,
+     "holdout": false
+    },
+    {
+     "start": "2025-03-28",
+     "end": "2026-01-28",
+     "return": -0.01571159249976295,
+     "dip": -0.18993173249425033,
+     "score": -0.063195,
+     "holdout": false
+    },
+    {
+     "start": "2026-01-29",
+     "end": "2026-11-27",
+     "return": 0.2806802088759066,
+     "dip": -0.1462317456759824,
+     "score": 0.244122,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "holdout_not_worse",
+     "drawdown_not_bigger",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.188163,
+    "windows_won": 3
+   }
+  },
+  {
+   "id": "wide30_cap4",
+   "kind": "overlay",
+   "name": "Trade 30 names: the 20 + Citi, Disney, Walmart, Cisco, Pfizer, UnitedHealth, Visa, Salesforce, GE, AT&T, at most 4 open (v9's usual risk)",
+   "strategy": {
+    "max_open_positions": 4
+   },
+   "error": null,
+   "chosen": {},
+   "by_symbol": {
+    "SPY": {
+     "calls": 0,
+     "accuracy": null,
+     "trades": 0,
+     "pnl": 0.0,
+     "win_rate": null
+    },
+    "QQQ": {
+     "calls": 869,
+     "accuracy": 0.5201,
+     "trades": 8,
+     "pnl": 17036.83,
+     "win_rate": 0.5
+    },
+    "AAPL": {
+     "calls": 892,
+     "accuracy": 0.528,
+     "trades": 10,
+     "pnl": 22202.74,
+     "win_rate": 0.5
+    },
+    "MSFT": {
+     "calls": 860,
+     "accuracy": 0.5442,
+     "trades": 11,
+     "pnl": 715.78,
+     "win_rate": 0.0909
+    },
+    "NVDA": {
+     "calls": 854,
+     "accuracy": 0.4848,
+     "trades": 4,
+     "pnl": 11730.25,
+     "win_rate": 0.5
+    },
+    "AMZN": {
+     "calls": 929,
+     "accuracy": 0.4952,
+     "trades": 13,
+     "pnl": -16014.0,
+     "win_rate": 0.0769
+    },
+    "GOOGL": {
+     "calls": 883,
+     "accuracy": 0.5243,
+     "trades": 16,
+     "pnl": 23203.88,
+     "win_rate": 0.375
+    },
+    "META": {
+     "calls": 912,
+     "accuracy": 0.5033,
+     "trades": 4,
+     "pnl": 9304.37,
+     "win_rate": 0.75
+    },
+    "AMD": {
+     "calls": 873,
+     "accuracy": 0.5155,
+     "trades": 6,
+     "pnl": 3360.61,
+     "win_rate": 0.3333
+    },
+    "AVGO": {
+     "calls": 860,
+     "accuracy": 0.5256,
+     "trades": 3,
+     "pnl": 36092.85,
+     "win_rate": 0.6667
+    },
+    "TSLA": {
+     "calls": 898,
+     "accuracy": 0.4911,
+     "trades": 5,
+     "pnl": 15017.38,
+     "win_rate": 0.6
+    },
+    "JPM": {
+     "calls": 879,
+     "accuracy": 0.5427,
+     "trades": 10,
+     "pnl": -7632.93,
+     "win_rate": 0.2
+    },
+    "NFLX": {
+     "calls": 961,
+     "accuracy": 0.4766,
+     "trades": 27,
+     "pnl": 19764.24,
+     "win_rate": 0.2222
+    },
+    "COST": {
+     "calls": 886,
+     "accuracy": 0.553,
+     "trades": 9,
+     "pnl": 18661.97,
+     "win_rate": 0.3333
+    },
+    "ORCL": {
+     "calls": 882,
+     "accuracy": 0.466,
+     "trades": 11,
+     "pnl": 8212.78,
+     "win_rate": 0.3636
+    },
+    "IWM": {
+     "calls": 907,
+     "accuracy": 0.4851,
+     "trades": 10,
+     "pnl": -12372.32,
+     "win_rate": 0.1
+    },
+    "BAC": {
+     "calls": 917,
+     "accuracy": 0.53,
+     "trades": 19,
+     "pnl": 5979.5,
+     "win_rate": 0.2632
+    },
+    "INTC": {
+     "calls": 895,
+     "accuracy": 0.4536,
+     "trades": 8,
+     "pnl": -5989.3,
+     "win_rate": 0.125
+    },
+    "MU": {
+     "calls": 806,
+     "accuracy": 0.4926,
+     "trades": 6,
+     "pnl": -4429.12,
+     "win_rate": 0.1667
+    },
+    "XOM": {
+     "calls": 878,
+     "accuracy": 0.5558,
+     "trades": 9,
+     "pnl": -766.59,
+     "win_rate": 0.3333
+    },
+    "BA": {
+     "calls": 917,
+     "accuracy": 0.4722,
+     "trades": 21,
+     "pnl": -4556.94,
+     "win_rate": 0.1905
+    },
+    "C": {
+     "calls": 903,
+     "accuracy": 0.5194,
+     "trades": 21,
+     "pnl": -6045.61,
+     "win_rate": 0.2857
+    },
+    "DIS": {
+     "calls": 888,
+     "accuracy": 0.5124,
+     "trades": 8,
+     "pnl": -11419.53,
+     "win_rate": 0.125
+    },
+    "WMT": {
+     "calls": 850,
+     "accuracy": 0.5753,
+     "trades": 10,
+     "pnl": -2042.49,
+     "win_rate": 0.5
+    },
+    "CSCO": {
+     "calls": 931,
+     "accuracy": 0.5349,
+     "trades": 6,
+     "pnl": 17743.08,
+     "win_rate": 0.3333
+    },
+    "PFE": {
+     "calls": 967,
+     "accuracy": 0.4747,
+     "trades": 24,
+     "pnl": -10155.47,
+     "win_rate": 0.1667
+    },
+    "UNH": {
+     "calls": 852,
+     "accuracy": 0.5023,
+     "trades": 11,
+     "pnl": -786.2,
+     "win_rate": 0.3636
+    },
+    "V": {
+     "calls": 931,
+     "accuracy": 0.551,
+     "trades": 9,
+     "pnl": 62.74,
+     "win_rate": 0.2222
+    },
+    "CRM": {
+     "calls": 845,
+     "accuracy": 0.5266,
+     "trades": 15,
+     "pnl": -21550.75,
+     "win_rate": 0.0667
+    },
+    "GE": {
+     "calls": 892,
+     "accuracy": 0.5695,
+     "trades": 13,
+     "pnl": 29970.96,
+     "win_rate": 0.3846
+    },
+    "T": {
+     "calls": 861,
+     "accuracy": 0.5052,
+     "trades": 21,
+     "pnl": -7172.71,
+     "win_rate": 0.2857
+    }
+   },
+   "return": 1.2812597025290464,
+   "worst_dip": -0.29463129799111054,
+   "trades": 348,
+   "accuracy": 0.5261411855471262,
+   "accuracy_on_trades": 0.5362318840579711,
+   "win_rate": 0.27298850574712646,
+   "score": 0.112014,
+   "sharpe": 0.6942353128224475,
+   "cagr": 0.17932891229352532,
+   "calmar": 0.6086553380996744,
+   "profit_factor": 1.3025,
+   "recovery_days": 342,
+   "quiet_return": 0.041,
+   "periods": [
+    {
+     "start": "2021-11-19",
+     "end": "2022-09-21",
+     "return": -0.1414095727668716,
+     "dip": -0.2414800136809946,
+     "score": -0.20178,
+     "holdout": false
+    },
+    {
+     "start": "2022-09-22",
+     "end": "2023-07-25",
+     "return": 0.28673335053824656,
+     "dip": -0.1723577962030861,
+     "score": 0.243644,
+     "holdout": false
+    },
+    {
+     "start": "2023-07-26",
+     "end": "2024-05-23",
+     "return": 0.2173731045661076,
+     "dip": -0.16785389523447036,
+     "score": 0.17541,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2025-03-27",
+     "return": 0.20420261436612686,
+     "dip": -0.19730558252108077,
+     "score": 0.154876,
+     "holdout": false
+    },
+    {
+     "start": "2025-03-28",
+     "end": "2026-01-28",
+     "return": 0.08695241483083849,
+     "dip": -0.17179845764499257,
+     "score": 0.044003,
+     "holdout": false
+    },
+    {
+     "start": "2026-01-29",
+     "end": "2026-11-27",
+     "return": 0.29588460128433414,
+     "dip": -0.1598090064785911,
+     "score": 0.255932,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "holdout_not_worse",
+     "drawdown_not_bigger",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.077225,
+    "windows_won": 4
+   }
+  },
+  {
+   "id": "wide15_r15",
+   "kind": "overlay",
+   "name": "Trade 15 names: the 10 + JPMorgan, Netflix, Costco, Oracle, small-company fund (IWM), 1.5% bets (at most 7.5% at risk)",
+   "strategy": {
+    "risk_per_trade_pct": 0.015
+   },
+   "error": null,
+   "chosen": {},
+   "by_symbol": {
+    "SPY": {
+     "calls": 0,
+     "accuracy": null,
+     "trades": 0,
+     "pnl": 0.0,
+     "win_rate": null
+    },
+    "QQQ": {
+     "calls": 869,
+     "accuracy": 0.5535,
+     "trades": 34,
+     "pnl": 25558.44,
+     "win_rate": 0.4706
+    },
+    "AAPL": {
+     "calls": 892,
+     "accuracy": 0.5493,
+     "trades": 40,
+     "pnl": 39013.24,
+     "win_rate": 0.4
+    },
+    "MSFT": {
+     "calls": 860,
+     "accuracy": 0.5593,
+     "trades": 39,
+     "pnl": 14884.5,
+     "win_rate": 0.3846
+    },
+    "NVDA": {
+     "calls": 854,
+     "accuracy": 0.5234,
+     "trades": 4,
+     "pnl": -6622.6,
+     "win_rate": 0.0
+    },
+    "AMZN": {
+     "calls": 929,
+     "accuracy": 0.5231,
+     "trades": 44,
+     "pnl": 703.42,
+     "win_rate": 0.2727
+    },
+    "GOOGL": {
+     "calls": 883,
+     "accuracy": 0.5255,
+     "trades": 37,
+     "pnl": 1267.8,
+     "win_rate": 0.2432
+    },
+    "META": {
+     "calls": 912,
+     "accuracy": 0.5154,
+     "trades": 26,
+     "pnl": -9299.12,
+     "win_rate": 0.1538
+    },
+    "AMD": {
+     "calls": 873,
+     "accuracy": 0.5407,
+     "trades": 6,
+     "pnl": 5907.24,
+     "win_rate": 0.5
+    },
+    "AVGO": {
+     "calls": 860,
+     "accuracy": 0.5465,
+     "trades": 12,
+     "pnl": 35059.68,
+     "win_rate": 0.6667
+    },
+    "TSLA": {
+     "calls": 898,
+     "accuracy": 0.4955,
+     "trades": 6,
+     "pnl": 8565.14,
+     "win_rate": 0.6667
+    },
+    "JPM": {
+     "calls": 879,
+     "accuracy": 0.5791,
+     "trades": 40,
+     "pnl": -19166.84,
+     "win_rate": 0.175
+    },
+    "NFLX": {
+     "calls": 961,
+     "accuracy": 0.4828,
+     "trades": 40,
+     "pnl": 15870.37,
+     "win_rate": 0.2
+    },
+    "COST": {
+     "calls": 886,
+     "accuracy": 0.5542,
+     "trades": 31,
+     "pnl": 28746.1,
+     "win_rate": 0.3871
+    },
+    "ORCL": {
+     "calls": 882,
+     "accuracy": 0.4853,
+     "trades": 32,
+     "pnl": 15839.37,
+     "win_rate": 0.2188
+    },
+    "IWM": {
+     "calls": 907,
+     "accuracy": 0.4884,
+     "trades": 51,
+     "pnl": -23861.2,
+     "win_rate": 0.2353
+    }
+   },
+   "return": 1.3246553385784496,
+   "worst_dip": -0.39130584359020115,
+   "trades": 442,
+   "accuracy": 0.5354491554979821,
+   "accuracy_on_trades": 0.5011337868480725,
+   "win_rate": 0.3009049773755656,
+   "score": 0.131479,
+   "sharpe": 0.7664687710494418,
+   "cagr": 0.18378195197164593,
+   "calmar": 0.4696631930805341,
+   "profit_factor": 1.3602,
+   "recovery_days": 429,
+   "quiet_return": 0.3241,
+   "periods": [
+    {
+     "start": "2021-11-19",
+     "end": "2022-09-21",
+     "return": -0.19411018682208525,
+     "dip": -0.3244380524141537,
+     "score": -0.27522,
+     "holdout": false
+    },
+    {
+     "start": "2022-09-22",
+     "end": "2023-07-25",
+     "return": 0.4429391056834515,
+     "dip": -0.11872381912456276,
+     "score": 0.413258,
+     "holdout": false
+    },
+    {
+     "start": "2023-07-26",
+     "end": "2024-05-23",
+     "return": 0.1717737298651938,
+     "dip": -0.1440692413416903,
+     "score": 0.135756,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2025-03-27",
+     "return": 0.4797232364161852,
+     "dip": -0.13657963920905214,
+     "score": 0.445578,
+     "holdout": false
+    },
+    {
+     "start": "2025-03-28",
+     "end": "2026-01-28",
+     "return": 0.030679994316412662,
+     "dip": -0.15815511260836956,
+     "score": -0.008859,
+     "holdout": false
+    },
+    {
+     "start": "2026-01-29",
+     "end": "2026-11-27",
+     "return": 0.11863088263993515,
+     "dip": -0.16107416122525442,
+     "score": 0.078362,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "holdout_not_worse",
+     "drawdown_not_bigger",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.254795,
+    "windows_won": 3
+   }
+  },
+  {
+   "id": "wide15_cap3",
+   "kind": "overlay",
+   "name": "Trade 15 names: the 10 + JPMorgan, Netflix, Costco, Oracle, small-company fund (IWM), at most 3 open",
+   "strategy": {
+    "max_open_positions": 3
+   },
+   "error": null,
+   "chosen": {},
+   "by_symbol": {
+    "SPY": {
+     "calls": 0,
+     "accuracy": null,
+     "trades": 0,
+     "pnl": 0.0,
+     "win_rate": null
+    },
+    "QQQ": {
+     "calls": 869,
+     "accuracy": 0.5535,
+     "trades": 22,
+     "pnl": 23410.93,
+     "win_rate": 0.5455
+    },
+    "AAPL": {
+     "calls": 892,
+     "accuracy": 0.5493,
+     "trades": 25,
+     "pnl": 44391.09,
+     "win_rate": 0.44
+    },
+    "MSFT": {
+     "calls": 860,
+     "accuracy": 0.5593,
+     "trades": 26,
+     "pnl": 20537.66,
+     "win_rate": 0.3077
+    },
+    "NVDA": {
+     "calls": 854,
+     "accuracy": 0.5234,
+     "trades": 2,
+     "pnl": -3599.61,
+     "win_rate": 0.0
+    },
+    "AMZN": {
+     "calls": 929,
+     "accuracy": 0.5231,
+     "trades": 30,
+     "pnl": 2115.99,
+     "win_rate": 0.2667
+    },
+    "GOOGL": {
+     "calls": 883,
+     "accuracy": 0.5255,
+     "trades": 30,
+     "pnl": -672.06,
+     "win_rate": 0.2333
+    },
+    "META": {
+     "calls": 912,
+     "accuracy": 0.5154,
+     "trades": 16,
+     "pnl": -8760.63,
+     "win_rate": 0.125
+    },
+    "AMD": {
+     "calls": 873,
+     "accuracy": 0.5407,
+     "trades": 5,
+     "pnl": -3296.69,
+     "win_rate": 0.4
+    },
+    "AVGO": {
+     "calls": 860,
+     "accuracy": 0.5465,
+     "trades": 7,
+     "pnl": 11843.7,
+     "win_rate": 0.7143
+    },
+    "TSLA": {
+     "calls": 898,
+     "accuracy": 0.4955,
+     "trades": 3,
+     "pnl": 6260.04,
+     "win_rate": 0.6667
+    },
+    "JPM": {
+     "calls": 879,
+     "accuracy": 0.5791,
+     "trades": 27,
+     "pnl": -1642.93,
+     "win_rate": 0.2222
+    },
+    "NFLX": {
+     "calls": 961,
+     "accuracy": 0.4828,
+     "trades": 30,
+     "pnl": 8406.26,
+     "win_rate": 0.2
+    },
+    "COST": {
+     "calls": 886,
+     "accuracy": 0.5542,
+     "trades": 24,
+     "pnl": 6789.11,
+     "win_rate": 0.375
+    },
+    "ORCL": {
+     "calls": 882,
+     "accuracy": 0.4853,
+     "trades": 23,
+     "pnl": 6551.94,
+     "win_rate": 0.2174
+    },
+    "IWM": {
+     "calls": 907,
+     "accuracy": 0.4884,
+     "trades": 35,
+     "pnl": -22601.78,
+     "win_rate": 0.2571
+    }
+   },
+   "return": 0.8973300578445638,
+   "worst_dip": -0.45315005921130047,
+   "trades": 305,
+   "accuracy": 0.5354491554979821,
+   "accuracy_on_trades": 0.5328947368421053,
+   "win_rate": 0.3016393442622951,
+   "score": 0.086115,
+   "sharpe": 0.5908649588062395,
+   "cagr": 0.13665476629658801,
+   "calmar": 0.3015662549717707,
+   "profit_factor": 1.2941,
+   "recovery_days": 529,
+   "quiet_return": -0.1682,
+   "periods": [
+    {
+     "start": "2021-11-19",
+     "end": "2022-09-21",
+     "return": -0.2725751161809321,
+     "dip": -0.3520089884954096,
+     "score": -0.360577,
+     "holdout": false
+    },
+    {
+     "start": "2022-09-22",
+     "end": "2023-07-25",
+     "return": 0.20724090186352506,
+     "dip": -0.16692960081159458,
+     "score": 0.165509,
+     "holdout": false
+    },
+    {
+     "start": "2023-07-26",
+     "end": "2024-05-23",
+     "return": 0.26928981440931543,
+     "dip": -0.14875820702652964,
+     "score": 0.2321,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2025-03-27",
+     "return": 0.33624066585969925,
+     "dip": -0.18742904947905104,
+     "score": 0.289383,
+     "holdout": false
+    },
+    {
+     "start": "2025-03-28",
+     "end": "2026-01-28",
+     "return": -0.05606080916245382,
+     "dip": -0.23840257902395667,
+     "score": -0.115661,
+     "holdout": false
+    },
+    {
+     "start": "2026-01-29",
+     "end": "2026-11-27",
+     "return": 0.34949504809410326,
+     "dip": -0.17423206607528918,
+     "score": 0.305937,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "holdout_not_worse",
+     "drawdown_not_bigger",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.231339,
+    "windows_won": 3
+   }
+  },
+  {
+   "id": "wide20_r15",
+   "kind": "overlay",
+   "name": "Trade 20 names: the 15 + Bank of America, Intel, Micron, Exxon, Boeing, 1.5% bets (at most 7.5% at risk)",
+   "strategy": {
+    "risk_per_trade_pct": 0.015
+   },
+   "error": null,
+   "chosen": {},
+   "by_symbol": {
+    "SPY": {
+     "calls": 0,
+     "accuracy": null,
+     "trades": 0,
+     "pnl": 0.0,
+     "win_rate": null
+    },
+    "QQQ": {
+     "calls": 869,
+     "accuracy": 0.5328,
+     "trades": 25,
+     "pnl": 8148.47,
+     "win_rate": 0.44
+    },
+    "AAPL": {
+     "calls": 892,
+     "accuracy": 0.5437,
+     "trades": 33,
+     "pnl": 23457.77,
+     "win_rate": 0.3939
+    },
+    "MSFT": {
+     "calls": 860,
+     "accuracy": 0.5523,
+     "trades": 27,
+     "pnl": 15744.18,
+     "win_rate": 0.4074
+    },
+    "NVDA": {
+     "calls": 854,
+     "accuracy": 0.5152,
+     "trades": 1,
+     "pnl": 3933.2,
+     "win_rate": 1.0
+    },
+    "AMZN": {
+     "calls": 929,
+     "accuracy": 0.521,
+     "trades": 34,
+     "pnl": -14070.59,
+     "win_rate": 0.1765
+    },
+    "GOOGL": {
+     "calls": 883,
+     "accuracy": 0.5243,
+     "trades": 28,
+     "pnl": 7644.09,
+     "win_rate": 0.2857
+    },
+    "META": {
+     "calls": 912,
+     "accuracy": 0.5307,
+     "trades": 15,
+     "pnl": 2087.75,
+     "win_rate": 0.2667
+    },
+    "AMD": {
+     "calls": 873,
+     "accuracy": 0.5223,
+     "trades": 3,
+     "pnl": 5158.07,
+     "win_rate": 0.6667
+    },
+    "AVGO": {
+     "calls": 860,
+     "accuracy": 0.5186,
+     "trades": 5,
+     "pnl": 12124.13,
+     "win_rate": 0.8
+    },
+    "TSLA": {
+     "calls": 898,
+     "accuracy": 0.4833,
+     "trades": 5,
+     "pnl": 7827.63,
+     "win_rate": 0.6
+    },
+    "JPM": {
+     "calls": 879,
+     "accuracy": 0.5688,
+     "trades": 28,
+     "pnl": -8734.75,
+     "win_rate": 0.2143
+    },
+    "NFLX": {
+     "calls": 961,
+     "accuracy": 0.4839,
+     "trades": 35,
+     "pnl": 7964.72,
+     "win_rate": 0.2286
+    },
+    "COST": {
+     "calls": 886,
+     "accuracy": 0.553,
+     "trades": 27,
+     "pnl": 22486.8,
+     "win_rate": 0.4074
+    },
+    "ORCL": {
+     "calls": 882,
+     "accuracy": 0.4853,
+     "trades": 19,
+     "pnl": 15058.41,
+     "win_rate": 0.4211
+    },
+    "IWM": {
+     "calls": 907,
+     "accuracy": 0.4829,
+     "trades": 32,
+     "pnl": -16048.03,
+     "win_rate": 0.2188
+    },
+    "BAC": {
+     "calls": 917,
+     "accuracy": 0.5354,
+     "trades": 36,
+     "pnl": -8963.62,
+     "win_rate": 0.2222
+    },
+    "INTC": {
+     "calls": 895,
+     "accuracy": 0.4771,
+     "trades": 14,
+     "pnl": 1756.24,
+     "win_rate": 0.3571
+    },
+    "MU": {
+     "calls": 806,
+     "accuracy": 0.4913,
+     "trades": 6,
+     "pnl": -2860.37,
+     "win_rate": 0.1667
+    },
+    "XOM": {
+     "calls": 878,
+     "accuracy": 0.549,
+     "trades": 24,
+     "pnl": -3807.29,
+     "win_rate": 0.25
+    },
+    "BA": {
+     "calls": 917,
+     "accuracy": 0.47,
+     "trades": 31,
+     "pnl": -4743.74,
+     "win_rate": 0.1613
+    }
+   },
+   "return": 0.7416307428181195,
+   "worst_dip": -0.26309395871617114,
+   "trades": 428,
+   "accuracy": 0.5282238165736628,
+   "accuracy_on_trades": 0.4766355140186916,
+   "win_rate": 0.29906542056074764,
+   "score": 0.075996,
+   "sharpe": 0.6066442657867533,
+   "cagr": 0.1173551021212802,
+   "calmar": 0.44605776086209664,
+   "profit_factor": 1.2745,
+   "recovery_days": 400,
+   "quiet_return": 0.3307,
+   "periods": [
+    {
+     "start": "2021-11-19",
+     "end": "2022-09-21",
+     "return": -0.19475816620400332,
+     "dip": -0.23304846232170062,
+     "score": -0.25302,
+     "holdout": false
+    },
+    {
+     "start": "2022-09-22",
+     "end": "2023-07-25",
+     "return": 0.3095303979939341,
+     "dip": -0.07538901917468788,
+     "score": 0.290683,
+     "holdout": false
+    },
+    {
+     "start": "2023-07-26",
+     "end": "2024-05-23",
+     "return": 0.23014898819100194,
+     "dip": -0.1401228407185492,
+     "score": 0.195118,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2025-03-27",
+     "return": 0.13384831511919093,
+     "dip": -0.14917629181592784,
+     "score": 0.096554,
+     "holdout": false
+    },
+    {
+     "start": "2025-03-28",
+     "end": "2026-01-28",
+     "return": -0.023613965767319,
+     "dip": -0.11762975674204346,
+     "score": -0.053021,
+     "holdout": false
+    },
+    {
+     "start": "2026-01-29",
+     "end": "2026-11-27",
+     "return": 0.21277416595638776,
+     "dip": -0.1324469566084575,
+     "score": 0.179662,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "wins_enough_windows",
+     "holdout_not_worse",
+     "drawdown_not_bigger",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.153495,
+    "windows_won": 2
+   }
+  },
+  {
+   "id": "wide20_cap3",
+   "kind": "overlay",
+   "name": "Trade 20 names: the 15 + Bank of America, Intel, Micron, Exxon, Boeing, at most 3 open",
+   "strategy": {
+    "max_open_positions": 3
+   },
+   "error": null,
+   "chosen": {},
+   "by_symbol": {
+    "SPY": {
+     "calls": 0,
+     "accuracy": null,
+     "trades": 0,
+     "pnl": 0.0,
+     "win_rate": null
+    },
+    "QQQ": {
+     "calls": 869,
+     "accuracy": 0.5328,
+     "trades": 16,
+     "pnl": 13168.43,
+     "win_rate": 0.5
+    },
+    "AAPL": {
+     "calls": 892,
+     "accuracy": 0.5437,
+     "trades": 21,
+     "pnl": 26715.29,
+     "win_rate": 0.381
+    },
+    "MSFT": {
+     "calls": 860,
+     "accuracy": 0.5523,
+     "trades": 18,
+     "pnl": 9488.52,
+     "win_rate": 0.3889
+    },
+    "NVDA": {
+     "calls": 854,
+     "accuracy": 0.5152,
+     "trades": 0,
+     "pnl": 0.0,
+     "win_rate": null
+    },
+    "AMZN": {
+     "calls": 929,
+     "accuracy": 0.521,
+     "trades": 25,
+     "pnl": -21477.24,
+     "win_rate": 0.16
+    },
+    "GOOGL": {
+     "calls": 883,
+     "accuracy": 0.5243,
+     "trades": 19,
+     "pnl": 21032.31,
+     "win_rate": 0.3158
+    },
+    "META": {
+     "calls": 912,
+     "accuracy": 0.5307,
+     "trades": 7,
+     "pnl": 5709.87,
+     "win_rate": 0.2857
+    },
+    "AMD": {
+     "calls": 873,
+     "accuracy": 0.5223,
+     "trades": 2,
+     "pnl": -700.65,
+     "win_rate": 0.5
+    },
+    "AVGO": {
+     "calls": 860,
+     "accuracy": 0.5186,
+     "trades": 2,
+     "pnl": 8485.16,
+     "win_rate": 1.0
+    },
+    "TSLA": {
+     "calls": 898,
+     "accuracy": 0.4833,
+     "trades": 4,
+     "pnl": 4447.76,
+     "win_rate": 0.5
+    },
+    "JPM": {
+     "calls": 879,
+     "accuracy": 0.5688,
+     "trades": 23,
+     "pnl": -12578.26,
+     "win_rate": 0.2174
+    },
+    "NFLX": {
+     "calls": 961,
+     "accuracy": 0.4839,
+     "trades": 23,
+     "pnl": 35172.26,
+     "win_rate": 0.3478
+    },
+    "COST": {
+     "calls": 886,
+     "accuracy": 0.553,
+     "trades": 21,
+     "pnl": 22312.15,
+     "win_rate": 0.4286
+    },
+    "ORCL": {
+     "calls": 882,
+     "accuracy": 0.4853,
+     "trades": 13,
+     "pnl": 16911.32,
+     "win_rate": 0.3846
+    },
+    "IWM": {
+     "calls": 907,
+     "accuracy": 0.4829,
+     "trades": 21,
+     "pnl": -15567.52,
+     "win_rate": 0.2381
+    },
+    "BAC": {
+     "calls": 917,
+     "accuracy": 0.5354,
+     "trades": 21,
+     "pnl": 309.03,
+     "win_rate": 0.2857
+    },
+    "INTC": {
+     "calls": 895,
+     "accuracy": 0.4771,
+     "trades": 11,
+     "pnl": -2897.82,
+     "win_rate": 0.2727
+    },
+    "MU": {
+     "calls": 806,
+     "accuracy": 0.4913,
+     "trades": 5,
+     "pnl": -3742.6,
+     "win_rate": 0.2
+    },
+    "XOM": {
+     "calls": 878,
+     "accuracy": 0.549,
+     "trades": 19,
+     "pnl": -5761.01,
+     "win_rate": 0.2632
+    },
+    "BA": {
+     "calls": 917,
+     "accuracy": 0.47,
+     "trades": 24,
+     "pnl": -19084.41,
+     "win_rate": 0.125
+    }
+   },
+   "return": 0.8194257843311454,
+   "worst_dip": -0.29458117304290277,
+   "trades": 295,
+   "accuracy": 0.5282238165736628,
+   "accuracy_on_trades": 0.47796610169491527,
+   "win_rate": 0.3050847457627119,
+   "score": 0.087045,
+   "sharpe": 0.5870484037527913,
+   "cagr": 0.12716337565333946,
+   "calmar": 0.4316751621965311,
+   "profit_factor": 1.2601,
+   "recovery_days": 385,
+   "quiet_return": -0.0132,
+   "periods": [
+    {
+     "start": "2021-11-19",
+     "end": "2022-09-21",
+     "return": -0.22643748685369836,
+     "dip": -0.2597637389445542,
+     "score": -0.291378,
+     "holdout": false
+    },
+    {
+     "start": "2022-09-22",
+     "end": "2023-07-25",
+     "return": 0.4718648763391371,
+     "dip": -0.09651600851334019,
+     "score": 0.447736,
+     "holdout": false
+    },
+    {
+     "start": "2023-07-26",
+     "end": "2024-05-23",
+     "return": 0.1125186977600603,
+     "dip": -0.15435636585725898,
+     "score": 0.07393,
+     "holdout": false
+    },
+    {
+     "start": "2024-05-24",
+     "end": "2025-03-27",
+     "return": 0.2644474462985751,
+     "dip": -0.12207552264917987,
+     "score": 0.233929,
+     "holdout": false
+    },
+    {
+     "start": "2025-03-28",
+     "end": "2026-01-28",
+     "return": 0.007213199625430988,
+     "dip": -0.18591933986015385,
+     "score": -0.039267,
+     "holdout": false
+    },
+    {
+     "start": "2026-01-29",
+     "end": "2026-11-27",
+     "return": 0.12782437555135662,
+     "dip": -0.12202679410055706,
+     "score": 0.097318,
+     "holdout": true
+    }
+   ],
+   "gate_vs_v7": {
+    "passed": false,
+    "failed": [
+     "holdout_not_worse",
+     "drawdown_not_bigger",
+     "no_window_much_worse"
+    ],
+    "worst_window_gap": -0.235839,
     "windows_won": 3
    }
   }

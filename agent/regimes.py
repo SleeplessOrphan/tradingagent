@@ -166,7 +166,7 @@ def run_one(job: dict, prices: dict, years: float | None, windows: int | None = 
                            "reason": t.reason} for t in tr.itertuples()] if len(tr) else []
         kept["forecasts"] = [{"date": str(pd.Timestamp(r.date).date()), "symbol": r.symbol, "p_up": round(float(r.p_up), 4)}
                              for r in fc.itertuples()] if len(fc) else []
-    return {"full": res["full"], "windows": res["windows"], "wf_score": res["wf_score"], "dev_score": res["dev_score"],
+    return {"full": res["full"], "pricing": res.get("pricing"), "spy_return": res.get("spy_return"), "windows": res["windows"], "wf_score": res["wf_score"], "dev_score": res["dev_score"],
             "period": res["period"], "curve": curve, "skim": res.get("skim"), "chosen": sw.chosen if sw else (__import__("agent.overlays", fromlist=["counts"]).counts(ov) if ov else None), **kept}
 
 
@@ -248,6 +248,7 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
                         "sharpe": f.get("sharpe"), "cagr": f.get("cagr"), "calmar": f.get("calmar"),
                         "profit_factor": f.get("profit_factor"), "recovery_days": f.get("recovery_days"),
                         "quiet_return": quiet_return(r.get("curve"), quiet),
+                        "pricing": r.get("pricing"), "spy_return": r.get("spy_return"),
                         "periods": [{"start": w["start"], "end": w["end"], "return": w["total_return"],
                                      "dip": w["max_drawdown"], "score": w["score"], "holdout": w["holdout"]} for w in r["windows"]]})
             if key != BASE and base.get("windows"):

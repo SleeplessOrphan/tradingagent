@@ -129,10 +129,17 @@ def summary(version: str, score_dir: Path = SCORE_DIR) -> dict:
             g = r.get("gate_vs_v7") or {}
             lines.append({"id": k, "name": line_name(version, k), "error": r.get("error"),
                           **{n: r.get(n) for n in NUMBERS},
+                          "real_prices": is_real(r),
                           "gate": None if k == version or not g else ("passes" if g.get("passed") else "fails: " + ", ".join(g.get("failed") or []))})
         out["horizons"][h] = {"generated_at": d.get("generated_at"), "spy_quiet_return": d.get("spy_quiet_return"),
                               "spy_return": _spy_return(d.get("spy")), "lines": lines}
     return out
+
+
+def is_real(row: dict | None) -> bool:
+    """True when the result priced its options from real market prices (from Jan 2024; earlier years and
+    spreads still use the estimate)."""
+    return ((row or {}).get("pricing") or {}).get("option_prices") == "real"
 
 
 def _spy_return(spy) -> float | None:

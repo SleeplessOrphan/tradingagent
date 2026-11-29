@@ -767,6 +767,7 @@ function renderPack() {
     {label: "Profit factor", f: r => num(r.profit_factor, 2), num: true},
     {label: "Longest below a high", f: r => r.recovery_days == null ? "–" : r.recovery_days + " days", num: true},
     {label: "Quiet days", f: r => sgnPct(r.quiet_return), num: true},
+    {label: "Prices", f: r => r.spy ? "" : (r.real_prices ? "real from Jan 2024" : "estimated")},
     {label: "Gate vs " + v, f: r => r.spy ? "" : esc(r.gate || (r.id === v ? "(the version)" : "–")), wrap: true},
   ], rows, {empty: `${v}'s pack is being built (it takes up to a few hours).`, noun: "rows", limit: 40});
   const miss = (P.missing || []).map(h => names[h] || h);
@@ -1026,7 +1027,7 @@ function renderCharts() {
   const scolor = {debit: "--s5", credit: "--s7", single: "--s4"};
   const VC = ["--s6", "--s8", "--s4", "--s5", "--s7", "--s6", "--s8"];
   const all = [
-    {id: "champion", name: "This program" + (D.champion && D.champion.version ? ` (${D.champion.version}, the current version)` : " (current version)"), short: "This program" + (D.champion && D.champion.version ? " (" + D.champion.version + ")" : ""), tiny: "Program" + (D.champion && D.champion.version ? " " + D.champion.version : ""), color: "--s1", points: C.champion || [], bold: true, on: true},
+    {id: "champion", name: "This program" + (D.champion && D.champion.version ? ` (${D.champion.version}, the current version)` : " (current version)") + (S.champion_real ? "" : " (estimated prices)"), short: "This program" + (D.champion && D.champion.version ? " (" + D.champion.version + ")" : ""), tiny: "Program" + (D.champion && D.champion.version ? " " + D.champion.version : ""), color: "--s1", points: C.champion || [], bold: true, on: true},
     {id: "spy", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: C.spy || [], on: true},
     {id: "cash", name: "Cash at " + pct((S.benchmarks || {}).cash_rate, 0) + " a year", short: "Cash", color: "--s3", points: C.cash || [], dash: true, on: true},
     ...(S.addons || []).map((v, i) => ({id: "add_" + v.id, name: v.name, short: v.short || v.id, tiny: v.tiny, main: v.main, color: ["--s5", "--s7", "--s4", "--s6", "--s8", "--s3"][i % 6], points: v.curve || [], dash: true, on: false})),
@@ -1057,6 +1058,7 @@ function renderCharts() {
   document.getElementById("chart-sub").textContent = bt ?
     `What $100,000 would have been worth each day from ${bt.from} to ${bt.to}, for this program and the lines switched on below.` +
     (C.spy && C.spy.length ? "" : " The market (SPY) line appears after the next improvement run.") +
+    " Option prices are real market prices from January 2024 (earlier years use our estimate, which is too kind); lines marked \"estimated prices\" have not been re-run on real prices yet." +
     (S.backtest_invested ? ` Flat stretches of the blue line are days with no trade open: ${S.backtest_invested.idle_days} of ${S.backtest_invested.days} days (${pct(1 - S.backtest_invested.share, 0)}).` : "") : "";
   lineChart(document.getElementById("eq-chart"), series, {shade: D.locked_test_period, shadeLabel: "last 6 months",
     baseline: 100000, height: 320, label: "Value of $100,000 over time", empty: "No simulation saved yet."});

@@ -428,6 +428,10 @@ ADDON_SHORT = {"earn_075": ("+ earnings tickets", "+tickets"), "earn_1": ("+ tic
 ADDON_MAIN = ("earn_075", "index_qqq_70")   # shown in the chart's main row for every version
 
 
+def _champion_real(score_dir: Path) -> bool:
+    return any((r.get("occ") or "").strip() for r in _read_csv(score_dir / "champion_backtest" / "trades.csv"))
+
+
 def _pack(score_dir: Path) -> dict:
     from .version_pack import HORIZONS, PACK, champion, missing, summary
     v = champion(score_dir)
@@ -446,7 +450,7 @@ def _addons(score_dir: Path) -> list[dict]:
             k = v.get("id")
             if v.get("curve") and k in PACK and k != "risk5":
                 sh, tiny = ADDON_SHORT.get(k, (k, k))
-                out.append({"id": f"{champ}_{k}", "name": line_name(champ, k), "curve": v.get("curve"),
+                out.append({"id": f"{champ}_{k}", "name": _mark(line_name(champ, k), score_dir, f"pack{champ}_3y", k), "curve": v.get("curve"),
                             "short": f"{champ} {sh}", "tiny": tiny, "main": k in ADDON_MAIN})
     old = _read_json(score_dir / "versions_addons.json", {})
     base = _read_json(score_dir / "regimes_addons.json", {}).get("base", "v8")
@@ -455,7 +459,7 @@ def _addons(score_dir: Path) -> list[dict]:
             k = v.get("id")
             if v.get("curve") and k in ADDON_LINES:
                 sh, tiny = ADDON_SHORT.get(k, (k, k))
-                out.append({"id": k, "name": _addon_name(k, v.get("name")), "curve": v.get("curve"),
+                out.append({"id": k, "name": _mark(_addon_name(k, v.get("name")), score_dir, "addons", k), "curve": v.get("curve"),
                             "short": f"{base} {sh}", "tiny": tiny, "main": k in ADDON_MAIN})
     return out
 
@@ -468,6 +472,20 @@ def _with_version(name, base, key=""):
     if key == "earn_only" or re.match(r"v\d+\b", name):
         return name.replace(f"{base} with ", f"{base} at ", 1) if key.startswith("risk") else name
     return f"{base} + {name[:1].lower()}{name[1:]}"
+
+
+ESTIMATED = " (estimated prices)"
+
+
+def _result_row(score_dir: Path, tag: str, key: str) -> dict | None:
+    f = score_dir / (f"regimes_{tag}.json" if tag else "regimes.json")
+    return next((r for r in _read_json(f, {}).get("results", []) if r.get("id") == key), None)
+
+
+def _mark(name: str, score_dir: Path, tag: str, key: str) -> str:
+    """Lines not yet re-run on real option prices say so in their name (Kirsten, 2026-11-29)."""
+    from .version_pack import is_real
+    return name if is_real(_result_row(score_dir, tag, key)) else f"{name}{ESTIMATED}"
 
 
 FIRST_FIVE_PCT = 5   # v5 onwards (earlier versions traded other structures)
@@ -484,20 +502,24 @@ def _five_pct(score_dir: Path, tag: str, fallback: dict | None = None) -> list[d
     """Each version at 5% per trade with no brakes (regimes --base vN --only risk5 --tag r5vN_<tag>)."""
     out = []
     for v in five_pct_versions(score_dir):
-        curve = None
-        for f in (f"versions_pack{v}_{tag}.json", f"versions_r5{v}_{tag}.json"):   # the version pack, else the older one-off run
-            d = _read_json(score_dir / f, {})
-            curve = curve or next((x.get("curve") for x in d.get("versions", []) if x.get("id") == "risk5"), None)
+        curve, src = None, None
+        for t in (f"pack{v}_{tag}", f"r5{v}_{tag}"):   # the version pack, else the older one-off run
+            d = _read_json(score_dir / f"versions_{t}.json", {})
+            c = next((x.get("curve") for x in d.get("versions", []) if x.get("id") == "risk5"), None)
+            if c and curve is None:
+                curve, src = c, t
         curve = curve or (fallback or {}).get(v)
         if curve:
-            out.append({"id": v, "name": f"{v} at 5% per trade, no brakes", "curve": curve})
+            name = f"{v} at 5% per trade, no brakes"
+            out.append({"id": v, "name": _mark(name, score_dir, src, "risk5") if src else name + ESTIMATED, "curve": curve})
     return out
 
 
 def _five_view(score_dir: Path) -> dict:
     d = _read_json(score_dir / "versions_5y.json", {})
     base = _read_json(score_dir / "regimes_5y.json", {}).get("base", "v7")
-    return {**d, "versions": [{**v, "name": _with_version(v.get("name"), base, v.get("id") or "")} for v in d.get("versions", [])]}
+    return {**d, "versions": [{**v, "name": _mark(_with_version(v.get("name"), base, v.get("id") or ""), score_dir, "5y", v.get("id") or "")}
+                              for v in d.get("versions", [])]}
 
 
 # research lines on the 3-year chart: (tag of regimes_<tag>.json, id, short label); the gate verdict comes from the
@@ -521,7 +543,8 @@ def _research(score_dir: Path) -> list[dict]:
         p3, p5 = (row.get("gate_vs_v7") or {}).get("passed"), (five.get("gate_vs_v7") or {}).get("passed")
         verdict = "passed 3 and 5 years" if p3 and p5 else "passed 5 years only" if p5 else "passed 3 years only" if p3 else "did not pass"
         name = _with_version(row.get("name"), "v8", key)
-        out.append({"id": key, "name": f"{name} (gate: {verdict})", "short": short, "curve": curve, "passed": bool(p3 and p5)})
+        out.append({"id": key, "name": _mark(f"{name} (gate: {verdict})", score_dir, tag, key), "short": short, "curve": curve,
+                    "passed": bool(p3 and p5)})
     return out
 
 
@@ -613,7 +636,7 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
     summary = {
         "upcoming": coming,
         "structures": struct_rows,
-        "versions": [{"id": v.get("id"), "name": _with_version(v.get("name"), _read_json(score_dir / "regimes.json", {}).get("base", "v7"), v.get("id") or ""),
+        "versions": [{"id": v.get("id"), "name": _mark(_with_version(v.get("name"), _read_json(score_dir / "regimes.json", {}).get("base", "v7"), v.get("id") or ""), score_dir, "", v.get("id") or ""),
                       "curve": v.get("curve"), "dash": v.get("dash")}
                      for v in _read_json(score_dir / "versions.json", {}).get("versions", []) if v.get("curve") and v.get("id") != "risk5"],
         "five_pct": _five_pct(score_dir, "3y", {"v7": _curve_of(score_dir, "versions.json", "risk5")}),
@@ -622,6 +645,8 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "addons": _addons(score_dir),
         # every version measured the same way: agent/version_pack.py
         "pack": _pack(score_dir),
+        # the champion's own backtest (refreshed by every Improve run) priced from real option bars?
+        "champion_real": _champion_real(score_dir),
         "benchmarks": {"spy": _money_path(spy_curve), "cash": _money_path(cash_curve),
                        "spy_recent": _money_path(recent_of(spy_curve)), "cash_recent": _money_path(recent_of(cash_curve)),
                        "cash_rate": BACKTEST.risk_free_rate},

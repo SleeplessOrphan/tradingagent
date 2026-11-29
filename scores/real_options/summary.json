@@ -1,0 +1,692 @@
+{
+ "generated_at": "2026-11-29T04:43:40+00:00",
+ "what": "same model, same data; option prices from Black-Scholes (model) vs real Alpaca bars (real)",
+ "real_prices_from": "2024-01-02",
+ "box2": [
+  "2025-06-01",
+  "2026-03-31"
+ ],
+ "price_rule": "real = that day's volume-weighted average price of the real contract, plus the usual 3% slippage each way (same as the model run)",
+ "models": {
+  "c208_slightly_otm_calls_for_hig": {
+   "model_prices": {
+    "profit_full_period": 79717.57,
+    "profit_since_real_data": 79717.57,
+    "max_drawdown_since_real_data": -0.1327,
+    "trades_since_real_data": 92,
+    "win_rate_since_real_data": 0.402,
+    "avg_pnl_per_trade_since_real_data": 866.5,
+    "box2_profit": 508.53,
+    "box2_max_drawdown": -0.1327,
+    "by_year": {
+     "2024": 35705.23,
+     "2025": -155.2,
+     "2026": 44167.54
+    },
+    "by_half_year": {
+     "2024 H1": 18263.5,
+     "2024 H2": 17441.72,
+     "2025 H1": -2676.22,
+     "2025 H2": 2521.03,
+     "2026 H1": 32469.48,
+     "2026 H2": 11698.06
+    }
+   },
+   "real_prices": {
+    "profit_full_period": 34507.07,
+    "profit_since_real_data": 34507.07,
+    "max_drawdown_since_real_data": -0.1466,
+    "trades_since_real_data": 90,
+    "win_rate_since_real_data": 0.433,
+    "avg_pnl_per_trade_since_real_data": 383.41,
+    "box2_profit": -6493.07,
+    "box2_max_drawdown": -0.1223,
+    "by_year": {
+     "2024": 24152.36,
+     "2025": -4166.47,
+     "2026": 14521.18
+    },
+    "by_half_year": {
+     "2024 H1": 8881.34,
+     "2024 H2": 15271.02,
+     "2025 H1": -3086.55,
+     "2025 H2": -1079.92,
+     "2026 H1": 14049.21,
+     "2026 H2": 471.96
+    }
+   },
+   "book": {
+    "entries_real": 390,
+    "entries_model": 27,
+    "marks_real": 2675,
+    "marks_fallback": 52,
+    "no_contract": 0,
+    "no_entry_bar": 27,
+    "failed_requests": 40
+   },
+   "api_calls": 1291,
+   "errors": [
+    "['QQQ261208C00698000', 'QQQ261208C00697000', 'QQQ261208C00699000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261209C00700000', 'QQQ261209C00695000', 'QQQ261209C00705000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261207C00698000', 'QQQ261207C00697000', 'QQQ261207C00699000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261210C00685000', 'QQQ261210C00680000', 'QQQ261210C00675000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261211C00698000', 'QQQ261211C00697000', 'QQQ261211C00699000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261204C00698000', 'QQQ261204C00697000', 'QQQ261204C00699000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['NVDA261209C00210000', 'NVDA261209C00215000', 'NVDA261209C00205000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['NVDA261207C00212500', 'NVDA261207C00210000', 'NVDA261207C00215000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['NVDA261211C00212500', 'NVDA261211C00210000', 'NVDA261211C00215000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['NVDA261204C00212500', 'NVDA261204C00210000', 'NVDA261204C00215000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['NVDA261214C00210000', 'NVDA261214C00215000', 'NVDA261214C00205000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['NVDA261202C00212500', 'NVDA261202C00210000', 'NVDA261202C00215000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261209C00705000', 'QQQ261209C00700000', 'QQQ261209C00710000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261210C00685000', 'QQQ261210C00680000', 'QQQ261210C00675000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261208C00705000', 'QQQ261208C00700000', 'QQQ261208C00699000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261211C00703000', 'QQQ261211C00702000', 'QQQ261211C00704000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261207C00702000', 'QQQ261207C00701000', 'QQQ261207C00705000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261204C00703000', 'QQQ261204C00702000', 'QQQ261204C00704000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261210C00685000', 'QQQ261210C00680000', 'QQQ261210C00675000'] 2026-11-05..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261209C00695000', 'QQQ261209C00700000', 'QQQ261209C00690000'] 2026-11-05..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')"
+   ],
+   "price_error": {
+    "all": {
+     "n": 2675,
+     "median_error_pct": -3.2,
+     "mean_error_pct": -3.1,
+     "median_abs_error_pct": 17.7
+    },
+    "by_symbol": {
+     "AAPL": {
+      "n": 794,
+      "median_error_pct": -3.2,
+      "mean_error_pct": -7.8,
+      "median_abs_error_pct": 13.5
+     },
+     "MSFT": {
+      "n": 966,
+      "median_error_pct": -5.3,
+      "mean_error_pct": -5.0,
+      "median_abs_error_pct": 24.3
+     },
+     "NVDA": {
+      "n": 85,
+      "median_error_pct": -16.2,
+      "mean_error_pct": -16.2,
+      "median_abs_error_pct": 16.6
+     },
+     "QQQ": {
+      "n": 830,
+      "median_error_pct": 0.0,
+      "mean_error_pct": 4.9,
+      "median_abs_error_pct": 15.5
+     }
+    },
+    "by_kind": {
+     "call": {
+      "n": 2675,
+      "median_error_pct": -3.2,
+      "mean_error_pct": -3.1,
+      "median_abs_error_pct": 17.7
+     }
+    },
+    "box2": {
+     "n": 836,
+     "median_error_pct": -20.0,
+     "mean_error_pct": -18.2,
+     "median_abs_error_pct": 24.6
+    },
+    "outside_box2": {
+     "n": 1839,
+     "median_error_pct": 1.9,
+     "mean_error_pct": 3.7,
+     "median_abs_error_pct": 14.6
+    },
+    "by_moneyness": {
+     "in the money": {
+      "n": 890,
+      "median_error_pct": 1.4,
+      "mean_error_pct": 2.4,
+      "median_abs_error_pct": 8.5
+     },
+     "near the money": {
+      "n": 649,
+      "median_error_pct": -10.2,
+      "mean_error_pct": -6.5,
+      "median_abs_error_pct": 19.1
+     },
+     "1-3% out": {
+      "n": 802,
+      "median_error_pct": -6.6,
+      "mean_error_pct": -2.1,
+      "median_abs_error_pct": 25.0
+     },
+     "3%+ out": {
+      "n": 334,
+      "median_error_pct": -24.6,
+      "mean_error_pct": -14.0,
+      "median_abs_error_pct": 41.2
+     }
+    },
+    "by_days_left": {
+     "under 15 days": {
+      "n": 129,
+      "median_error_pct": -0.7,
+      "mean_error_pct": 2.2,
+      "median_abs_error_pct": 9.3
+     },
+     "15-30 days": {
+      "n": 1737,
+      "median_error_pct": -3.0,
+      "mean_error_pct": -3.3,
+      "median_abs_error_pct": 15.9
+     },
+     "30+ days": {
+      "n": 809,
+      "median_error_pct": -6.6,
+      "mean_error_pct": -3.6,
+      "median_abs_error_pct": 23.6
+     }
+    }
+   },
+   "entry_prices": {
+    "all": {
+     "n": 919,
+     "median_error_pct": -3.9,
+     "mean_error_pct": -2.6,
+     "median_abs_error_pct": 20.0
+    },
+    "by_symbol": {
+     "AAPL": {
+      "n": 273,
+      "median_error_pct": -6.6,
+      "mean_error_pct": -8.4,
+      "median_abs_error_pct": 16.8
+     },
+     "MSFT": {
+      "n": 332,
+      "median_error_pct": -5.1,
+      "mean_error_pct": -4.0,
+      "median_abs_error_pct": 28.2
+     },
+     "NVDA": {
+      "n": 29,
+      "median_error_pct": -17.4,
+      "mean_error_pct": -14.8,
+      "median_abs_error_pct": 18.6
+     },
+     "QQQ": {
+      "n": 285,
+      "median_error_pct": -0.7,
+      "mean_error_pct": 5.9,
+      "median_abs_error_pct": 16.2
+     }
+    },
+    "by_kind": {
+     "call": {
+      "n": 919,
+      "median_error_pct": -3.9,
+      "mean_error_pct": -2.6,
+      "median_abs_error_pct": 20.0
+     }
+    },
+    "box2": {
+     "n": 287,
+     "median_error_pct": -21.6,
+     "mean_error_pct": -16.9,
+     "median_abs_error_pct": 27.7
+    },
+    "outside_box2": {
+     "n": 632,
+     "median_error_pct": 0.7,
+     "mean_error_pct": 3.9,
+     "median_abs_error_pct": 16.6
+    },
+    "by_moneyness": {
+     "in the money": {
+      "n": 314,
+      "median_error_pct": 1.5,
+      "mean_error_pct": 3.2,
+      "median_abs_error_pct": 11.4
+     },
+     "near the money": {
+      "n": 211,
+      "median_error_pct": -10.6,
+      "mean_error_pct": -7.1,
+      "median_abs_error_pct": 21.8
+     },
+     "1-3% out": {
+      "n": 269,
+      "median_error_pct": -7.7,
+      "mean_error_pct": -2.1,
+      "median_abs_error_pct": 26.9
+     },
+     "3%+ out": {
+      "n": 125,
+      "median_error_pct": -23.3,
+      "mean_error_pct": -10.5,
+      "median_abs_error_pct": 44.3
+     }
+    },
+    "by_days_left": {
+     "under 15 days": {
+      "n": 59,
+      "median_error_pct": 0.6,
+      "mean_error_pct": 5.6,
+      "median_abs_error_pct": 13.3
+     },
+     "15-30 days": {
+      "n": 613,
+      "median_error_pct": -3.9,
+      "mean_error_pct": -3.2,
+      "median_abs_error_pct": 18.6
+     },
+     "30+ days": {
+      "n": 247,
+      "median_error_pct": -7.3,
+      "mean_error_pct": -3.0,
+      "median_abs_error_pct": 26.9
+     }
+    }
+   },
+   "per_trade": {
+    "n": 84,
+    "median_entry_error_pct": -5.65,
+    "median_exit_error_pct": 3.05,
+    "mean_abs_pnl_gap": 546.5,
+    "total_pnl_real": 34051.26,
+    "total_pnl_if_model_prices": 37269.05,
+    "box2_total_pnl_real": 9177.3,
+    "box2_total_pnl_if_model_prices": 13212.75
+   },
+   "calibration": {
+    "now": {
+     "iv_multiplier": 1.15,
+     "iv_floor": 0.12,
+     "slippage_pct": 0.03
+    },
+    "n": 2541,
+    "implied_multiplier_median": 1.198,
+    "p25": 0.997,
+    "p75": 1.46,
+    "by_symbol": {
+     "AAPL": 1.218,
+     "MSFT": 1.246,
+     "NVDA": 1.405,
+     "QQQ": 1.124
+    },
+    "by_half_year": {
+     "2024 H1": 1.074,
+     "2024 H2": 1.163,
+     "2025 H1": 1.023,
+     "2025 H2": 1.396,
+     "2026 H1": 1.363,
+     "2026 H2": 1.163
+    }
+   },
+   "calibrated_model_prices": {
+    "iv_multiplier": 1.198,
+    "profit_full_period": 57889.73,
+    "profit_since_real_data": 57889.73,
+    "max_drawdown_since_real_data": -0.1262,
+    "trades_since_real_data": 92,
+    "win_rate_since_real_data": 0.402,
+    "avg_pnl_per_trade_since_real_data": 629.24,
+    "box2_profit": -3680.6,
+    "box2_max_drawdown": -0.1262,
+    "by_year": {
+     "2024": 31002.46,
+     "2025": -30.77,
+     "2026": 26918.04
+    },
+    "by_half_year": {
+     "2024 H1": 15779.92,
+     "2024 H2": 15222.54,
+     "2025 H1": -666.1,
+     "2025 H2": 635.33,
+     "2026 H1": 18330.58,
+     "2026 H2": 8587.46
+    }
+   },
+   "runtime_seconds": 545.4
+  },
+  "c258_scale_risk_per_trade_to_2": {
+   "model_prices": {
+    "profit_full_period": 90359.07,
+    "profit_since_real_data": 90359.07,
+    "max_drawdown_since_real_data": -0.1496,
+    "trades_since_real_data": 92,
+    "win_rate_since_real_data": 0.402,
+    "avg_pnl_per_trade_since_real_data": 982.16,
+    "box2_profit": -927.82,
+    "box2_max_drawdown": -0.1496,
+    "by_year": {
+     "2024": 43599.79,
+     "2025": 753.3,
+     "2026": 46005.98
+    },
+    "by_half_year": {
+     "2024 H1": 21368.2,
+     "2024 H2": 22231.58,
+     "2025 H1": -2424.56,
+     "2025 H2": 3177.86,
+     "2026 H1": 32992.52,
+     "2026 H2": 13013.46
+    }
+   },
+   "real_prices": {
+    "profit_full_period": 41033.44,
+    "profit_since_real_data": 41033.44,
+    "max_drawdown_since_real_data": -0.1624,
+    "trades_since_real_data": 90,
+    "win_rate_since_real_data": 0.433,
+    "avg_pnl_per_trade_since_real_data": 455.93,
+    "box2_profit": -7181.36,
+    "box2_max_drawdown": -0.1316,
+    "by_year": {
+     "2024": 28972.67,
+     "2025": -4787.57,
+     "2026": 16848.33
+    },
+    "by_half_year": {
+     "2024 H1": 10988.42,
+     "2024 H2": 17984.25,
+     "2025 H1": -3339.25,
+     "2025 H2": -1448.32,
+     "2026 H1": 14465.46,
+     "2026 H2": 2382.88
+    }
+   },
+   "book": {
+    "entries_real": 390,
+    "entries_model": 27,
+    "marks_real": 2675,
+    "marks_fallback": 52,
+    "no_contract": 0,
+    "no_entry_bar": 27,
+    "failed_requests": 40
+   },
+   "api_calls": 1331,
+   "errors": [
+    "['QQQ261208C00698000', 'QQQ261208C00697000', 'QQQ261208C00699000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261209C00700000', 'QQQ261209C00695000', 'QQQ261209C00705000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261207C00698000', 'QQQ261207C00697000', 'QQQ261207C00699000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261210C00685000', 'QQQ261210C00680000', 'QQQ261210C00675000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261211C00698000', 'QQQ261211C00697000', 'QQQ261211C00699000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261204C00698000', 'QQQ261204C00697000', 'QQQ261204C00699000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['NVDA261209C00210000', 'NVDA261209C00215000', 'NVDA261209C00205000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['NVDA261207C00212500', 'NVDA261207C00210000', 'NVDA261207C00215000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['NVDA261211C00212500', 'NVDA261211C00210000', 'NVDA261211C00215000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['NVDA261204C00212500', 'NVDA261204C00210000', 'NVDA261204C00215000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['NVDA261214C00210000', 'NVDA261214C00215000', 'NVDA261214C00205000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['NVDA261202C00212500', 'NVDA261202C00210000', 'NVDA261202C00215000'] 2026-11-03..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261209C00705000', 'QQQ261209C00700000', 'QQQ261209C00710000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261210C00685000', 'QQQ261210C00680000', 'QQQ261210C00675000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261208C00705000', 'QQQ261208C00700000', 'QQQ261208C00699000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261211C00703000', 'QQQ261211C00702000', 'QQQ261211C00704000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261207C00702000', 'QQQ261207C00701000', 'QQQ261207C00705000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261204C00703000', 'QQQ261204C00702000', 'QQQ261204C00704000'] 2026-11-04..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261210C00685000', 'QQQ261210C00680000', 'QQQ261210C00675000'] 2026-11-05..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')",
+    "['QQQ261209C00695000', 'QQQ261209C00700000', 'QQQ261209C00690000'] 2026-11-05..2026-11-28: RuntimeError('HTTP 403: {\"message\":\"OPRA agreement is not signed\"}\\n')"
+   ],
+   "price_error": {
+    "all": {
+     "n": 2675,
+     "median_error_pct": -3.2,
+     "mean_error_pct": -3.2,
+     "median_abs_error_pct": 17.7
+    },
+    "by_symbol": {
+     "AAPL": {
+      "n": 794,
+      "median_error_pct": -3.2,
+      "mean_error_pct": -8.0,
+      "median_abs_error_pct": 13.4
+     },
+     "MSFT": {
+      "n": 966,
+      "median_error_pct": -5.3,
+      "mean_error_pct": -5.0,
+      "median_abs_error_pct": 24.3
+     },
+     "NVDA": {
+      "n": 85,
+      "median_error_pct": -16.2,
+      "mean_error_pct": -16.2,
+      "median_abs_error_pct": 16.6
+     },
+     "QQQ": {
+      "n": 830,
+      "median_error_pct": 0.0,
+      "mean_error_pct": 4.9,
+      "median_abs_error_pct": 15.5
+     }
+    },
+    "by_kind": {
+     "call": {
+      "n": 2675,
+      "median_error_pct": -3.2,
+      "mean_error_pct": -3.2,
+      "median_abs_error_pct": 17.7
+     }
+    },
+    "box2": {
+     "n": 836,
+     "median_error_pct": -20.0,
+     "mean_error_pct": -18.2,
+     "median_abs_error_pct": 24.6
+    },
+    "outside_box2": {
+     "n": 1839,
+     "median_error_pct": 1.8,
+     "mean_error_pct": 3.6,
+     "median_abs_error_pct": 14.5
+    },
+    "by_moneyness": {
+     "in the money": {
+      "n": 890,
+      "median_error_pct": 1.4,
+      "mean_error_pct": 2.4,
+      "median_abs_error_pct": 8.5
+     },
+     "near the money": {
+      "n": 649,
+      "median_error_pct": -10.2,
+      "mean_error_pct": -6.5,
+      "median_abs_error_pct": 19.1
+     },
+     "1-3% out": {
+      "n": 800,
+      "median_error_pct": -6.8,
+      "mean_error_pct": -2.2,
+      "median_abs_error_pct": 24.9
+     },
+     "3%+ out": {
+      "n": 336,
+      "median_error_pct": -24.2,
+      "mean_error_pct": -14.0,
+      "median_abs_error_pct": 40.9
+     }
+    },
+    "by_days_left": {
+     "under 15 days": {
+      "n": 129,
+      "median_error_pct": -0.7,
+      "mean_error_pct": 2.2,
+      "median_abs_error_pct": 9.3
+     },
+     "15-30 days": {
+      "n": 1740,
+      "median_error_pct": -3.0,
+      "mean_error_pct": -3.3,
+      "median_abs_error_pct": 15.8
+     },
+     "30+ days": {
+      "n": 806,
+      "median_error_pct": -6.7,
+      "mean_error_pct": -3.8,
+      "median_abs_error_pct": 23.5
+     }
+    }
+   },
+   "entry_prices": {
+    "all": {
+     "n": 919,
+     "median_error_pct": -4.0,
+     "mean_error_pct": -2.6,
+     "median_abs_error_pct": 20.0
+    },
+    "by_symbol": {
+     "AAPL": {
+      "n": 273,
+      "median_error_pct": -6.6,
+      "mean_error_pct": -8.6,
+      "median_abs_error_pct": 16.2
+     },
+     "MSFT": {
+      "n": 332,
+      "median_error_pct": -5.1,
+      "mean_error_pct": -4.0,
+      "median_abs_error_pct": 28.2
+     },
+     "NVDA": {
+      "n": 29,
+      "median_error_pct": -17.4,
+      "mean_error_pct": -14.8,
+      "median_abs_error_pct": 18.6
+     },
+     "QQQ": {
+      "n": 285,
+      "median_error_pct": -0.7,
+      "mean_error_pct": 5.9,
+      "median_abs_error_pct": 16.2
+     }
+    },
+    "by_kind": {
+     "call": {
+      "n": 919,
+      "median_error_pct": -4.0,
+      "mean_error_pct": -2.6,
+      "median_abs_error_pct": 20.0
+     }
+    },
+    "box2": {
+     "n": 287,
+     "median_error_pct": -21.6,
+     "mean_error_pct": -16.9,
+     "median_abs_error_pct": 27.7
+    },
+    "outside_box2": {
+     "n": 632,
+     "median_error_pct": 0.5,
+     "mean_error_pct": 3.8,
+     "median_abs_error_pct": 16.4
+    },
+    "by_moneyness": {
+     "in the money": {
+      "n": 314,
+      "median_error_pct": 1.5,
+      "mean_error_pct": 3.2,
+      "median_abs_error_pct": 11.4
+     },
+     "near the money": {
+      "n": 211,
+      "median_error_pct": -10.6,
+      "mean_error_pct": -7.1,
+      "median_abs_error_pct": 21.8
+     },
+     "1-3% out": {
+      "n": 268,
+      "median_error_pct": -8.2,
+      "mean_error_pct": -2.3,
+      "median_abs_error_pct": 26.8
+     },
+     "3%+ out": {
+      "n": 126,
+      "median_error_pct": -23.1,
+      "mean_error_pct": -10.4,
+      "median_abs_error_pct": 44.2
+     }
+    },
+    "by_days_left": {
+     "under 15 days": {
+      "n": 59,
+      "median_error_pct": 0.6,
+      "mean_error_pct": 5.6,
+      "median_abs_error_pct": 13.3
+     },
+     "15-30 days": {
+      "n": 614,
+      "median_error_pct": -3.9,
+      "mean_error_pct": -3.2,
+      "median_abs_error_pct": 18.6
+     },
+     "30+ days": {
+      "n": 246,
+      "median_error_pct": -7.4,
+      "mean_error_pct": -3.3,
+      "median_abs_error_pct": 26.6
+     }
+    }
+   },
+   "per_trade": {
+    "n": 84,
+    "median_entry_error_pct": -5.65,
+    "median_exit_error_pct": 2.4,
+    "mean_abs_pnl_gap": 676.85,
+    "total_pnl_real": 39762.05,
+    "total_pnl_if_model_prices": 42931.0,
+    "box2_total_pnl_real": 8680.26,
+    "box2_total_pnl_if_model_prices": 12913.82
+   },
+   "calibration": {
+    "now": {
+     "iv_multiplier": 1.15,
+     "iv_floor": 0.12,
+     "slippage_pct": 0.03
+    },
+    "n": 2541,
+    "implied_multiplier_median": 1.199,
+    "p25": 0.999,
+    "p75": 1.46,
+    "by_symbol": {
+     "AAPL": 1.219,
+     "MSFT": 1.246,
+     "NVDA": 1.405,
+     "QQQ": 1.124
+    },
+    "by_half_year": {
+     "2024 H1": 1.076,
+     "2024 H2": 1.163,
+     "2025 H1": 1.023,
+     "2025 H2": 1.396,
+     "2026 H1": 1.363,
+     "2026 H2": 1.163
+    }
+   },
+   "calibrated_model_prices": {
+    "iv_multiplier": 1.199,
+    "profit_full_period": 80577.12,
+    "profit_since_real_data": 80577.12,
+    "max_drawdown_since_real_data": -0.1348,
+    "trades_since_real_data": 90,
+    "win_rate_since_real_data": 0.4,
+    "avg_pnl_per_trade_since_real_data": 895.3,
+    "box2_profit": -322.32,
+    "box2_max_drawdown": -0.1348,
+    "by_year": {
+     "2024": 37666.2,
+     "2025": 14.32,
+     "2026": 42896.6
+    },
+    "by_half_year": {
+     "2024 H1": 19039.91,
+     "2024 H2": 18626.3,
+     "2025 H1": -2699.54,
+     "2025 H2": 2713.86,
+     "2026 H1": 31754.33,
+     "2026 H2": 11142.27
+    }
+   },
+   "runtime_seconds": 46.1
+  }
+ }
+}

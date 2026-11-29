@@ -53,6 +53,8 @@ class SimTrade:
     exit_date: pd.Timestamp | None = None
     exit_price: float | None = None   # value received (debit) or paid (credit) on exit, per share
     reason: str = ""
+    occ: str = ""                     # real listed contract (only when priced from real option bars)
+    real_ratio: float = 1.0           # real entry price / model price, used on days with no real bar
 
     @property
     def sign(self) -> int:
@@ -86,19 +88,33 @@ def _vertical(spot, buy_k, sell_k, structure, t_years, rate, vol, kind) -> float
     return min(vertical_price(spot, a, b, t_years, rate, vol, kind), abs(sell_k - buy_k))
 
 
-def _value(t: SimTrade, spot: float, date: pd.Timestamp, vol: float, bt: BacktestParams) -> float:
+def _value(t: SimTrade, spot: float, date: pd.Timestamp, vol: float, bt: BacktestParams,
+           book=None, field: str = "vw") -> float:
     days = max((t.expiry - date).days, 0)
-    return _vertical(spot, t.long_k, t.short_k, t.structure, days / 365.0, bt.risk_free_rate, vol, t.kind)
+    model = _vertical(spot, t.long_k, t.short_k, t.structure, days / 365.0, bt.risk_free_rate, vol, t.kind)
+    if book is not None and t.occ:   # real option bars (agent.real_options): the real price when there is one
+        return book.value(t, date, field, model, spot, vol)
+    return model
 
 
-def _price_trade(fc, spot: float, sp, day, i: int, vol: float, bt: BacktestParams) -> SimTrade | None:
-    """The trade `sp` would open on this forecast at today's open (qty 1), or None if it would not trade."""
+def _price_trade(fc, spot: float, sp, day, i: int, vol: float, bt: BacktestParams, book=None) -> SimTrade | None:
+    """The trade `sp` would open on this forecast at today's open (qty 1), or None if it would not trade.
+    book: optional agent.real_options.OptionBook: price single options from real listed contracts."""
     idea = decide(fc, spot, sp)
     if idea is None:
         return None
     long_k, short_k = round_strikes(idea, spot)
+    expiry = day + pd.Timedelta(days=sp.target_dte)
+    real = book.entry(fc.symbol, idea, spot, day, sp) if (book is not None and idea.structure == "single") else None
+    if real is not None:
+        long_k = short_k = real["strike"]
+        expiry = real["expiry"]
     width = abs(short_k - long_k)
-    mid = _vertical(spot, long_k, short_k, idea.structure, sp.target_dte / 365.0, bt.risk_free_rate, vol, idea.kind)
+    mid = _vertical(spot, long_k, short_k, idea.structure, max((expiry - day).days, 0) / 365.0,
+                    bt.risk_free_rate, vol, idea.kind)
+    model_mid = mid
+    if real is not None:
+        mid = real["price"]
     if idea.structure == "single":
         price = mid * (1 + bt.slippage_pct)
         if price <= 0.01 or price > sp.max_premium_pct * spot:
@@ -111,8 +127,11 @@ def _price_trade(fc, spot: float, sp, day, i: int, vol: float, bt: BacktestParam
         price = mid * (1 - bt.slippage_pct)
         if price < sp.min_credit_to_width * width:
             return None
-    return SimTrade(fc.symbol, idea.kind, long_k, short_k, day + pd.Timedelta(days=sp.target_dte), 1,
-                    day, i, price, fc.p_up, idea.structure)
+    t = SimTrade(fc.symbol, idea.kind, long_k, short_k, expiry, 1, day, i, price, fc.p_up, idea.structure)
+    if real is not None:
+        t.occ = real["occ"]
+        t.real_ratio = mid / model_mid if model_mid > 0 else 1.0
+    return t
 
 
 def _close(t: SimTrade, value: float, day, reason: str, bt: BacktestParams) -> float:
@@ -152,6 +171,7 @@ def run_backtest(
     switch=None,
     overlay=None,
     skim: float | None = None,
+    book=None,
 ) -> dict:
     """prices: the symbols to trade. train_prices: extra symbols the model may learn from.
     strategy: defaults to the model's own (`strategy` class attribute, see strategy.resolve).
@@ -159,7 +179,9 @@ def run_backtest(
     overlay: optional agent.overlays.Overlay: skips/flips signals or adds extra trades (research).
     skim: optional share (0..1) of each month's profit moved at month end from the trading account into
         SPY bought and held (research, "core and satellite"). Bets are then sized on the trading account
-        only; the reported equity is the trading account plus the SPY pot."""
+        only; the reported equity is the trading account plus the SPY pot.
+    book: optional agent.real_options.OptionBook: single options are priced from real historical option
+        bars where they exist (Feb 2024 on), and from the model elsewhere (research)."""
     from .config import IMPROVE
 
     strategy = strategy or for_model(model_factory)
@@ -209,7 +231,7 @@ def run_backtest(
                     continue
                 sp = t.params or strategy
                 dte = (t.expiry - day).days
-                v = _value(t, float(bars[t.symbol]["open"]), day, vol_for(t.symbol), bt)
+                v = _value(t, float(bars[t.symbol]["open"]), day, vol_for(t.symbol), bt, book, "vw")
                 reason = (must_close(dte, i - t.entry_idx, sp.hold_days, risk)
                           or exit_reason(t.structure, t.entry_price, v, t.width,
                                          sp.profit_take_pct, sp.stop_loss_pct, sp.credit_stop_multiple))
@@ -236,7 +258,7 @@ def run_backtest(
 
         # mark-to-market at the open for the risk gate
         mtm_open = sum(
-            t.sign * _value(t, float(bars[t.symbol]["open"]), day, vol_for(t.symbol), bt) * 100 * t.qty
+            t.sign * _value(t, float(bars[t.symbol]["open"]), day, vol_for(t.symbol), bt, book, "o") * 100 * t.qty
             for t in open_trades if t.symbol in bars
         )
         equity_open = cash + mtm_open
@@ -267,7 +289,7 @@ def run_backtest(
                         shadows.append(sh)
                 style = switch.choose(i, fc, feat[fc.symbol].loc[:fc.date])
                 sp = switch.styles[style]
-            t = _price_trade(fc, spot, sp, day, i, vol, bt)
+            t = _price_trade(fc, spot, sp, day, i, vol, bt, book)
             if t is None:
                 continue
             n_open = len(open_trades)
@@ -294,7 +316,7 @@ def run_backtest(
         # --- today's close: mark equity, then forecast for tomorrow
         mtm = sum(
             t.sign * _value(t, float(prices[t.symbol].loc[:day]["close"].iloc[-1]), day,
-                            _iv(float(feat[t.symbol].loc[:day]["vol_20"].iloc[-1]), bt), bt) * 100 * t.qty
+                            _iv(float(feat[t.symbol].loc[:day]["vol_20"].iloc[-1]), bt), bt, book, "c") * 100 * t.qty
             for t in open_trades
         )
         equity = cash + mtm
@@ -331,7 +353,7 @@ def run_backtest(
     last = window[-1]
     for t in open_trades:
         spot = float(prices[t.symbol].loc[:last]["close"].iloc[-1])
-        v = _value(t, spot, last, _iv(float(feat[t.symbol].loc[:last]["vol_20"].iloc[-1]), bt), bt)
+        v = _value(t, spot, last, _iv(float(feat[t.symbol].loc[:last]["vol_20"].iloc[-1]), bt), bt, book, "c")
         t.exit_price, t.exit_date, t.reason = v, last, "end of backtest"
         closed.append(t)
 

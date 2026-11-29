@@ -79,3 +79,17 @@ def test_one_weak_window_is_flagged_not_blocking():
     # advisory never rescues a version that is worse overall
     worse = _res(0.01, real=10)
     assert not scoring.gate(worse, champ, 0.002, 3, 0.01, 0.05, 0.03, None, 0.9, ("no_window_much_worse",))["passed"]
+
+
+def test_cache_only_never_downloads(monkeypatch, tmp_path):
+    """AGENT_OPTION_CACHE_ONLY=1: the shared book has no download client even when Alpaca keys are set."""
+    from agent import real_options
+
+    monkeypatch.setenv("ALPACA_API_KEY", "k")
+    monkeypatch.setenv("ALPACA_SECRET_KEY", "s")
+    monkeypatch.setenv("AGENT_OPTION_CACHE_ONLY", "1")
+    monkeypatch.delenv("AGENT_OPTION_PRICES", raising=False)
+    monkeypatch.setattr(real_options, "_SHARED", {})
+    (tmp_path / "bars.csv.gz").write_bytes(__import__("gzip").compress(b"occ,date\n"))
+    book = real_options.shared_book(cache_dir=tmp_path)
+    assert book is not None and book.client is None

@@ -45,6 +45,7 @@ jobs:
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          AGENT_OPTION_CACHE_ONLY: "1"   # saved option prices only, no option downloads (Kirsten, 2026-11-29)
           O: ${{ github.event.inputs.only }}
           Y: ${{ github.event.inputs.years }}
           T: ${{ github.event.inputs.tag }}

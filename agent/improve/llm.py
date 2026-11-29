@@ -8,7 +8,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 
-from .settings import API_KEY_ENV, MAX_OUTPUT_TOKENS, RoleAssignment, price_for
+from .settings import API_KEY_ENV, DEFAULT_MODELS, MAX_OUTPUT_TOKENS, RoleAssignment, price_for
 
 
 class LLMError(RuntimeError):
@@ -103,7 +103,15 @@ def _google(a: RoleAssignment, system: str, prompt: str, max_tokens: int) -> Rep
                 raise
             resp = _google_call(client, types, a, system, prompt, max_tokens, False)
     except errors.APIError as e:
-        raise LLMError(f"google {getattr(e, 'code', '')}: {e}") from e
+        # a model Google has withdrawn (404): answer with the cheap-tier model rather than lose the attempt
+        fallback = DEFAULT_MODELS["google"]
+        if getattr(e, "code", None) != 404 or a.model == fallback:
+            raise LLMError(f"google {getattr(e, 'code', '')}: {e}") from e
+        a = RoleAssignment(a.role, a.vendor, fallback)
+        try:
+            resp = _google_call(client, types, a, system, prompt, max_tokens, low_thinking)
+        except errors.APIError as e2:
+            raise LLMError(f"google {getattr(e2, 'code', '')}: {e2}") from e2
     u = resp.usage_metadata
     out = (getattr(u, "candidates_token_count", 0) or 0) + (getattr(u, "thoughts_token_count", 0) or 0)
     return Reply(resp.text or "", "google", a.model, getattr(u, "prompt_token_count", 0) or 0, out)

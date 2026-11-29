@@ -42,3 +42,41 @@ def test_other_roles_unchanged(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "x")
     llm._google(SimpleNamespace(role="adversary", vendor="google", model="gemini-3.8-flash"), "s", "p", 4000)
     assert models.configs[0].thinking_config is None
+
+
+def test_withdrawn_model_falls_back_to_cheap_tier(monkeypatch):
+    """29 Nov 2026: the mid-tier planner model answered 404 on every call. A 404 now retries once with the
+    cheap-tier Google model, and the reply is priced as that model."""
+    from google import genai
+    from google.genai import errors
+    from agent.improve.settings import DEFAULT_MODELS, TIERS
+
+    seen = []
+
+    class M:
+        def generate_content(self, model, contents, config):
+            seen.append(model)
+            if model == "gone-model":
+                raise errors.ClientError(404, {"error": {"message": "not found", "status": "NOT_FOUND"}})
+            u = SimpleNamespace(prompt_token_count=10, candidates_token_count=5, thoughts_token_count=0)
+            return SimpleNamespace(text="{}", usage_metadata=u)
+
+    monkeypatch.setattr(genai, "Client", lambda api_key=None: SimpleNamespace(models=M()))
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    r = llm._google(SimpleNamespace(role="planner", vendor="google", model="gone-model"), "s", "p", 8000)
+    assert seen == ["gone-model", DEFAULT_MODELS["google"]] and r.model == DEFAULT_MODELS["google"]
+    assert dict(TIERS)["mid"]["google"] == "gemini-4-neon"
+
+
+def test_other_errors_still_raise(monkeypatch):
+    from google import genai
+    from google.genai import errors
+
+    class M:
+        def generate_content(self, model, contents, config):
+            raise errors.ClientError(429, {"error": {"message": "slow down"}})
+
+    monkeypatch.setattr(genai, "Client", lambda api_key=None: SimpleNamespace(models=M()))
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    with pytest.raises(llm.LLMError):
+        llm._google(SimpleNamespace(role="planner", vendor="google", model="gone-model"), "s", "p", 8000)

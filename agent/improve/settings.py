@@ -31,7 +31,7 @@ DEFAULT_ROLES = {"planner": "google", "coder": "anthropic", "adversary": "openai
 # Checked against the vendors' pricing pages on 2026-11-28.
 TIERS: list[tuple[str, dict[str, str]]] = [
     ("cheap", {"google": "gemini-3.8-flash", "anthropic": "claude-haiku-5-5", "openai": "gpt-6-luna"}),
-    ("mid", {"google": "gemini-3.1-pro-preview", "anthropic": "claude-sonnet-5-5", "openai": "gpt-6.2-sol"}),
+    ("mid", {"google": "gemini-4-neon", "anthropic": "claude-sonnet-5-5", "openai": "gpt-6.2-sol"}),
     ("strong", {"google": "gemini-4-argon", "anthropic": "claude-opus-5-5", "openai": "gpt-6.2-astra"}),
 ]
 TIER_NAMES = [t[0] for t in TIERS]
@@ -50,6 +50,9 @@ MODEL_PRICES: dict[str, list[tuple]] = {
     "gpt-6.2-astra": [(None, 8.0, 40.0, None)],
     # Gemini bills thinking tokens as output
     "gemini-3.8-flash": [("2026-12-31", 0.75, 3.75, None), (None, 1.50, 7.50, None)],
+    # gemini-3.1-pro-preview answers only on Google's beta API, so every mid-tier planner call failed (29 Nov).
+    # Kirsten asked for a model released in the last couple of weeks: Gemini 4 Neon (18 Nov 2026), $3/$15.
+    "gemini-4-neon": [(None, 3.0, 15.0, None)],
     "gemini-3.1-pro-preview": [(None, 2.0, 12.0, (200_000, 4.0, 18.0))],
     "gemini-4-argon": [("2026-11-30", 2.0, 10.0, None), (None, 4.0, 20.0, None)],
 }

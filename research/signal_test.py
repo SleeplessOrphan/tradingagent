@@ -58,14 +58,14 @@ def decide(rows: list[dict]) -> dict:
     return {"verdict": "needs more data", "reason": f"{base}: not enough to keep it, but not bad enough to drop it."}
 
 
-def _one(cls, prices: dict, years: float, overlay) -> dict:
+def _one(cls, prices: dict, years: float, overlay, strategy=None) -> dict:
     """One backtest in this process, set up the same way as agent.regimes.run_one."""
     from agent.backtest import run_backtest
     bt = replace(BACKTEST, years=years)
     more = list(getattr(overlay, "trade_extra", ())) if overlay else []
     trade = {s: prices[s] for s in list(WATCHLIST) + more if s in prices}
     extra = {s: df for s, df in prices.items() if s not in trade}
-    return run_backtest(trade, model_factory=cls, bt=bt, train_prices=extra, overlay=overlay)
+    return run_backtest(trade, model_factory=cls, bt=bt, train_prices=extra, overlay=overlay, strategy=strategy)
 
 
 def _keys(res: dict) -> set:
@@ -122,7 +122,17 @@ def compare(make_overlay, name: str, source: str = "auto", years: float | None =
 
     out = Path(out) if out else OUT_DIR / f"{name}.json"
     _, stem = champion_file()
-    cls = load_file(CHALLENGERS / f"{stem}.py", stem)
+    strategy = None
+    if source == "synthetic":
+        # Made-up prices have no pattern, so the champion's filters leave it with almost no trades and nothing
+        # for a signal to change. The offline demo uses the simple baseline model, trading on any lean, so the
+        # plumbing can be checked.
+        from agent.model import ForecastModel
+        from agent.strategy import for_model
+        cls = ForecastModel
+        strategy = replace(for_model(cls), up_threshold=0.5, down_threshold=0.5)
+    else:
+        cls = load_file(CHALLENGERS / f"{stem}.py", stem)
     universe = tuple(dict.fromkeys(WATCHLIST + TRAIN_UNIVERSE))
     if not years:   # begin on the first real-price day, as multi_start does
         rough = round((date.today() - FIRST_REAL_DAY).days / 365.25, 4)
@@ -133,8 +143,8 @@ def compare(make_overlay, name: str, source: str = "auto", years: float | None =
     rows = []
     for start, off in zip(START_DATES, IMPROVE.multi_start_offsets):
         y = round(years - off / 252, 4)
-        plain = _one(cls, prices, y, None)
-        sig = _one(cls, prices, y, make_overlay())   # a fresh overlay each run: they keep state between days
+        plain = _one(cls, prices, y, None, strategy)
+        sig = _one(cls, prices, y, make_overlay(), strategy)   # a fresh overlay each run: they keep state between days
         rows.append(_row(start, plain, sig))
     verdict = decide(rows)
     res = {"name": name, "verdict": verdict["verdict"], "reason": verdict["reason"], "rows": rows}

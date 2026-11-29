@@ -23,3 +23,7 @@ compare(lambda: MySignal(), "my_signal", source="auto")
 
 Results are written to `research/results/<name>.json` and `<name>.md`. The Markdown opens with a two-sentence summary,
 then a table with one row per start date, then a "what this means" paragraph.
+
+With `source="synthetic"` (made-up prices, for checking the plumbing offline) the test uses the simple baseline model
+and trades on any lean, because the champion hardly trades on random prices and there would be nothing to compare.
+A made-up run can never be "keep".

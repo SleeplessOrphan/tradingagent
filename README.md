@@ -5,10 +5,45 @@ It runs on GitHub Actions, so nothing needs to stay switched on.
 
 > Paper trading only. The broker layer refuses to start unless `ALPACA_PAPER=true` and the endpoint is Alpaca's paper API.
 
+## Where things stand (29 Nov 2026)
+
+In plain words:
+
+- **What trades on Monday:** **v9**, which buys single call or put options on QQQ, AAPL, MSFT and NVDA (not SPY),
+  about 2% out of the money, 25 to 50 days before expiry. It risks **2.3%** of the account per trade, holds for up
+  to 15 trading days and sells at a 50% loss. It is the version saved in `scores/champion.json`.
+- **Why not v10:** v10 was promoted early on 29 Nov, but it had been scored on *estimated* option prices while v9 was
+  scored on *real* ones, so the comparison wasn't fair. PR #10 put v9 back. On real prices v10 does only slightly
+  better overall, does worse in the flat stretch, and fails the gate. Its record is kept in `scores/champion_history.json`.
+- **What "better" means now:** the goal is to **beat the S&P 500** (SPY bought and held over the same days). Every
+  backtest result carries `spy_return` so the two sit side by side. On real option prices from January 2024 to
+  November 2026, v9 made about +37% and the S&P about +58%. That gap is the main thing still to fix, mostly in the
+  flat stretch from mid-2025 to early 2026.
+- **Kirsten's rule:** "No model will be promoted on estimated prices ever." The gate that promotes a new version only
+  looks at the period where we have real option prices (2 January 2024 onwards). The longer 5- and 12-year
+  histories are shown for information but can't promote or block anything, because they rely on estimated prices.
+- **Not decided yet:** a weak stretch currently stops a version that is more profitable overall (the "no window much
+  worse" check below). A change is being worked on so that, on real prices, such a version can still win, with the
+  weak stretch flagged and explained instead. **This is not in effect** until it is merged.
+
+### Real vs estimated option prices, in one paragraph
+
+An option's price is what people actually paid for it. Before 2024 there's no free record of that, so older backtests
+**estimate** prices with a formula (Black-Scholes). The estimate turned out to be about twice as generous as real
+trades, so a version could look great on estimates and disappointing in reality. From 2 January 2024 we use **real**
+daily option prices from Alpaca, saved in `data/real_options/`. A result only counts as "real" when **at least 90%**
+of its trades were priced from real data. Anything less is labelled "partly estimated prices: N% of trades real" on
+the dashboard.
+
 ## How it decides
 
-1. **Data** (`agent/data.py`): daily prices for SPY, QQQ, AAPL, MSFT, NVDA from Alpaca (free IEX feed), with Yahoo Finance as a fallback.
-2. **Forecast**: predicts whether each stock is higher in 5 trading days, as P(up) plus a confidence score. All models use the same simple signals (1/5/20-day returns, gaps to the 10/50-day averages, 20-day volatility, vol ratio, RSI). There are three, and the backtest picks which one trades:
+1. **Data** (`agent/data.py`): daily prices from Alpaca (free IEX feed), with Yahoo Finance as a fallback.
+2. **Forecast**: each day the model predicts whether each stock will be higher in 5 trading days, as P(up). All
+   models use the same simple signals (1/5/20-day returns, gaps to the 10/50-day averages, 20-day volatility, vol
+   ratio, RSI, and known future dates such as Fed meetings and earnings). Every model **learns** from 23 tickers
+   (`TRAIN_UNIVERSE` in `agent/config.py`) over 7 years, but only **trades** the watchlist. v9's forecaster is a
+   small LightGBM model that also stands aside when a stock is unusually jumpy (volatility above its usual 75th
+   percentile). The built-in models are:
 
    | Key | Model | File | Retrained |
    |---|---|---|---|
@@ -16,30 +51,56 @@ It runs on GitHub Actions, so nothing needs to stay switched on.
    | `lightgbm` | LightGBM gradient-boosted trees, small and heavily regularised | `agent/models/lgbm.py` | every run |
    | `tft` | Temporal Fusion Transformer (compact, CPU), looking at the last 30 days per ticker | `agent/models/tft.py` | weekly, cached in `state/tft_model.pt` |
 
-   To give the data-hungry models enough examples, every model **learns** from 23 tickers (`TRAIN_UNIVERSE` in `agent/config.py`: the watchlist plus index/sector ETFs and large caps) over 7 years, but the agent only **trades** the 5 watchlist symbols.
-3. **Strategy** (`agent/strategy.py`), default settings: P(up) ≥ 0.58 buys a **call debit spread** (long near-the-money call, short call ~5% higher). P(up) ≤ 0.42 buys a **put debit spread**. Anything in between: no trade. Expiry is the listed date closest to 21 days out. A promoted challenger can replace any of this with its own strategy (credit spreads, other strikes, exits, sizing), see Phase 2.
-4. **Risk gate** (`agent/risk.py`), with limits frozen in `agent/config.py`:
-   - at most **2%** of equity at risk per trade (a debit spread can only lose what it cost, so size = ⌊2% × equity ÷ (debit × 100)⌋)
-   - at most **5** open spreads, one per symbol
-   - **no new trades** once the account is down **3%** on the day
-   - spreads are **closed** after 5 trading days or with ≤ 2 days to expiry, whichever comes first
-   - spreads costing more than 75% of their width are skipped (poor payoff)
-5. **Orders** (`agent/broker.py`): both legs go in as one multi-leg order (limit near mid to open, market to close).
-6. **Log** (`agent/log.py`): every forecast, order, fill, exit, balance and error is appended to `logs/*.csv`, and open spreads are kept in `state/positions.json`. The workflow commits both back to the repo after each run.
+   Versions the loop has promoted live in `agent/models/challengers/`.
+3. **Strategy** (`agent/strategy.py`): P(up) at or above 0.58 means a bullish trade, at or below 0.42 a bearish one,
+   anything in between means no trade. Each version carries its own settings (trade type, strikes, days to expiry,
+   holding time, stops, size). v9's settings are in "Where things stand" above; the defaults in `StrategyParams`
+   (debit spreads, 21 days, 2% per trade) are only the starting point.
+4. **Risk limits** (`agent/risk.py`, `agent/config.py`). The contest ceilings in `RiskLimits` can't be loosened by any
+   version: at most 5% of the account can be lost on one trade, 10 open trades, 25% at risk in total. On top of that:
+   - the **daily loss guard** closes everything at **-4%** on the day (see below);
+   - options are closed with 2 days or less to expiry, so they are never exercised;
+   - a version may choose tighter limits (v9: 2.3% per trade, 5 open trades, no new trades after -3% on the day).
+5. **Health checks** (`agent/health.py`): before new trades, a kill switch checks for stale prices, failed runs and
+   positions that don't match Alpaca. Since PR #5 it acts only where the problem is: one bad forecast skips only that
+   stock, and a positions mismatch the run fixes itself no longer blocks the day.
+6. **Gap watch, practice week only** (`agent/gapwatch.py`, PR #8): every time the agent looks up the option it is about
+   to buy, it logs the gap between the buy and sell price next to that stock's normal gap, in `logs/gapwatch.csv`. It
+   marks an entry "would skip" when the gap is more than twice normal **and** over 15%. **It does not change any
+   trade.** Practice week's real quotes will show whether skipping those entries is worth it.
+7. **Orders** (`agent/broker.py`): limit orders near the middle price to open, market orders to close.
+8. **Log** (`agent/log.py`): every forecast, order, fill, exit, skip, balance and error goes to `logs/*.csv`. Open
+   positions are kept in `state/positions.json`. The workflow commits both after each run.
+
+### The three paper accounts
+
+| Account | What it does | Needs |
+|---|---|---|
+| 1 | v9, exactly as the backtest describes | `ALPACA_API_KEY` / `ALPACA_SECRET_KEY` |
+| 2 | Copies account 1's trades; an AI Judge panel may only change the **size** of each one | `ALPACA_API_KEY_2` / `ALPACA_SECRET_KEY_2` |
+| 3 | Copies account 1; three cheap AIs vote on each trade (`agent/debate.py`) | `ALPACA_API_KEY_3` / `ALPACA_SECRET_KEY_3` |
+
+Accounts 2 and 3 are skipped until their secrets exist. Details of account 2 are at the end of this file.
 
 ## Backtest
 
-`agent/backtest.py` replays the last 3 years walk-forward:
+`agent/backtest.py` replays the past walk-forward:
 - the model is refit every 21 trading days using only rows whose 5-day outcome was already known (no look-ahead; covered by tests);
 - a forecast from day *d*'s close is traded at day *d+1*'s open;
-- option prices are **estimated** with Black-Scholes from trailing 20-day volatility × 1.15, plus 3% slippage each way, because free historical option prices aren't available;
-- the same risk gate as live trading is applied.
+- option prices are **real** from 2 January 2024 (`BACKTEST.option_prices = "real"`, `real_prices_from`): single
+  options are priced from real Alpaca option bars. Missing contracts are downloaded when Alpaca keys are set, and the
+  client waits out Alpaca's rate limits instead of quietly falling back. Before 2024, for spreads, and on days a
+  contract didn't trade, the backtest falls back to the Black-Scholes **estimate** (trailing 20-day volatility × 1.15,
+  plus 3% slippage each way);
+- every result has a `pricing` block (how many trades were real-priced) and `spy_return` (the S&P over the same days);
+- the same risk limits and daily loss guard as live trading apply.
 
-By default it backtests all three models on the same data (`--models logreg,lightgbm,tft`) and writes `scores/comparison.json`. The champion is the model with the best average score across the walk-forward windows (score = total return − 0.5 × |max drawdown|; ties go to the lower drawdown, as in the contest rules). `--save-champion` writes it to `scores/champion.json`, and the daily run trades whichever model that file names (logistic regression until a champion exists).
+To use estimates everywhere for one run: env `AGENT_OPTION_PRICES=model`.
 
-TFT is retrained every 63 trading days in the backtest instead of 21, which keeps the full comparison to roughly 10–15 minutes on a standard 4-CPU GitHub runner.
+**Score** (`agent/scoring.py`): return − 0.25 × worst dip. Profit counts most (Kirsten, 28 Nov: "maximise profit").
 
-It reports accuracy, accuracy on traded signals, total return, CAGR, max drawdown, Sharpe, trade count and win rate, for the full period, for each of 6 walk-forward windows, and for the last window (the **holdout**, which the Phase 2 planner never sees).
+It reports accuracy, total return, CAGR, worst dip, Sharpe, trade count and win rate, for the full period, for each
+of 6 walk-forward windows, and for the last window (the **holdout**, which the loop's planner never sees).
 
 ## Setup
 
@@ -98,7 +159,7 @@ Improvement cycles run **back to back** (`.github/workflows/improve.yml`: each r
 
 **What the loop may change: anything about forecasting and trading.** A challenger is a forecast model plus, optionally, its own strategy (`strategy = {...}` on the class, see `agent/strategy.py`): debit or credit spreads, strike offset and width, days to expiry, holding period, profit-take and stop-loss exits, entry thresholds, long-only/short-only, position size, confidence-scaled sizing, trades per day, forecast horizon. The backtest and the live run both trade with the champion's strategy.
 
-**What it can't change:** the contest limits in `RiskLimits` (every trade is an options spread; at most 5% of equity at risk per spread, 10 open spreads, 25% at risk in total, no new trades after a 5% daily loss; a strategy may pick tighter values), the scoring and gate, and the AI budget. Those are code the AIs never touch, so the loop can't improve its score by changing the ruler. Kirsten can change any of it.
+**What it can't change:** the contest limits in `RiskLimits` (at most 5% of the account at risk per trade, 10 open trades, 25% at risk in total, no new trades after a 5% daily loss; a strategy may pick tighter values), the daily loss guard, the scoring and gate (including the real-prices rule), and the AI budget. Those are code the AIs never touch, so the loop can't improve its score by changing the ruler. Kirsten can change any of it.
 
 Each cycle:
 
@@ -107,8 +168,26 @@ Each cycle:
 3. **Automatic checks** on every variant (`agent/improve/guards.py`): allowed imports only, no file/network/process access; strategy settings within bounds; a **separate process with no API keys** and a time limit; **determinism**; **look-ahead** (predictions up to a date must not move when every later label is flipped and every later price and feature scrambled). If no variant of an idea passes, the coder gets one repair round.
 4. Every surviving variant is **backtested** against the champion on the same data. The 3-year walk-forward backtest is split into **6 windows**; the last is the **holdout**. The best candidate of the cycle, chosen on the 5 windows before the holdout, goes forward.
 5. **Adversary** tries to break it (look-ahead, overfitting, working around limits). It must approve.
-6. **Gate** (`scoring.gate`): the challenger's average window score must beat the champion's by **0.002**, it must win at least **3 of the 6 windows**, be no more than 0.01 worse on the holdout, no more than 0.03 worse in any window, and have a max drawdown at most 5 points bigger. Window score = return − 0.25 × worst dip (profit first).
-   **Real prices only** (Kirsten, 2026-11-29: "No model will be promoted on estimated prices ever"; `IMPROVE.promote_on_real_prices_only`): the gate's backtest covers only the stretch with real option prices (from `BACKTEST.real_prices_from`, 2 Jan 2024, about 2.9 years, still 6 windows), and both the champion and the challenger must have at least **90%** of their trades priced from real option bars (`challenger_real_prices` / `champion_real_prices`). The evaluation sandbox has no API keys, so it lists the option prices it could not look up; the loop downloads them with the Alpaca keys (`real_options.fill_wanted`) and evaluates again (up to 2 times). New prices are committed to `data/real_options/`. The 5-year run (`confirm_years`) still runs for a challenger that passes, but only for information (`confirm_blocks = False`): those years are mostly estimated prices.
+6. **Gate** (`scoring.gate`), the rules a new version must pass to take over. All of them are judged **only on real
+   option prices**, from 2 January 2024 (about 2.9 years, split into 6 windows, the last one the holdout):
+   - **real prices on both sides:** at least **90%** of the trades of the challenger *and* of the champion must be
+     priced from real option bars (`challenger_real_prices`, `champion_real_prices`). A result without pricing
+     information fails. This is what stopped v10-style mistakes;
+   - **better on average:** the average window score beats the champion's by at least **0.002**;
+   - **wins often enough:** better than the champion in at least **3 of the 6** windows;
+   - **holds up on unseen data:** no more than **0.01** worse in the holdout;
+   - **no backsliding:** no more than **0.03** worse in *any* window (`no_window_much_worse`). See "Not decided yet"
+     at the top: a change to flag rather than block this is being worked on, and is not in effect;
+   - **dips:** worst dip at most **5 points** bigger than the champion's;
+   - **not fragile:** profit factor above 1, Sharpe no more than 0.3 below the champion's, and (only when it is not
+     more profitable than the champion) a climb-back time no more than 63 trading days longer.
+
+   **Getting real prices for new ideas:** the test runs in a sandbox with no API keys, so AI-written code never sees
+   them. The sandbox lists the option prices it couldn't find, the loop downloads them with the Alpaca keys
+   (`real_options.fill_wanted`) and tests again, up to 2 times. New prices are committed to `data/real_options/`.
+
+   **5-year check:** still run for a version that passes (`confirm_years`), but **for information only**
+   (`confirm_blocks = False`), because those years are mostly estimated prices.
 7. A winner is saved to `agent/models/challengers/<key>.py` and **immediately becomes the champion**. The model that **trades** follows the champion up to 4 times a day (`state/live_model.json`). Its latest backtest is kept in `scores/champion_backtest/` for the live check.
 
 **Trade types:** debit spreads, credit spreads or a single bought call/put (`structure` = `debit` | `credit` | `single`). Single options are sized on the premium, so the most a trade can lose stays within the per-trade limit; options are never sold on their own. After each cycle (and at most every 6 hours) the champion is also backtested with all three types side by side (`scores/champion_backtest/structures.json`, shown on the dashboard).
@@ -188,7 +267,10 @@ run is started once; if one fails it is asked for again after 8 hours.
 | vN + QQQ call + 5-day pause after 2 stops | fix_streak_qqq70 |
 | vN + breadth 60% rule | trend_cut60 |
 
-**History lengths**: 3 years (the gate's own), 5 years (includes 2022) and 12 years (free yfinance history).
+**History lengths**: 3 years, 5 years (includes 2022) and 12 years (free yfinance history). Only the part from
+January 2024 uses real option prices, and a line counts as real only when at least 90% of its trades since then (and
+90% of its add-on's own trades) were real-priced (`version_pack.is_real`). The pack starts only after the new
+champion's files are pushed, so it can find them.
 Results: `scores/regimes_packvN_<3y|5y|12y>.json` and `versions_packvN_*.json`.
 
 **Numbers for every line**: return, worst dip, Sharpe, Calmar, profit factor, longest stretch below an earlier
@@ -204,28 +286,39 @@ To add a new standard line, add its id to `PACK` in `agent/version_pack.py`; eve
 
 ## Dashboard
 
-`python -m agent.dashboard` writes `docs/index.html`, one self-contained page built from `scores/` and `logs/`. Every workflow rebuilds and commits it. To publish: Settings → Pages → Deploy from a branch → `main`, folder `/docs`.
+`python -m agent.dashboard` writes `docs/index.html`, one self-contained page built from `scores/` and `logs/`. Every
+workflow on `main` rebuilds and commits it (pull requests never include `docs/`). To publish: Settings → Pages →
+Deploy from a branch → `main`, folder `/docs`.
 
-It shows:
-- **Leaderboard** of every model and challenger, ranked by average walk-forward window score, with each window's score, holdout score, 3-year return, max drawdown, Sharpe, trades, win rate and its strategy (sortable);
-- **Backtest equity curves** with the holdout window shaded;
-- **Champion history**: each version, when it went live, what changed and its holdout result;
-- **How the AIs are doing**: idea funnel (proposed → built → approved → passed gate → promoted), and per role and vendor: ideas and promotions (planner), builds passing checks and look-ahead caught (coder), rejections and vetoes (adversary), calls, tokens and cost;
-- **Every attempt** with outcome and reason;
-- **Live paper equity**, the **live vs backtest** check, AI spend against the $25 total and the model tiers used.
+From the top, it shows:
+- **Money over time, real prices only** (PR #12): every line starts at $100,000 on 2 January 2024 and uses only the
+  real-price period. Lines that were never re-run on real prices are left off. The newest version is on by default;
+- **Three years**, then the **5-year** and **12-year** charts underneath, for information. Every line is labelled with
+  its version, and with "(estimated prices)" or "(partly estimated prices: N% of trades real)" when fewer than 90% of
+  its trades were real-priced (PR #13);
+- **Every 3 months on its own** (PR #14, `agent/quarter_blocks.py`): the last 3 years cut into 3-month blocks, each with
+  start amount, end amount, money won or lost, % and what the S&P did. Each block is labelled by what the S&P did, so
+  it's the same for every version:
+  - **jumpy:** the S&P's daily moves add up to 15% a year or more, or it fell 8% or more from a high inside the block;
+  - **flat:** not jumpy, and the S&P ended within 3% of where it started;
+  - **smooth:** everything else (a steady climb or slide).
 
-## Done when (Phase 1)
-- [ ] Trades on its own for 3 days without errors (`logs/events.csv` has no `error` rows)
-- [ ] Backtest produces a score
-- [ ] Score saved as `scores/champion_v1.json`
+  A totals table shows, for every version, the money made in flat, smooth and jumpy blocks;
+- **Every version measured the same way** (the version pack table);
+- **AI Judge scorecard** for account 2 (PR #9): money added by the panel and by each AI on the same trades, skips that
+  dodged a loss, a confidence (Brier) score, the copy check, the decision-log check and the weekly lessons;
+- **Is it robust?**, the **leaderboard**, **champion history**, **how the AIs are doing**, **every attempt**, live
+  paper equity, live vs backtest, and AI spend against the $25 total.
 
-### Second paper account, calibration and skip reasons
+## More detail
+
+### Account 2 (AI Judge), calibration and skip reasons
 
 - **Account 2 (account 1 + AI Judge panel):** a second free Alpaca paper account that is an exact clone of
   account 1 except for trade size, so the AI Judge is scored on its decisions alone (design agreed 28 Nov 2026).
   - *Trade plan:* account 1 writes every trade it places to `state/plans/YYYY-MM-DD.json` (contract, limit price,
     normal contract count, brake readings, code version) with a SHA-256 fingerprint (`agent/plan.py`). Account 2
-    does not run v8 itself: it may only trade contracts on today's plan, at the plan's price, and refuses a plan
+    does not run the champion itself: it may only trade contracts on today's plan, at the plan's price, and refuses a plan
     that is missing, altered or made by other code. Exits follow the same rules on the same runs.
   - *Panel (`agent/judge.py`):* Gemini 4 Argon and GPT-6.2 Sol each read the briefing on their own (forecast,
     prices, option price and IV, events, Alpaca news with summaries, playbook, VIX mood, its own track record and

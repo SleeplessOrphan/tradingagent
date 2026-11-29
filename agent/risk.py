@@ -22,7 +22,8 @@ def daily_loss_hit(equity: float, start_of_day_equity: float, limits: RiskLimits
                    params: StrategyParams = STRATEGY) -> bool:
     if start_of_day_equity <= 0:
         return True
-    stop = min(params.daily_loss_stop_pct, limits.daily_loss_stop_pct)
+    from . import config
+    stop = min(params.daily_loss_stop_pct, limits.daily_loss_stop_pct, config.GUARD.stop_pct)
     return (equity - start_of_day_equity) / start_of_day_equity <= -stop
 
 
@@ -54,7 +55,9 @@ def check_trade(
         return GateResult(False, 0, "invalid price")
     max_loss_per_spread = max_loss_per_share * 100
     pct = min(risk_pct if risk_pct is not None else params.risk_per_trade_pct, limits.max_risk_per_trade_pct)
-    budget = min(equity * pct, equity * limits.max_total_risk_pct - open_risk)
+    from . import config   # the daily loss guard's cap on total open risk (config.GuardLimits)
+    total = min(limits.max_total_risk_pct, config.GUARD.max_open_risk_pct)
+    budget = min(equity * pct, equity * total - open_risk)
     qty = math.floor(budget / max_loss_per_spread) if budget > 0 else 0
     if qty < 1:
         return GateResult(False, 0, "one spread exceeds the risk budget")

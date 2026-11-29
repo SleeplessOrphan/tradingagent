@@ -78,8 +78,7 @@ def main() -> int:
     extra = {k: v for k, v in prices.items() if k not in trade}
     feat = features(prices, vix)
     out = {"champion": key}
-    runs = {"normal": ({}, None), "prices_2x": ({"slippage_pct": BACKTEST.slippage_pct * 2}, None),
-            "missed_fills": ({}, 0.25)}
+    runs = {}   # the worst-day tables were printed by the first run of this script
     tables = {}
     for name, (btover, miss) in runs.items():
         bt = replace(BACKTEST, years=years, **btover)
@@ -102,6 +101,55 @@ def main() -> int:
             "spy_vol20>0.25": round(float((t["spy_vol20"] > 0.25).mean()), 4),
             "spy_gap<-1%": round(float((t["spy_gap"] < -0.01).mean()), 4),
         }
+    # ---- targeted rules, same 7 years (and the last 3), normal settings
+    from . import config, risk
+    from dataclasses import replace as rep
+    vix_prev = feat["vix_prev"] if "vix_prev" in feat else None
+    if vix_prev is not None:
+        vix_prev.index = pd.DatetimeIndex(vix_prev.index).tz_localize(None)
+    orig = risk.check_trade
+
+    class DayTracker:
+        only_extra = False
+        def __init__(self): self.day = None
+        def setup(self, strategy, data): pass
+        def observe(self, i, day, forecasts, rows): pass
+        def adjust(self, i, day, fc): return fc
+        def extra(self, i, day, forecasts):
+            self.day = pd.Timestamp(day).tz_localize(None) if pd.Timestamp(day).tz else pd.Timestamp(day)
+            return []
+
+    variants = {
+        "no_guard": dict(stop=1.0, cap=1.0, vix=None),
+        "stop4_only": dict(stop=0.04, cap=1.0, vix=None),
+        "stop4_cap6_when_vix>22": dict(stop=0.04, cap=0.06, vix=22.0),
+        "stop4_cap6_when_vix>25": dict(stop=0.04, cap=0.06, vix=25.0),
+        "stop4_cap6_always": dict(stop=0.04, cap=0.06, vix=0.0),
+    }
+    out["variants"] = {}
+    import agent.backtest as btmod
+    for vname, v in variants.items():
+        tracker = DayTracker()
+
+        def capped(*a, _v=v, _t=tracker, **k):
+            on = _v["vix"] is not None and (_v["vix"] == 0.0 or (vix_prev is not None and _t.day is not None
+                                                                 and float(vix_prev.get(_t.day, 0) or 0) > _v["vix"]))
+            config.GUARD = rep(config.GUARD, max_open_risk_pct=_v["cap"] if on else 1.0)
+            return orig(*a, **k)
+
+        config.GUARD = rep(config.GUARD, stop_pct=v["stop"], max_open_risk_pct=1.0)
+        btmod.check_trade = capped
+        row = {}
+        for yrs in (7.0, 3.0):
+            res = run_backtest(trade, model_factory=cls, bt=replace(BACKTEST, years=yrs), train_prices=extra, overlay=tracker)
+            r = res["_curve"].pct_change().dropna()
+            row[f"{yrs:g}y"] = {"return": round(float(res["full"]["total_return"]), 4),
+                                "max_dd": round(float(res["full"]["max_drawdown"]), 4),
+                                "worst_day": round(float(r.min()), 4), "days_le_-5%": int((r <= -0.05).sum()),
+                                "days_le_-4%": int((r <= -0.04).sum()), "trades": int(res["full"]["trades"])}
+        out["variants"][vname] = row
+        print(vname, row, flush=True)
+    btmod.check_trade = orig
     print("DAYLOSSES_JSON_BEGIN")
     print(json.dumps(out, indent=1, default=str))
     print("DAYLOSSES_JSON_END")

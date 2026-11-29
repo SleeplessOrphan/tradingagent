@@ -39,5 +39,8 @@ jobs:
         run: |
           case "$O" in *[!a-z0-9_,]*) echo "bad scenario list"; exit 1;; esac
           if [ -n "$O" ]; then python -m agent.stress --source auto --only "$O"; else python -m agent.stress --source auto; fi
+      # Only a run on main commits: a run on a pull request branch would put generated files on that branch
+      # (they clash with main, which rebuilds them all the time). Its results are in the run's log instead.
       - name: Commit results and dashboard
+        if: github.ref == 'refs/heads/main'
         run: .github/scripts/commit_and_push.sh "Stress tests $(date -u +%F)" scores/stress.json

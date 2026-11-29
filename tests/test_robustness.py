@@ -193,3 +193,74 @@ def test_stress_crash_table():
     t = crash_table(curve, spy)
     assert t["covid_2020"]["ours"]["return"] < 0 and t["covid_2020"]["spy"]["return"] < 0
     assert t["bear_2022"]["ours"] is None
+
+
+# ---------------------------------------------------------------- daily loss guard (stay inside the 5% rule)
+
+def test_guard_does_not_cap_normal_days():
+    """No blanket cap: sizing on a normal day is exactly what it was before the guard (Kirsten, 2026-11-29)."""
+    from agent import config
+    from agent.risk import check_trade
+    assert not hasattr(config.GUARD, "max_open_risk_pct")
+    # 20% already at risk: under the contest's 25%, so a 2.3% trade still goes ahead at full size
+    g = check_trade(100_000, 100_000, open_positions=1, max_loss_per_share=2.0, open_risk=20_000, risk_pct=0.023)
+    assert g.allowed and g.qty == 11
+
+
+def test_guard_daily_stop_is_four_percent():
+    from agent.risk import daily_loss_hit
+    assert daily_loss_hit(96_000, 100_000, params=run_daily.STRATEGY.__class__(daily_loss_stop_pct=0.05))
+    assert not daily_loss_hit(96_500, 100_000, params=run_daily.STRATEGY.__class__(daily_loss_stop_pct=0.05))
+
+
+def test_guard_flattens_biggest_losers_first_and_blocks_the_day(monkeypatch):
+    from agent import guard, portfolio
+    today = date.today()
+    exp = (today + timedelta(days=20)).isoformat()
+    a = portfolio.Spread("A", "call", "AL", "", 100, 100, exp, 1, 1.0, today.isoformat(), status="open", structure="single")
+    bsp = portfolio.Spread("B", "call", "BL", "", 100, 100, exp, 1, 1.0, today.isoformat(), status="open", structure="single")
+    order = []
+    b = FakeBroker()
+    b.close_spread = lambda l, s, q, cid: order.append(l) or f"c{len(order)}"
+    sent = guard.losers_first([a, bsp], {"AL": -100.0, "BL": -900.0})
+    assert [s.symbol for s in sent] == ["B", "A"]
+    guard.flatten(b, [a, bsp], today, False, "test")
+    assert {a.status, bsp.status} == {"closing"} and a.close_reason == "daily loss guard"
+    assert guard.triggered(Account(95_900, 0, 100_000, 0)) and not guard.triggered(Account(96_100, 0, 100_000, 0))
+    guard.mark_stopped(today)
+    assert guard.stopped_today("account1", today)
+    h = health.before_forecasts(Account(99_000, 0, 100_000, 0), [], today)
+    assert h.blocked and not h.checks["daily_loss_guard"]
+
+
+def test_guard_closes_from_the_15_minute_check_are_adopted():
+    import json
+    from agent import config, guard, portfolio
+    today = date.today()
+    s = portfolio.Spread("A", "call", "AL", "", 100, 100, (today + timedelta(days=20)).isoformat(), 1, 1.0,
+                         today.isoformat(), status="open", structure="single")
+    p = guard.guard_file("account1")
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"date": today.isoformat(), "fired": True, "closes": [{"spread_id": s.id, "order_id": "g1"}]}))
+    assert guard.apply_closes([s], "account1", today) == 1
+    assert s.status == "closing" and s.close_order_id == "g1"
+    assert guard.stopped_today("account1", today)
+
+
+def test_backtest_guard_keeps_crash_days_inside_the_limit(prices):
+    from dataclasses import replace
+    from agent import config
+    from agent.backtest import run_backtest
+    from agent.config import BACKTEST
+    bt = replace(BACKTEST, years=1.0)
+    trade = {k: prices[k] for k in ("SPY", "QQQ")}
+    res = run_backtest(trade, bt=bt, train_prices={"AAPL": prices["AAPL"]}, windows=2)
+    curve = res["_curve"]
+    assert curve.pct_change().min() > -config.RISK.daily_loss_stop_pct - 0.02
+
+
+def test_research_lines_can_turn_the_guard_off(monkeypatch):
+    from agent import config
+    monkeypatch.setattr(config, "GUARD", config.GUARD)
+    config.research_without_guard()
+    assert config.GUARD.stop_pct == 1.0

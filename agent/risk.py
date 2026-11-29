@@ -22,7 +22,8 @@ def daily_loss_hit(equity: float, start_of_day_equity: float, limits: RiskLimits
                    params: StrategyParams = STRATEGY) -> bool:
     if start_of_day_equity <= 0:
         return True
-    stop = min(params.daily_loss_stop_pct, limits.daily_loss_stop_pct)
+    from . import config
+    stop = min(params.daily_loss_stop_pct, limits.daily_loss_stop_pct, config.GUARD.stop_pct)
     return (equity - start_of_day_equity) / start_of_day_equity <= -stop
 
 

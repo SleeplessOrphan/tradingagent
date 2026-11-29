@@ -1,0 +1,58 @@
+name: Daily loss guard
+
+# Every 15 minutes while the market may be open: if any account is down 4% on the day, close every open
+# position (biggest losers first) and stop new trades for the day, to stay inside the contest's 5% max daily
+# loss (agent/guard.py; Kirsten 2026-11-29, to be reviewed after the contest). Free GitHub time, no AI calls.
+# It writes and commits only state/guard/ and logs/guard/, and only when it fires.
+
+on:
+  schedule:
+    - cron: "*/15 13-20 * * 1-5"   # 13:30-21:00 UTC covers the US session in summer and winter
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "dry run (no orders)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: guard
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Check every account's loss on the day
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          ALPACA_API_KEY_2: ${{ secrets.ALPACA_API_KEY_2 }}
+          ALPACA_SECRET_KEY_2: ${{ secrets.ALPACA_SECRET_KEY_2 }}
+          ALPACA_API_KEY_3: ${{ secrets.ALPACA_API_KEY_3 }}
+          ALPACA_SECRET_KEY_3: ${{ secrets.ALPACA_SECRET_KEY_3 }}
+          ALPACA_PAPER: "true"
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          FLAGS="--alert"
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then FLAGS="--dry-run"; fi
+          python -m agent.guard $FLAGS
+      - name: Commit (only when the guard acted)
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain -- state/guard logs/guard)" ]; then
+            .github/scripts/commit_and_push.sh "Daily loss guard $(date -u +'%F %H:%M') UTC" state/guard logs/guard
+          else
+            echo "nothing to commit"
+          fi

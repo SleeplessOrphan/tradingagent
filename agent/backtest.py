@@ -298,6 +298,21 @@ def run_backtest(
             for t in open_trades
         )
         equity = cash + mtm
+        # daily loss guard (config.GuardLimits): live, positions are closed as soon as the day's loss reaches the
+        # stop (checked every 15 minutes). The backtest only sees closes, so it closes them at the close: the
+        # day's loss here is what a whole bad day costs, which is the cautious way round.
+        from . import config as _cfg
+        if open_trades and start_of_day > 0 and equity / start_of_day - 1 <= -_cfg.GUARD.stop_pct:
+            for t in open_trades:
+                v = _value(t, float(prices[t.symbol].loc[:day]["close"].iloc[-1]), day,
+                           _iv(float(feat[t.symbol].loc[:day]["vol_20"].iloc[-1]), bt), bt)
+                cash += _close(t, v, day, "daily loss guard", bt)
+                t.exit_idx = i
+                closed.append(t)
+                if overlay is not None and hasattr(overlay, "on_close"):
+                    overlay.on_close(t, i)
+            open_trades = []
+            equity = cash
         pot = 0.0
         if skim:
             spy_close = float(prices["SPY"].loc[:day]["close"].iloc[-1]) if "SPY" in prices else None

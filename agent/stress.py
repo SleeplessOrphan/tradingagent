@@ -173,7 +173,17 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
         # Alpaca's free history is too short for 7 years plus the warm-up the model learns from, so the
         # long run uses yfinance (as the 12-year study does) with VIX etc. fetched for the whole period.
         long_src = "yfinance" if source == "auto" else source
-        long_prices = load_prices(universe, years=long_years + BACKTEST.warmup_years, source=long_src)
+        for attempt in range(3):   # yfinance's own cache sometimes reports "database is locked": try again
+            try:
+                long_prices = load_prices(universe, years=long_years + BACKTEST.warmup_years, source=long_src,
+                                          use_cache=False)
+                break
+            except RuntimeError as exc:
+                print(f"long price history failed (try {attempt + 1}): {exc}")
+                if attempt == 2:
+                    raise
+                import time
+                time.sleep(20)
         if source != "synthetic":
             from .market import prefetch
             prefetch(years=long_years + BACKTEST.warmup_years + 1)

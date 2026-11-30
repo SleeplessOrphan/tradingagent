@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 
@@ -38,7 +39,8 @@ def readable(name: str) -> str:
 
 
 def _is_number(x) -> bool:
-    return isinstance(x, (int, float)) and not isinstance(x, bool)
+    # NaN or infinity means a broken result file, so it counts as a missing number.
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
 
 
 def _load(path: Path) -> dict | None:
@@ -73,7 +75,8 @@ def summarise(data: dict, path: Path, page_dir: Path) -> dict:
     return {"name": data["name"], "label": readable(data["name"]), "verdict": data["verdict"],
             "reason": data.get("reason", ""), "wins": wins, "starts": len(rows),
             "avg_change_pp": round(change, 4), "lowest_real_share": min(known) if known else None,
-            "missing_real_share": len(known) < len(shares), "report": _link(path.with_suffix(".md"), page_dir)}
+            "missing_real_share": len(known) < len(shares), "report": _link(path.with_suffix(".md"), page_dir),
+            "report_exists": path.with_suffix(".md").exists()}
 
 
 def collect(results_dir: Path, page_dir: Path, skip: Path | None = None) -> list[dict]:
@@ -91,7 +94,23 @@ def _share_text(s: dict) -> str:
     if s["lowest_real_share"] is None:
         return "not recorded"
     text = f"{s['lowest_real_share'] * 100:.1f}%"
+    if s["lowest_real_share"] < 0.9:
+        text += " (below 90%)"
     return text + " (some runs not recorded)" if s["missing_real_share"] else text
+
+
+def _change_text(pp: float) -> str:
+    # A change that rounds to zero reads better as a plain 0.0 than as "+0.0" or "-0.0".
+    text = f"{pp:+.1f}"
+    return "0.0" if float(text) == 0 else text
+
+
+def _starts_text(signals: list[dict]) -> str:
+    # Use the real number of runs, so the summary always agrees with the table.
+    counts = sorted({s["starts"] for s in signals})
+    if len(counts) == 1:
+        return f"{counts[0]} start date" + ("" if counts[0] == 1 else "s")
+    return f"{counts[0]} to {counts[-1]} start dates"
 
 
 def page(signals: list[dict]) -> str:
@@ -105,8 +124,8 @@ def page(signals: list[dict]) -> str:
     tested = f"{n} signal{'s have' if n != 1 else ' has'} been tested"
     kept_text = "none of them was kept" if kept == 0 else f"{kept} of them {'was' if kept == 1 else 'were'} kept"
     out += [f"So far {tested} against the plain champion, and {kept_text}. "
-            "Each one traded with and without the signal from 5 start dates, and it is only kept if it clearly helps "
-            "using real option prices.", "",
+            f"Each one traded with and without the signal from {_starts_text(signals)}, and it is only kept if it "
+            "clearly helps using real option prices.", "",
             "**What the verdicts mean:** keep = the signal helped and can be used; needs more data = not clear yet, "
             "so it waits for more or better prices; drop = the signal did not help and is set aside.", "",
             "\"Average change\" is the signal's return minus the plain champion's return, averaged over the start "
@@ -118,7 +137,8 @@ def page(signals: list[dict]) -> str:
     for s in signals:
         label = s["label"].replace("|", "/")
         out.append(f"| {label} | {s['verdict']} | won from {s['wins']} of {s['starts']} start dates | "
-                   f"{s['avg_change_pp']:+.1f} | {_share_text(s)} | [report]({s['report']}) |")
+                   f"{_change_text(s['avg_change_pp'])} | {_share_text(s)} | [report]({s['report']})"
+                   + ("" if s["report_exists"] else " (not saved yet)") + " |")
     return "\n".join(out) + "\n"
 
 

@@ -15,8 +15,10 @@ permissions:
   issues: write
   actions: write
 
+# One queue per study. A single shared queue holds only one waiting run, so a newer study silently cancelled
+# an older one that was still waiting (task #39's study was lost that way). Saving retries on clashes.
 concurrency:
-  group: pipeline-research-run
+  group: pipeline-research-run-${{ inputs.module }}
   cancel-in-progress: false
 
 jobs:

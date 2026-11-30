@@ -7,6 +7,9 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 - Added `research/signal_test.py`: a fair with-and-without test for any signal. It trades the champion plain and with
   the signal from the 5 start dates, then says keep, drop or needs more data in plain English.
 
+- Pipeline: the coder may now delete files (`git rm`) and is told not to leave debug files behind (task #46 lost a
+  round because it could not delete two empty debug files).
+- Pipeline: real-price studies no longer cancel each other while waiting to run (one queue per study).
 - Added `research/insider_buys.py`: loads company insider share purchases (SEC Form 4) dated by the day they became
   public, so later studies cannot peek ahead.
 - Pipeline: an approved task whose PR clashes with main now catches up with main up to 3 times (was once).

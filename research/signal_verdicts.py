@@ -1,0 +1,142 @@
+"""Research: one plain-English page with every signal test's verdict side by side (aims A6 and A2).
+
+Reads the JSON files that research.signal_test.compare saved in research/results/ and writes
+research/results/signal_verdicts.md (and .json). It only reads saved results: no backtest, no network.
+
+    python -m research.signal_verdicts [--results-dir DIR] [--out PATH]
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+
+RESULTS_DIR = Path(__file__).resolve().parent / "results"
+ORDER = {"keep": 0, "needs more data": 1, "drop": 2}
+
+# Friendlier names for the study families we know; anything else falls back to its file name without underscores.
+FAMILIES = {
+    "fed_days": "Fed days",
+    "attention_signal": "Wikipedia views",
+    "jumpy_switch": "Jumpy pause",
+    "politician_signal": "Congress trades",
+    "insider_signal": "Insider buying",
+    "policy_news": "Policy news",
+    "trump_posts": "Trump posts",
+}
+
+
+def readable(name: str) -> str:
+    for prefix, label in FAMILIES.items():
+        if name == prefix:
+            return label
+        if name.startswith(prefix + "_"):
+            return f"{label}: {name[len(prefix) + 1:].replace('_', ' ')}"
+    text = name.replace("_", " ").strip()
+    return text[:1].upper() + text[1:]
+
+
+def _is_number(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def _load(path: Path) -> dict | None:
+    """A signal test result, or None for anything else (other studies, broken files)."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict) or not {"name", "verdict", "rows"} <= data.keys():
+        return None
+    rows = data["rows"]
+    if not isinstance(data["name"], str) or not isinstance(data["verdict"], str) or not isinstance(rows, list) or not rows:
+        return None
+    if not all(isinstance(r, dict) and _is_number(r.get("plain_return")) and _is_number(r.get("signal_return"))
+               for r in rows):
+        return None
+    return data
+
+
+def _link(report: Path, page_dir: Path) -> str:
+    """The report's path as seen from the page's folder, so the link works wherever the page is written."""
+    return Path(os.path.relpath(report.resolve(), page_dir.resolve())).as_posix()
+
+
+def summarise(data: dict, path: Path, page_dir: Path) -> dict:
+    rows = data["rows"]
+    wins = sum(1 for r in rows if r["signal_return"] > r["plain_return"])   # a tie is not a win, as in decide()
+    change = sum(r["signal_return"] - r["plain_return"] for r in rows) / len(rows) * 100
+    # The same runs research.signal_test.decide checks: plain and with-signal, from every start date.
+    shares = [r.get(k) for r in rows for k in ("plain_real_share", "signal_real_share")]
+    known = [s for s in shares if _is_number(s)]
+    return {"name": data["name"], "label": readable(data["name"]), "verdict": data["verdict"],
+            "reason": data.get("reason", ""), "wins": wins, "starts": len(rows),
+            "avg_change_pp": round(change, 4), "lowest_real_share": min(known) if known else None,
+            "missing_real_share": len(known) < len(shares), "report": _link(path.with_suffix(".md"), page_dir)}
+
+
+def collect(results_dir: Path, page_dir: Path, skip: Path | None = None) -> list[dict]:
+    out = []
+    for path in sorted(Path(results_dir).glob("*.json")):
+        if skip is not None and path.resolve() == skip.resolve():
+            continue
+        data = _load(path)
+        if data is not None:
+            out.append(summarise(data, path, page_dir))
+    return sorted(out, key=lambda s: (ORDER.get(s["verdict"].lower(), len(ORDER)), s["label"].lower()))
+
+
+def _share_text(s: dict) -> str:
+    if s["lowest_real_share"] is None:
+        return "not recorded"
+    text = f"{s['lowest_real_share'] * 100:.1f}%"
+    return text + " (some runs not recorded)" if s["missing_real_share"] else text
+
+
+def page(signals: list[dict]) -> str:
+    out = ["# Signal verdicts so far", ""]
+    if not signals:
+        out += ["No signals have been tested yet. When a signal test saves its results in the results folder, "
+                "its verdict will appear here.", ""]
+        return "\n".join(out)
+    n = len(signals)
+    kept = sum(1 for s in signals if s["verdict"].lower() == "keep")
+    tested = f"{n} signal{'s have' if n != 1 else ' has'} been tested"
+    kept_text = "none of them was kept" if kept == 0 else f"{kept} of them {'was' if kept == 1 else 'were'} kept"
+    out += [f"So far {tested} against the plain champion, and {kept_text}. "
+            "Each one traded with and without the signal from 5 start dates, and it is only kept if it clearly helps "
+            "using real option prices.", "",
+            "**What the verdicts mean:** keep = the signal helped and can be used; needs more data = not clear yet, "
+            "so it waits for more or better prices; drop = the signal did not help and is set aside.", "",
+            "\"Average change\" is the signal's return minus the plain champion's return, averaged over the start "
+            "dates, in percentage points (pp): -2.0 means 2 points lower, for example 10% instead of 12%. "
+            "\"Lowest real-priced share\" is the smallest share of trades priced from real option prices in any of "
+            "its runs; 90% or more is needed for a result to count as real.", "",
+            "| Signal | Verdict | Start dates won | Average change (pp) | Lowest real-priced share | Report |",
+            "| --- | --- | --- | --- | --- | --- |"]
+    for s in signals:
+        label = s["label"].replace("|", "/")
+        out.append(f"| {label} | {s['verdict']} | won from {s['wins']} of {s['starts']} start dates | "
+                   f"{s['avg_change_pp']:+.1f} | {_share_text(s)} | [report]({s['report']}) |")
+    return "\n".join(out) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Write one page with every saved signal test's verdict")
+    ap.add_argument("--results-dir", type=Path, default=RESULTS_DIR)
+    ap.add_argument("--out", type=Path, default=RESULTS_DIR / "signal_verdicts.md")
+    a = ap.parse_args(argv)
+    out_json = a.out.with_suffix(".json")
+    signals = collect(a.results_dir, a.out.parent, skip=out_json)   # never read our own JSON back in
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    a.out.write_text(page(signals), encoding="utf-8")
+    kept = sum(1 for s in signals if s["verdict"].lower() == "keep")
+    out_json.write_text(json.dumps({"tested": len(signals), "kept": kept, "signals": signals}, indent=1),
+                        encoding="utf-8")
+    print(f"{len(signals)} signal(s) tested, {kept} kept: {a.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

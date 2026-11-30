@@ -4,6 +4,9 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Added `research/signal_verdicts.py`: one plain-English page (`research/results/signal_verdicts.md`) with every
+  signal test's verdict side by side, kept ones first, showing start dates won, the average change against the
+  plain champion in percentage points, the lowest real-priced share and a link to each signal's own report.
 - Added `research/trump_posts.py`: loads Trump's Truth Social posts about tariffs, chips and the stock market from
   a free public archive, in New York time, with the first trading day each post could have been acted on (posts
   from 3:30 pm on, or 12:30 pm on the market's 1 pm half days, or on weekends and holidays, count from the next

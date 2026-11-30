@@ -37,6 +37,36 @@ BASE = _live_version()        # the version the add-ons are built on (the curren
 if BASE not in TRACKS:        # a newer champion: its own line first; the older versions stay for comparison
     TRACKS = [BASE] + TRACKS
 OUT = SCORE_DIR / "shadow.json"
+# Kirsten (30 Nov): on days the champion stands aside (logs/stand_aside.csv), practice-trade this version instead
+# and note whether it would have made money. Simulated fills only: it never touches a paper account.
+SITOUT_TRACK = "v10_risk5"
+if SITOUT_TRACK not in TRACKS:
+    TRACKS = TRACKS + [SITOUT_TRACK]
+
+
+def sitout_days(log_file: Path | None = None) -> list[str]:
+    """Trading days on which account 1's champion stood aside on purpose (from its run log)."""
+    import csv
+    from .config import LOG_DIR
+    f = log_file or (LOG_DIR / "stand_aside.csv")
+    try:
+        with f.open() as fh:
+            return sorted({r["run_at"][:10] for r in csv.DictReader(fh) if r.get("run_at")})
+    except OSError:
+        return []
+
+
+def sitout_report(entries: list | None, days: list[str]) -> dict:
+    """The practice track's trades opened on stand-aside days, and whether they made money (simulated prices;
+    a trade still open is valued at the last close)."""
+    rows = [t for t in (entries or []) if t.get("date") in set(days)]
+    done = [t for t in rows if t.get("pnl") is not None]
+    total = round(sum(t["pnl"] for t in done), 2) if done else 0.0
+    return {"track": SITOUT_TRACK, "days": days, "trades": rows, "total_pnl": total,
+            "verdict": ("no stand-aside days yet" if not days else "no practice trades on those days" if not rows
+                        else ("would have made a profit" if total > 0 else "would have lost money" if total < 0
+                              else "would have broken even")),
+            "note": "simulated option prices and fills; trades still open are valued at the last close"}
 
 
 def track_name(key: str, job: dict) -> str:
@@ -68,21 +98,31 @@ def run(source: str = "auto", start: str = START, tracks=TRACKS, out: Path = OUT
               "days": len(days), "tracks": []}
     if len(days) < 2:
         result["note"] = f"starts on {start}; nothing to show until two trading days have passed"
-    else:
+        if len(days) == 1 and SITOUT_TRACK in tracks:   # the sit-out practice track can already score day one
+            tracks = [SITOUT_TRACK]
+        else:
+            tracks = []
+    if tracks:
         years = len(days) / 252.0
         regimes.BASE = BASE
         all_jobs = regimes.jobs()
+        if "v10" in regimes.VERSIONS:
+            all_jobs[SITOUT_TRACK] = {"kind": "version", "name": "v10 at 5% per trade, no brakes (practice on v11's sit-out days)",
+                                      "file": regimes.VERSIONS["v10"][1], "strategy": {"risk_per_trade_pct": 0.05}}
         all_jobs["v7_risk5"] = {"kind": "version", "name": "v7 at 5% per trade, no brakes", "file": regimes.VERSIONS["v7"][1],
                                 "strategy": {"risk_per_trade_pct": 0.05}}
         with tempfile.TemporaryDirectory() as tmp:
             pfile = Path(tmp) / "prices.pkl"
             pfile.write_bytes(pickle.dumps(prices))
             for key in tracks:
-                job = {**all_jobs[key], "keep_trades": key == BASE}
+                if key not in all_jobs:
+                    result["tracks"].append({"id": key, "name": key, "error": "unknown version"})
+                    continue
+                job = {**all_jobs[key], "keep_trades": key in (BASE, SITOUT_TRACK)}
                 jf, o = Path(tmp) / f"{key}.job.json", Path(tmp) / f"{key}.json"
                 jf.write_text(json.dumps(job))
                 p = subprocess.run([sys.executable, "-m", "agent.regimes", "--worker", "--job", str(jf),
-                                    "--prices", str(pfile), "--out", str(o), "--years", str(years), "--windows", "1"],
+                                    "--prices", str(pfile), "--out", str(o), "--years", str(years + (1 / 252 if key == SITOUT_TRACK else 0)), "--windows", "1"],
                                    cwd=ROOT, env=_subprocess_env(), capture_output=True, text=True, timeout=3600)
                 r = json.loads(o.read_text()) if o.exists() else {"error": (p.stderr or "no output")[-500:]}
                 f = r.get("full") or {}
@@ -91,7 +131,9 @@ def run(source: str = "auto", start: str = START, tracks=TRACKS, out: Path = OUT
                                          "curve": r.get("curve"), "return": f.get("total_return"),
                                          "worst_dip": f.get("max_drawdown"), "trades": f.get("trades"),
                                          **({"entries": r.get("trades"), "forecasts": r.get("forecasts")}
-                                            if key == BASE else {})})
+                                            if key in (BASE, SITOUT_TRACK) else {})})
+                if key == SITOUT_TRACK:   # starts a day early: the first simulated day has no forecasts to trade yet
+                    result["sitout"] = sitout_report(r.get("trades"), sitout_days())
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1, default=str))
     return result
@@ -106,6 +148,9 @@ def main(argv: list[str] | None = None) -> int:
     for t in r["tracks"]:
         print(t["id"], t.get("return"), t.get("trades"), t.get("error") or "")
     print(r.get("note", ""))
+    if r.get("sitout"):
+        so = r["sitout"]
+        print(f"v11 sit-out days {so['days']}: {SITOUT_TRACK} {so['verdict']} ({so['total_pnl']:+.0f} dollars)")
     return 0
 
 

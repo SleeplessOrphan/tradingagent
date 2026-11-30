@@ -25,6 +25,8 @@ FILES = {
     # kill switch and health checks before new entries (agent/health.py)
     "health": ["run_at", "mode", "status", "blocked", "checks", "reasons"],
     # watch-only buy-sell gap check at entry (agent/gapwatch.py); never changes a trade
+    # days the champion stood aside on purpose (v11: Google "stock market crash" searches 2x usual), Kirsten 30 Nov
+    "stand_aside": ["run_at", "date", "model_key", "rule", "reading", "threshold", "symbols", "would_have_p_up"],
     "gapwatch": ["run_at", "date", "symbol", "contract", "structure", "mid", "natural", "gap", "normal_gap",
                  "history", "would_skip", "model_key"],
 }

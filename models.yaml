@@ -10,13 +10,15 @@ home_repo: SleeplessOrphan/tradingagent
 
 roles:
   planner:          { provider: anthropic, model: claude-opus-5-5,   max_turns: 30 }
-  adversary_tests:  { provider: anthropic, model: claude-sonnet-5-5, max_turns: 40, effort: medium }
-  coder:            { provider: anthropic, model: claude-sonnet-5-5, max_turns: 40, effort: medium }
-  coder_escalation: { provider: anthropic, model: claude-opus-5-5,   max_turns: 40 }
-  adversary_review: { provider: anthropic, model: claude-sonnet-5-5, max_turns: 40, effort: medium }
+  # Until 1 Dec 2026 only (Kirsten 30 Nov: a $100 promo credit to use up before the 1st): every role on Opus at high
+  # effort for better work. Back to Sonnet at medium effort, and per_task_usd back to 1.5, on 1 December.
+  adversary_tests:  { provider: anthropic, model: claude-opus-5-5,   max_turns: 40, effort: high }
+  coder:            { provider: anthropic, model: claude-opus-5-5,   max_turns: 40, effort: high }
+  coder_escalation: { provider: anthropic, model: claude-opus-5-5,   max_turns: 40, effort: high }
+  adversary_review: { provider: anthropic, model: claude-opus-5-5,   max_turns: 40, effort: high }
 
 limits:
-  per_task_usd: 1.5        # a task that has spent this much stalls and is flagged (a retry gets a fresh allowance)
+  per_task_usd: 5          # 1.5 again from 1 Dec (Opus costs more per round); a task that has spent this much stalls and is flagged (a retry gets a fresh allowance)
   monthly_usd: 10          # no new task or plan starts once this month's recorded spend reaches this
                            # (separate from the improvement loop's $25; the Anthropic Console limit is the backstop)
   max_rounds: 2            # coder rounds on the normal model, then one round on the escalation model, then stall

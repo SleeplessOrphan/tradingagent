@@ -128,11 +128,12 @@ def forecasts(key: str, calib: dict) -> dict:
 
 
 def build(score_dir: Path = SCORE_DIR, today: date | None = None) -> dict:
-    from .shadow import START
+    from .shadow import SITOUT_TRACK, START
 
     today = today or date.today()
     sh = _json(score_dir / "shadow.json", {})
-    sim = next((t for t in sh.get("tracks", []) if t.get("entries") is not None or t.get("forecasts") is not None), {})
+    sim = next((t for t in sh.get("tracks", []) if t.get("id") != SITOUT_TRACK   # the champion's own track, not the practice one
+                and (t.get("entries") is not None or t.get("forecasts") is not None)), {})
     calib = _json(score_dir / "calibration.json", {})
     out = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "start": START, "accounts": []}
     for i, (name, d) in enumerate(ACCOUNTS.items()):

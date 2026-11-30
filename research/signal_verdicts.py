@@ -135,8 +135,10 @@ def page(signals: list[dict]) -> str:
             "| Signal | Verdict | Start dates won | Average change (pp) | Lowest real-priced share | Report |",
             "| --- | --- | --- | --- | --- | --- |"]
     for s in signals:
-        label = s["label"].replace("|", "/")
-        out.append(f"| {label} | {s['verdict']} | won from {s['wins']} of {s['starts']} start dates | "
+        # A "|" would split the table cell, so swap it for "/" in every free-text cell.
+        label, verdict = s["label"].replace("|", "/"), s["verdict"].replace("|", "/")
+        dates = "start date" if s["starts"] == 1 else "start dates"
+        out.append(f"| {label} | {verdict} | won from {s['wins']} of {s['starts']} {dates} | "
                    f"{_change_text(s['avg_change_pp'])} | {_share_text(s)} | [report]({s['report']})"
                    + ("" if s["report_exists"] else " (not saved yet)") + " |")
     return "\n".join(out) + "\n"

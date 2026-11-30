@@ -1,0 +1,27 @@
+name: week-forecast-data
+# Research only: downloads free public inputs (S&P index, VIX, Fed/BLS dates, Nasdaq IPO calendar) for the
+# next-week market-type forecaster and commits them to this research branch. No secrets, no AI, no trading.
+on:
+  push:
+    branches: [research/week-forecast]
+    paths: [".github/workflows/week-forecast-data.yml", "research/week_forecast/fetch.py"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install yfinance==1.8.0 pandas requests
+      - run: python -m research.week_forecast.fetch
+      - name: Save data to the branch
+        run: |
+          git config user.name "trading-agent-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add research/week_forecast/data
+          git diff --cached --quiet || git commit -q -m "week forecast: fetched public data"
+          git push -q

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import re
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -19,6 +20,7 @@ from .improve.history import Paths, month_key, read_attempts, read_champions, re
 
 DOCS = ROOT / "docs"
 TEMPLATE = Path(__file__).resolve().parent / "dashboard_template.html"
+MAGIC8 = ROOT / "research" / "results" / "magic8.json"   # Magic 8 Ball candidates (research/magic8.py)
 
 OUTCOME_LABELS = {
     "promoted": "Promoted",
@@ -688,6 +690,7 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
             struct_rows.append({"structure": st, "own": st == structures.get("own_structure"), "money": mp,
                                 "score": r.get("wf_score"), "trades": (r.get("full") or {}).get("trades"),
                                 "win_rate": (r.get("full") or {}).get("win_rate"), "curve": r.get("curve")})
+    five_pct = _five_pct(score_dir, "3y", {"v7": _curve_of(score_dir, "versions.json", "risk5")})
     try:
         from .events import upcoming
         coming = upcoming()
@@ -697,7 +700,7 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "upcoming": coming,
         "structures": struct_rows,
         "versions": _version_lines(score_dir),
-        "five_pct": _five_pct(score_dir, "3y", {"v7": _curve_of(score_dir, "versions.json", "risk5")}),
+        "five_pct": five_pct,
         "research": _research(score_dir),
         # add-ons rebuilt on the current champion (regimes --base v8 --tag addons), shown as their own lines
         "addons": _addons(score_dir),
@@ -734,6 +737,10 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "live_first_equity": float(sorted(by_day.items())[0][1]) if by_day else None,
     }
     try:
+        magic = magic8(champ_curve, champion.get("champion"), spy_curve, five_pct, BACKTEST.real_prices_from)
+    except Exception as e:  # the page must still build
+        magic = {"error": repr(e)[:200]}
+    try:
         from .analysis import build as analyse
         analysis = analyse(score_dir, attempts, title, backtest_key=bt_key if bt_stale else None,
                            backtest_version=bt_version)
@@ -742,6 +749,7 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
     return {
         "analysis": analysis,
         "summary": summary,
+        "magic8": magic,
         "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "live_model": _read_json(STATE_DIR / "live_model.json", {}).get("model_key"),
         "champion": {"key": champ_key, "version": champion.get("champion"),
@@ -805,6 +813,111 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
                   "tier_hours": IMPROVE.tier_hours, "max_risk_per_trade_pct": RISK.max_risk_per_trade_pct,
                   "daily_loss_stop_pct": RISK.daily_loss_stop_pct},
     }
+
+
+def _from(curve: list, start: str) -> list[list]:
+    """The curve from `start` on, restarted at $100,000 there (like the top chart)."""
+    pts = [p for p in (curve or []) if p[0] >= start and p[1]]
+    return [[d, round(v / pts[0][1] * 100_000, 2)] for d, v in pts] if len(pts) > 1 else []
+
+
+def magic8_periods(dates: list[str], stretches: list[dict]) -> list[dict]:
+    """Split the trading days into periods: the losing stretches and the stretches of time around them.
+    A stretch holds the days after its start date up to and including its end date, so its result runs from the close
+    on the start date to the close on the end date (the same as research/magic8.py's study)."""
+    st = sorted(stretches, key=lambda x: x["from"])
+    def which(d):
+        return next((x for x in st if x["from"] < d <= x["to"]), None)
+    out = []
+    for d in sorted(dates):
+        s = which(d)
+        key = s["id"] if s else None
+        if out and out[-1]["_key"] == key and (s or out[-1]["kind"] == "normal"):
+            out[-1]["to"] = d
+            continue
+        if s:
+            out.append({"_key": key, "kind": "stretch", "name": s.get("name") or f"Stretch {s['id']}", "why": s.get("why", ""),
+                        "from": d, "to": d, "label_from": s["from"], "label_to": s["to"]})
+        else:
+            before = next((x for x in st if x["from"] >= d), None)
+            after = [x for x in st if x["to"] < d]
+            name = ("Before " + (before.get("name") or before["id"]).replace("Stretch ", "") if before and not after else
+                    "After " + (after[-1].get("name") or after[-1]["id"]).replace("Stretch ", "") if after and not before else
+                    "Between " + after[-1]["id"] + " and " + before["id"] if after and before else "Whole time")
+            out.append({"_key": None, "kind": "normal", "name": name, "from": d, "to": d})
+    for i, p in enumerate(out):
+        p["id"] = f"p{i}"
+        p.pop("_key")
+        p.setdefault("label_from", p["from"])
+        p.setdefault("label_to", p["to"])
+    return out
+
+
+def _period_returns(curve: list, periods: list[dict]) -> dict:
+    """Each period's result for one line: value at the period's last day over the value at the previous period's last
+    day (the line's first value for the first period)."""
+    if not curve:
+        return {}
+    val = dict((d, v) for d, v in curve)
+    days = sorted(val)
+    out, prev = {}, curve[0][1]
+    for p in periods:
+        inside = [d for d in days if p["from"] <= d <= p["to"]]
+        if not inside:
+            continue
+        end = val[inside[-1]]
+        out[p["id"]] = end / prev - 1
+        prev = end
+    out["whole"] = curve[-1][1] / curve[0][1] - 1
+    st = [p["id"] for p in periods if p["kind"] == "stretch" and p["id"] in out]
+    rest = [p["id"] for p in periods if p["kind"] == "normal" and p["id"] in out]
+    out["stretches"] = math.prod(1 + out[k] for k in st) - 1 if st else None
+    out["rest"] = math.prod(1 + out[k] for k in rest) - 1 if rest else None
+    return out
+
+
+def _dip(curve: list) -> float | None:
+    peak, dip = 0.0, 0.0
+    for _, v in curve:
+        peak = max(peak, v)
+        dip = min(dip, v / peak - 1)
+    return dip if curve else None
+
+
+def magic8(champ_curve: list, champ_version: str | None, spy_curve: list, five_pct: list[dict], real_from: str,
+           path: Path | None = None) -> dict:
+    """The Magic 8 Ball section: hindsight "perfect switching" candidates (research/results/magic8.json) next to the
+    current version, the best "no brakes" line on real prices and the S&P, split by the losing stretches instead of
+    3-month blocks. Every line restarts at $100,000 on the first day of real option prices."""
+    m = _read_json(path or MAGIC8, {})
+    cands = [c for c in m.get("candidates", []) if len(c.get("curve") or []) > 1]
+    if not cands:
+        return {}
+    v = champ_version or "current version"
+    lines = [{"id": "champ", "role": "current", "name": f"{v}: this program, the current version", "short": v,
+              "curve": _from(champ_curve, real_from)}]
+    best = None
+    for r in five_pct or []:
+        c = _from(r.get("curve"), real_from)
+        if r.get("real") and c and (best is None or c[-1][1] > best[1][-1][1]):
+            best = (r, c)
+    if best:
+        lines.append({"id": "nobrakes", "role": "no_brakes", "name": f"{best[0]['name']} (the best no-brakes line on real prices)",
+                      "short": f"{best[0]['id']} at 5%", "curve": best[1]})
+    lines.append({"id": "spy", "role": "spy", "name": "S&P 500 (SPY), bought and held", "short": "S&P 500",
+                  "curve": _from(spy_curve, real_from)})
+    for c in cands:
+        lines.append({"id": "m8_" + c["id"], "role": "candidate", "name": c.get("name") or c["id"],
+                      "short": c.get("short") or c["id"], "curve": _from(c["curve"], real_from),
+                      **{k: c.get(k) for k in ("base", "inside", "description", "timing", "source", "real_share")}})
+    lines = [x for x in lines if x["curve"]]
+    dates = sorted({d for x in lines for d, _ in x["curve"]})
+    periods = magic8_periods(dates, m.get("stretches", []))
+    for x in lines:
+        x["returns"] = _period_returns(x["curve"], periods)
+        x["dip"] = _dip(x["curve"])
+    return {"about": m.get("about", ""), "periods": periods, "lines": lines, "from": dates[0], "to": dates[-1],
+            "champion": champ_version}
 
 
 def _structure_study(score_dir: Path) -> list[dict]:

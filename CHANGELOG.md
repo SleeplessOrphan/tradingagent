@@ -4,6 +4,9 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Added `research/jumpy_switch.py`: tests whether the champion does better if it stops opening new trades while
+  one of the three jumpy-market warnings is on (open trades carry on), from the 5 start dates, with each switch
+  rule written out in plain English.
 - Added `research/insider_signal.py`: tests whether skipping the champion's put trades for 30 days after company
   insiders were reported buying their own stock helps, from the 5 start dates (fewer than 5 qualifying purchases
   means "needs more data").

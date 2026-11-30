@@ -12,3 +12,5 @@ three simple warnings that use only that evening's close:
 For each quarter since 2024 Q1 the report shows, in a jumpy quarter, the trading day the warning first fired
 (or "never"); in a smooth or flat quarter, how many days it fired anyway (false alarms). 2019-2023 rows are
 shown for information only. The report opens with a two-sentence summary of the best warning.
+
+Next step: [pausing new trades when a warning is on](jumpy_switch.md) tests whether acting on these warnings helps.

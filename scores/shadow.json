@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-30T15:56:04+00:00",
+ "generated_at": "2026-11-30T16:55:44+00:00",
  "start": "2026-11-30",
  "base": "v12",
  "days": 1,
@@ -51,7 +51,7 @@
     {
      "date": "2026-11-30",
      "symbol": "AAPL",
-     "p_up": 0.5513
+     "p_up": 0.5387
     },
     {
      "date": "2026-11-30",
@@ -86,5 +86,82 @@
   "total_pnl": 0.0,
   "verdict": "no practice trades on those days",
   "note": "simulated option prices and fills; trades still open are valued at the last close"
+ },
+ "crazy": {
+  "start": "2026-11-30",
+  "book": 100000.0,
+  "ideas": [
+   {
+    "id": "odd45",
+    "n": 45,
+    "name": "#45 odd one out",
+    "rule": "Always hold one call on the name moving least like the other 14 (last 60 days).",
+    "magic8": "v11_odd45",
+    "curve": [
+     [
+      "2026-11-30",
+      99936.99
+     ]
+    ],
+    "return": -0.0006300999999999668,
+    "trades": 1,
+    "closed": 0,
+    "open": 1,
+    "wins": 0,
+    "entries": [
+     {
+      "date": "2026-11-30",
+      "symbol": "NFLX",
+      "strike": 62.0,
+      "expiry": "2027-01-04",
+      "qty": 8,
+      "entry_price": 2.704,
+      "cost": 2163.21,
+      "why": "moved least like the others",
+      "pnl": null,
+      "open_pnl": -64.91
+     }
+    ]
+   },
+   {
+    "id": "left54",
+    "n": 54,
+    "name": "#54 left behind on a good day",
+    "rule": "Buy a call on a name that fell over 1% on a day at least 12 of the other 14 rose.",
+    "magic8": "v11_left54",
+    "curve": [
+     [
+      "2026-11-30",
+      100000.0
+     ]
+    ],
+    "return": 0.0,
+    "trades": 0,
+    "closed": 0,
+    "open": 0,
+    "wins": 0,
+    "entries": []
+   },
+   {
+    "id": "round62",
+    "n": 62,
+    "name": "#62 round-number magnet",
+    "rule": "Buy a call at the round number just above a calm name sitting less than 1% under it.",
+    "magic8": "v11_round62",
+    "curve": [
+     [
+      "2026-11-30",
+      100000.0
+     ]
+    ],
+    "return": 0.0,
+    "trades": 0,
+    "closed": 0,
+    "open": 0,
+    "wins": 0,
+    "entries": []
+   }
+  ],
+  "note": "practice only, never sent to a broker: real daily stock closes, estimated option prices (Black-Scholes) with 3% slippage each way; a trade still open is valued at the last close"
  }
 }

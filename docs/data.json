@@ -35,7 +35,7 @@
     "Most trades lose (61%); results depend on a few big winners, so there can be long flat or slightly falling stretches between them."
    ],
    "What is being tried next": [
-    "The improvement loop's latest ideas: Faster vol recovery with tighter risk caps (became the champion); Conviction-scaled position sizing around 2.3pct base (lost to another idea); Add 92/8 LGB-LogReg blend to v12 champion (failed gate); Scale v12 risk to 2.25pct with 38-DTE (lost to another idea); Trade SPY via Deflow vol-filtered credit spreads (lost to another idea)."
+    "The improvement loop's latest ideas: Conviction-scaled position sizing around 2.3pct base (lost to another idea); Add 92/8 LGB-LogReg blend to v12 champion (failed gate); Scale v12 risk to 2.25pct with 38-DTE (lost to another idea); Trade SPY via Deflow vol-filtered credit spreads (lost to another idea); 90/10 LGB-LogReg blend with 2.25pct risk on v12 (skipped budget)."
    ]
   },
   "note": "Written automatically from the simulation each time the page is rebuilt; 96% of its trades since January 2024 used real option prices. The live accounts are the real test."
@@ -166448,7 +166448,7 @@
   "to": "2026-11-27",
   "champion": "v12"
  },
- "generated_at": "2026-11-30T12:27:03+00:00",
+ "generated_at": "2026-11-30T12:29:32+00:00",
  "live_model": "c258_scale_risk_per_trade_to_2",
  "champion": {
   "key": "c693_faster_vol_recovery_with_t",
@@ -183313,6 +183313,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-11-30-698",
+   "started_at": "2026-11-30T12:28:19+00:00",
+   "title": "90/10 LGB-LogReg blend with 2.25pct risk on v12",
+   "change_type": "ensemble",
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "skipped_budget",
+   "outcome_label": "Skipped: budget",
+   "tier": "strong",
+   "windows_won": null,
+   "windows": null,
+   "reason": "next coder call could cost up to $1.66, which would go over the loop's $20.00 share of the $25 budget (spent $18.65; the rest is kept for the AI Judges)",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.069262,
+   "coder_rounds": 1
+  },
+  {
    "id": "2026-11-30-697",
    "started_at": "2026-11-30T12:16:29+00:00",
    "title": "Trade SPY via Deflow vol-filtered credit spreads",
@@ -198731,7 +198753,8 @@
    "promoted": 9,
    "planner_failed": 116,
    "failed_gate": 76,
-   "error": 115
+   "error": 115,
+   "skipped_budget": 1
   }
  },
  "curves": {
@@ -211535,6 +211558,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-11-30T1228",
+   "started_at": "2026-11-30T12:28:19+00:00",
+   "tier": "strong",
+   "champion_key": "c693_faster_vol_recovery_with_t",
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-11-30-698",
+     "title": "90/10 LGB-LogReg blend with 2.25pct risk on v12",
+     "change_type": "ensemble",
+     "hypothesis": "Attempt 695 layered a 92/8 LightGBM + LogisticRegression blend onto the new v12 champion (c693_faster_vol_recovery_with_t) and improved the dev score from 0.046114 to 0.050686 (+0.0046 on dev, winning 3 of 5 dev windows: W1 0.2187 vs 0.2068, W4 -0.0282 vs -0.0441, W5 0.0932 vs 0.0922, with lower drawdowns in W1, W2, W3, and W4), approved by the adversary with low overfitting risk, and only narrowly missed the 6-window margin gate. Slightly increasing the LogReg weight to 10% (as in attempt 686 which boosted W2 from 0.147 to 0.174) and scaling risk_per_trade_pct from 0.021 to 0.0225 takes advantage of the blend's reduced drawdown to clear the margin gate across all windows.",
+     "built": null,
+     "outcome": "skipped_budget",
+     "why": "Skipped: the AI budget is used up.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "strong",
+     "cost_usd": 0.069262
+    }
+   ],
+   "cost_usd": 0.0693,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-11-30T1216",
    "started_at": "2026-11-30T12:16:29+00:00",
    "tier": "strong",
@@ -213706,30 +213753,6 @@
    "ideas": [
     {
      "id": "2026-11-29-635",
-     "title": null,
-     "change_type": null,
-     "hypothesis": null,
-     "built": null,
-     "outcome": "error",
-     "why": "Stopped: google 404: 404 NOT_FOUND. {'error': {'code': 404, 'message': 'models/gemini-3.1-pro-preview is not found for API version v1, or is not supported for generateContent. Call ModelService.ListModels to see the list of available models and their supported methods.', 'status': 'NOT_FOUND'}}.",
-     "numbers": null,
-     "strategy_changes": {},
-     "tier": "mid",
-     "cost_usd": 0
-    }
-   ],
-   "cost_usd": 0,
-   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-11-29T1929",
-   "started_at": "2026-11-29T19:29:02+00:00",
-   "tier": "mid",
-   "champion_key": null,
-   "champion": null,
-   "ideas": [
-    {
-     "id": "2026-11-29-634",
      "title": null,
      "change_type": null,
      "hypothesis": null,
@@ -371205,13 +371228,13 @@
  "spend": {
   "month": "2026-11",
   "this_month": {
-   "total_usd": 18.580995,
+   "total_usd": 18.650257,
    "by_vendor": {
     "google": {
-     "usd": 11.856175,
-     "calls": 266,
-     "input_tokens": 4942585,
-     "output_tokens": 1653606
+     "usd": 11.925437,
+     "calls": 267,
+     "input_tokens": 4969436,
+     "output_tokens": 1655162
     },
     "anthropic": {
      "usd": 6.025254,
@@ -371228,10 +371251,10 @@
    },
    "by_role": {
     "planner": {
-     "usd": 11.856175,
-     "calls": 266,
-     "input_tokens": 4942585,
-     "output_tokens": 1653606
+     "usd": 11.925437,
+     "calls": 267,
+     "input_tokens": 4969436,
+     "output_tokens": 1655162
     },
     "coder": {
      "usd": 6.025254,
@@ -371249,21 +371272,21 @@
    "by_day": {
     "2026-11-28": 5.085378,
     "2026-11-29": 7.21234,
-    "2026-11-30": 6.013503
+    "2026-11-30": 6.082765
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 18.580995,
+  "total_usd": 18.650257,
   "total_cap_usd": 25.0,
   "history": {
    "2026-11": {
-    "total_usd": 18.580995,
+    "total_usd": 18.650257,
     "by_vendor": {
      "google": {
-      "usd": 11.856175,
-      "calls": 266,
-      "input_tokens": 4942585,
-      "output_tokens": 1653606
+      "usd": 11.925437,
+      "calls": 267,
+      "input_tokens": 4969436,
+      "output_tokens": 1655162
      },
      "anthropic": {
       "usd": 6.025254,
@@ -371280,10 +371303,10 @@
     },
     "by_role": {
      "planner": {
-      "usd": 11.856175,
-      "calls": 266,
-      "input_tokens": 4942585,
-      "output_tokens": 1653606
+      "usd": 11.925437,
+      "calls": 267,
+      "input_tokens": 4969436,
+      "output_tokens": 1655162
      },
      "coder": {
       "usd": 6.025254,
@@ -371301,7 +371324,7 @@
     "by_day": {
      "2026-11-28": 5.085378,
      "2026-11-29": 7.21234,
-     "2026-11-30": 6.013503
+     "2026-11-30": 6.082765
     }
    }
   }

@@ -4,6 +4,7 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- New: `research/breadth_filter.py` tests skipping the champion's new calls when breadth is below 40% and new puts when it is above 70%, from the 5 start dates (#110).
 - New: `research/jumpy_losses.py` breaks down which of the champion's trades win and lose (by quarter type, by each jumpy warning on or off, and calls versus puts and stocks while a warning is on), so the next switch can target only the losers (#109).
 
 - Changed: the insider purchase loader now explains in plain English why an SEC download failed, keeps the quarters that worked, and accepts a `SEC_USER_AGENT` setting (#107).

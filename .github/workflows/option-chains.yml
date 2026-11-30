@@ -1,0 +1,65 @@
+name: Option chain snapshots
+
+# Saves bid, ask and implied volatility for our 23 names three times a US trading day, to measure real trading
+# costs (Kirsten 30 Nov 2026). Free data, no AI calls. Times follow New York time: research/chain_snapshot.py
+# works out the slot (open 9:30-11:00, mid 12:00-14:00, close 15:30-16:00) and skips a slot already saved, so
+# the summer and winter cron times below, and the later retry times, never save twice.
+on:
+  schedule:
+    # UTC. Each slot has a summer (EDT) time, a winter (EST) time and a retry ~20 minutes later each.
+    - cron: "40 13,14 * * 1-5"   # open  09:40 New York
+    - cron: "5 14,15 * * 1-5"    # open  retry 10:05
+    - cron: "45 16,17 * * 1-5"   # mid   12:45
+    - cron: "10 17,18 * * 1-5"   # mid   retry 13:10
+    - cron: "40 19,20 * * 1-5"   # close 15:40
+    - cron: "52 19,20 * * 1-5"   # close retry 15:52
+  workflow_dispatch:
+    inputs:
+      slot: { description: "open, mid or close (empty = the slot New York time is in now)", required: false, default: "" }
+      force: { description: "save again even if this slot is already saved today", type: boolean, default: false }
+
+permissions:
+  contents: write
+
+concurrency:
+  group: option-chains
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -q -r requirements.txt
+      - name: Save the snapshot
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          SLOT: ${{ inputs.slot }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          args=()
+          [[ -n "${SLOT:-}" ]] && args+=(--slot "$SLOT")
+          [[ "${FORCE:-}" == true ]] && args+=(--force)
+          python -m research.chain_snapshot "${args[@]}"
+      - name: Encrypt and save
+        env:
+          VENDOR_DATA_KEY: ${{ secrets.DATABENTO_API_KEY }}
+        run: |
+          shopt -s nullglob
+          files=(data/option_chains/*.csv.gz)
+          (( ${#files[@]} )) || { echo "nothing new to save"; exit 0; }
+          [[ -n "${VENDOR_DATA_KEY:-}" ]] || { echo "::error::no encryption key: refusing to save plain prices"; exit 1; }
+          mkdir -p data/vendor/option_chains
+          for f in "${files[@]}"; do
+            openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:VENDOR_DATA_KEY -in "$f" \
+              -out "data/vendor/option_chains/$(basename "$f").enc"
+          done
+          rm -rf data/option_chains
+          .github/scripts/commit_and_push.sh "Option chain snapshot $(TZ=America/New_York date +'%F %H:%M') New York" \
+            data/vendor/option_chains research/results/option_spreads.md

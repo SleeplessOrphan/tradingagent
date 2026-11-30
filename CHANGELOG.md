@@ -4,6 +4,9 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- New: option chain snapshots three times a US trading day (open, mid-day, close, New York time) for our 23
+  names, with bid, ask and implied volatility, to measure real trading costs (Kirsten 30 Nov). Prices are saved
+  encrypted in `data/vendor/option_chains/`; median spreads per name go in `research/results/option_spreads.md`.
 - Fixed a test of the best-technique-per-market-type study that assumed v11 is always the champion. The
   improvement loop promoted v12 on 30 Nov, so the test failed on main and wrongly reverted task #87.
 - Added `research/trump_signal.py`: tests skipping new trades around Trump's tariff and chips posts (and on busy

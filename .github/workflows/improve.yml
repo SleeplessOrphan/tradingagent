@@ -83,4 +83,11 @@ jobs:
         if: steps.cycle.outputs.continue == 'true' && vars.IMPROVE_PAUSED != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST repos/${{ github.repository }}/actions/workflows/improve.yml/dispatches -f ref=main
+        # GitHub sometimes answers a dispatch with a temporary HTTP 500 (on 30 Nov 02:54 that stopped the chain for 8 hours,
+        # and the hourly restart schedule was not firing), so try a few times before giving up.
+        run: |
+          for wait in 10 30 60 120 0; do
+            gh api -X POST repos/${{ github.repository }}/actions/workflows/improve.yml/dispatches -f ref=main && exit 0
+            sleep "$wait"
+          done
+          exit 1

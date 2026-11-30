@@ -4,6 +4,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- New: `research/put_call.py` loads Cboe's free daily put/call ratio (bets on a fall per bet on a rise), with the
+  day it becomes public and a spike number, ready for testing as a signal (#88).
 - New: option chain snapshots three times a US trading day (open, mid-day, close, New York time) for our 23
   names, with bid, ask and implied volatility, to measure real trading costs (Kirsten 30 Nov). Prices are saved
   encrypted in `data/vendor/option_chains/`; median spreads per name go in `research/results/option_spreads.md`.

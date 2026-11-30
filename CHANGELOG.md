@@ -4,6 +4,9 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Added `research/insider_signal.py`: tests whether skipping the champion's put trades for 30 days after company
+  insiders were reported buying their own stock helps, from the 5 start dates (fewer than 5 qualifying purchases
+  means "needs more data").
 - Added `handbook/glossary.md`: a plain-English, alphabetical glossary of the trading words our reports use,
   linked from the README and the pipeline page.
 - Pipeline: until 1 December every agent uses Opus at high effort (Kirsten has promo credit to use up), with

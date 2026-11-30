@@ -12835,6 +12835,34 @@
   "dev_return": 0.372215
  },
  {
+  "key": "c667_add_relative_strength_and_v3",
+  "attempt_id": "2026-11-30-667",
+  "title": "Add relative strength and vol-ratio features",
+  "change_type": "new_signal",
+  "hypothesis": "The champion's forecast accuracy dropped from ~60% to ~54% in later windows (W3/W4), where choppy regimes and sector rotation hurt single-stock momentum. Adding two simple, non-leaking regime/cross-sectional features\u201420-day excess return over SPY and the 5d/20d realized-volatility ratio\u2014gives the LightGBM model direct visibility into relative leadership and short-term vol expansion/contraction without altering the proven v11 execution rules.",
+  "outcome": "rejected_by_adversary",
+  "why": "The checking AI rejected it: No concrete look-ahead or protected change was found. Reject because the new signals silently disappear on uncached forecast rows; verify that incremental, point-in-time feature computation reproduces the batch backtest before reconsidering. It would also have failed the score test: it did clearly worse than the champion in the most recent six months; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c667_add_relative_strength_and_v3.py",
+  "return": 0.36598984924845257,
+  "worst_dip": -0.20970145682916697,
+  "trades": 93,
+  "win_rate": 0.40860215053763443,
+  "score": 0.037737,
+  "dev_score": 0.049581,
+  "dev_return": 0.373713
+ },
+ {
   "key": "c193_extend_target_expiry_to_45_v2",
   "attempt_id": "2026-11-28-193",
   "title": "Extend target expiry to 45 DTE",
@@ -13478,6 +13506,34 @@
   "score": 0.038482,
   "dev_score": 0.045137,
   "dev_return": 0.435569
+ },
+ {
+  "key": "c667_add_relative_strength_and_v2",
+  "attempt_id": "2026-11-30-667",
+  "title": "Add relative strength and vol-ratio features",
+  "change_type": "new_signal",
+  "hypothesis": "The champion's forecast accuracy dropped from ~60% to ~54% in later windows (W3/W4), where choppy regimes and sector rotation hurt single-stock momentum. Adding two simple, non-leaking regime/cross-sectional features\u201420-day excess return over SPY and the 5d/20d realized-volatility ratio\u2014gives the LightGBM model direct visibility into relative leadership and short-term vol expansion/contraction without altering the proven v11 execution rules.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c667_add_relative_strength_and_v2.py",
+  "return": 0.3304298739563758,
+  "worst_dip": -0.2363078800052345,
+  "trades": 91,
+  "win_rate": 0.3956043956043956,
+  "score": 0.03067,
+  "dev_score": 0.044394,
+  "dev_return": 0.365018
  },
  {
   "key": "c192_add_100_profit_take_to_cha_v2",
@@ -14240,6 +14296,34 @@
   "dev_return": 0.301467
  },
  {
+  "key": "c666_faster_recovering_126_day_v2",
+  "attempt_id": "2026-11-30-666",
+  "title": "Faster-recovering 126-day volatility stand-aside window",
+  "change_type": "trade_filter",
+  "hypothesis": "The weak-spot analysis notes that the champion's trailing volatility stand-aside filter stayed sidelined on 32-35% of days after the April 2025 crash, missing the rebound (W3/W4). Attempt 660 showed that re-entering faster after vol spikes lifted dev score by +0.0152, but its custom override rule was rejected for overfitting. Shortening the existing volatility percentile lookback from 252 days to 126 days is a single, low-overfitting change that lets the filter adapt faster to new vol regimes.",
+  "outcome": "not_selected",
+  "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c666_faster_recovering_126_day_v2.py",
+  "return": 0.3235896098112463,
+  "worst_dip": -0.17840109203951715,
+  "trades": 77,
+  "win_rate": 0.4155844155844156,
+  "score": 0.034112,
+  "dev_score": 0.036517,
+  "dev_return": 0.279802
+ },
+ {
   "key": "c521_deflow_spread_exit_rules_f_v1",
   "attempt_id": "2026-11-29-521",
   "title": "Deflow spread exit rules for debit spreads",
@@ -14294,6 +14378,35 @@
   "score": 0.029138,
   "dev_score": 0.036263,
   "dev_return": 0.271276
+ },
+ {
+  "key": "c665_combine_2_6pct_risk_sizing_v2",
+  "attempt_id": "2026-11-30-665",
+  "title": "Combine 2.6pct risk sizing with 38-DTE expiry",
+  "change_type": "sizing",
+  "hypothesis": "Attempt 662 (risk_per_trade_pct=0.024, max_open_positions=7) beat the champion in 4 of 5 dev windows (+0.0034 dev score), passed adversary review and the no-backsliding check, and only missed beats_by_margin. Meanwhile, attempt 656 (target_dte=38) cut drawdown in every window and improved W3 by +0.021. Combining a slightly larger 2.6% risk size with 38-DTE should clear the margin while cushioning W3 against backsliding.",
+  "outcome": "not_selected",
+  "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 38,
+   "min_dte": 28,
+   "max_dte": 52,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.025,
+   "max_open_positions": 6
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~38 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.5% per trade, max 6 open",
+  "code": "scores/attempts/code/c665_combine_2_6pct_risk_sizing_v2.py",
+  "return": 0.3339715171696671,
+  "worst_dip": -0.18682405467940355,
+  "trades": 83,
+  "win_rate": 0.42168674698795183,
+  "score": 0.031644,
+  "dev_score": 0.036132,
+  "dev_return": 0.305925
  },
  {
   "key": "c336_conviction_tiered_sizing_w_v1",
@@ -14380,6 +14493,35 @@
   "score": 0.029856,
   "dev_score": 0.03578,
   "dev_return": 0.355448
+ },
+ {
+  "key": "c665_combine_2_6pct_risk_sizing_v1",
+  "attempt_id": "2026-11-30-665",
+  "title": "Combine 2.6pct risk sizing with 38-DTE expiry",
+  "change_type": "sizing",
+  "hypothesis": "Attempt 662 (risk_per_trade_pct=0.024, max_open_positions=7) beat the champion in 4 of 5 dev windows (+0.0034 dev score), passed adversary review and the no-backsliding check, and only missed beats_by_margin. Meanwhile, attempt 656 (target_dte=38) cut drawdown in every window and improved W3 by +0.021. Combining a slightly larger 2.6% risk size with 38-DTE should clear the margin while cushioning W3 against backsliding.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 38,
+   "min_dte": 28,
+   "max_dte": 52,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.026,
+   "max_open_positions": 7
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~38 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.6% per trade, max 7 open",
+  "code": "scores/attempts/code/c665_combine_2_6pct_risk_sizing_v1.py",
+  "return": 0.3370040942026882,
+  "worst_dip": -0.20057017144020617,
+  "trades": 83,
+  "win_rate": 0.42168674698795183,
+  "score": 0.031426,
+  "dev_score": 0.035768,
+  "dev_return": 0.308033
  },
  {
   "key": "c660_vol_contraction_override_f_v1",
@@ -14695,6 +14837,34 @@
   "score": 0.020352,
   "dev_score": 0.033204,
   "dev_return": 0.249066
+ },
+ {
+  "key": "c667_add_relative_strength_and_v1",
+  "attempt_id": "2026-11-30-667",
+  "title": "Add relative strength and vol-ratio features",
+  "change_type": "new_signal",
+  "hypothesis": "The champion's forecast accuracy dropped from ~60% to ~54% in later windows (W3/W4), where choppy regimes and sector rotation hurt single-stock momentum. Adding two simple, non-leaking regime/cross-sectional features\u201420-day excess return over SPY and the 5d/20d realized-volatility ratio\u2014gives the LightGBM model direct visibility into relative leadership and short-term vol expansion/contraction without altering the proven v11 execution rules.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c667_add_relative_strength_and_v1.py",
+  "return": 0.21287521943968013,
+  "worst_dip": -0.20084136000911235,
+  "trades": 85,
+  "win_rate": 0.4,
+  "score": 0.014452,
+  "dev_score": 0.032919,
+  "dev_return": 0.289387
  },
  {
   "key": "c662_bump_risk_per_trade_to_2_6_v1",
@@ -15914,6 +16084,34 @@
   "dev_return": 0.236145
  },
  {
+  "key": "c666_faster_recovering_126_day_v1",
+  "attempt_id": "2026-11-30-666",
+  "title": "Faster-recovering 126-day volatility stand-aside window",
+  "change_type": "trade_filter",
+  "hypothesis": "The weak-spot analysis notes that the champion's trailing volatility stand-aside filter stayed sidelined on 32-35% of days after the April 2025 crash, missing the rebound (W3/W4). Attempt 660 showed that re-entering faster after vol spikes lifted dev score by +0.0152, but its custom override rule was rejected for overfitting. Shortening the existing volatility percentile lookback from 252 days to 126 days is a single, low-overfitting change that lets the filter adapt faster to new vol regimes.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c666_faster_recovering_126_day_v1.py",
+  "return": 0.2786153258821529,
+  "worst_dip": -0.19307556598911424,
+  "trades": 83,
+  "win_rate": 0.39759036144578314,
+  "score": 0.022899,
+  "dev_score": 0.023994,
+  "dev_return": 0.241
+ },
+ {
   "key": "c522_asymmetric_drawdown_curtai_v3",
   "attempt_id": "2026-11-29-522",
   "title": "Asymmetric drawdown curtailing via mild stop 0.45",
@@ -16717,6 +16915,35 @@
   "score": 0.026409,
   "dev_score": 0.017427,
   "dev_return": 0.256041
+ },
+ {
+  "key": "c665_combine_2_6pct_risk_sizing_v3",
+  "attempt_id": "2026-11-30-665",
+  "title": "Combine 2.6pct risk sizing with 38-DTE expiry",
+  "change_type": "sizing",
+  "hypothesis": "Attempt 662 (risk_per_trade_pct=0.024, max_open_positions=7) beat the champion in 4 of 5 dev windows (+0.0034 dev score), passed adversary review and the no-backsliding check, and only missed beats_by_margin. Meanwhile, attempt 656 (target_dte=38) cut drawdown in every window and improved W3 by +0.021. Combining a slightly larger 2.6% risk size with 38-DTE should clear the margin while cushioning W3 against backsliding.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 40,
+   "min_dte": 30,
+   "max_dte": 55,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.028,
+   "max_open_positions": 8
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~40 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.8% per trade, max 8 open",
+  "code": "scores/attempts/code/c665_combine_2_6pct_risk_sizing_v3.py",
+  "return": 0.2600263436785841,
+  "worst_dip": -0.24289305558057261,
+  "trades": 83,
+  "win_rate": 0.42168674698795183,
+  "score": 0.017387,
+  "dev_score": 0.017186,
+  "dev_return": 0.219735
  },
  {
   "key": "c516_calibrate_risk_per_trade_t_v2",
@@ -18349,6 +18576,34 @@
   "score": 0.002739,
   "dev_score": 0.010056,
   "dev_return": 0.168427
+ },
+ {
+  "key": "c666_faster_recovering_126_day_v3",
+  "attempt_id": "2026-11-30-666",
+  "title": "Faster-recovering 126-day volatility stand-aside window",
+  "change_type": "trade_filter",
+  "hypothesis": "The weak-spot analysis notes that the champion's trailing volatility stand-aside filter stayed sidelined on 32-35% of days after the April 2025 crash, missing the rebound (W3/W4). Attempt 660 showed that re-entering faster after vol spikes lifted dev score by +0.0152, but its custom override rule was rejected for overfitting. Shortening the existing volatility percentile lookback from 252 days to 126 days is a single, low-overfitting change that lets the filter adapt faster to new vol regimes.",
+  "outcome": "not_selected",
+  "why": "Another version of the same idea, or another idea, scored higher this cycle.",
+  "strategy_changes": {
+   "structure": "single",
+   "strike_offset_pct": 0.02,
+   "target_dte": 35,
+   "min_dte": 25,
+   "max_dte": 50,
+   "hold_days": 15,
+   "stop_loss_pct": 0.5,
+   "risk_per_trade_pct": 0.023
+  },
+  "strategy_text": "trades single options, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.3% per trade",
+  "code": "scores/attempts/code/c666_faster_recovering_126_day_v3.py",
+  "return": 0.1996983830112573,
+  "worst_dip": -0.20195014343908801,
+  "trades": 92,
+  "win_rate": 0.391304347826087,
+  "score": 0.009502,
+  "dev_score": 0.00962,
+  "dev_return": 0.173521
  },
  {
   "key": "c655_deflow_credit_spreads_with_v1",

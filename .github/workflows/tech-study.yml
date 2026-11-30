@@ -1,0 +1,57 @@
+name: Tech study data (research)
+
+# Research only (Kirsten 30 Nov 2026): downloads data for the emerging-tech and outside-the-box ideas.
+# Runs on push to the tech-study branch or by hand. Never trades, no AI calls.
+# Option prices are bought-in data we don't own: they are encrypted with a PUBLIC key (research/keys/) before
+# anything is committed, so only the holder of the private key (kept in the private project folder) can read them.
+# Public signals (Wikipedia reads, weather, ...) are committed plain to research/results/tech_signals/.
+on:
+  push:
+    branches: [tech-study]
+    paths: [research/tech_fetch.py, .github/workflows/tech-study.yml]
+  workflow_dispatch:
+    inputs:
+      only: { description: "all, options or signals", required: false, default: all }
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tech-study
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: tech-study }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q requests==2.32.3 pandas==3.1.1 lxml==5.3.0
+      - name: Download
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: python -m research.tech_fetch "${{ inputs.only || 'all' }}"
+      - name: Encrypt option prices with the public key
+        run: |
+          mkdir -p data/vendor/tech_options
+          if [ -d data/tech_options ]; then
+            openssl rand -hex 32 > "$RUNNER_TEMP/k"
+            tar czf - data/tech_options | openssl enc -aes-256-cbc -pbkdf2 -salt -pass file:"$RUNNER_TEMP/k" \
+              -out data/vendor/tech_options/tech_options.tgz.enc
+            openssl pkeyutl -encrypt -pubin -inkey research/keys/tech-study-public.pem -in "$RUNNER_TEMP/k" \
+              -out data/vendor/tech_options/key.bin.enc
+            rm -rf data/tech_options "$RUNNER_TEMP/k"
+          fi
+      - name: Save (no plain option prices)
+        run: |
+          git config user.name "trading-agent-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A research/results/tech_signals data/vendor/tech_options
+          if git diff --cached --name-only | grep -E '(^|/)data/tech_options/'; then echo "::error::plain prices"; exit 1; fi
+          git diff --cached --quiet || git commit -q -m "Tech study data"
+          for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 5)); done
+          exit 1

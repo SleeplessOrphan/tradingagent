@@ -19,6 +19,7 @@ The rules are the same as in the research, on our 15 names:
 Each trade risks 2.3% of the book, at most 5 trades and 25% of the book at risk at once. Daily stock closes are real
 (the same prices the nightly shadow uses); option prices are our Black-Scholes estimate (implied vol = 20-day
 realised vol x 1.15, floor 12%) with 3% slippage each way, so these are simulated fills on live stock prices.
+Also #138: the three books side by side, a third of the money each.
 Results go to scores/shadow.json under "crazy" (agent/shadow.py calls run()) and the Magic 8 Ball section.
 """
 from __future__ import annotations
@@ -191,6 +192,23 @@ def simulate(prices: dict, start: str, idea: str) -> dict:
             "wins": sum(1 for t in b.closed if t["pnl"] > 0), "entries": trades[-30:]}
 
 
+def split138(books: list[dict]) -> dict:
+    """#138: hold #45, #54 and #62 side by side with a third of the money each (research: made money in both of
+    the champion's losing stretches, A +5.4%, B +14.7%). Its value is the average of the three books."""
+    parts = [b for b in books if b.get("id") in IDEAS and not b.get("error")]
+    if len(parts) != len(IDEAS):
+        raise ValueError("needs all three idea books")
+    days = [d for d, _ in parts[0]["curve"]]
+    vals = [dict(b["curve"]) for b in parts]
+    curve = [[d, round(sum(v[d] for v in vals) / len(vals), 2)] for d in days if all(d in v for v in vals)]
+    entries = sorted((e for b in parts for e in b.get("entries", [])), key=lambda e: e["date"])
+    return {"id": "split138", "n": 138, "name": "#138 three-way split",
+            "rule": "#45, #54 and #62 side by side, a third of the money in each.", "magic8": None,
+            "curve": curve, "return": float(curve[-1][1] / BOOK - 1) if curve else None,
+            "trades": sum(b["trades"] for b in parts), "closed": sum(b["closed"] for b in parts),
+            "open": sum(b["open"] for b in parts), "wins": sum(b["wins"] for b in parts), "entries": entries[-30:]}
+
+
 def run(prices: dict, start: str) -> dict:
     out = {"start": start, "book": BOOK, "ideas": [],
            "note": ("practice only, never sent to a broker: real daily stock closes, estimated option prices "
@@ -200,5 +218,10 @@ def run(prices: dict, start: str) -> dict:
             out["ideas"].append(simulate(prices, start, idea))
         except Exception as exc:   # one broken idea must not hide the others
             out["ideas"].append({"id": idea, "name": IDEAS[idea]["name"], "error": repr(exc)})
+    # Kirsten (30 Nov): #138 three-way split, a third of the money in each of the three books above
+    try:
+        out["ideas"].append(split138(out["ideas"]))
+    except Exception as exc:
+        out["ideas"].append({"id": "split138", "name": "#138 three-way split", "error": repr(exc)})
     # plain numbers only (numpy values would be saved as text)
     return json.loads(json.dumps(out, default=lambda o: o.item() if hasattr(o, "item") else str(o)))

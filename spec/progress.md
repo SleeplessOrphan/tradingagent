@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 30 November 2026, 20:24 UTC by the pipeline. Spec status: `ready`._
+_Updated 30 November 2026, 20:54 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 11. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $42.98 of the $10 limit.
+- Waiting in the queue: 10. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $43.79 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -45,7 +45,7 @@ _Updated 30 November 2026, 20:24 UTC by the pipeline. Spec status: `ready`._
 - ✅ #86 Test whether tariff and chip export announcements give the champion an edge: There is now a test of whether pausing new trades for 2 days after tariff or chip export announcements would have helped the champion, ready to run on real prices. 
 - ✖️ #87 Test whether Trump's posts about tariffs and chips give the champion an edge (closed without finishing)
 - ✅ #88 Load the daily share of put versus call buying from Cboe's free statistics: There is now a loader for Cboe's free daily put/call ratio (how many bets on a fall were bought for each bet on a rise), with the day each figure became public and a spike number, ready for testing as a signal. 
-- ⬜ #97 Test whether pausing a stock's new trades around its earnings report helps (queued)
+- ✅ #97 Test whether pausing a stock's new trades around its earnings report helps: There is now a test of whether skipping new trades around each stock's own earnings report helps, with the dates used saved so they can be checked. 
 - ⬜ #107 Make the insider purchase loader say why the SEC download failed and keep what it got (queued)
 - ⬜ #123 Count only major tariff announcements in the tariff and chips test (queued)
 - ⬜ #124 Make the put/call loader find a Cboe source that covers 2024 onwards (queued)

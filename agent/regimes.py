@@ -163,7 +163,10 @@ def run_one(job: dict, prices: dict, years: float | None, windows: int | None = 
         kept["trades"] = [{"date": str(pd.Timestamp(t.entry_date).date()), "symbol": t.symbol, "kind": t.kind,
                            "price": round(float(t.entry_price), 3), "qty": int(t.qty),
                            "exit_date": None if pd.isna(t.exit_date) else str(pd.Timestamp(t.exit_date).date()),
-                           "reason": t.reason} for t in tr.itertuples()] if len(tr) else []
+                           "reason": t.reason,
+                           "exit_price": None if pd.isna(getattr(t, "exit_price", None)) else round(float(t.exit_price), 3),
+                           "pnl": None if pd.isna(getattr(t, "pnl", None)) else round(float(t.pnl), 2)}
+                          for t in tr.itertuples()] if len(tr) else []
         kept["forecasts"] = [{"date": str(pd.Timestamp(r.date).date()), "symbol": r.symbol, "p_up": round(float(r.p_up), 4)}
                              for r in fc.itertuples()] if len(fc) else []
     return {"full": res["full"], "pricing": res.get("pricing"), "spy_return": res.get("spy_return"), "windows": res["windows"], "wf_score": res["wf_score"], "dev_score": res["dev_score"],

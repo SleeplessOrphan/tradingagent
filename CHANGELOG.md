@@ -4,6 +4,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Changed: the insider purchase loader now explains in plain English why an SEC download failed, keeps the quarters that worked, and accepts a `SEC_USER_AGENT` setting (#107).
+
 - New: `research/earnings_days.py` tests pausing a stock's new trades around its own earnings report (two versions) and says keep, drop or needs more data (#97).
 
 - New: `research/attention_wide.py` tests the page-view rule from all 21 start days and over the last 6 months, and says still keep, drop or needs more data (#96).

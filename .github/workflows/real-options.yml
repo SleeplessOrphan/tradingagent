@@ -18,7 +18,7 @@ permissions:
 jobs:
   # models=pre2024v14 (research branch only): v12, v13, v14 vs v9 on 2015-2023 Databento prices the loop never saw
   pre2024v14:
-    if: ${{ github.event.inputs.models == 'pre2024v14' }}
+    if: ${{ github.event.inputs.models == 'pre2024v14' || github.event.inputs.models == 'pre2024v1011' }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     steps:
@@ -42,18 +42,21 @@ jobs:
         env:
           AGENT_OPTION_OFFLINE: "1"
           AGENT_REAL_FROM: "2015-01-02"
-        run: python -m agent.regimes --source yfinance --base v9 --only v12,v13,v14 --tag pre2024_v14 --years 12 --windows 24 --warmup 4
+        run: |
+          if [ "${{ github.event.inputs.models }}" = pre2024v1011 ]; then O=v10,v11; T=pre2024_v1011; else O=v12,v13,v14; T=pre2024_v14; fi
+          echo "TAG=$T" >> $GITHUB_ENV
+          python -m agent.regimes --source yfinance --base v9 --only $O --tag $T --years 12 --windows 24 --warmup 4
       - name: Commit results only (this branch)
         if: always()
         run: |
           rm -rf data/databento_options data/real_options
           git config user.name "trading-agent-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add scores/regimes_pre2024_v14.json scores/versions_pre2024_v14.json || true
+          git add scores/regimes_$TAG.json scores/versions_$TAG.json || true
           git diff --cached --quiet || git commit -q -m "Pre-2024 replay: v12, v13, v14 vs v9"
           git push -q origin HEAD:${{ github.ref_name }}
   real-options:
-    if: ${{ github.event.inputs.models != 'pre2024v14' }}
+    if: ${{ github.event.inputs.models != 'pre2024v14' && github.event.inputs.models != 'pre2024v1011' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:

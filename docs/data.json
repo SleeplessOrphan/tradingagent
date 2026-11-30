@@ -166449,7 +166449,7 @@
   "to": "2026-11-27",
   "champion": "v12"
  },
- "generated_at": "2026-11-30T15:59:06+00:00",
+ "generated_at": "2026-11-30T16:56:27+00:00",
  "live_model": "c693_faster_vol_recovery_with_t",
  "champion": {
   "key": "c693_faster_vol_recovery_with_t",
@@ -210861,11 +210861,11 @@
     ],
     [
      "2026-11-30",
-     100554.68
+     100476.42
     ]
    ],
-   "profit": 554.68,
-   "return": 0.00555,
+   "profit": 476.42,
+   "return": 0.00476,
    "worst_dip": 0.0
   },
   "days": [
@@ -210877,7 +210877,7 @@
     "a1_day": 0.0,
     "a2_day": 0.0,
     "a3_day": 0.0,
-    "spy": 100554.68
+    "spy": 100476.42
    },
    {
     "date": "2026-11-29",
@@ -211001,7 +211001,7 @@
   ]
  },
  "calibration": {
-  "generated_at": "2026-11-30T15:55:47+00:00",
+  "generated_at": "2026-11-30T16:55:27+00:00",
   "backtest": {
    "n": 1976,
    "claimed": 0.562,
@@ -211661,7 +211661,7 @@
   "backtest_available": true,
   "live_forecasts": 25,
   "live_trade_rows": 0,
-  "live_balance_rows": 6,
+  "live_balance_rows": 7,
   "live_forecasts_by_champion": 5,
   "forecasts": {
    "matched": 5,
@@ -218912,7 +218912,7 @@
   ]
  },
  "shadow": {
-  "generated_at": "2026-11-30T15:56:04+00:00",
+  "generated_at": "2026-11-30T16:55:44+00:00",
   "start": "2026-11-30",
   "base": "v12",
   "days": 1,
@@ -218964,7 +218964,7 @@
      {
       "date": "2026-11-30",
       "symbol": "AAPL",
-      "p_up": 0.5513
+      "p_up": 0.5387
      },
      {
       "date": "2026-11-30",
@@ -218999,10 +218999,87 @@
    "total_pnl": 0.0,
    "verdict": "no practice trades on those days",
    "note": "simulated option prices and fills; trades still open are valued at the last close"
+  },
+  "crazy": {
+   "start": "2026-11-30",
+   "book": 100000.0,
+   "ideas": [
+    {
+     "id": "odd45",
+     "n": 45,
+     "name": "#45 odd one out",
+     "rule": "Always hold one call on the name moving least like the other 14 (last 60 days).",
+     "magic8": "v11_odd45",
+     "curve": [
+      [
+       "2026-11-30",
+       99936.99
+      ]
+     ],
+     "return": -0.0006300999999999668,
+     "trades": 1,
+     "closed": 0,
+     "open": 1,
+     "wins": 0,
+     "entries": [
+      {
+       "date": "2026-11-30",
+       "symbol": "NFLX",
+       "strike": 62.0,
+       "expiry": "2027-01-04",
+       "qty": 8,
+       "entry_price": 2.704,
+       "cost": 2163.21,
+       "why": "moved least like the others",
+       "pnl": null,
+       "open_pnl": -64.91
+      }
+     ]
+    },
+    {
+     "id": "left54",
+     "n": 54,
+     "name": "#54 left behind on a good day",
+     "rule": "Buy a call on a name that fell over 1% on a day at least 12 of the other 14 rose.",
+     "magic8": "v11_left54",
+     "curve": [
+      [
+       "2026-11-30",
+       100000.0
+      ]
+     ],
+     "return": 0.0,
+     "trades": 0,
+     "closed": 0,
+     "open": 0,
+     "wins": 0,
+     "entries": []
+    },
+    {
+     "id": "round62",
+     "n": 62,
+     "name": "#62 round-number magnet",
+     "rule": "Buy a call at the round number just above a calm name sitting less than 1% under it.",
+     "magic8": "v11_round62",
+     "curve": [
+      [
+       "2026-11-30",
+       100000.0
+      ]
+     ],
+     "return": 0.0,
+     "trades": 0,
+     "closed": 0,
+     "open": 0,
+     "wins": 0,
+     "entries": []
+    }
+   ],
+   "note": "practice only, never sent to a broker: real daily stock closes, estimated option prices (Black-Scholes) with 3% slippage each way; a trade still open is valued at the last close"
   }
  },
  "scorecard": {
-  "generated_at": "2026-11-30T15:56:13+00:00",
+  "generated_at": "2026-11-30T16:55:53+00:00",
   "start": "2026-11-30",
   "accounts": [
    {
@@ -219011,7 +219088,7 @@
      "status": "ok",
      "trading_days": 1,
      "days_with_runs": 1,
-     "runs": 2,
+     "runs": 3,
      "expected_runs": 6,
      "missing_days": [],
      "errors": 0,
@@ -219050,7 +219127,7 @@
      "status": "ok",
      "trading_days": 1,
      "days_with_runs": 1,
-     "runs": 2,
+     "runs": 3,
      "expected_runs": 6,
      "missing_days": [],
      "errors": 0,
@@ -219089,7 +219166,7 @@
      "status": "ok",
      "trading_days": 1,
      "days_with_runs": 1,
-     "runs": 2,
+     "runs": 3,
      "expected_runs": 6,
      "missing_days": [],
      "errors": 0,
@@ -219147,7 +219224,7 @@
    }
   },
   "fills": {
-   "generated_at": "2026-11-30T15:55:48+00:00",
+   "generated_at": "2026-11-30T16:55:27+00:00",
    "now": {
     "iv_multiplier": 1.15,
     "iv_floor": 0.12,
@@ -219165,7 +219242,7 @@
    "verdict": "Option prices: no real quotes logged yet. Fills: no real fills yet. Needs 20 more quotes and 10 more fills before suggesting new settings."
   },
   "drift": {
-   "generated_at": "2026-11-30T15:55:49+00:00",
+   "generated_at": "2026-11-30T16:55:28+00:00",
    "rules": {
     "window": 20,
     "min_n": 10,
@@ -219457,7 +219534,7 @@
    }
   },
   "montecarlo": {
-   "generated_at": "2026-11-30T15:55:49+00:00",
+   "generated_at": "2026-11-30T16:55:28+00:00",
    "champion": "c693_faster_vol_recovery_with_t",
    "period": [
     "2024-01-02",
@@ -370811,7 +370888,7 @@
   ]
  },
  "playbook": {
-  "generated_at": "2026-11-30T15:56:16+00:00",
+  "generated_at": "2026-11-30T16:55:56+00:00",
   "base": "v7",
   "as_of": "2026-11-30",
   "months": 34,
@@ -370819,13 +370896,13 @@
   "caveat": "Fitted on 3 years (about 36 months) that the versions were also chosen on. Small samples and hindsight: treat as advice, never as a rule. Live results decide.",
   "today": {
    "breadth": 0.3043,
-   "trend": 0.0017,
-   "vix": 23.39,
-   "vix_trend": 0.2044,
-   "vix_term": 0.9928,
-   "rv_iv": 1.3485,
-   "rates": 0.043,
-   "dollar": 0.029,
+   "trend": 0.0005,
+   "vix": 23.04,
+   "vix_trend": 0.1864,
+   "vix_term": 0.9842,
+   "rv_iv": 1.3677,
+   "rates": 0.045,
+   "dollar": 0.0298,
    "leader": "shops",
    "events": 3.0
   },

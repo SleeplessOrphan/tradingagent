@@ -4,6 +4,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- New: the scoreboard adds a table from all 21 start days (28 Dec 2023 to 29 Jan 2024) when that study is saved (#94).
+
 - New: `research/put_call.py` loads Cboe's free daily put/call ratio (bets on a fall per bet on a rise), with the
   day it becomes public and a spike number, ready for testing as a signal (#88).
 - New: option chain snapshots three times a US trading day (open, mid-day, close, New York time) for our 23

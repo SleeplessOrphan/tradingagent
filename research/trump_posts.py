@@ -2,13 +2,15 @@
 
 Each post gets a `usable_day`: the first trading day we could have acted on it. Our trades are placed near the
 close, so a post made at or after 3:30 pm New York time (or on a weekend or market holiday) only counts from the
-next trading day. A later study must read this table through `known_by` so it never peeks at a post too early.
+next trading day. On the market's half days, which close at 1 pm, the cut-off is 12:30 pm instead. A later study
+must read this table through `known_by` so it never peeks at a post too early.
 
 Run:  python -m research.trump_posts
 """
 from __future__ import annotations
 
 import datetime
+import http.client
 import json
 import re
 import urllib.error
@@ -28,8 +30,8 @@ SOURCES = [
 # Word lists for each topic. Matching ignores letter case and needs whole words; plurals ("Tariffs", "Chips")
 # count too. A post that matches two topics is one row, e.g. topic "tariff+chips".
 TOPIC_WORDS = {
-    "tariff": ["tariff", "reciprocal tax", "trade war"],
-    "chips": ["chip", "semiconductor", "nvidia"],
+    "tariff": ["tariff", "tariffed", "reciprocal tax", "trade war"],
+    "chips": ["chip", "chipmaker", "semiconductor", "nvidia"],
     "market": ["stock market", "market", "stocks", "dow jones", "nasdaq", "wall street"],
 }
 
@@ -37,6 +39,8 @@ RESULTS = Path(__file__).parent / "results"
 START = pd.Timestamp("2024-01-01", tz="America/New_York")
 NY = "America/New_York"
 CUTOFF = datetime.time(15, 30)  # our trades go in near the close; a post from 3:30 pm on is too late that day
+# Half days close at 1 pm instead of 4 pm, so the cut-off moves to 30 minutes before that close.
+HALF_DAY_CUTOFF = datetime.time(12, 30)
 # Generic on purpose: names the project only, no personal details.
 USER_AGENT = "tradingagent-research/1.0 (paper trading research project)"
 COLUMNS = ["posted_at", "text", "url", "topic", "usable_day", "id"]
@@ -72,11 +76,33 @@ def _ny_time(value) -> pd.Timestamp | None:
     return ts.tz_localize(NY) if ts.tzinfo is None else ts.tz_convert(NY)
 
 
+def _next_trading_day(day: datetime.date) -> datetime.date:
+    """`day` itself if the market trades that day, otherwise the next day it does."""
+    out = np.busday_offset(np.datetime64(day, "D"), 0, roll="forward", holidays=events.holidays())
+    return pd.Timestamp(out).date()
+
+
+def is_half_day(day: datetime.date) -> bool:
+    """Days the stock market closes at 1 pm: the day after Thanksgiving, and Christmas Eve and July 3rd when the
+    market is open on them. The shared holiday list has no early closes, so this small rule lives here."""
+    if _next_trading_day(day) != day:
+        return False
+    if day.month == 11 and day.weekday() == 4:
+        # Thanksgiving is the fourth Thursday of November, so the Friday after it falls on the 23rd to 29th.
+        return 23 <= day.day <= 29
+    return (day.month, day.day) in {(12, 24), (7, 3)}
+
+
+def cutoff(day: datetime.date) -> datetime.time:
+    return HALF_DAY_CUTOFF if is_half_day(day) else CUTOFF
+
+
 def usable_day(posted: pd.Timestamp) -> datetime.date:
-    """First trading day whose 3:30 pm comes after the post."""
-    start = posted.date() if posted.time() < CUTOFF else posted.date() + datetime.timedelta(days=1)
-    day = np.busday_offset(np.datetime64(start, "D"), 0, roll="forward", holidays=events.holidays())
-    return pd.Timestamp(day).date()
+    """First trading day whose cut-off (3:30 pm, or 12:30 pm on a half day) comes after the post."""
+    day = _next_trading_day(posted.date())
+    if day == posted.date() and posted.time() >= cutoff(day):
+        day = _next_trading_day(day + datetime.timedelta(days=1))
+    return day
 
 
 def parse(posts: list) -> pd.DataFrame:
@@ -87,7 +113,8 @@ def parse(posts: list) -> pd.DataFrame:
             continue
         text = post.get("content") or ""
         posted = _ny_time(post.get("created_at")) if post.get("created_at") else None
-        key = (post.get("id"), post.get("url"))
+        # Without an id, two posts are only the same if both their time and their text match.
+        key = ("id", str(post["id"])) if post.get("id") else ("time+text", str(post.get("created_at")), text)
         if not text.strip() or posted is None or key in seen:
             continue
         topic = _topic(text)
@@ -123,7 +150,7 @@ def _download() -> pd.DataFrame:
         try:
             with urllib.request.urlopen(req, timeout=120) as resp:
                 posts = json.loads(resp.read().decode("utf-8"))
-        except (urllib.error.URLError, OSError, ValueError) as e:
+        except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
             errors.append(f"{url}: {e}")
             continue
         if not isinstance(posts, list):
@@ -142,9 +169,11 @@ def summary(table: pd.DataFrame, error: str | None = None, today: datetime.date 
         "One post can be about two topics.", "",
         "## Why a post only counts from its usable day", "",
         "Our trades are placed near the close of the trading day. A post made at 3:30 pm New York time or later "
-        "came too late to act on that day, so its **usable day** is the next trading day. A post made on a "
+        "came too late to act on that day, so its **usable day** is the next trading day. On the market's half "
+        "days (the day after Thanksgiving, Christmas Eve and July 3rd) the market shuts at 1 pm, so there the "
+        "cut-off is 12:30 pm instead. A post made on a "
         "weekend (Saturday or Sunday) or a market holiday is also only usable on the next trading day. A post "
-        "made before 3:30 pm on a trading day is usable the same day. A study must never use a post before its "
+        "made before the cut-off on a trading day is usable the same day. A study must never use a post before its "
         "usable day, or it would be trading on news it could not yet have seen.", "",
     ]
     if error:

@@ -4,6 +4,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- New: `research/missing_prices.py` lists the trades older techniques priced from estimates instead of real option prices, and how many option contracts are missing (#108).
+
 - Changed: the insider purchase loader now explains in plain English why an SEC download failed, keeps the quarters that worked, and accepts a `SEC_USER_AGENT` setting (#107).
 
 - New: `research/earnings_days.py` tests pausing a stock's new trades around its own earnings report (two versions) and says keep, drop or needs more data (#97).

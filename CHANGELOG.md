@@ -4,6 +4,9 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Added `research/jumpy_warning.py`: measures how many days into a jumpy quarter three simple daily warnings
+  first fire, and how often they fire in smooth or flat quarters (false alarms).
+
 - Added `research/crowd_attention.py`: loads daily Wikipedia page views for our 5 tickers as a free measure of
   crowd interest, with a spike number and the day each count became public (no peeking ahead).
 

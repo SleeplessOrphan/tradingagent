@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 30 November 2026, 05:03 UTC by the pipeline. Spec status: `ready`._
+_Updated 30 November 2026, 05:36 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 10. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $18.85 of the $10 limit.
+- Waiting in the queue: 9. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $21.09 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -37,7 +37,7 @@ _Updated 30 November 2026, 05:03 UTC by the pipeline. Spec status: `ready`._
 - ✅ #48 Load Congress members' stock trades by the date they were published: There is now a loader for Congress members' stock trades that dates each one by the day it became public, and it no longer crashes if a download returns junk. 
 - ✅ #49 Load daily Wikipedia page views as a free measure of crowd interest: There is now a free daily measure of crowd interest in each ticker (Wikipedia page views), dated by the day it became public, ready for testing. 
 - ✅ #53 Test whether company insiders buying their own stock gives the champion an edge: There is now a test of whether skipping bets against a stock for 30 days after its own company insiders publicly bought shares makes the champion more money, judged from the 5 start dates. 
-- ⬜ #68 Test whether Congress members' published trades give the champion an edge (queued)
+- ✅ #68 Test whether Congress members' published trades give the champion an edge: There is now a test of whether following Congress members' published stock trades helps the champion, which only uses each trade from the day it became public. 
 - ⬜ #69 Test whether sudden jumps in Wikipedia page views give the champion an edge (queued)
 - ⬜ #70 Load tariff and chip export announcements by their Federal Register publication date (queued)
 - ⬜ #71 Load Trump's posts about tariffs, chips and markets by the time they were posted (queued)

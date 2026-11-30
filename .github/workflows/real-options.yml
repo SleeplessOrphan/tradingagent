@@ -53,6 +53,7 @@ jobs:
           git diff --cached --quiet || git commit -q -m "Pre-2024 replay: v12, v13, v14 vs v9"
           git push -q origin HEAD:${{ github.ref_name }}
   real-options:
+    if: ${{ github.event.inputs.models != 'pre2024v14' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:

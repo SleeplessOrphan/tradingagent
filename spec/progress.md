@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 30 November 2026, 18:42 UTC by the pipeline. Spec status: `ready`._
+_Updated 30 November 2026, 19:23 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 8. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $40.44 of the $10 limit.
+- Waiting in the queue: 7. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $41.16 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -52,7 +52,7 @@ _Updated 30 November 2026, 18:42 UTC by the pipeline. Spec status: `ready`._
 
 - ✅ #37 Replay every promoted version from the 5 start dates on real prices: Every promoted version can now be replayed from 5 different January 2024 start dates on real prices, with the results saved side by side. 
 - ✅ #46 Build a with-and-without test that checks any signal from the 5 start dates: There is now one fair with-and-without test that checks any signal against the champion from the 5 start dates and says keep, drop or needs more data. 
-- ⬜ #95 Check whether the Wikipedia page-view rule still helps at nearby spike levels (queued)
+- ✅ #95 Check whether the Wikipedia page-view rule still helps at nearby spike levels: There is now a study that tests the Wikipedia page-view rule at 1.5 and 2.5 times the usual views and shows all four levels side by side, so we can see whether the rule is steady or just luck. 
 - ⬜ #96 Check the Wikipedia page-view rule from all 21 start days and over the last 6 months (queued)
 - ⬜ #108 List the trades that older techniques priced from estimates instead of real option prices (queued)
 

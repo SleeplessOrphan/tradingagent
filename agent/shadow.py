@@ -134,6 +134,13 @@ def run(source: str = "auto", start: str = START, tracks=TRACKS, out: Path = OUT
                                             if key in (BASE, SITOUT_TRACK) else {})})
                 if key == SITOUT_TRACK:   # starts a day early: the first simulated day has no forecasts to trade yet
                     result["sitout"] = sitout_report(r.get("trades"), sitout_days())
+    # Kirsten (30 Nov): practice-trade the Magic 8 Ball ideas #45, #54 and #62 every day, logged only
+    # (agent/shadow_crazy.py, simulated fills, never sent to a broker)
+    try:
+        from . import shadow_crazy
+        result["crazy"] = shadow_crazy.run(prices, start)
+    except Exception as exc:   # a practice book must never stop the nightly run
+        result["crazy"] = {"error": repr(exc)}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=1, default=str))
     return result
@@ -151,6 +158,8 @@ def main(argv: list[str] | None = None) -> int:
     if r.get("sitout"):
         so = r["sitout"]
         print(f"v11 sit-out days {so['days']}: {SITOUT_TRACK} {so['verdict']} ({so['total_pnl']:+.0f} dollars)")
+    for t in (r.get("crazy") or {}).get("ideas", []):
+        print(t["name"], t.get("return"), t.get("trades"), t.get("error") or "")
     return 0
 
 

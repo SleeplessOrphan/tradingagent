@@ -4,6 +4,9 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Added `research/policy_news.py`: loads tariff and chip export announcements from the Federal Register (the US
+  government's free official journal) since January 2018, dated by the day they were printed, with a
+  plain-English count per quarter since 2024.
 - Added `research/attention_signal.py`: tests whether skipping the champion's new trades on a stock for 3 trading
   days after its Wikipedia page views jump (to 2 or 3 times the usual) helps, from the 5 start dates, with the
   number of spike days per ticker since January 2024.

@@ -20,15 +20,16 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 30 November 2026, 06:58 UTC by the pipeline. Spec status: `ready`._
+_Updated 30 November 2026, 07:59 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 7. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $25.98 of the $10 limit.
+- Waiting in the queue: 10. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $30.21 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
 - ✅ #38 Build a plain-English scoreboard of every version against the S&P: There is now a plain-English scoreboard that shows how close every version is to doubling the S&P 500, from all five start dates. 
 - ⬜ #85 Test bigger bets on the champion only while no jumpy-market warning is on (queued)
+- ⬜ #94 Add the 21-start-day results to the scoreboard and build it on real results (queued)
 
 ### A2. Nothing off the table
 
@@ -40,15 +41,18 @@ _Updated 30 November 2026, 06:58 UTC by the pipeline. Spec status: `ready`._
 - ✅ #68 Test whether Congress members' published trades give the champion an edge: There is now a test of whether following Congress members' published stock trades helps the champion, which only uses each trade from the day it became public. 
 - ✅ #69 Test whether sudden jumps in Wikipedia page views give the champion an edge: There is now a fair test of whether the champion does better by staying out of a stock for 3 trading days after its Wikipedia page views suddenly jump to 2 or 3 times the usual level. 
 - ✅ #70 Load tariff and chip export announcements by their Federal Register publication date: There is now a list of every official US tariff and chip export announcement since 2018, each dated by the day the government printed it, ready for testing. 
-- ⬜ #71 Load Trump's posts about tariffs, chips and markets by the time they were posted (queued)
+- ✅ #71 Load Trump's posts about tariffs, chips and markets by the time they were posted: There is now a table of Trump's posts about tariffs, chips and the stock market, each marked with the first trading day we could have acted on it (allowing for weekends, holidays and the market's early-closing half days). 
 - ⬜ #86 Test whether tariff and chip export announcements give the champion an edge (queued)
 - ⬜ #87 Test whether Trump's posts about tariffs and chips give the champion an edge (queued)
 - ⬜ #88 Load the daily share of put versus call buying from Cboe's free statistics (queued)
+- ⬜ #97 Test whether pausing a stock's new trades around its earnings report helps (queued)
 
 ### A3. Real prices only, and an edge that holds from most start dates
 
 - ✅ #37 Replay every promoted version from the 5 start dates on real prices: Every promoted version can now be replayed from 5 different January 2024 start dates on real prices, with the results saved side by side. 
 - ✅ #46 Build a with-and-without test that checks any signal from the 5 start dates: There is now one fair with-and-without test that checks any signal against the champion from the 5 start dates and says keep, drop or needs more data. 
+- ⬜ #95 Check whether the Wikipedia page-view rule still helps at nearby spike levels (queued)
+- ⬜ #96 Check the Wikipedia page-view rule from all 21 start days and over the last 6 months (queued)
 
 ### A4. Make money in every market type
 

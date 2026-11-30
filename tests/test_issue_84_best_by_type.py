@@ -271,5 +271,8 @@ def test_nothing_to_pick_does_not_crash(tmp_path, monkeypatch):
     fake = FakeChild(out)
     monkeypatch.setattr(subprocess, "run", fake)
     bbt.main(["--source", "synthetic", "--years", "0.5", "--out", str(out)])
-    assert all(j == CHAMP for j, _ in fake.calls)       # nothing picked, so at most the champion runs
+    # With no table, the champion comes from scores/champion.json, which the improvement loop can change
+    # (v11 -> v12 on 30 Nov), so compare with whatever it names today instead of a fixed version.
+    live_champ = bbt._champion({})[0]
+    assert all(j == live_champ for j, _ in fake.calls)  # nothing picked, so at most the champion runs
     assert out.with_suffix(".md").exists()

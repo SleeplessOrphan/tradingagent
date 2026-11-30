@@ -4,6 +4,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Fixed a test of the best-technique-per-market-type study that assumed v11 is always the champion. The
+  improvement loop promoted v12 on 30 Nov, so the test failed on main and wrongly reverted task #87.
 - Added `research/trump_signal.py`: tests skipping new trades around Trump's tariff and chips posts (and on busy
   days with 3 or more posts), dated by each post's usable day, and writes `research/results/trump_signal.md`.
 - Added `research/policy_signal.py`: tests skipping new trades for 2 trading days after a tariff announcement (all

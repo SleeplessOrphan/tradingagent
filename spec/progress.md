@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 30 November 2026, 02:21 UTC by the pipeline. Spec status: `ready`._
+_Updated 30 November 2026, 02:42 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 8. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $9.99 of the $10 limit.
+- Waiting in the queue: 7. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $10.31 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -58,6 +58,6 @@ No tasks yet.
 
 ### A6. Explain everything in plain English
 
-- ⬜ #51 Write a plain-English index of every research report (queued)
+- ✅ #51 Write a plain-English index of every research report: There is now one plain-English page listing every research report with its summary and verdict, and flagging any report that has no beginner summary. 
 - ⬜ #52 Add a beginner's glossary of the trading words our reports use (queued)
 <!-- pipeline:end -->

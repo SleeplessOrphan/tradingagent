@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 30 November 2026, 04:25 UTC by the pipeline. Spec status: `ready`._
+_Updated 30 November 2026, 05:03 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 11. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $15.28 of the $10 limit.
+- Waiting in the queue: 10. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $18.85 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -54,7 +54,7 @@ _Updated 30 November 2026, 04:25 UTC by the pipeline. Spec status: `ready`._
 
 - ✅ #39 Write the labelled list of smooth, flat and jumpy quarters since 2024: There is now a plain list of every quarter since 2024 labelled smooth, flat or jumpy, with a table of how each technique already tried on real prices did in each kind. 
 - ✅ #50 Measure how early simple numbers warn that a jumpy market has started: There is now a report showing how many days into a jumpy quarter three simple warnings first noticed it, and how often each one cried wolf in calm quarters. 
-- ⬜ #67 Test whether pausing new trades when a jumpy market is warned of helps the champion (queued)
+- ✅ #67 Test whether pausing new trades when a jumpy market is warned of helps the champion: There is now a test of a simple safety switch that stops the champion opening new trades while a "jumpy market" warning is on, run for each of the three warnings from 5 start dates, with each rule written out in plain English. 
 - ⬜ #84 Replay the best technique for each market type from the 5 start dates (queued)
 
 ### A5. Spend almost nothing

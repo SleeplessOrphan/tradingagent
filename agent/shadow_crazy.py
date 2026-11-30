@@ -209,6 +209,55 @@ def split138(books: list[dict]) -> dict:
             "open": sum(b["open"] for b in parts), "wins": sum(b["wins"] for b in parts), "entries": entries[-30:]}
 
 
+RACE_DAYS = 10
+
+
+def race(champ_curve: list, idea: dict, champ: str, n: int = RACE_DAYS) -> dict:
+    """Kirsten (30 Nov): the 10-day race. Each day the money sits with whichever of the champion's practice book and
+    the idea's book made more over the previous n trading days (decided on yesterday's close, so no peeking), and
+    earns that book's return for the day. Research, 2 Jan 2024 to 23 Oct 2026 on real option prices: v12 vs #62
+    +75% (S&P +60.5%, v12 alone +40%), v12 vs #138 +60%."""
+    c = dict(champ_curve or [])
+    i = dict(idea.get("curve") or [])
+    days = sorted(i)
+    value, curve, holding, switches, prev = BOOK, [], "", 0, None
+    for k, d in enumerate(days):
+        if k:
+            y = days[k - 1]
+            def ret(book):
+                return book[d] / book[y] - 1 if d in book and y in book and book[y] else 0.0
+            value *= 1 + (ret(i) if holding == "idea" else ret(c))
+        # tomorrow's holder: whichever did better over the last n days (champion until both have n days)
+        if k >= n and d in c and days[k - n] in c:
+            a, b = days[k - n], d
+            pick = "idea" if i[b] / i[a] > c[b] / c[a] else "champ"
+        else:
+            pick = "champ"
+        if prev is not None and pick != prev:
+            switches += 1
+        holding = prev = pick
+        curve.append([d, round(value, 2)])
+    name = idea["name"].split(" ")[0]
+    return {"id": "race_" + idea["id"], "n": None, "name": f"10-day race: {champ} vs {name}",
+            "rule": f"Each day hold whichever of {champ} and {idea['name']} did better over the last {n} trading days.",
+            "magic8": None, "curve": curve, "return": float(curve[-1][1] / BOOK - 1) if curve else None,
+            "trades": None, "closed": 0, "open": None, "wins": 0, "entries": [], "switches": switches,
+            "holding": (idea["name"] if holding == "idea" else champ) if curve else None}
+
+
+def add_races(crazy: dict, champ_curve: list, champ: str) -> None:
+    """Append the races (champion vs #62, champion vs #138) to the practice books; never raises."""
+    books = {b.get("id"): b for b in crazy.get("ideas", [])}
+    for key in ("round62", "split138"):
+        b = books.get(key)
+        if not b or b.get("error"):
+            continue
+        try:
+            crazy["ideas"].append(race(champ_curve, b, champ))
+        except Exception as exc:
+            crazy["ideas"].append({"id": "race_" + key, "name": f"10-day race: {champ} vs {key}", "error": repr(exc)})
+
+
 def run(prices: dict, start: str) -> dict:
     out = {"start": start, "book": BOOK, "ideas": [],
            "note": ("practice only, never sent to a broker: real daily stock closes, estimated option prices "

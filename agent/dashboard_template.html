@@ -972,7 +972,8 @@ function renderToday() {
   const trackOf = id => (SH.tracks || []).find(t => t.id === id && !t.error);
   const ideas = (C.ideas || []).filter(t => !t.error);
   const money = v => (v < 0 ? "−$" : "+$") + Math.abs(Math.round(v)).toLocaleString();
-  const lastTxt = t => { const e = (t.entries || []).slice(-1)[0]; if (!e) return "No trades yet";
+  const lastTxt = t => { if (t.holding) return `Holding today: ${esc(t.holding)}${t.switches ? ` (switched ${t.switches} times so far)` : ""}`;
+    const e = (t.entries || []).slice(-1)[0]; if (!e) return "No trades yet";
     const pnl = e.pnl != null ? e.pnl : e.open_pnl;
     return `Latest: ${esc(e.symbol)} $${e.strike} call, bought ${nice(e.date)}` + (e.exit_date ? `, sold ${nice(e.exit_date)} (${esc(e.reason)})` : ", still open") +
       (pnl != null ? `, ${money(pnl)}` : ""); };
@@ -987,8 +988,8 @@ function renderToday() {
     ...practiceIds.map((id, i) => ({id, t: trackOf(id)})).filter(x => x.t).map(({id, t}, i) => ({id: "p_" + id, name: `Practice: ${verName(id)}`,
       short: `Practice ${id === "risk5" ? LV + " 5%" : id}`, color: ["--s5", "--s6", "--s8", "--s3", "--neutral"][i % 5], dash: true, points: rebase(t.curve), kind: "Practice book", trades: t.trades,
       note: id === "risk5" ? "The version trading now, with the biggest bets the contest allows" : (t.name || "") + " (an earlier version, no longer trading live)"})),
-    ...ideas.map((t, i) => ({id: "i_" + t.id, name: `Practice: ${t.name}`, short: t.name.split(" ").slice(0, 3).join(" "), color: ["--s4", "--s6", "--s5", "--s3"][i % 4], dash: t.id !== "split138", bold: t.id === "split138",
-      points: rebase(t.curve), kind: "Practice book (magic idea)", trades: t.trades, note: (t.rule || "") + " " + lastTxt(t), open: t.open, wins: t.wins, closed: t.closed})),
+    ...ideas.map((t, i) => ({id: "i_" + t.id, name: `Practice: ${t.name}`, short: t.name.split(" ").slice(0, 3).join(" "), color: ["--s4", "--s6", "--s5", "--s3", "--s8", "--neutral"][i % 6], dash: !["split138", "race_round62", "race_split138"].includes(t.id), bold: ["split138", "race_round62", "race_split138"].includes(t.id),
+      points: rebase(t.curve), kind: t.id.startsWith("race_") ? "Practice book (switching rule)" : "Practice book (magic idea)", trades: t.trades, note: (t.rule || "") + " " + lastTxt(t), open: t.open, wins: t.wins, closed: t.closed})),
     {id: "spy", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: rebase((A2.spy || {}).equity), kind: "Benchmark"},
   ];
   const shown = lines.filter(l => l.points.length);

@@ -155,6 +155,8 @@ def run(source: str = "auto", start: str = START, tracks=TRACKS, out: Path = OUT
     try:
         from . import shadow_crazy
         result["crazy"] = shadow_crazy.run(prices, start)
+        champ = next((t for t in result["tracks"] if t.get("id") == BASE and not t.get("error")), {})
+        shadow_crazy.add_races(result["crazy"], champ.get("curve") or [], BASE)   # Kirsten (30 Nov): 10-day races
     except Exception as exc:   # a practice book must never stop the nightly run
         result["crazy"] = {"error": repr(exc)}
     out.parent.mkdir(parents=True, exist_ok=True)

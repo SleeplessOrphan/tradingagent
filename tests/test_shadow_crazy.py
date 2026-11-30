@@ -59,7 +59,7 @@ def test_run_gives_three_books_with_plain_numbers_and_no_orders():
     prices, idx = _prices()
     r = sc.run(prices, idx[100].date().isoformat())
     json.dumps(r)   # saved as plain JSON
-    assert [t["id"] for t in r["ideas"]] == ["odd45", "left54", "round62"]
+    assert [t["id"] for t in r["ideas"]] == ["odd45", "left54", "round62", "split138"]
     for t in r["ideas"]:
         assert not t.get("error") and t["curve"][0][0] == idx[100].date().isoformat()
         assert isinstance(t["return"], float) and t["curve"][0][1] <= sc.BOOK
@@ -79,3 +79,14 @@ def test_earlier_versions_are_practice_traded_and_follow_the_champion():
     for v in shadow.PRACTICE:
         assert v in shadow.TRACKS
     assert "risk5" in shadow.TRACKS   # the champion at 5% per trade, no brakes
+
+
+def test_three_way_split_is_the_average_of_the_three_books():
+    prices, idx = _prices()
+    r = sc.run(prices, idx[100].date().isoformat())
+    books = {t["id"]: t for t in r["ideas"]}
+    s = books["split138"]
+    assert not s.get("error") and len(s["curve"]) == len(books["odd45"]["curve"])
+    last = [books[k]["curve"][-1][1] for k in ("odd45", "left54", "round62")]
+    assert abs(s["curve"][-1][1] - sum(last) / 3) < 0.02
+    assert s["trades"] == sum(books[k]["trades"] for k in ("odd45", "left54", "round62"))

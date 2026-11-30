@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 29 November 2026, 23:06 UTC by the pipeline. Spec status: `ready`._
+_Updated 30 November 2026, 00:13 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 8. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $5.58 of the $10 limit.
+- Waiting in the queue: 7. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $6.98 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -40,7 +40,7 @@ _Updated 29 November 2026, 23:06 UTC by the pipeline. Spec status: `ready`._
 ### A3. Real prices only, and an edge that holds from most start dates
 
 - ✅ #37 Replay every promoted version from the 5 start dates on real prices: Every promoted version can now be replayed from 5 different January 2024 start dates on real prices, with the results saved side by side. 
-- ⬜ #46 Build a with-and-without test that checks any signal from the 5 start dates (queued)
+- ✅ #46 Build a with-and-without test that checks any signal from the 5 start dates: There is now one fair with-and-without test that checks any signal against the champion from the 5 start dates and says keep, drop or needs more data. 
 
 ### A4. Make money in every market type
 

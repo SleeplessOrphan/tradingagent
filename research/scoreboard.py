@@ -111,11 +111,13 @@ def _wide_summary(rows: list[dict]) -> str | None:
     scored = [r for r in rows if r["ratio"] is not None]
     if not scored:
         return None
-    best = min(scored, key=lambda r: abs(TARGET - r["ratio"]))
+    # Best means the highest ratio: a version past 2x beats one that is still short of it.
+    best = max(scored, key=lambda r: r["ratio"])
     gap = TARGET - best["ratio"]
     how = f"{gap:.2f} short of" if gap > 0 else f"{-gap:.2f} past" if gap < 0 else "exactly on"
-    return (f"From the 21 start days, {best['id']} did best at {best['ratio']:.2f} times the S&P, "
-            f"which is {how} the 2.00 target.")
+    days = max(r["total"] for r in scored)
+    return (f"In the wide study (planned for 21 start days, {days} in this file), {best['id']} did best: it made {best['ratio']:.2f} times the "
+            f"S&P's return, which is {how} the 2.00 target.")
 
 
 def _render_wide(rows: list[dict], spy: dict, champion: str | None) -> list[str]:
@@ -140,7 +142,7 @@ def _pct(x: float | None) -> str:
     return "n/a" if x is None else f"{x * 100:.1f}%"
 
 
-def _summary(rows: list[dict]) -> str:
+def _summary(rows: list[dict], first_only: bool = False) -> str:
     scored = [r for r in rows if r["ratio"] is not None]
     if not scored:
         return ("There are no finished results to compare yet. Run the five-start-date study first and then rebuild "
@@ -155,15 +157,18 @@ def _summary(rows: list[dict]) -> str:
         how = f"{-gap:.2f} past the 2.00 target"
     else:
         how = "exactly on the 2.00 target"
-    return (f"{best['id']} is closest to doubling the S&P 500: it made {_pct(best['avg_return'])} on average "
-            f"against the S&P's {_pct(best['spy_return'])}, which is {best['ratio']:.2f} times as much. "
-            f"That is {how}, and the label next to each version says whether its prices were real.")
+    first = (f"From the 5 start dates, {best['id']} is closest to doubling the S&P 500: it made "
+             f"{_pct(best['avg_return'])} on average against the S&P's {_pct(best['spy_return'])}, "
+             f"which is {best['ratio']:.2f} times as much.")
+    if first_only:
+        return first
+    return (first + f" That is {how}, and the label next to each version says whether its prices were real.")
 
 
 def render(rows: list[dict], champion: str | None, wide: dict | None = None) -> str:
     wide_rows = wide["rows"] if wide else []
     summary = _wide_summary(wide_rows) if wide else None
-    out = ["# Scoreboard: every version against the S&P 500", "", (_summary(rows).split(" That is ", 1)[0] + " " + summary) if summary else _summary(rows), ""]
+    out = ["# Scoreboard: every version against the S&P 500", "", (_summary(rows, first_only=True) + " " + summary) if summary else _summary(rows), ""]
     if wide is None:
         out += ["The wider study (every start day from 28 Dec 2023 to 29 Jan 2024) has not been saved yet, so "
                 "only the five start dates are shown.", ""]

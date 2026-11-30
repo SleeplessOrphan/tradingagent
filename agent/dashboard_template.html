@@ -129,6 +129,12 @@ details.help dd { margin: 0; }
   <h1>Trading agent scoreboard</h1>
   <p class="sub" id="updated"></p>
 
+  <section id="market-box">
+    <h2>Today's market</h2>
+    <p class="sub" id="market-sub"></p>
+    <div id="market-body"></div>
+  </section>
+
   <section id="today-box">
     <h2>Live trading: paper accounts against the practice books</h2>
     <p class="sub" id="today-sub"></p>
@@ -961,6 +967,23 @@ function renderMagic8() {
 
 // Live trading (top of the page): the three paper accounts against every practice book (agent/shadow.py, including
 // the magic ideas from agent/shadow_crazy.py), all rebased to $100,000 on the shadow start day.
+function renderMarket() {
+  const M = (D.playbook || {}).market_now, box = document.getElementById("market-box");
+  if (!M || M.error || !M.lines) { box.style.display = "none"; return; }
+  const R = M.readings || {};
+  const nice = d => d ? new Date(d + "T00:00:00Z").toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"}) : "";
+  document.getElementById("market-sub").textContent = `What kind of market we are in, as of the close on ${nice(R.as_of)}. Refreshed every night.`;
+  const race = ((D.shadow || {}).crazy || {}).ideas || [];
+  const r62 = race.find(t => t.id === "race_round62" && !t.error);
+  const suits = (M.suits || []).slice();
+  if (r62 && r62.holding) suits.push(`10-day race (live practice book): holding ${r62.holding} today. It stays with the main system until both books have 10 days of history.`);
+  document.getElementById("market-body").innerHTML =
+    `<p class="verdict"><b>${esc(M.label || M.headline)}</b></p>` +
+    `<ul class="plain">${M.lines.map(l => `<li><b>${esc(l.lens)}:</b> ${esc(l.text)}</li>`).join("")}</ul>` +
+    `<h3>What has done best in this kind of market</h3><ul class="plain">${suits.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` +
+    `<p class="small">${esc(M.caveat || "")}</p>`;
+}
+
 function renderToday() {
   const SH = D.shadow || {}, C = SH.crazy || {}, start = SH.start || C.start || "", box = document.getElementById("today-box");
   const nice = d => d ? new Date(d + "T00:00:00Z").toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"}) : "";
@@ -1372,6 +1395,7 @@ table(document.getElementById("promising"), [
 
 function renderCharts() {
   try { renderMagic8(); } catch (e) { console.error(e); }   // never lets this section stop the rest of the page
+  try { renderMarket(); } catch (e) { console.error(e); }
   try { renderToday(); } catch (e) { console.error(e); }
   const S = D.summary || {}, C = S.chart || {};
   const snames = {debit: "Debit spreads", credit: "Credit spreads", single: "Single options"};

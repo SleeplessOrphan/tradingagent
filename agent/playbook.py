@@ -227,6 +227,11 @@ def run(source: str = "auto") -> dict:
     if source != "synthetic":
         prefetch_earnings(["SPY"])   # also refreshes the VIX / yield / dollar cache
     p = build(prices, versions, spy_curve, base=current_base(versions))
+    try:   # the dashboard's "Today's market" panel (agent/market_now.py); never stops the playbook
+        from .market_now import build as market_now
+        p["market_now"] = market_now(prices)
+    except Exception as exc:
+        p["market_now"] = {"error": repr(exc)[:200]}
     OUT.write_text(json.dumps(p, indent=1, default=str))
     MD.write_text(markdown(p))
     return p

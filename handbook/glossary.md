@@ -20,8 +20,9 @@ buy a call on a stock at $100, it climbs to $110, and the call is worth more.
 
 ## Champion and challenger
 
-The champion is the version that trades on the paper account right now. A challenger is a new version trying to take
-its place. A challenger only becomes champion if it passes the promotion checks, including winning from 3 of 5 start dates.
+The champion is the version that trades right now on our paper account (the practice account that uses pretend
+money). A challenger is a new version trying to take its place. A challenger only becomes champion if it passes the
+tests a new version must pass to replace the old one, including winning from 3 of 5 start dates.
 
 ## CPI
 
@@ -60,7 +61,7 @@ within a few days. We treat it as a hint, and only use it from the day the form 
 
 ## Jobs report
 
-A monthly report on how many people have jobs, published on the first Friday of the month. It often moves the market.
+A monthly report on how many people have jobs, usually published on the first Friday of the month. It often moves the market.
 We treat the day it comes out as a special day.
 
 ## Look-ahead (peeking)
@@ -101,8 +102,8 @@ ending with $1,100 is a return of +10%.
 
 ## S&P 500 and SPY
 
-The S&P 500 is a list of 500 large US companies, and its ups and downs are used as the "market". SPY is a fund you can
-buy that follows it. Our reports compare against buying SPY and holding it over the same days.
+The S&P 500 is a list of 500 large US companies, and its ups and downs are used as the "market". SPY is a fund (a single
+thing you can buy that holds a little of all those companies) that follows it. Our reports compare against buying SPY and holding it over the same days.
 
 ## Signal
 
@@ -111,8 +112,10 @@ just came out. A signal is a hint, not a promise.
 
 ## Smooth, flat and jumpy markets
 
-Three kinds of stretch in the market. Smooth means prices climb steadily, flat means they go nowhere, and jumpy means they
-swing up and down a lot. We check each version in all three, because one that only works in one is risky.
+Three kinds of three-month stretch in the market, judged by the S&P 500. Jumpy means big daily swings, or a fall of
+about 8% or more from a recent high. Flat means not jumpy and ending close to where it started. Smooth means not jumpy
+but a steady move, either a steady climb or a steady slide. We check each version in all three, because one that only
+works in one is risky.
 
 ## Start date
 

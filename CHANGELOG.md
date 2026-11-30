@@ -4,6 +4,9 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Added `research/fed_days.py`: a study that tests skipping new trades the day before, and the day of, Fed, inflation
+  and jobs announcements (three variants, each with a keep / drop / needs more data verdict).
+
 - Added `research/signal_test.py`: a fair with-and-without test for any signal. It trades the champion plain and with
   the signal from the 5 start dates, then says keep, drop or needs more data in plain English.
 

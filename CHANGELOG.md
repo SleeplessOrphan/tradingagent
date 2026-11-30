@@ -4,6 +4,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Research runs may now save result files up to 25 MB (was 2 MB). The Federal Register list of tariff and chip
+  announcements is public data but bigger than 2 MB, so its run was refused. Plain vendor data is still always refused.
 - Added `research/trump_posts.py`: loads Trump's Truth Social posts about tariffs, chips and the stock market from
   a free public archive, in New York time, with the first trading day each post could have been acted on (posts
   from 3:30 pm on, or 12:30 pm on the market's 1 pm half days, or on weekends and holidays, count from the next

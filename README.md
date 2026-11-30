@@ -221,7 +221,7 @@ Each cycle:
 
 **AI models step up every 24 hours** (`TIERS` in `agent/improve/settings.py`): cheap (Gemini 3.8 Flash, Claude Haiku 5.5, GPT-6 Luna) → mid (Gemini 3.1 Pro, Claude Sonnet 5.5, GPT-6.2 Sol) → strong (Gemini 4 Argon, Claude Opus 5.5, GPT-6.2 Astra). From the second tier on, a tier also hands over early once it has spent its share of the money left, so every tier gets a turn. State is in `scores/escalation.json`.
 
-**Budget:** **$25 in total** (`total_ai_budget_usd`). Before every AI call the loop works out that call's worst-case cost (full output allowance at that model's price on that day) and only makes it if it still fits under $25, so the total can't go over. When the money is used the loop stops and doesn't restart.
+**Budget:** **a monthly budget**, set by Kirsten: $50 for November 2026, then **$25 a month** from 1 December (`monthly_ai_budget_usd`, `monthly_ai_budget_overrides`). It covers the loop and the live AI Judges, and $5 of each month is kept for the Judges. Before every AI call the loop works out that call's worst-case cost (full output allowance at that model's price on that day). It only makes the call if it still fits, so a month can't go over. When a month's money is used the loop pauses, and it starts again on the 1st, back on the cheap models.
 
 **Live vs backtest** (`agent/live_check.py`, on the dashboard and given to the planner): on the days both cover, compares the champion's live forecasts, trade signals, spreads opened, fill prices and account return with its backtest.
 

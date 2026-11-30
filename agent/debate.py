@@ -49,7 +49,7 @@ def votes_to_multiplier(votes: list[bool]) -> float:
 
 def review(fc, idea, quote, spot: float, prices=None, broker=None, params=None, llm=None) -> tuple[float, str]:
     """(risk multiplier, reason). Never raises: a failed vote counts as "no"."""
-    from .improve.history import Paths, budget_status
+    from .improve.history import Paths, ai_caps, budget_status
     from .improve.llm import LLM, worst_case_cost
     from .judge import briefing, parse
 
@@ -66,10 +66,11 @@ def review(fc, idea, quote, spot: float, prices=None, broker=None, params=None, 
         row = {"symbol": fc.symbol, "p_up": round(float(fc.p_up), 4), "structure": idea.structure,
                "bullish": idea.bullish, "vendor": a.vendor, "model": a.model, "cost_usd": 0.0, "persona": role}
         try:
-            bs = budget_status(IMPROVE.monthly_ai_budget_usd, IMPROVE.total_ai_budget_usd, Paths())
+            monthly_cap, total_cap = ai_caps(Paths())
+            bs = budget_status(monthly_cap, total_cap, Paths())
             worst = worst_case_cost(a, system, prompt) + IMPROVE.budget_reserve_usd
-            if not bs["ok"] or bs["spent_total"] + worst > IMPROVE.total_ai_budget_usd \
-                    or bs["spent_month"] + worst > IMPROVE.monthly_ai_budget_usd:
+            if not bs["ok"] or bs["spent_total"] + worst > total_cap \
+                    or bs["spent_month"] + worst > monthly_cap:
                 raise RuntimeError("AI budget used up")
             reply = llm.ask(a, system, prompt)
             row.update(cost_usd=reply.cost_usd, input_tokens=reply.input_tokens, output_tokens=reply.output_tokens)

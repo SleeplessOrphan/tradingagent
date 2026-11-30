@@ -240,13 +240,14 @@ def parse_chair(text: str) -> dict:
 
 
 def _budget_ok(a, system: str, prompt: str) -> tuple[bool, str]:
-    from .improve.history import Paths, budget_status
+    from .improve.history import Paths, ai_caps, budget_status
     from .improve.llm import worst_case_cost
 
-    bs = budget_status(IMPROVE.monthly_ai_budget_usd, IMPROVE.total_ai_budget_usd, Paths())
+    monthly_cap, total_cap = ai_caps(Paths())
+    bs = budget_status(monthly_cap, total_cap, Paths())
     worst = worst_case_cost(a, system, prompt) + IMPROVE.budget_reserve_usd
-    if not bs["ok"] or bs["spent_total"] + worst > IMPROVE.total_ai_budget_usd \
-            or bs["spent_month"] + worst > IMPROVE.monthly_ai_budget_usd:
+    if not bs["ok"] or bs["spent_total"] + worst > total_cap \
+            or bs["spent_month"] + worst > monthly_cap:
         return False, "AI budget used up"
     return True, ""
 

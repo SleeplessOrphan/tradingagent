@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from .config import BACKTEST, IMPROVE, LOG_DIR, RISK, ROOT, SCORE_DIR, STATE_DIR
-from .improve.history import Paths, month_key, read_attempts, read_champions, read_spend, total_spend
+from .improve.history import Paths, ai_caps, month_key, read_attempts, read_champions, read_spend, total_spend
 
 DOCS = ROOT / "docs"
 TEMPLATE = Path(__file__).resolve().parent / "dashboard_template.html"
@@ -800,8 +800,8 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
         "playbook": {k: v for k, v in _read_json(score_dir / "playbook.json", {}).items() if k != "month_table"},
         "tiers": esc,
         "spend": {"month": month_key(), "this_month": spend.get(month_key(), {}),
-                  "cap_usd": IMPROVE.monthly_ai_budget_usd, "total_usd": total_spend(paths),
-                  "total_cap_usd": IMPROVE.total_ai_budget_usd, "history": spend},
+                  "cap_usd": ai_caps(paths)[0], "total_usd": total_spend(paths),
+                  "total_cap_usd": ai_caps(paths)[1], "history": spend},
         # the 3-year chart below the real-price one (the top chart shows only the stretch with real option prices)
         "three": {"spy": next((c for c in (_read_json(score_dir / f, {}).get("spy") for f in
                                ["versions.json"] + sorted((f.name for f in score_dir.glob("versions_pack*_3y.json")), reverse=True)) if c), []),

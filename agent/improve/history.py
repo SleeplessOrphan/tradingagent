@@ -153,15 +153,29 @@ def total_spend(paths: Paths = Paths()) -> float:
     return round(loop + judge_spend(paths), 6)
 
 
+def month_cap(month: str | None = None) -> float:
+    """This month's AI budget (loop + Judges): IMPROVE.monthly_ai_budget_usd unless Kirsten set another for it."""
+    from ..config import IMPROVE
+    return float(dict(IMPROVE.monthly_ai_budget_overrides).get(month or month_key(), IMPROVE.monthly_ai_budget_usd))
+
+
+def ai_caps(paths: Paths = Paths(), t: datetime | None = None) -> tuple[float, float]:
+    """(monthly, all-time) caps for budget_status. The budget is per month, so the all-time cap is simply what
+    earlier months spent plus this month's budget: a new month starts a fresh budget."""
+    m = month_key(t or now())
+    cap = month_cap(m)
+    before = total_spend(paths) - month_spend(paths, m) - judge_spend(paths, m)
+    return cap, round(before + cap, 6)
+
+
 def budget_status(monthly_cap: float, total_cap: float, paths: Paths = Paths(), t: datetime | None = None) -> dict:
-    """Cycles run back to back until a cap is hit. `total_cap` counts every month, so the loop does not
-    quietly start spending again on the 1st: a human raises it to continue."""
+    """Cycles run back to back until a cap is hit (see ai_caps: a fresh budget each month)."""
     t = t or now()
     spent_month = float(read_spend(paths).get(month_key(t), {}).get("total_usd", 0.0)) + judge_spend(paths, month_key(t))
     spent_total = total_spend(paths)
     reason = None
     if spent_total >= total_cap:
-        reason = f"total AI budget of ${total_cap:g} used (${spent_total:.2f}); raise IMPROVE.total_ai_budget_usd to continue"
+        reason = f"total AI budget of ${total_cap:g} used (${spent_total:.2f}); a new budget starts next month"
     elif spent_month >= monthly_cap:
         reason = f"monthly AI budget of ${monthly_cap:g} reached"
     return {"ok": reason is None, "reason": reason, "spent_month": round(spent_month, 4),
@@ -188,6 +202,9 @@ def current_tier(tiers: list[str], tier_hours: float, total_cap: float, paths: P
                        "share_usd": share})
 
     if not stages:
+        start(0)
+    elif stages[-1]["started_at"][:7] < month_key(t):   # a new month's budget: the ladder starts again on cheap
+        stages[-1]["ended_at"] = t.isoformat()
         start(0)
     while True:
         cur = stages[-1]

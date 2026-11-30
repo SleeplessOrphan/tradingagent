@@ -148,7 +148,8 @@ def test_budget_used_up_means_normal_size(acct2, monkeypatch, tmp_path):
     from agent.improve import history
     monkeypatch.setattr(acct2, "DIR", tmp_path / "logs" / "account2")
     (tmp_path / "scores").mkdir(exist_ok=True)
-    (tmp_path / "scores" / "ai_spend.json").write_text('{"2026-11": {"total_usd": 25.0}}')
+    (tmp_path / "scores" / "ai_spend.json").write_text(
+        json.dumps({history.month_key(): {"total_usd": history.month_cap()}}))   # this month's budget used
     fc, idea, q = _trade()
     llm = PanelLLM(UP % (0.0, "[]"), UP % (0.0, "[]"))
     size, why, _ = judge.review(fc, idea, q, 500.0, llm=llm)
@@ -233,8 +234,10 @@ def test_weekly_review_needs_three_cited_trades(acct2):
 def test_loop_keeps_five_dollars_for_the_judges(tmp_path):
     from agent.improve import loop
     from agent.improve.history import Paths
+    from agent.improve.history import month_cap, month_key
     p = Paths(scores=tmp_path / "scores")
-    assert loop.loop_caps(p) == (20.0, 20.0)
+    cap = month_cap()                                                     # this month's budget ($25 from Dec 2026)
+    assert loop.loop_caps(p) == (cap - 5, cap - 5)
     (tmp_path / "logs" / "account2").mkdir(parents=True)
-    (tmp_path / "logs" / "account2" / "judgements.csv").write_text("run_at,cost_usd\n2026-11-30T15:00:00,2.0\n")
-    assert loop.loop_caps(p) == (22.0, 22.0)                              # the Judges spent $2 of their $5
+    (tmp_path / "logs" / "account2" / "judgements.csv").write_text(f"run_at,cost_usd\n{month_key()}-01T15:00:00,2.0\n")
+    assert loop.loop_caps(p) == (cap - 3, cap - 3)                        # the Judges spent $2 of their $5

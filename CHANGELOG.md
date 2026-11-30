@@ -4,6 +4,9 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Added `research/crowd_attention.py`: loads daily Wikipedia page views for our 5 tickers as a free measure of
+  crowd interest, with a spike number and the day each count became public (no peeking ahead).
+
 - Added `research/politician_trades.py`: loads Congress members' stock trades dated by the day they were
   published (up to 45 days after the trade), so later studies cannot peek ahead.
 

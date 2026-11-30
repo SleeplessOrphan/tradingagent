@@ -12,3 +12,11 @@ date. Anything else, including a start date that failed, is "estimated". The ope
 "real" version to 2x (or the closest estimated one if none is real).
 
 If the results file is missing, the command says so in plain English and tells you to run `python -m research.multi_start`.
+
+## The second table: every start day
+
+If `research/results/multi_start_wide.json` exists, a second table, "From every start day (28 Dec 2023 to 29 Jan 2024)",
+shows each version replayed from all 21 trading days in that window. "Start days counted" is how many days had 90% or
+more real-priced trades (the others are left out). "Beat the champion from N of M start days" compares the same start
+day, and ties do not count. The opening summary names the best version from those 21 start days and how far its ratio
+is from 2.00. If the file is missing, one sentence says so.

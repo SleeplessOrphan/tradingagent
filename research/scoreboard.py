@@ -15,6 +15,8 @@ from agent.config import ROOT
 
 INPUT = ROOT / "research" / "results" / "multi_start.json"
 CHAMPION = ROOT / "scores" / "champion.json"
+WIDE = ROOT / "research" / "results" / "multi_start_wide.json"
+WIDE_HEADING = "From every start day (28 Dec 2023 to 29 Jan 2024)"
 OUT_MD = ROOT / "research" / "results" / "scoreboard.md"
 OUT_JSON = ROOT / "research" / "results" / "scoreboard.json"
 TARGET = 2.0       # aim A1: double the S&P 500
@@ -61,6 +63,79 @@ def _row(v: dict, champ: dict | None) -> dict:
             "beat_champion": beat, "start_count": len(starts)}
 
 
+def _median(xs: list[float]) -> float | None:
+    xs = sorted(xs)
+    if not xs:
+        return None
+    m = len(xs) // 2
+    return xs[m] if len(xs) % 2 else (xs[m - 1] + xs[m]) / 2
+
+
+def _counted(v: dict) -> dict:
+    # A start day counts only if it priced, did not fail and had 90%+ real-priced trades.
+    return {_key(s): s for s in v.get("starts") or []
+            if s.get("return") is not None and not s.get("error")
+            and s.get("real_share") is not None and s["real_share"] >= REAL_MIN}
+
+
+def _wide_rows(results: list[dict], champion: str | None) -> list[dict]:
+    champ = next((_counted(v) for v in results if v.get("id") == champion), None)
+    rows = []
+    for v in results:
+        days = _counted(v)
+        rets = [s["return"] for s in days.values()]
+        spys = [s["spy_return"] for s in days.values() if s.get("spy_return") is not None]
+        avg, spy = _mean(rets), _mean(spys)
+        beat = None
+        if champ is not None and v.get("id") != champion:
+            beat = sum(1 for k, s in days.items() if k in champ and s["return"] > champ[k]["return"])
+        rows.append({"id": v.get("id"), "counted": len(days), "total": len(v.get("starts") or []),
+                     "avg_return": avg, "median_return": _median(rets), "worst": min(rets, default=None),
+                     "best": max(rets, default=None), "spy_return": spy,
+                     "ratio": avg / spy if avg is not None and spy else None, "beat_champion": beat})
+    return rows
+
+
+def _spy_row(results: list[dict]) -> dict:
+    days = {}
+    for v in results:
+        for s in v.get("starts") or []:
+            if s.get("spy_return") is not None:
+                days.setdefault(_key(s), s["spy_return"])
+    xs = list(days.values())
+    return {"counted": len(xs), "avg": _mean(xs), "median": _median(xs), "worst": min(xs, default=None),
+            "best": max(xs, default=None)}
+
+
+def _wide_summary(rows: list[dict]) -> str | None:
+    scored = [r for r in rows if r["ratio"] is not None]
+    if not scored:
+        return None
+    best = min(scored, key=lambda r: abs(TARGET - r["ratio"]))
+    gap = TARGET - best["ratio"]
+    how = f"{gap:.2f} short of" if gap > 0 else f"{-gap:.2f} past" if gap < 0 else "exactly on"
+    return (f"From the 21 start days, {best['id']} did best at {best['ratio']:.2f} times the S&P, "
+            f"which is {how} the 2.00 target.")
+
+
+def _render_wide(rows: list[dict], spy: dict, champion: str | None) -> list[str]:
+    head = ["Version", "Start days counted", "Avg return", "Median return", "Worst start day", "Best start day",
+            "Ratio to the market", "Beat the champion"]
+    out = [f"## {WIDE_HEADING}", "", "| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    for r in rows:
+        ratio = "n/a" if r["ratio"] is None else f"{r['ratio']:.2f}x"
+        tag = " (champion)" if r["id"] == champion else ""
+        beat = ("n/a" if r["beat_champion"] is None
+                else f"beat the champion from {r['beat_champion']} of {r['total']} start days")
+        out.append("| " + " | ".join([f"{r['id']}{tag}", f"{r['counted']} of {r['total']} start days",
+                                      _pct(r["avg_return"]), _pct(r["median_return"]), _pct(r["worst"]),
+                                      _pct(r["best"]), ratio, beat]) + " |")
+    out.append("| " + " | ".join(["S&P 500 (buy and hold)", f"{spy['counted']} start days", _pct(spy["avg"]),
+                                  _pct(spy["median"]), _pct(spy["worst"]), _pct(spy["best"]), "1.00x", "n/a"]) + " |")
+    return out + ["", "A start day is left out of a version's numbers if it failed or fewer than 90% of its trades "
+                  "were priced from real option prices. The ratio compares the averages over the same days."]
+
+
 def _pct(x: float | None) -> str:
     return "n/a" if x is None else f"{x * 100:.1f}%"
 
@@ -85,8 +160,13 @@ def _summary(rows: list[dict]) -> str:
             f"That is {how}, and the label next to each version says whether its prices were real.")
 
 
-def render(rows: list[dict], champion: str | None) -> str:
-    out = ["# Scoreboard: every version against the S&P 500", "", _summary(rows), ""]
+def render(rows: list[dict], champion: str | None, wide: dict | None = None) -> str:
+    wide_rows = wide["rows"] if wide else []
+    summary = _wide_summary(wide_rows) if wide else None
+    out = ["# Scoreboard: every version against the S&P 500", "", (_summary(rows).split(" That is ", 1)[0] + " " + summary) if summary else _summary(rows), ""]
+    if wide is None:
+        out += ["The wider study (every start day from 28 Dec 2023 to 29 Jan 2024) has not been saved yet, so "
+                "only the five start dates are shown.", ""]
     n = max((r["start_count"] for r in rows), default=5)
     head = (["Version", "Avg return", "S&P return", "Ratio", "Gap to 2x", "Worst dip", "Real trades", "Label"]
             + [f"Start {i + 1}" for i in range(n)] + ["Beat champion"])
@@ -101,6 +181,8 @@ def render(rows: list[dict], champion: str | None) -> str:
         cells = [f"{r['id']}{tag}", _pct(r["avg_return"]), _pct(r["spy_return"]), ratio, gap,
                  _pct(r["worst_dip"]), _pct(r["real_share"]), r["label"]] + per + [beat]
         out.append("| " + " | ".join(cells) + " |")
+    if wide:  # before the explanations so those stay the last section
+        out += [""] + _render_wide(wide_rows, wide["spy"], champion)
     out += ["", "## What the columns mean", "",
             "- **Avg return**: how much money the version made, on average, across the start dates.",
             "- **S&P return**: what the S&P 500 did over those very same days.",
@@ -117,15 +199,23 @@ def render(rows: list[dict], champion: str | None) -> str:
 
 
 def build(results_path: Path = INPUT, champion_path: Path = CHAMPION, out_md: Path = OUT_MD,
-          out_json: Path = OUT_JSON) -> dict:
+          out_json: Path = OUT_JSON, wide_path: Path = WIDE) -> dict:
     results = json.loads(Path(results_path).read_text()).get("results") or []
     champion = _champion_id(champion_path)
     champ = next((v for v in results if v.get("id") == champion), None)
     rows = [_row(v, champ) for v in results]
-    data = {"champion": champion, "target_ratio": TARGET, "rows": rows}
+    wide = None
+    try:
+        wres = json.loads(Path(wide_path).read_text()).get("results")
+        if wres:
+            wide = {"rows": _wide_rows(wres, champion), "spy": _spy_row(wres)}
+    except (OSError, ValueError, AttributeError):
+        wide = None  # missing or unreadable: the report just says the wider study is not saved
+    data = {"champion": champion, "target_ratio": TARGET, "rows": rows,
+            "wide_rows": wide["rows"] if wide else None}
     for p in (out_md, out_json):
         Path(p).parent.mkdir(parents=True, exist_ok=True)
-    Path(out_md).write_text(render(rows, champion))
+    Path(out_md).write_text(render(rows, champion, wide))
     Path(out_json).write_text(json.dumps(data, indent=1))
     return data
 
@@ -134,11 +224,12 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--input", type=Path, default=INPUT)
     ap.add_argument("--champion", type=Path, default=CHAMPION)
+    ap.add_argument("--wide", type=Path, default=WIDE)
     ap.add_argument("--out-md", type=Path, default=OUT_MD)
     ap.add_argument("--out-json", type=Path, default=OUT_JSON)
     a = ap.parse_args(argv)
     try:
-        build(a.input, a.champion, a.out_md, a.out_json)
+        build(a.input, a.champion, a.out_md, a.out_json, a.wide)
     except (OSError, ValueError) as e:
         print(f"Could not build the scoreboard: the file {a.input} (from the multi_start study) is missing or "
               f"unreadable. Run `python -m research.multi_start` first. ({type(e).__name__})")

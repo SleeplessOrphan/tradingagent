@@ -73,7 +73,7 @@ def paged(s, url, params, key):
 def spot(s, sym):
     rows = []
     for part in paged(s, "https://data.alpaca.markets/v2/stocks/bars",
-                      {"symbols": sym, "timeframe": "1Day", "start": START, "end": date.today().isoformat(),
+                      {"symbols": sym, "timeframe": "1Day", "start": START, "end": (date.today() - timedelta(days=1)).isoformat(),
                        "adjustment": "raw", "feed": "sip", "limit": 10000}, "bars"):
         rows += part.get(sym, [])
     return pd.DataFrame({"date": [r["t"][:10] for r in rows], "close": [r["c"] for r in rows]})
@@ -155,13 +155,17 @@ def wiki():
     for p in pages:
         url = (f"https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/"
                f"{requests.utils.quote(p, safe='')}/daily/20231001/{date.today():%Y%m%d}")
-        r = requests.get(url, headers=UA, timeout=60)
+        for attempt in range(6):
+            r = requests.get(url, headers=UA, timeout=60)
+            if r.status_code != 429:
+                break
+            time.sleep(5 * (attempt + 1))
         if r.ok:
             rows += [{"page": p, "date": f"{i['timestamp'][:4]}-{i['timestamp'][4:6]}-{i['timestamp'][6:8]}", "views": i["views"]}
                      for i in r.json().get("items", [])]
         else:
             LOG["signals"].setdefault("wiki_errors", []).append(f"{p}: {r.status_code}")
-        time.sleep(0.2)
+        time.sleep(1.0)
     save("wikipedia_daily", pd.DataFrame(rows))
 
 

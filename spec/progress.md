@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 30 November 2026, 11:36 UTC by the pipeline. Spec status: `ready`._
+_Updated 30 November 2026, 12:07 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 7. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $36.16 of the $10 limit.
+- Waiting in the queue: 11. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $37.80 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -42,10 +42,11 @@ _Updated 30 November 2026, 11:36 UTC by the pipeline. Spec status: `ready`._
 - ✅ #69 Test whether sudden jumps in Wikipedia page views give the champion an edge: There is now a fair test of whether the champion does better by staying out of a stock for 3 trading days after its Wikipedia page views suddenly jump to 2 or 3 times the usual level. 
 - ✅ #70 Load tariff and chip export announcements by their Federal Register publication date: There is now a list of every official US tariff and chip export announcement since 2018, each dated by the day the government printed it, ready for testing. 
 - ✅ #71 Load Trump's posts about tariffs, chips and markets by the time they were posted: There is now a table of Trump's posts about tariffs, chips and the stock market, each marked with the first trading day we could have acted on it (allowing for weekends, holidays and the market's early-closing half days). 
-- ⬜ #86 Test whether tariff and chip export announcements give the champion an edge (queued)
+- ✅ #86 Test whether tariff and chip export announcements give the champion an edge: There is now a test of whether pausing new trades for 2 days after tariff or chip export announcements would have helped the champion, ready to run on real prices. 
 - ⬜ #87 Test whether Trump's posts about tariffs and chips give the champion an edge (queued)
 - ⬜ #88 Load the daily share of put versus call buying from Cboe's free statistics (queued)
 - ⬜ #97 Test whether pausing a stock's new trades around its earnings report helps (queued)
+- ⬜ #107 Make the insider purchase loader say why the SEC download failed and keep what it got (queued)
 
 ### A3. Real prices only, and an edge that holds from most start dates
 
@@ -53,6 +54,7 @@ _Updated 30 November 2026, 11:36 UTC by the pipeline. Spec status: `ready`._
 - ✅ #46 Build a with-and-without test that checks any signal from the 5 start dates: There is now one fair with-and-without test that checks any signal against the champion from the 5 start dates and says keep, drop or needs more data. 
 - ⬜ #95 Check whether the Wikipedia page-view rule still helps at nearby spike levels (queued)
 - ⬜ #96 Check the Wikipedia page-view rule from all 21 start days and over the last 6 months (queued)
+- ⬜ #108 List the trades that older techniques priced from estimates instead of real option prices (queued)
 
 ### A4. Make money in every market type
 
@@ -60,6 +62,8 @@ _Updated 30 November 2026, 11:36 UTC by the pipeline. Spec status: `ready`._
 - ✅ #50 Measure how early simple numbers warn that a jumpy market has started: There is now a report showing how many days into a jumpy quarter three simple warnings first noticed it, and how often each one cried wolf in calm quarters. 
 - ✅ #67 Test whether pausing new trades when a jumpy market is warned of helps the champion: There is now a test of a simple safety switch that stops the champion opening new trades while a "jumpy market" warning is on, run for each of the three warnings from 5 start dates, with each rule written out in plain English. 
 - ✅ #84 Replay the best technique for each market type from the 5 start dates: There is now a study that replays the best technique for each kind of market from all 5 start dates and counts how often each beat the champion. 
+- ⬜ #109 Break down where the champion wins and loses in jumpy markets (queued)
+- ⬜ #110 Test skipping the champion's riskiest trades when few big stocks are rising (queued)
 
 ### A5. Spend almost nothing
 
@@ -69,5 +73,6 @@ No tasks yet.
 
 - ✅ #51 Write a plain-English index of every research report: There is now one plain-English page listing every research report with its summary and verdict, and flagging any report that has no beginner summary. 
 - ✅ #52 Add a beginner's glossary of the trading words our reports use: There is now a plain-English glossary page that explains, in alphabetical order, every trading word our reports use, linked from the README and the pipeline guide. 
-- ✅ #83 Write one plain-English page of every signal's verdict so far: There is now one short page that lists every signal idea tested so far, whether it was kept or dropped, and how it did against the plain champion.
+- ✅ #83 Write one plain-English page of every signal's verdict so far: There is now one short page that lists every signal idea tested so far, whether it was kept or dropped, and how it did against the plain champion. 
+- ⬜ #111 Show which signal tests are still waiting for their data on the verdicts page (queued)
 <!-- pipeline:end -->

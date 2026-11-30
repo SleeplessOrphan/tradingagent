@@ -19,7 +19,7 @@ The owner, Kirsten, is a beginner: write every user-facing text in plain English
 | `agent/backtest.py` | Walk-forward backtest. `--source synthetic` works offline. |
 | `agent/regimes.py`, `agent/styles.py`, `agent/overlays.py`, `agent/structure_study.py`, `agent/version_pack.py` | Research studies (most are still imported by live code, so changing them is live-lane work). |
 | `agent/dashboard.py` | Builds `docs/index.html` and `docs/data.json` (GitHub Pages). Generated on main only. |
-| `research/` | Studies live trading never loads (`research/multi_start.py`: every version from 5 start dates; `research/market_types.py`: smooth, flat and jumpy quarters; `research/jumpy_switch.py`: pause new trades while a jumpy warning is on). Results from real-price runs go in `research/results/`. |
+| `research/` | Studies live trading never loads (`research/multi_start.py`: every version from 5 start dates; `research/market_types.py`: smooth, flat and jumpy quarters; `research/jumpy_switch.py`: pause new trades while a jumpy warning is on; `research/politician_signal.py`: follow Congress members' published trades). Results from real-price runs go in `research/results/`. |
 | `scores/` | Saved results. `scores/champion.json` says which version trades live (protected). |
 | `state/`, `logs/` | Live trading state and logs, written by workflows (protected). |
 | `data/vendor/` | Encrypted copy of market data we don't own. Plain copies are never committed. |

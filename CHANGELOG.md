@@ -4,6 +4,9 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Added `research/politician_signal.py`: tests whether following the side of Congress members' published trades
+  (skip puts after more published buys, skip calls after more published sells, over the last 30 days) helps the
+  champion, from the 5 start dates (fewer than 5 published trades for our tickers means "needs more data").
 - Added `research/jumpy_switch.py`: tests whether the champion does better if it stops opening new trades while
   one of the three jumpy-market warnings is on (open trades carry on), from the 5 start dates, with each switch
   rule written out in plain English.

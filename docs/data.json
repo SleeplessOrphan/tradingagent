@@ -172558,8 +172558,8 @@
   "to": "2026-11-30",
   "champion": "v14"
  },
- "generated_at": "2026-11-30T20:55:18+00:00",
- "live_model": "c712_combine_92_8_blend_with_2",
+ "generated_at": "2026-11-30T20:56:05+00:00",
+ "live_model": "c714_re_enable_spy_via_deflow_c",
  "champion": {
   "key": "c714_re_enable_spy_via_deflow_c",
   "version": "v14",
@@ -218458,11 +218458,11 @@
     ],
     [
      "2026-11-30",
-     100678.25
+     100858.1
     ]
    ],
-   "profit": 678.25,
-   "return": 0.00678,
+   "profit": 858.1,
+   "return": 0.00858,
    "worst_dip": 0.0
   },
   "days": [
@@ -218474,7 +218474,7 @@
     "a1_day": 0.0,
     "a2_day": 0.0,
     "a3_day": 0.0,
-    "spy": 100678.25
+    "spy": 100858.1
    },
    {
     "date": "2026-11-29",
@@ -218598,41 +218598,47 @@
   ]
  },
  "calibration": {
-  "generated_at": "2026-11-30T19:53:46+00:00",
+  "generated_at": "2026-11-30T20:55:05+00:00",
   "backtest": {
-   "n": 1954,
-   "claimed": 0.5633,
-   "actual": 0.5599,
-   "gap": 0.0389,
-   "brier": 0.2477,
+   "n": 2006,
+   "claimed": 0.5638,
+   "actual": 0.5623,
+   "gap": 0.0337,
+   "brier": 0.2471,
    "bands": [
     {
      "band": "50%-55%",
-     "n": 600,
+     "n": 613,
      "claimed": 0.534,
-     "actual": 0.59
+     "actual": 0.584
     },
     {
      "band": "55%-60%",
-     "n": 1158,
-     "claimed": 0.5697,
-     "actual": 0.5475
+     "n": 1184,
+     "claimed": 0.5699,
+     "actual": 0.5541
     },
     {
      "band": "60%-65%",
-     "n": 190,
+     "n": 198,
      "claimed": 0.6141,
-     "actual": 0.5316
+     "actual": 0.5303
     },
     {
      "band": "65%-70%",
-     "n": 6,
-     "claimed": 0.657,
-     "actual": 0.8333
+     "n": 10,
+     "claimed": 0.6622,
+     "actual": 0.8
+    },
+    {
+     "band": "70%-100%",
+     "n": 1,
+     "claimed": 0.7031,
+     "actual": 1.0
     }
    ],
-   "no_view": 1676,
-   "verdict": "On average it says it is 56% sure and is right 56% of the time: about as often as it claims. (1954 forecasts)"
+   "no_view": 1624,
+   "verdict": "On average it says it is 56% sure and is right 56% of the time: about as often as it claims. (2006 forecasts)"
   },
   "live": {
    "n": 0,
@@ -219258,7 +219264,7 @@
   "backtest_available": true,
   "live_forecasts": 25,
   "live_trade_rows": 0,
-  "live_balance_rows": 10,
+  "live_balance_rows": 11,
   "live_forecasts_by_champion": 0,
   "returns": {
    "live": 0.0,
@@ -227205,9 +227211,9 @@
   ]
  },
  "shadow": {
-  "generated_at": "2026-11-30T19:54:01+00:00",
+  "generated_at": "2026-11-30T20:55:25+00:00",
   "start": "2026-11-30",
-  "base": "v13",
+  "base": "v14",
   "days": 1,
   "tracks": [
    {
@@ -227287,6 +227293,7 @@
    "v10",
    "v11",
    "v12",
+   "v13",
    "risk5"
   ],
   "note": "starts on 2026-11-30; nothing to show until two trading days have passed",
@@ -227313,10 +227320,10 @@
      "curve": [
       [
        "2026-11-30",
-       99933.44
+       99937.63
       ]
      ],
-     "return": -0.0006655999999999329,
+     "return": -0.0006237000000000048,
      "trades": 1,
      "closed": 0,
      "open": 1,
@@ -227327,12 +227334,12 @@
        "symbol": "NFLX",
        "strike": 63.0,
        "expiry": "2027-01-04",
-       "qty": 9,
-       "entry_price": 2.5392,
-       "cost": 2285.32,
+       "qty": 8,
+       "entry_price": 2.6768,
+       "cost": 2141.48,
        "why": "moved least like the others",
        "pnl": null,
-       "open_pnl": -68.6
+       "open_pnl": -64.28
       }
      ]
     },
@@ -227345,28 +227352,15 @@
      "curve": [
       [
        "2026-11-30",
-       99964.92
+       100000.0
       ]
      ],
-     "return": -0.00035079999999998446,
-     "trades": 1,
+     "return": 0.0,
+     "trades": 0,
      "closed": 0,
-     "open": 1,
+     "open": 0,
      "wins": 0,
-     "entries": [
-      {
-       "date": "2026-11-30",
-       "symbol": "AAPL",
-       "strike": 362.0,
-       "expiry": "2027-01-04",
-       "qty": 1,
-       "entry_price": 12.0441,
-       "cost": 1204.41,
-       "why": "fell -1.0% while 12 of the others rose",
-       "pnl": null,
-       "open_pnl": -36.13
-      }
-     ]
+     "entries": []
     },
     {
      "id": "round62",
@@ -227396,13 +227390,13 @@
      "curve": [
       [
        "2026-11-30",
-       99966.12
+       99979.21
       ]
      ],
-     "return": -0.0003388000000000835,
-     "trades": 2,
+     "return": -0.0002078999999999276,
+     "trades": 1,
      "closed": 0,
-     "open": 2,
+     "open": 1,
      "wins": 0,
      "entries": [
       {
@@ -227410,33 +227404,63 @@
        "symbol": "NFLX",
        "strike": 63.0,
        "expiry": "2027-01-04",
-       "qty": 9,
-       "entry_price": 2.5392,
-       "cost": 2285.32,
+       "qty": 8,
+       "entry_price": 2.6768,
+       "cost": 2141.48,
        "why": "moved least like the others",
        "pnl": null,
-       "open_pnl": -68.6
-      },
-      {
-       "date": "2026-11-30",
-       "symbol": "AAPL",
-       "strike": 362.0,
-       "expiry": "2027-01-04",
-       "qty": 1,
-       "entry_price": 12.0441,
-       "cost": 1204.41,
-       "why": "fell -1.0% while 12 of the others rose",
-       "pnl": null,
-       "open_pnl": -36.13
+       "open_pnl": -64.28
       }
      ]
+    },
+    {
+     "id": "race_round62",
+     "n": null,
+     "name": "10-day race: v14 vs #62",
+     "rule": "Each day hold whichever of v14 and #62 round-number magnet did better over the last 10 trading days.",
+     "magic8": null,
+     "curve": [
+      [
+       "2026-11-30",
+       100000.0
+      ]
+     ],
+     "return": 0.0,
+     "trades": null,
+     "closed": 0,
+     "open": null,
+     "wins": 0,
+     "entries": [],
+     "switches": 0,
+     "holding": "v14"
+    },
+    {
+     "id": "race_split138",
+     "n": null,
+     "name": "10-day race: v14 vs #138",
+     "rule": "Each day hold whichever of v14 and #138 three-way split did better over the last 10 trading days.",
+     "magic8": null,
+     "curve": [
+      [
+       "2026-11-30",
+       100000.0
+      ]
+     ],
+     "return": 0.0,
+     "trades": null,
+     "closed": 0,
+     "open": null,
+     "wins": 0,
+     "entries": [],
+     "switches": 0,
+     "holding": "v14"
     }
    ],
    "note": "practice only, never sent to a broker: real daily stock closes, estimated option prices (Black-Scholes) with 3% slippage each way; a trade still open is valued at the last close"
   }
  },
  "scorecard": {
-  "generated_at": "2026-11-30T19:54:09+00:00",
+  "generated_at": "2026-11-30T20:55:36+00:00",
   "start": "2026-11-30",
   "accounts": [
    {
@@ -227445,7 +227469,7 @@
      "status": "ok",
      "trading_days": 1,
      "days_with_runs": 1,
-     "runs": 6,
+     "runs": 7,
      "expected_runs": 6,
      "missing_days": [],
      "errors": 0,
@@ -227484,7 +227508,7 @@
      "status": "ok",
      "trading_days": 1,
      "days_with_runs": 1,
-     "runs": 6,
+     "runs": 7,
      "expected_runs": 6,
      "missing_days": [],
      "errors": 0,
@@ -227523,7 +227547,7 @@
      "status": "ok",
      "trading_days": 1,
      "days_with_runs": 1,
-     "runs": 6,
+     "runs": 7,
      "expected_runs": 6,
      "missing_days": [],
      "errors": 0,
@@ -227581,7 +227605,7 @@
    }
   },
   "fills": {
-   "generated_at": "2026-11-30T19:53:46+00:00",
+   "generated_at": "2026-11-30T20:55:05+00:00",
    "now": {
     "iv_multiplier": 1.15,
     "iv_floor": 0.12,
@@ -227599,7 +227623,7 @@
    "verdict": "Option prices: no real quotes logged yet. Fills: no real fills yet. Needs 20 more quotes and 10 more fills before suggesting new settings."
   },
   "drift": {
-   "generated_at": "2026-11-30T19:53:47+00:00",
+   "generated_at": "2026-11-30T20:55:06+00:00",
    "rules": {
     "window": 20,
     "min_n": 10,
@@ -227612,8 +227636,8 @@
      "symbol": "AAPL",
      "recent_n": 20,
      "recent_right": 0.7,
-     "longrun_n": 471,
-     "longrun_right": 0.558,
+     "longrun_n": 476,
+     "longrun_right": 0.563,
      "since": "2026-10-05",
      "flag": null
     },
@@ -227632,8 +227656,8 @@
      "symbol": "NVDA",
      "recent_n": 20,
      "recent_right": 0.2,
-     "longrun_n": 495,
-     "longrun_right": 0.564,
+     "longrun_n": 499,
+     "longrun_right": 0.559,
      "since": "2026-09-28",
      "flag": "right only 20% of the last 20"
     },
@@ -227642,10 +227666,20 @@
      "symbol": "QQQ",
      "recent_n": 20,
      "recent_right": 0.25,
-     "longrun_n": 497,
-     "longrun_right": 0.567,
+     "longrun_n": 502,
+     "longrun_right": 0.572,
      "since": "2026-09-28",
      "flag": "right only 25% of the last 20"
+    },
+    {
+     "model": "champion",
+     "symbol": "SPY",
+     "recent_n": 20,
+     "recent_right": 0.8,
+     "longrun_n": 38,
+     "longrun_right": 0.632,
+     "since": "2024-08-02",
+     "flag": null
     }
    ],
    "live": [],
@@ -227890,38 +227924,38 @@
    }
   },
   "montecarlo": {
-   "generated_at": "2026-11-30T19:53:47+00:00",
-   "champion": "c712_combine_92_8_blend_with_2",
+   "generated_at": "2026-11-30T20:55:07+00:00",
+   "champion": "c714_re_enable_spy_via_deflow_c",
    "period": [
     "2024-01-02",
     "2026-11-30"
    ],
-   "trades": 96,
+   "trades": 103,
    "runs": 5000,
    "actual": {
-    "return": 0.6982,
-    "worst_dip": -0.137
+    "return": 0.8882,
+    "worst_dip": -0.131
    },
    "shuffled": {
-    "worst_dip_median": -0.0962,
-    "worst_dip_bad_5pct": -0.149,
-    "worst_dip_worst": -0.2346
+    "worst_dip_median": -0.0864,
+    "worst_dip_bad_5pct": -0.1352,
+    "worst_dip_worst": -0.2277
    },
    "resampled": {
-    "return_median": 0.6901,
-    "return_bad_5pct": 0.1279,
-    "return_good_95pct": 1.6588,
-    "chance_of_loss": 0.013,
-    "worst_dip_median": -0.0968,
-    "worst_dip_bad_5pct": -0.1742
+    "return_median": 0.8626,
+    "return_bad_5pct": 0.2528,
+    "return_good_95pct": 1.9554,
+    "chance_of_loss": 0.004,
+    "worst_dip_median": -0.0879,
+    "worst_dip_bad_5pct": -0.1574
    },
    "risk_of_big_dip": {
-    "20%": 0.0208,
-    "30%": 0.0004,
+    "20%": 0.01,
+    "30%": 0.0002,
     "50%": 0.0
    },
-   "luck_share": 0.0906,
-   "verdict": "From 96 backtest trades, 5,000 random replays: a typical result is +69% and a bad one (1 in 20) is +13%; the chance of ending down is 1%. The same trades in a random order give a typical worst dip of -10% and a bad one of -15% (the real one was -14%): the real order of trades was unluckier than most random orders. Chance of a dip worse than 20%: 2%; worse than 30%: 0%; worse than 50%: 0%."
+   "luck_share": 0.062,
+   "verdict": "From 103 backtest trades, 5,000 random replays: a typical result is +86% and a bad one (1 in 20) is +25%; the chance of ending down is 0%. The same trades in a random order give a typical worst dip of -9% and a bad one of -14% (the real one was -13%): the real order of trades was unluckier than most random orders. Chance of a dip worse than 20%: 1%; worse than 30%: 0%; worse than 50%: 0%."
   },
   "health": {
    "account1": {
@@ -396424,7 +396458,7 @@
   ]
  },
  "playbook": {
-  "generated_at": "2026-11-30T19:54:10+00:00",
+  "generated_at": "2026-11-30T20:55:39+00:00",
   "base": "v7",
   "as_of": "2026-11-30",
   "months": 34,
@@ -396432,13 +396466,13 @@
   "caveat": "Fitted on 3 years (about 36 months) that the versions were also chosen on. Small samples and hindsight: treat as advice, never as a rule. Live results decide.",
   "today": {
    "breadth": 0.3043,
-   "trend": 0.0028,
-   "vix": 22.04,
-   "vix_trend": 0.1349,
-   "vix_term": 0.9701,
-   "rv_iv": 1.4325,
-   "rates": 0.003,
-   "dollar": 0.0284,
+   "trend": 0.0051,
+   "vix": 21.89,
+   "vix_trend": 0.1272,
+   "vix_term": 0.9656,
+   "rv_iv": 1.4461,
+   "rates": -0.006,
+   "dollar": 0.0288,
    "leader": "shops",
    "events": 3.0
   },
@@ -396469,7 +396503,7 @@
     "months": 12,
     "beat_spy_share": 0.5,
     "avg_ours": 0.005,
-    "avg_spy": 0.017,
+    "avg_spy": 0.0169,
     "most_often_best": "v7",
     "most_often_best_name": "v7: v6 + 15-day hold, -50% stop, 35-day options",
     "best_count": 3,
@@ -396485,7 +396519,7 @@
     "months": 11,
     "beat_spy_share": 0.455,
     "avg_ours": 0.0019,
-    "avg_spy": 0.0142,
+    "avg_spy": 0.0141,
     "most_often_best": "v7",
     "most_often_best_name": "v7: v6 + 15-day hold, -50% stop, 35-day options",
     "best_count": 3,
@@ -396501,7 +396535,7 @@
     "months": 11,
     "beat_spy_share": 0.364,
     "avg_ours": -0.0007,
-    "avg_spy": 0.0163,
+    "avg_spy": 0.0162,
     "most_often_best": "v7",
     "most_often_best_name": "v7: v6 + 15-day hold, -50% stop, 35-day options",
     "best_count": 3,
@@ -396517,7 +396551,7 @@
     "months": 11,
     "beat_spy_share": 0.455,
     "avg_ours": 0.0086,
-    "avg_spy": 0.0216,
+    "avg_spy": 0.0215,
     "most_often_best": "earn_075",
     "most_often_best_name": "Current version + earnings lottery tickets (0.75% each)",
     "best_count": 3,
@@ -396708,7 +396742,7 @@
     "months": 14,
     "beat_spy_share": 0.286,
     "avg_ours": -0.0056,
-    "avg_spy": 0.0075,
+    "avg_spy": 0.0074,
     "most_often_best": "earn_075",
     "most_often_best_name": "Current version + earnings lottery tickets (0.75% each)",
     "best_count": 3,
@@ -396737,7 +396771,7 @@
     "months": 8,
     "beat_spy_share": 0.75,
     "avg_ours": 0.0029,
-    "avg_spy": -0.0011,
+    "avg_spy": -0.0012,
     "most_often_best": "v6",
     "most_often_best_name": "v6: v5 without SPY",
     "best_count": 2,
@@ -396808,7 +396842,7 @@
     "months": 12,
     "beat_spy_share": 0.583,
     "avg_ours": 0.0045,
-    "avg_spy": -0.0042,
+    "avg_spy": -0.0043,
     "most_often_best": "trend_cut60",
     "most_often_best_name": "Breadth rule: short holds only when over 60% of stocks are above their 50-day average",
     "best_count": 3,
@@ -396856,7 +396890,7 @@
     "months": 12,
     "beat_spy_share": 0.417,
     "avg_ours": -0.0062,
-    "avg_spy": 0.0032,
+    "avg_spy": 0.0031,
     "most_often_best": "rule_vix",
     "most_often_best_name": "Rule: longer holds with a stop when fear (VIX) is above its 1-year median",
     "best_count": 3,
@@ -396904,7 +396938,7 @@
     "months": 12,
     "beat_spy_share": 0.5,
     "avg_ours": 0.005,
-    "avg_spy": 0.017,
+    "avg_spy": 0.0169,
     "most_often_best": "v7",
     "most_often_best_name": "v7: v6 + 15-day hold, -50% stop, 35-day options",
     "best_count": 3,
@@ -396936,7 +396970,7 @@
     "months": 11,
     "beat_spy_share": 0.455,
     "avg_ours": 0.0019,
-    "avg_spy": 0.0142,
+    "avg_spy": 0.0141,
     "most_often_best": "v7",
     "most_often_best_name": "v7: v6 + 15-day hold, -50% stop, 35-day options",
     "best_count": 3,
@@ -396984,7 +397018,7 @@
     "months": 11,
     "beat_spy_share": 0.455,
     "avg_ours": 0.0086,
-    "avg_spy": 0.0216,
+    "avg_spy": 0.0215,
     "most_often_best": "earn_075",
     "most_often_best_name": "Current version + earnings lottery tickets (0.75% each)",
     "best_count": 3,
@@ -397032,7 +397066,7 @@
     "months": 11,
     "beat_spy_share": 0.364,
     "avg_ours": -0.0007,
-    "avg_spy": 0.0163,
+    "avg_spy": 0.0162,
     "most_often_best": "v7",
     "most_often_best_name": "v7: v6 + 15-day hold, -50% stop, 35-day options",
     "best_count": 3,

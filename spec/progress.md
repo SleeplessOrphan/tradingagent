@@ -20,14 +20,15 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 30 November 2026, 03:55 UTC by the pipeline. Spec status: `ready`._
+_Updated 30 November 2026, 04:25 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 6. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $11.71 of the $10 limit.
+- Waiting in the queue: 11. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $15.28 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
 - ✅ #38 Build a plain-English scoreboard of every version against the S&P: There is now a plain-English scoreboard that shows how close every version is to doubling the S&P 500, from all five start dates. 
+- ⬜ #85 Test bigger bets on the champion only while no jumpy-market warning is on (queued)
 
 ### A2. Nothing off the table
 
@@ -35,11 +36,14 @@ _Updated 30 November 2026, 03:55 UTC by the pipeline. Spec status: `ready`._
 - ✅ #47 Test whether pausing new trades before Fed, inflation and jobs days helps: There is now a study that tests whether skipping new trades just before Fed, inflation and jobs days helps, with a plain-English verdict for each of three variants. 
 - ✅ #48 Load Congress members' stock trades by the date they were published: There is now a loader for Congress members' stock trades that dates each one by the day it became public, and it no longer crashes if a download returns junk. 
 - ✅ #49 Load daily Wikipedia page views as a free measure of crowd interest: There is now a free daily measure of crowd interest in each ticker (Wikipedia page views), dated by the day it became public, ready for testing. 
-- ⬜ #53 Test whether company insiders buying their own stock gives the champion an edge (queued)
+- ✅ #53 Test whether company insiders buying their own stock gives the champion an edge: There is now a test of whether skipping bets against a stock for 30 days after its own company insiders publicly bought shares makes the champion more money, judged from the 5 start dates. 
 - ⬜ #68 Test whether Congress members' published trades give the champion an edge (queued)
 - ⬜ #69 Test whether sudden jumps in Wikipedia page views give the champion an edge (queued)
 - ⬜ #70 Load tariff and chip export announcements by their Federal Register publication date (queued)
 - ⬜ #71 Load Trump's posts about tariffs, chips and markets by the time they were posted (queued)
+- ⬜ #86 Test whether tariff and chip export announcements give the champion an edge (queued)
+- ⬜ #87 Test whether Trump's posts about tariffs and chips give the champion an edge (queued)
+- ⬜ #88 Load the daily share of put versus call buying from Cboe's free statistics (queued)
 
 ### A3. Real prices only, and an edge that holds from most start dates
 
@@ -51,6 +55,7 @@ _Updated 30 November 2026, 03:55 UTC by the pipeline. Spec status: `ready`._
 - ✅ #39 Write the labelled list of smooth, flat and jumpy quarters since 2024: There is now a plain list of every quarter since 2024 labelled smooth, flat or jumpy, with a table of how each technique already tried on real prices did in each kind. 
 - ✅ #50 Measure how early simple numbers warn that a jumpy market has started: There is now a report showing how many days into a jumpy quarter three simple warnings first noticed it, and how often each one cried wolf in calm quarters. 
 - ⬜ #67 Test whether pausing new trades when a jumpy market is warned of helps the champion (queued)
+- ⬜ #84 Replay the best technique for each market type from the 5 start dates (queued)
 
 ### A5. Spend almost nothing
 
@@ -59,5 +64,6 @@ No tasks yet.
 ### A6. Explain everything in plain English
 
 - ✅ #51 Write a plain-English index of every research report: There is now one plain-English page listing every research report with its summary and verdict, and flagging any report that has no beginner summary. 
-- ✅ #52 Add a beginner's glossary of the trading words our reports use: There is now a plain-English glossary page that explains, in alphabetical order, every trading word our reports use, linked from the README and the pipeline guide.
+- ✅ #52 Add a beginner's glossary of the trading words our reports use: There is now a plain-English glossary page that explains, in alphabetical order, every trading word our reports use, linked from the README and the pipeline guide. 
+- ⬜ #83 Write one plain-English page of every signal's verdict so far (queued)
 <!-- pipeline:end -->

@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 30 November 2026, 19:23 UTC by the pipeline. Spec status: `ready`._
+_Updated 30 November 2026, 20:24 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 7. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $41.16 of the $10 limit.
+- Waiting in the queue: 11. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $42.98 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -47,14 +47,18 @@ _Updated 30 November 2026, 19:23 UTC by the pipeline. Spec status: `ready`._
 - ✅ #88 Load the daily share of put versus call buying from Cboe's free statistics: There is now a loader for Cboe's free daily put/call ratio (how many bets on a fall were bought for each bet on a rise), with the day each figure became public and a spike number, ready for testing as a signal. 
 - ⬜ #97 Test whether pausing a stock's new trades around its earnings report helps (queued)
 - ⬜ #107 Make the insider purchase loader say why the SEC download failed and keep what it got (queued)
+- ⬜ #123 Count only major tariff announcements in the tariff and chips test (queued)
+- ⬜ #124 Make the put/call loader find a Cboe source that covers 2024 onwards (queued)
+- ⬜ #127 Test whether spikes in put buying give the champion an edge (queued)
 
 ### A3. Real prices only, and an edge that holds from most start dates
 
 - ✅ #37 Replay every promoted version from the 5 start dates on real prices: Every promoted version can now be replayed from 5 different January 2024 start dates on real prices, with the results saved side by side. 
 - ✅ #46 Build a with-and-without test that checks any signal from the 5 start dates: There is now one fair with-and-without test that checks any signal against the champion from the 5 start dates and says keep, drop or needs more data. 
 - ✅ #95 Check whether the Wikipedia page-view rule still helps at nearby spike levels: There is now a study that tests the Wikipedia page-view rule at 1.5 and 2.5 times the usual views and shows all four levels side by side, so we can see whether the rule is steady or just luck. 
-- ⬜ #96 Check the Wikipedia page-view rule from all 21 start days and over the last 6 months (queued)
+- ✅ #96 Check the Wikipedia page-view rule from all 21 start days and over the last 6 months: There is now a harder test of the Wikipedia page-view rule from all 21 start days and over the last 6 months, ending in a plain keep, drop or needs-more-data verdict. 
 - ⬜ #108 List the trades that older techniques priced from estimates instead of real option prices (queued)
+- ⬜ #126 Check the chip announcement rule from all 21 start days and over the last 6 months (queued)
 
 ### A4. Make money in every market type
 
@@ -75,4 +79,5 @@ No tasks yet.
 - ✅ #52 Add a beginner's glossary of the trading words our reports use: There is now a plain-English glossary page that explains, in alphabetical order, every trading word our reports use, linked from the README and the pipeline guide. 
 - ✅ #83 Write one plain-English page of every signal's verdict so far: There is now one short page that lists every signal idea tested so far, whether it was kept or dropped, and how it did against the plain champion. 
 - ⬜ #111 Show which signal tests are still waiting for their data on the verdicts page (queued)
+- ⬜ #125 List the studies that have never saved a result on the report index (queued)
 <!-- pipeline:end -->

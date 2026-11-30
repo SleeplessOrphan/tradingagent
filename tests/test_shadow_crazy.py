@@ -69,3 +69,13 @@ def test_nothing_to_do_before_the_start_date():
     prices, _ = _prices()
     r = sc.run(prices, "2999-01-01")
     assert all(t["curve"] == [] and t["return"] is None and t["trades"] == 0 for t in r["ideas"])
+
+
+def test_earlier_versions_are_practice_traded_and_follow_the_champion():
+    from agent import shadow
+    assert shadow.practice_versions("v12") == ["v9", "v10", "v11"]
+    assert shadow.practice_versions("v13")[-1] == "v12" or "v12" not in __import__("agent.regimes").regimes.VERSIONS
+    assert shadow.practice_versions("c900") == ["v9", "v10"]   # not a plain version: v9 and v10 only
+    for v in shadow.PRACTICE:
+        assert v in shadow.TRACKS
+    assert "risk5" in shadow.TRACKS   # the champion at 5% per trade, no brakes

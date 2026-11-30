@@ -129,6 +129,20 @@ details.help dd { margin: 0; }
   <h1>Trading agent scoreboard</h1>
   <p class="sub" id="updated"></p>
 
+  <section id="today-box">
+    <h2>Live trading: paper accounts against the practice books</h2>
+    <p class="sub" id="today-sub"></p>
+    <div class="chart" id="today-chart"></div>
+    <div class="toggles" id="today-legend"></div>
+    <div id="today-table"></div>
+    <details class="help"><summary>How to read this section</summary>
+      <p>The <b>paper accounts</b> are real Alpaca practice accounts: real orders, real fills, play money. The
+        <b>practice books</b> never send an order: each night they replay the same days on live prices with estimated
+        option prices, so we can compare versions and ideas that are not trading in an account. Every line starts at
+        $100,000 on the first day, so the lines can be compared directly.</p>
+    </details>
+  </section>
+
   <section>
     <h2>Money over time</h2>
     <p class="sub" id="chart-sub"></p>
@@ -168,7 +182,6 @@ details.help dd { margin: 0; }
     <div class="toggles qbar" id="magic-periods"></div>
     <div class="toggles" id="magic-legend"></div>
     <div class="scroll" id="magic-table-box"></div>
-    <div id="magic-live"></div>
     <div id="magic-cands"></div>
     <details class="help"><summary>How to read this section</summary>
       <p>Every line starts at $100,000 on the first day of real option prices and runs on real prices. Instead of
@@ -944,34 +957,57 @@ function renderMagic8() {
     (l.real_share != null ? ` About ${pct(l.real_share, 0)} of the switched-in trades used real option prices.` : "") +
     (l.base && M.champion && l.base !== M.champion ? ` Built on ${esc(l.base)}; the current version is now ${esc(M.champion)}.` : "") +
     (l.source ? ` Source: ${esc(l.source)}.` : "") + `</p></div>`).join("");
-  renderMagicLive(nice);
 }
 
-// Live practice books for the magic ideas (agent/shadow_crazy.py via scores/shadow.json "crazy"): every day from the
-// shadow start, simulated fills on live stock prices, never sent to a broker.
-function renderMagicLive(nice) {
-  const SH = D.shadow || {}, C = SH.crazy || {}, box = document.getElementById("magic-live");
-  const ideas = C.ideas || [];
-  if (!ideas.length) { box.innerHTML = ""; return; }
-  const champ = (SH.tracks || []).find(t => t.id === SH.base && (t.curve || []).length);
-  const ret = c => (c || []).length ? c[c.length - 1][1] / c[0][1] - 1 : null;
-  const cell = v => v == null ? "–" : `<span class="${cls(v)}">${sgnPct(v, 1)}</span>`;
+// Live trading (top of the page): the three paper accounts against every practice book (agent/shadow.py, including
+// the magic ideas from agent/shadow_crazy.py), all rebased to $100,000 on the shadow start day.
+function renderToday() {
+  const SH = D.shadow || {}, C = SH.crazy || {}, start = SH.start || C.start || "", box = document.getElementById("today-box");
+  const nice = d => d ? new Date(d + "T00:00:00Z").toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"}) : "";
+  const since = pts => (pts || []).filter(p => !start || p[0] >= start);
+  const rebase = pts => { const x = since(pts); return x.length ? x.map(([d, v]) => [d, v / x[0][1] * 100000]) : []; };
+  const ret = c => (c || []).length > 1 ? c[c.length - 1][1] / c[0][1] - 1 : null;
+  const LV = SH.base || (D.champion || {}).version || "the current version";
+  const A2 = D.account2 || {};
+  const trackOf = id => (SH.tracks || []).find(t => t.id === id && !t.error);
+  const ideas = (C.ideas || []).filter(t => !t.error);
   const money = v => (v < 0 ? "−$" : "+$") + Math.abs(Math.round(v)).toLocaleString();
   const lastTxt = t => { const e = (t.entries || []).slice(-1)[0]; if (!e) return "No trades yet";
     const pnl = e.pnl != null ? e.pnl : e.open_pnl;
-    return `${esc(e.symbol)} $${e.strike} call, bought ${nice(e.date)}` + (e.exit_date ? `, sold ${nice(e.exit_date)} (${esc(e.reason)})` : ", still open") +
-      (pnl != null ? `: ${money(pnl)}` : ""); };
-  const rows = ideas.map(t => t.error ? `<tr><td>${esc(t.name)}</td><td colspan="4">Could not run: ${esc(t.error)}</td></tr>` :
-    `<tr><td><b>${esc(t.name)}</b><div class="small">${esc(t.rule || "")}</div></td><td class="num">${cell(t.return)}</td>` +
-    `<td class="num">${t.trades || 0}${t.closed ? ` (${t.wins} of ${t.closed} sold at a profit)` : ""}</td><td class="num">${t.open || 0}</td><td>${lastTxt(t)}</td></tr>`).join("");
-  const champRow = champ ? `<tr><td>${esc(SH.base)} alone, same simulation (for comparison)</td><td class="num">${cell(ret(champ.curve))}</td><td class="num">${champ.trades ?? "–"}</td><td class="num">–</td><td></td></tr>` : "";
-  const to = ideas.map(t => (t.curve || []).slice(-1)[0]).filter(Boolean).map(p => p[0]).sort().slice(-1)[0];
-  box.innerHTML = `<h3 style="margin-top:16px">Live practice: the magic ideas since ${nice(C.start)}</h3>` +
-    `<p class="small">Each idea has its own $100,000 practice book that trades every day on live stock prices, ` +
-    `so we can see how it does from here on. Nothing is sent to a broker: option prices are our estimate, with 3% slippage each way.` +
-    (to ? ` Last update: ${nice(to)}.` : " The first results appear after the first trading days.") + `</p>` +
-    `<div class="scroll"><table><thead><tr><th>Idea</th><th class="num">Result so far</th><th class="num">Trades</th><th class="num">Open now</th><th>Latest trade</th></tr></thead>` +
-    `<tbody>${rows}${champRow}</tbody></table></div>`;
+    return `Latest: ${esc(e.symbol)} $${e.strike} call, bought ${nice(e.date)}` + (e.exit_date ? `, sold ${nice(e.exit_date)} (${esc(e.reason)})` : ", still open") +
+      (pnl != null ? `, ${money(pnl)}` : ""); };
+  const practiceIds = SH.practice || [];
+  const verName = id => id === "risk5" ? `${LV} at 5% per trade, no brakes` : id;
+  const lines = [
+    {id: "a1", name: `Account 1 (paper): ${LV} alone`, short: `Account 1 (${LV})`, color: "--s1", bold: true, points: rebase((D.live || {}).equity), kind: "Paper account", trades: ((A2.account1 || {}).trades)},
+    {id: "a2", name: `Account 2 (paper): ${LV} + AI check`, short: `Account 2 (${LV} + AI)`, color: "--s7", points: rebase((A2.account2 || {}).equity), kind: "Paper account"},
+    {id: "a3", name: `Account 3 (paper): ${LV} + AI debate`, short: `Account 3 (${LV} debate)`, color: "--s4", points: rebase((A2.account3 || {}).equity), kind: "Paper account"},
+    ...(trackOf(LV) ? [{id: "p_" + LV, name: `Practice: ${LV} alone (simulated)`, short: `Practice ${LV}`, color: "--s1", dash: true, points: rebase(trackOf(LV).curve), kind: "Practice book", trades: trackOf(LV).trades,
+      note: "The same version as account 1, simulated: shows how far real fills differ from the simulation"}] : []),
+    ...practiceIds.map((id, i) => ({id, t: trackOf(id)})).filter(x => x.t).map(({id, t}, i) => ({id: "p_" + id, name: `Practice: ${verName(id)}`,
+      short: `Practice ${id === "risk5" ? LV + " 5%" : id}`, color: ["--s5", "--s6", "--s8", "--s3", "--neutral"][i % 5], dash: true, points: rebase(t.curve), kind: "Practice book", trades: t.trades,
+      note: id === "risk5" ? "The version trading now, with the biggest bets the contest allows" : (t.name || "") + " (an earlier version, no longer trading live)"})),
+    ...ideas.map((t, i) => ({id: "i_" + t.id, name: `Practice: ${t.name}`, short: t.name.split(" ").slice(0, 3).join(" "), color: ["--s4", "--s6", "--s5"][i % 3], dash: true,
+      points: rebase(t.curve), kind: "Practice book (magic idea)", trades: t.trades, note: (t.rule || "") + " " + lastTxt(t), open: t.open, wins: t.wins, closed: t.closed})),
+    {id: "spy", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: rebase((A2.spy || {}).equity), kind: "Benchmark"},
+  ];
+  const shown = lines.filter(l => l.points.length);
+  const waiting = lines.filter(l => !l.points.length && l.kind !== "Benchmark").map(l => l.short);
+  const last = shown.map(l => l.points[l.points.length - 1][0]).sort().slice(-1)[0];
+  document.getElementById("today-sub").textContent = start ? `What $100,000 became in each paper account and practice book since ${nice(start)}` +
+    (last ? `, up to ${nice(last)}.` : ".") + (waiting.length ? ` Still waiting for their first two trading days: ${waiting.join(", ")}.` : "") : "Starts with the first practice run.";
+  if (!shown.length) { document.getElementById("today-chart").innerHTML = ""; document.getElementById("today-table").innerHTML = ""; return; }
+  toggledChart("today-lines", document.getElementById("today-chart"), document.getElementById("today-legend"), shown,
+    {baseline: 100000, height: 320, label: "Live trading: value of $100,000 in each account and practice book",
+     empty: `Lines appear after the first trading days from ${nice(start)}.`});
+  const cell = v => v == null ? "–" : `<span class="${cls(v)}">${sgnPct(v, 1)}</span>`;
+  const rows = shown.slice().sort((a, b) => (ret(b.points) ?? -9) - (ret(a.points) ?? -9)).map(l =>
+    `<tr><td><i style="display:inline-block;width:10px;height:3px;${swatch(l)};margin-right:6px;vertical-align:middle"></i><b>${esc(l.name)}</b>` +
+    (l.note ? `<div class="small">${esc(l.note)}</div>` : "") + `</td><td>${esc(l.kind)}</td><td class="num">${cell(ret(l.points))}</td>` +
+    `<td class="num">${l.trades ?? "–"}${l.closed ? ` (${l.wins} of ${l.closed} sold at a profit)` : ""}</td><td class="num">${l.open ?? "–"}</td></tr>`).join("");
+  document.getElementById("today-table").innerHTML = `<div class="scroll"><table><thead><tr><th>Line</th><th>Kind</th><th class="num">Result so far</th>` +
+    `<th class="num">Trades</th><th class="num">Open now</th></tr></thead><tbody>${rows}</tbody></table></div>` +
+    `<p class="small">Practice books never send orders: option prices are our estimate, with 3% slippage each way. A trade still open is valued at the last close.</p>`;
 }
 
 function renderFive() {
@@ -1335,6 +1371,7 @@ table(document.getElementById("promising"), [
 
 function renderCharts() {
   try { renderMagic8(); } catch (e) { console.error(e); }   // never lets this section stop the rest of the page
+  try { renderToday(); } catch (e) { console.error(e); }
   const S = D.summary || {}, C = S.chart || {};
   const snames = {debit: "Debit spreads", credit: "Credit spreads", single: "Single options"};
   const scolor = {debit: "--s5", credit: "--s7", single: "--s4"};

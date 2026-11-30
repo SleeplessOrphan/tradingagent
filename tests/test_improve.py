@@ -233,16 +233,23 @@ def test_static_failure_gets_one_repair_round(sandbox, prices):
     assert a["coder_rounds"] == 2 and a["outcome"] in ("failed_gate", "promoted")
 
 
-def test_budget_cap_stops_ai_calls_and_does_not_restart_next_month(sandbox, prices):
-    history.add_spend("openai", "adversary", config.IMPROVE.total_ai_budget_usd, 1, 1, sandbox)
+def test_budget_cap_stops_ai_calls_and_a_new_month_starts_fresh(sandbox, prices):
+    # Kirsten, 30 Nov 2026: a $25 budget each month from December (November raised to $50); the loop keeps
+    # running into a new month instead of stopping for good.
+    history.add_spend("openai", "adversary", history.month_cap(), 1, 1, sandbox)
     llm = FakeLLM()
     assert loop.run_cycle(llm, sandbox, years=1.0, prices=prices) == [] and llm.calls == []
-    # move that spend to last month: the monthly cap resets but the all-time cap still stops the loop
+    # move that spend to last month: this month's budget is fresh again
     s = history.read_spend(sandbox)
     s["2000-01"] = s.pop(history.month_key())
     sandbox.spend.write_text(json.dumps(s))
-    st = history.budget_status(config.IMPROVE.monthly_ai_budget_usd, config.IMPROVE.total_ai_budget_usd, sandbox)
-    assert not st["ok"] and "total" in st["reason"]
+    st = history.budget_status(*history.ai_caps(sandbox), sandbox)
+    assert st["ok"]
+
+
+def test_monthly_caps():
+    assert history.month_cap("2026-11") == 50.0
+    assert history.month_cap("2026-12") == 25.0 == history.month_cap("2027-03")
 
 
 def test_cycle_tries_several_ideas_and_variants_but_gates_one(sandbox, prices):
@@ -335,13 +342,14 @@ def test_prices_follow_model_and_date():
 
 
 def test_budget_never_goes_over_the_cap(sandbox, prices):
-    # $19.96 already spent: the planner's worst-case cost + reserve no longer fits under the loop's $20
-    # (the $25 cap minus the $5 kept for the live AI Judges)
-    history.add_spend("google", "planner", 19.96, 1, 1, sandbox)
+    # $0.04 short of the loop's share (this month's budget minus the $5 kept for the live AI Judges): the
+    # planner's worst-case cost + reserve no longer fits
+    share = history.month_cap() - config.IMPROVE.judge_reserve_usd
+    history.add_spend("google", "planner", share - 0.04, 1, 1, sandbox)
     recs = loop.run_cycle(FakeLLM(), sandbox, years=1.0, prices=prices)
     assert recs and recs[0]["outcome"] == "skipped_budget"
-    assert history.total_spend(sandbox) == 19.96
-    # at $20 the loop does not even start a cycle: the rest is the Judges'
+    assert round(history.total_spend(sandbox), 6) == round(share - 0.04, 6)
+    # at the share the loop does not even start a cycle: the rest is the Judges'
     history.add_spend("google", "planner", 0.04, 1, 1, sandbox)
     assert loop.run_cycle(FakeLLM(), sandbox, years=1.0, prices=prices) == []
 

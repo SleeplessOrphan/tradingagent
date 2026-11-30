@@ -35,7 +35,7 @@ from .. import scoring
 from ..config import BACKTEST, CACHE_DIR, IMPROVE, LOG_DIR, ROOT, SCORE_DIR, TRAIN_UNIVERSE, WATCHLIST
 from ..models import champion_key
 from . import guards, prompts
-from .history import (Paths, add_spend, append_attempt, budget_status, month_spend, now, read_attempts,
+from .history import (Paths, add_spend, ai_caps, append_attempt, budget_status, month_spend, now, read_attempts,
                       read_champions,
                       record_champion)
 from .history import current_tier
@@ -559,16 +559,18 @@ def multi_start(rec: dict, evaluation: dict, gate: dict, paths: Paths, champ_key
 def loop_caps(paths: Paths = Paths()) -> tuple[float, float]:
     """(monthly, total) caps for the LOOP: the full caps minus what is left of the Judges' reserve, so the
     loop can never use the money kept for the live AI Judges. The Judges themselves use the full caps."""
-    from .history import judge_spend
-    held = max(IMPROVE.judge_reserve_usd - judge_spend(paths), 0.0)
-    return IMPROVE.monthly_ai_budget_usd - held, IMPROVE.total_ai_budget_usd - held
+    from .history import judge_spend, month_key
+    held = max(IMPROVE.judge_reserve_usd - judge_spend(paths, month_key()), 0.0)   # the reserve is per month too
+    monthly, total = ai_caps(paths)
+    return monthly - held, total - held
 
 
 def loop_budget(paths: Paths = Paths()) -> dict:
     monthly, total = loop_caps(paths)
     b = budget_status(monthly, total, paths)
-    if not b["ok"] and total < IMPROVE.total_ai_budget_usd:
-        b["reason"] += f" (the loop's share; ${IMPROVE.total_ai_budget_usd - total:.2f} is kept for the live AI Judges)"
+    full = ai_caps(paths)[1]
+    if not b["ok"] and total < full:
+        b["reason"] += f" (the loop's share; ${full - total:.2f} is kept for the live AI Judges)"
     return b
 
 
@@ -611,7 +613,7 @@ def run_cycle(llm, paths: Paths = Paths(), source: str = "auto", years: float | 
         worst = worst_case_cost(roles[role], system, prompt) + IMPROVE.budget_reserve_usd
         if b["spent_total"] + worst > cap_total or b["spent_month"] + worst > cap_month:
             raise BudgetExceeded(f"next {role} call could cost up to ${worst:.2f}, which would go over the loop's "
-                                 f"${cap_total:.2f} share of the ${IMPROVE.total_ai_budget_usd:g} budget "
+                                 f"${cap_total:.2f} share of the ${ai_caps(paths)[0]:g} monthly budget "
                                  f"(spent ${b['spent_total']:.2f}; the rest is kept for the AI Judges)")
         try:
             reply = llm.ask(roles[role], system, prompt)

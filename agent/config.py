@@ -128,8 +128,11 @@ class ImproveLimits:
     # `multi_start_min_pass` of them AND its average delta over all starts beats `gate_margin`.
     multi_start_offsets: tuple = (0, 2, 5, 10, 15)
     multi_start_min_pass: int = 3
-    monthly_ai_budget_usd: float = 25.0    # hard monthly AI spending cap for the loop
-    total_ai_budget_usd: float = 25.0      # all-time cap: cycles run back to back until it is used, then STOP
+    # AI budget per calendar month (UTC), loop + live AI Judges together. Kirsten, 30 Nov 2026: "$50" for the rest of
+    # November, then "Let's just do 25" a month from 1 December; the loop keeps running into each new month.
+    # (Until 30 Nov there was a $25 all-time cap and the loop stopped for good when it was used.)
+    monthly_ai_budget_usd: float = 25.0
+    monthly_ai_budget_overrides: tuple = (("2026-11", 50.0),)
     budget_reserve_usd: float = 1.00       # a call is only made if its worst-case cost plus $1 still fits under the cap
                                            # ($1 covers what the loop and the trading runs spend at the same time)
     judge_reserve_usd: float = 5.00        # kept back for the live AI Judges (accounts 2 and 3): the loop stops this far

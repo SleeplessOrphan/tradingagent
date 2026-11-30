@@ -9,6 +9,14 @@
 source "$(dirname "$0")/lib.sh"
 pipeline_on || { log "pipeline is off here"; exit 0; }
 ensure_labels
+# A monthly-budget pause lifts itself when a new month starts (the spend count starts again from zero).
+# Pauses Kirsten opened by hand have no budget-month marker and are never touched.
+month=$(date -u +%Y-%m)
+for p in $(gh issue list --label pause --state open --json number,body \
+    -q ".[] | select(.body | test(\"<!-- budget-month:\")) | select(.body | contains(\"<!-- budget-month:$month -->\") | not) | .number"); do
+  gh issue close "$p" --comment "A new month has started, so the monthly AI budget is fresh. Carrying on." >/dev/null
+  alert "▶️ New month: the monthly AI budget pause (#$p) has lifted itself. The queue carries on."
+done
 if paused; then log "paused: watchdog idle"; exit 0; fi
 
 declare -A STAGE_WORKFLOW=([tests]=pipeline-adversary-tests [code]=pipeline-coder [ci]=pipeline-ci [review]=pipeline-adversary-review [aftermerge]=pipeline-aftermerge)

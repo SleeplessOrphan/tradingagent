@@ -4,6 +4,9 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Added `research/politician_trades.py`: loads Congress members' stock trades dated by the day they were
+  published (up to 45 days after the trade), so later studies cannot peek ahead.
+
 - Added `research/fed_days.py`: a study that tests skipping new trades the day before, and the day of, Fed, inflation
   and jobs announcements (three variants, each with a keep / drop / needs more data verdict).
 

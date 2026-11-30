@@ -37,6 +37,8 @@ FRESHNESS: dict | None = None   # set by forecasts(): newest bar and stale-symbo
 # Account 1 records each trade it places in today's plan (agent/plan.py); account 2 copies only those.
 PLAN_ENTRIES: list | None = None
 SAVE_AS_WE_GO = False  # set by main() for real runs: write positions.json after every order, not only at the end
+# Stocks the champion stood aside from today on purpose (v11's crash-search rule): symbol -> reason. Set by forecasts().
+STOOD_ASIDE: dict[str, str] = {}
 # The most an AI review can scale a bet by (judge 1.5x; debate 1.25x), for the size check made before paying for it
 AI_MAX_MULT = 1.5
 
@@ -267,10 +269,45 @@ def forecasts(source: str):
         log.append("forecasts", {"date": fc.date.date(), "symbol": fc.symbol, "p_up": round(fc.p_up, 4),
                                  "direction": fc.direction, "confidence": round(fc.confidence, 4),
                                  "model": f"{model.name}/{model.version}", "model_key": key})
+    note_stand_aside(model, latest, fcs, key)
     closes = {s: float(prices[s]["close"].iloc[-1]) for s in WATCHLIST if s in prices}
     PRICES.clear()
     PRICES.update({s: prices[s] for s in WATCHLIST if s in prices})
     return fcs, closes, params, key
+
+
+def note_stand_aside(model, latest, fcs, key) -> None:
+    """v11 sits out new calls while Google 'stock market crash' searches are CRASH_X times usual. Record that
+    decision in the run log (events, skips and logs/stand_aside.csv), with what the plain v9 forecast would have
+    been, so a quiet day reads as a choice and not a fault. On those days the nightly shadow step also
+    practice-trades "v10 at 5% per trade, no brakes" (agent/shadow.py, no orders). Never stops the run."""
+    STOOD_ASIDE.clear()
+    col, x = getattr(model, "CRASH_COL", None), getattr(model, "CRASH_X", None)
+    if not col or x is None or col not in latest:
+        return
+    try:
+        crash = {s: float(v) for s, v in zip(latest["symbol"], latest[col].astype(float))}
+        reading = max((v for v in crash.values() if v == v), default=float("nan"))
+        if not reading >= x:
+            shown = "no reading" if reading != reading else f"{reading:.2f}x usual"
+            log.event(f"crash searches: {shown} (v11 sits out calls at {x:g}x): trading as normal")
+            return
+        raw = {f.symbol: f.p_up for f in model.forecast(latest.drop(columns=[col]))}
+        held = [fc.symbol for fc in fcs if abs(fc.p_up - 0.5) < 1e-9 and raw.get(fc.symbol, 0.5) > 0.5
+                and crash.get(fc.symbol, 0.0) >= x]
+        for sym in held:
+            STOOD_ASIDE[sym] = (f"v11 stood aside on purpose: Google 'stock market crash' searches are {reading:.1f}x "
+                                f"usual (it sits out new calls at {x:g}x). Without this rule the forecast was a "
+                                f"{raw[sym]:.0%} chance of a rise")
+        log.append("stand_aside", {"date": max(fc.date for fc in fcs).date() if fcs else None, "model_key": key,
+                                   "rule": "crash_search", "reading": round(reading, 3), "threshold": x,
+                                   "symbols": " ".join(held),
+                                   "would_have_p_up": " ".join(f"{s}:{raw[s]:.3f}" for s in held)})
+        log.event(f"v11 is standing aside from new calls today: Google 'stock market crash' searches are "
+                  f"{reading:.1f}x usual (limit {x:g}x). Calls it would otherwise have weighed: "
+                  f"{', '.join(held) or 'none'}. Tonight's shadow step practice-trades v10 at 5% (no orders).")
+    except Exception as exc:   # a note must never stop trading
+        log.event(f"could not record the stand-aside note: {exc!r}", "warn")
 
 
 def _equity_history() -> list[float]:
@@ -356,7 +393,10 @@ def _open_one(broker, spreads, acct, fc, closes, params, key, dry_run, today, st
     spot = broker.latest_price(fc.symbol) if broker else closes[fc.symbol]
     idea = decide(fc, spot, params)
     if idea is None:
-        skip(fc, why_no_idea(fc, params), "signal")
+        if fc.symbol in STOOD_ASIDE:
+            skip(fc, STOOD_ASIDE[fc.symbol], "stand_aside")
+        else:
+            skip(fc, why_no_idea(fc, params), "signal")
         return
     if opened >= params.max_new_trades_per_day:
         skip(fc, f"already opened the most new trades allowed in a day ({params.max_new_trades_per_day})", "limit")

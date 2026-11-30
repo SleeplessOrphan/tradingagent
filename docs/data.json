@@ -166449,7 +166449,7 @@
   "to": "2026-11-27",
   "champion": "v12"
  },
- "generated_at": "2026-11-30T17:54:31+00:00",
+ "generated_at": "2026-11-30T17:54:57+00:00",
  "live_model": "c693_faster_vol_recovery_with_t",
  "champion": {
   "key": "c693_faster_vol_recovery_with_t",
@@ -210861,11 +210861,11 @@
     ],
     [
      "2026-11-30",
-     100476.42
+     100793.57
     ]
    ],
-   "profit": 476.42,
-   "return": 0.00476,
+   "profit": 793.57,
+   "return": 0.00794,
    "worst_dip": 0.0
   },
   "days": [
@@ -210877,7 +210877,7 @@
     "a1_day": 0.0,
     "a2_day": 0.0,
     "a3_day": 0.0,
-    "spy": 100476.42
+    "spy": 100793.57
    },
    {
     "date": "2026-11-29",
@@ -211001,7 +211001,7 @@
   ]
  },
  "calibration": {
-  "generated_at": "2026-11-30T16:55:27+00:00",
+  "generated_at": "2026-11-30T17:53:59+00:00",
   "backtest": {
    "n": 1976,
    "claimed": 0.562,
@@ -211661,7 +211661,7 @@
   "backtest_available": true,
   "live_forecasts": 25,
   "live_trade_rows": 0,
-  "live_balance_rows": 7,
+  "live_balance_rows": 8,
   "live_forecasts_by_champion": 5,
   "forecasts": {
    "matched": 5,
@@ -218912,7 +218912,7 @@
   ]
  },
  "shadow": {
-  "generated_at": "2026-11-30T16:55:44+00:00",
+  "generated_at": "2026-11-30T17:54:17+00:00",
   "start": "2026-11-30",
   "base": "v12",
   "days": 1,
@@ -218964,7 +218964,7 @@
      {
       "date": "2026-11-30",
       "symbol": "AAPL",
-      "p_up": 0.5387
+      "p_up": 0.5492
      },
      {
       "date": "2026-11-30",
@@ -218988,6 +218988,12 @@
      }
     ]
    }
+  ],
+  "practice": [
+   "v9",
+   "v10",
+   "v11",
+   "risk5"
   ],
   "note": "starts on 2026-11-30; nothing to show until two trading days have passed",
   "sitout": {
@@ -219013,10 +219019,10 @@
      "curve": [
       [
        "2026-11-30",
-       99936.99
+       99933.64
       ]
      ],
-     "return": -0.0006300999999999668,
+     "return": -0.0006635999999999864,
      "trades": 1,
      "closed": 0,
      "open": 1,
@@ -219025,14 +219031,14 @@
       {
        "date": "2026-11-30",
        "symbol": "NFLX",
-       "strike": 62.0,
+       "strike": 63.0,
        "expiry": "2027-01-04",
-       "qty": 8,
-       "entry_price": 2.704,
-       "cost": 2163.21,
+       "qty": 9,
+       "entry_price": 2.5314,
+       "cost": 2278.29,
        "why": "moved least like the others",
        "pnl": null,
-       "open_pnl": -64.91
+       "open_pnl": -68.38
       }
      ]
     },
@@ -219045,15 +219051,28 @@
      "curve": [
       [
        "2026-11-30",
-       100000.0
+       99965.01
       ]
      ],
-     "return": 0.0,
-     "trades": 0,
+     "return": -0.0003499000000000141,
+     "trades": 1,
      "closed": 0,
-     "open": 0,
+     "open": 1,
      "wins": 0,
-     "entries": []
+     "entries": [
+      {
+       "date": "2026-11-30",
+       "symbol": "AAPL",
+       "strike": 362.0,
+       "expiry": "2027-01-04",
+       "qty": 1,
+       "entry_price": 12.0148,
+       "cost": 1201.48,
+       "why": "fell -1.0% while 13 of the others rose",
+       "pnl": null,
+       "open_pnl": -36.04
+      }
+     ]
     },
     {
      "id": "round62",
@@ -219079,7 +219098,7 @@
   }
  },
  "scorecard": {
-  "generated_at": "2026-11-30T16:55:53+00:00",
+  "generated_at": "2026-11-30T17:54:23+00:00",
   "start": "2026-11-30",
   "accounts": [
    {
@@ -219088,7 +219107,7 @@
      "status": "ok",
      "trading_days": 1,
      "days_with_runs": 1,
-     "runs": 3,
+     "runs": 4,
      "expected_runs": 6,
      "missing_days": [],
      "errors": 0,
@@ -219127,7 +219146,7 @@
      "status": "ok",
      "trading_days": 1,
      "days_with_runs": 1,
-     "runs": 3,
+     "runs": 4,
      "expected_runs": 6,
      "missing_days": [],
      "errors": 0,
@@ -219166,7 +219185,7 @@
      "status": "ok",
      "trading_days": 1,
      "days_with_runs": 1,
-     "runs": 3,
+     "runs": 4,
      "expected_runs": 6,
      "missing_days": [],
      "errors": 0,
@@ -219224,7 +219243,7 @@
    }
   },
   "fills": {
-   "generated_at": "2026-11-30T16:55:27+00:00",
+   "generated_at": "2026-11-30T17:53:59+00:00",
    "now": {
     "iv_multiplier": 1.15,
     "iv_floor": 0.12,
@@ -219242,7 +219261,7 @@
    "verdict": "Option prices: no real quotes logged yet. Fills: no real fills yet. Needs 20 more quotes and 10 more fills before suggesting new settings."
   },
   "drift": {
-   "generated_at": "2026-11-30T16:55:28+00:00",
+   "generated_at": "2026-11-30T17:54:00+00:00",
    "rules": {
     "window": 20,
     "min_n": 10,
@@ -219534,7 +219553,7 @@
    }
   },
   "montecarlo": {
-   "generated_at": "2026-11-30T16:55:28+00:00",
+   "generated_at": "2026-11-30T17:54:00+00:00",
    "champion": "c693_faster_vol_recovery_with_t",
    "period": [
     "2024-01-02",
@@ -370888,7 +370907,7 @@
   ]
  },
  "playbook": {
-  "generated_at": "2026-11-30T16:55:56+00:00",
+  "generated_at": "2026-11-30T17:54:25+00:00",
   "base": "v7",
   "as_of": "2026-11-30",
   "months": 34,
@@ -370896,13 +370915,13 @@
   "caveat": "Fitted on 3 years (about 36 months) that the versions were also chosen on. Small samples and hindsight: treat as advice, never as a rule. Live results decide.",
   "today": {
    "breadth": 0.3043,
-   "trend": 0.0005,
-   "vix": 23.04,
-   "vix_trend": 0.1864,
-   "vix_term": 0.9842,
-   "rv_iv": 1.3677,
-   "rates": 0.045,
-   "dollar": 0.0298,
+   "trend": 0.004,
+   "vix": 22.41,
+   "vix_trend": 0.154,
+   "vix_term": 0.9743,
+   "rv_iv": 1.4107,
+   "rates": 0.032,
+   "dollar": 0.03,
    "leader": "shops",
    "events": 3.0
   },

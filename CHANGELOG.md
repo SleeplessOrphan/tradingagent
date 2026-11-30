@@ -6,6 +6,9 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 - Pipeline back on Sonnet at medium effort (Opus only for the third, escalation round) and $1.50 a task, a day
   early: Kirsten 30 Nov, Opus passed first time about as often as Sonnet after the pipeline fixes but cost 3 times as much.
+- Added `research/signal_verdicts.py`: one plain-English page (`research/results/signal_verdicts.md`) with every
+  signal test's verdict side by side, kept ones first, showing start dates won, the average change against the
+  plain champion in percentage points, the lowest real-priced share and a link to each signal's own report.
 - Research runs may now save result files up to 25 MB (was 2 MB). The Federal Register list of tariff and chip
   announcements is public data but bigger than 2 MB, so its run was refused. Plain vendor data is still always refused.
 - Added `research/trump_posts.py`: loads Trump's Truth Social posts about tariffs, chips and the stock market from

@@ -4,6 +4,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Added `research/calm_size.py`: tests betting 3% or 4% per trade (instead of the champion's own size) only while no
+  jumpy-market warning is on, and writes `research/results/calm_size.md`. Research only; live trading is unchanged.
 - Added `research/best_by_type.py`: replays the best techniques for smooth, flat and jumpy quarters (plus the
   champion) from the 5 start dates and says on how many of them each beat the champion.
 - The improvement loop and the pipeline now retry starting their next run a few times. On 30 Nov GitHub refused one

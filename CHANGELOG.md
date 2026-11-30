@@ -4,6 +4,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- New: `research/jumpy_losses.py` breaks down which of the champion's trades win and lose (by quarter type, by each jumpy warning on or off, and calls versus puts and stocks while a warning is on), so the next switch can target only the losers (#109).
+
 - Changed: the insider purchase loader now explains in plain English why an SEC download failed, keeps the quarters that worked, and accepts a `SEC_USER_AGENT` setting (#107).
 
 - New: `research/earnings_days.py` tests pausing a stock's new trades around its own earnings report (two versions) and says keep, drop or needs more data (#97).

@@ -4,6 +4,9 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Added `research/report_index.py`: builds one plain-English page (`research/results/README.md`) listing every
+  research report with its title, summary, verdict and date, and flagging reports with no beginner summary.
+
 - Added `research/jumpy_warning.py`: measures how many days into a jumpy quarter three simple daily warnings
   first fire, and how often they fire in smooth or flat quarters (false alarms).
 

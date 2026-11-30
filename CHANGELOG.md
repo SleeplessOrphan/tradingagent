@@ -4,6 +4,9 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Added `research/policy_signal.py`: tests skipping new trades for 2 trading days after a tariff announcement (all
+  stocks) or a chip export announcement (chip makers), dated by Federal Register publication day, and writes
+  `research/results/policy_signal.md`. Research only; live trading is unchanged.
 - Added `research/calm_size.py`: tests betting 3% or 4% per trade (instead of the champion's own size) only while no
   jumpy-market warning is on, and writes `research/results/calm_size.md`. Research only; live trading is unchanged.
 - Added `research/best_by_type.py`: replays the best techniques for smooth, flat and jumpy quarters (plus the

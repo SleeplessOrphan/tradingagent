@@ -90,3 +90,26 @@ def test_three_way_split_is_the_average_of_the_three_books():
     last = [books[k]["curve"][-1][1] for k in ("odd45", "left54", "round62")]
     assert abs(s["curve"][-1][1] - sum(last) / 3) < 0.02
     assert s["trades"] == sum(books[k]["trades"] for k in ("odd45", "left54", "round62"))
+
+
+def test_race_holds_whichever_did_better_over_the_last_ten_days():
+    days = [d.date().isoformat() for d in pd.bdate_range("2026-12-01", periods=30)]
+    champ = [[d, 100000.0 * (1.01 ** k)] for k, d in enumerate(days)]          # rises 1% a day
+    idea = {"id": "round62", "name": "#62 round-number magnet",
+            "curve": [[d, 100000.0 * (0.99 ** k)] for k, d in enumerate(days)]}  # falls 1% a day
+    r = sc.race(champ, idea, "v12")
+    assert r["holding"] == "v12" and r["switches"] == 0
+    assert abs(r["curve"][-1][1] - champ[-1][1]) < 1   # always with the champion, so it matches it
+    flipped = sc.race(idea["curve"], {**idea, "curve": champ}, "v12")
+    assert flipped["holding"] == "#62 round-number magnet"
+    assert flipped["curve"][-1][1] < champ[-1][1]      # first 10 days with the falling book, no peeking
+
+
+def test_races_are_added_for_62_and_138():
+    prices, idx = _prices()
+    crazy = sc.run(prices, idx[100].date().isoformat())
+    champ = [[d, 100000.0] for d, _ in crazy["ideas"][0]["curve"]]
+    sc.add_races(crazy, champ, "v12")
+    ids = [t["id"] for t in crazy["ideas"]]
+    assert ids[-2:] == ["race_round62", "race_split138"]
+    assert all(not t.get("error") and t["curve"] for t in crazy["ideas"][-2:])

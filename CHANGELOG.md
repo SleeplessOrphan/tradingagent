@@ -4,6 +4,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Pipeline: until 1 December every agent uses Opus at high effort (Kirsten has promo credit to use up), with
+  a $5 per-task limit. Back to Sonnet and $1.50 on 1 December.
 - Pipeline: the "monthly AI budget reached" pause now lifts itself when the next month starts, instead of
   waiting for someone to close it. Pauses opened by hand are left alone.
 - Added `research/report_index.py`: builds one plain-English page (`research/results/README.md`) listing every

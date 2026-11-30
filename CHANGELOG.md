@@ -4,6 +4,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Added `research/best_by_type.py`: replays the best techniques for smooth, flat and jumpy quarters (plus the
+  champion) from the 5 start dates and says on how many of them each beat the champion.
 - Pipeline back on Sonnet at medium effort (Opus only for the third, escalation round) and $1.50 a task, a day
   early: Kirsten 30 Nov, Opus passed first time about as often as Sonnet after the pipeline fixes but cost 3 times as much.
 - Added `research/signal_verdicts.py`: one plain-English page (`research/results/signal_verdicts.md`) with every

@@ -158,6 +158,27 @@ details.help dd { margin: 0; }
     </details>
   </section>
 
+  <section id="magic-box">
+    <h2>Magic 8 Ball: what if we knew when to switch?</h2>
+    <p class="old" id="magic-hindsight"><b>Hindsight only.</b> These lines use dates picked <i>after</i> looking at the
+      results: the stretches where the current version lost money. The program cannot trade them yet, because it has no
+      rule that spots those stretches in advance. They show the prize waiting if we can find such a rule.</p>
+    <p class="sub" id="magic-sub"></p>
+    <div class="chart" id="magic-chart"></div>
+    <div class="toggles qbar" id="magic-periods"></div>
+    <div class="toggles" id="magic-legend"></div>
+    <div class="scroll" id="magic-table-box"></div>
+    <div id="magic-cands"></div>
+    <details class="help"><summary>How to read this section</summary>
+      <p>Every line starts at $100,000 on the first day of real option prices and runs on real prices. Instead of
+        3-month blocks, the chart is split at the two stretches where the current version lost money (red bands). In
+        between (green bands) the current version does well.</p>
+      <p>A <b>magic candidate</b> runs the current version in the green bands and switches to a different idea in the red
+        ones. The table shows how each line did in each band, so you can see whether a candidate really fixes the red
+        bands. Tap a band above the chart to hide it, or a name to hide its line.</p>
+    </details>
+  </section>
+
   <section>
     <h2>Three years (real option prices from January 2024, estimated before)</h2>
     <p class="sub" id="three-sub">The chart above shows only the stretch with real option prices. This one shows the same
@@ -552,8 +573,10 @@ function lineChart(el, series, opts = {}) {
   }
   // opts.quarters: [{quarter: "2024Q1", kind}], opts.quarterOff: {"2024Q1": true} hides that 3-month block; the
   // chart then closes the gap so the blocks still switched on sit side by side (time runs in trading days)
+  // opts.periodOf / opts.kinds / opts.periodTitle swap the 3-month blocks for other periods (Magic 8 Ball)
+  const pOf = opts.periodOf || quarterOf, KINDS = opts.kinds || QKIND;
   const qOff = opts.quarters ? (opts.quarterOff || {}) : {};
-  const shown = p => !qOff[quarterOf(p[0])];
+  const shown = p => !qOff[pOf(p[0])];
   const dates = [...new Set(all.filter(shown).map(p => p[0]))].sort();
   if (!dates.length) { el.innerHTML = `<p class="empty">${opts.emptyQuarters || "Switch a 3-month block on."}</p>`; return; }
   const t = d => new Date(d + "T00:00:00Z").getTime();
@@ -574,17 +597,17 @@ function lineChart(el, series, opts = {}) {
   if (opts.quarters) {   // a band per 3-month block, its kind (judged on the S&P) written on top
     const kindOf = Object.fromEntries(opts.quarters.map(q => [q.quarter, q.kind]));
     const groups = [];
-    for (const d of dates) { const q = quarterOf(d), last = groups[groups.length - 1];
+    for (const d of dates) { const q = pOf(d), last = groups[groups.length - 1];
       if (last && last.q === q) last.b = d; else groups.push({q, a: d, b: d}); }
     groups.forEach((gq, i) => {
       const a = i ? (X(groups[i - 1].b) + X(gq.a)) / 2 : m.l, b = i < groups.length - 1 ? (X(gq.b) + X(groups[i + 1].a)) / 2 : W - m.r;
-      const k = kindOf[gq.q], col = QKIND[k] ? css(QKIND[k].color) : css("--neutral");
+      const k = kindOf[gq.q], col = KINDS[k] ? css(KINDS[k].color) : css("--neutral");
       g += `<rect x="${a}" y="${m.t}" width="${Math.max(0, b - a)}" height="${H - m.t - m.b}" fill="${col}" opacity="${k ? 0.07 : 0.03}"/>`;
       g += `<rect x="${a}" y="2" width="${Math.max(0, b - a - 1)}" height="${m.t - 6}" rx="3" fill="${col}" opacity="${k ? 0.18 : 0.08}"/>`;
-      if (i) g += `<line x1="${a}" x2="${a}" y1="2" y2="${H - m.b}" stroke="${css("--border")}" stroke-width="${qGap(groups[i - 1].q, gq.q) ? 2.5 : 1}"/>`;
+      if (i) g += `<line x1="${a}" x2="${a}" y1="2" y2="${H - m.b}" stroke="${css("--border")}" stroke-width="${(opts.periodOf ? false : qGap(groups[i - 1].q, gq.q)) ? 2.5 : 1}"/>`;
       const wd = b - a, cx = (a + b) / 2, [yr, qn] = gq.q.split("Q");
-      const top = wd > 56 ? `Q${qn} ${yr}` : wd > 26 ? `Q${qn} '${yr.slice(2)}` : `Q${qn}`;
-      const bot = k ? (wd > 40 ? QKIND[k].label : QKIND[k].label[0]) : (wd > 40 ? "not rated" : "–");
+      const top = opts.periodTitle ? opts.periodTitle(gq.q, wd) : wd > 56 ? `Q${qn} ${yr}` : wd > 26 ? `Q${qn} '${yr.slice(2)}` : `Q${qn}`;
+      const bot = k ? (wd > 40 ? KINDS[k].label : KINDS[k].tiny ?? KINDS[k].label[0]) : (wd > 40 ? "not rated" : "–");
       g += `<text x="${cx}" y="15" text-anchor="middle" font-size="${wd > 26 ? 10.5 : 9}" fill="${css("--text-2")}">${top}</text>`;
       g += `<text x="${cx}" y="${m.t - 8}" text-anchor="middle" font-size="${wd > 26 ? 10.5 : 9}" font-weight="600" fill="${col}">${bot}</text>`;
     });
@@ -645,8 +668,8 @@ function lineChart(el, series, opts = {}) {
     let best = dates[0], bd = Infinity;
     for (const d of dates) { const dd = Math.abs(X(d) - px); if (dd < bd) { bd = dd; best = d; } }
     xh.setAttribute("x1", X(best)); xh.setAttribute("x2", X(best)); xh.setAttribute("visibility", "visible");
-    const qk = opts.quarters && (opts.quarters.find(q => q.quarter === quarterOf(best)) || {}).kind;
-    tip.innerHTML = `<b>${best}</b>` + (opts.quarters ? ` <span class="small">${quarterOf(best).replace("Q", " Q")}${qk ? ", " + QKIND[qk].label.toLowerCase() : ""}</span>` : "") + series.map((s, i) => maps[i].has(best) ?
+    const qk = opts.quarters && (opts.quarters.find(q => q.quarter === pOf(best)) || {}).kind;
+    tip.innerHTML = `<b>${best}</b>` + (opts.quarters ? ` <span class="small">${opts.periodTitle ? opts.periodTitle(pOf(best), 999) : pOf(best).replace("Q", " Q")}${qk ? ", " + KINDS[qk].label.toLowerCase() : ""}</span>` : "") + series.map((s, i) => maps[i].has(best) ?
       `<div><span><i style="display:inline-block;width:10px;height:3px;${swatch(s)};margin-right:6px;vertical-align:middle"></i>${esc(s.name)}</span><span>${(opts.yFmt || money)(maps[i].get(best))}</span></div>` : "").join("");
     tip.style.display = "block";
     const left = (ev.clientX - r.left) + 14;
@@ -858,6 +881,69 @@ function splitChart(key, chartEl, all, quarters, opts) {
 // "vN at 5% per trade, no brakes" lines, dashed in the colour of their own version
 const fivePct = (rows, colorOf) => (rows || []).filter(v => (v.curve || []).length).map(v => ({id: "r5_" + v.id, name: v.name,
   short: v.id + " at 5%", tiny: v.id + " 5%", color: colorOf(v.id) || "--neutral", points: v.curve, dash: true, on: false, real: !!v.real}));
+
+// Magic 8 Ball (agent/dashboard.magic8): hindsight switching candidates, split by the current version's losing
+// stretches instead of 3-month blocks. Candidates come from research/results/magic8.json.
+function renderMagic8() {
+  const M = D.magic8 || {}, box = document.getElementById("magic-box");
+  if (!(M.lines || []).length) { box.style.display = "none"; return; }
+  const P = M.periods || [], byId = Object.fromEntries(P.map(p => [p.id, p]));
+  const periodOf = d => (P.find(p => d >= p.from && d <= p.to) || P[P.length - 1] || {}).id;
+  const kinds = {stretch: {label: (M.champion || "Program") + " loses", tiny: "−", color: "--s8"}, normal: {label: (M.champion || "Program") + " earns", tiny: "+", color: "--s6"}};
+  const nice = d => new Date(d + "T00:00:00Z").toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"});
+  const title = (id, wd) => { const p = byId[id] || {}, n = p.name || id; return wd >= 90 ? n : wd >= 50 ? n.replace("Stretch ", "").replace("Between ", "").replace(" and ", "–") : p.kind === "stretch" ? n.slice(-1) : ""; };
+  const role = {current: "--s1", no_brakes: "--s7", spy: "--s2"}, candCols = ["--s4", "--s5", "--s6", "--s3", "--neutral"];
+  let ci = 0;
+  const all = M.lines.map(l => ({id: l.id, name: l.name, short: l.short, points: l.curve, color: role[l.role] || candCols[ci++ % candCols.length],
+    bold: l.role === "candidate", dash: l.role === "no_brakes", raw: l}));
+  const quarters = P.map(p => ({quarter: p.id, kind: p.kind}));
+  const load = k => { try { return JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) { return {}; } };
+  const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const saved = load("magic-lines"), off = load("magic-periods");
+  const isOn = s => saved[s.id] ?? true;
+  const pBox = document.getElementById("magic-periods"), lBox = document.getElementById("magic-legend");
+  const presets = [["all", "All", () => true], ["stretch", "Losing stretches only", p => p.kind === "stretch"], ["normal", "The rest only", p => p.kind === "normal"]];
+  const draw = () => {
+    pBox.innerHTML = `<span class="small qlabel">Periods:</span>` +
+      presets.map(([id, label, f]) => `<button type="button" class="preset" data-p="${id}" aria-pressed="${P.every(p => !off[p.id] === f(p))}">${label}</button>`).join("") +
+      P.map(p => `<button type="button" data-q="${p.id}" aria-pressed="${!off[p.id]}" title="${esc(p.why || "")}"><i style="background:var(${kinds[p.kind].color})"></i>${esc(p.name)} · ${nice(p.label_from)} to ${nice(p.label_to)}</button>`).join("");
+    pBox.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      if (b.dataset.q) off[b.dataset.q] = !off[b.dataset.q];
+      else { const f = presets.find(x => x[0] === b.dataset.p)[2]; P.forEach(p => { off[p.id] = !f(p); }); }
+      store("magic-periods", off); draw();
+    }));
+    lBox.innerHTML = all.map(s => toggleBtn(s, isOn(s))).join("");
+    lBox.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+      const s = all.find(x => x.id === b.dataset.id); saved[s.id] = !isOn(s); store("magic-lines", saved); draw();
+    }));
+    lineChart(document.getElementById("magic-chart"), all.filter(isOn), {baseline: 100000, height: 340,
+      label: "Magic 8 Ball: value of $100,000 with hindsight switching", empty: "Switch a line on.",
+      quarters, quarterOff: off, periodOf, kinds, periodTitle: title, emptyQuarters: "Switch a period on."});
+  };
+  draw();
+  const cands = M.lines.filter(l => l.role === "candidate");
+  const champ = M.lines.find(l => l.role === "current"), spy = M.lines.find(l => l.role === "spy");
+  const r = l => (l && l.returns) || {};
+  document.getElementById("magic-sub").textContent = `What $100,000 would have been worth each day from ${nice(M.from)} to ${nice(M.to)}. ` +
+    (cands.length ? `Best magic candidate: ${cands.slice().sort((a, b) => r(b).whole - r(a).whole)[0].name}, ${sgnPct(r(cands.slice().sort((a, b) => r(b).whole - r(a).whole)[0]).whole, 0)}` +
+      `, against ${sgnPct(r(champ).whole, 0)} for ${M.champion || "the current version"} alone and ${sgnPct(r(spy).whole, 0)} for the S&P.` : "");
+  const cols = [{label: "Line", f: l => `<i style="display:inline-block;width:10px;height:3px;${swatch(all.find(s => s.id === l.id))};margin-right:6px;vertical-align:middle"></i>${esc(l.name)}`, wrap: true},
+    ...P.map(p => ({label: esc(p.name), f: l => r(l)[p.id] == null ? "–" : `<span class="${cls(r(l)[p.id])}">${sgnPct(r(l)[p.id], 1)}</span>`, num: true})),
+    {label: "All losing stretches", f: l => r(l).stretches == null ? "–" : `<span class="${cls(r(l).stretches)}">${sgnPct(r(l).stretches, 1)}</span>`, num: true},
+    {label: "Everything else", f: l => r(l).rest == null ? "–" : `<span class="${cls(r(l).rest)}">${sgnPct(r(l).rest, 1)}</span>`, num: true},
+    {label: "Whole time", f: l => `<b class="${cls(r(l).whole)}">${sgnPct(r(l).whole, 1)}</b>`, num: true},
+    {label: "Worst dip", f: l => l.dip == null ? "–" : pct(l.dip, 1), num: true}];
+  document.getElementById("magic-table-box").innerHTML = `<table id="magic-table"></table>`;
+  table(document.getElementById("magic-table"), cols, M.lines, {noun: "lines", limit: 20});
+  document.getElementById("magic-cands").innerHTML = `<h3 style="margin-top:16px">The magic candidates</h3>` + cands.map(l =>
+    `<div class="verdict"><b>${esc(l.name)}</b>` +
+    `<p style="margin:6px 0">${esc(l.description || "")}</p>` +
+    (l.timing ? `<p class="small" style="margin:6px 0"><b>Timing:</b> ${esc(l.timing)}</p>` : "") +
+    `<p class="small" style="margin:6px 0">Outside the stretches: ${esc(l.base || M.champion || "")}. Inside them: ${esc(l.inside || "")}.` +
+    (l.real_share != null ? ` About ${pct(l.real_share, 0)} of the switched-in trades used real option prices.` : "") +
+    (l.base && M.champion && l.base !== M.champion ? ` Built on ${esc(l.base)}; the current version is now ${esc(M.champion)}.` : "") +
+    (l.source ? ` Source: ${esc(l.source)}.` : "") + `</p></div>`).join("");
+}
 
 function renderFive() {
   const F = D.five || {}, V = F.versions || [];
@@ -1219,6 +1305,7 @@ table(document.getElementById("promising"), [
 ], D.promising || [], {empty: "None yet.", noun: "versions"});
 
 function renderCharts() {
+  try { renderMagic8(); } catch (e) { console.error(e); }   // never lets this section stop the rest of the page
   const S = D.summary || {}, C = S.chart || {};
   const snames = {debit: "Debit spreads", credit: "Credit spreads", single: "Single options"};
   const scolor = {debit: "--s5", credit: "--s7", single: "--s4"};

@@ -9,6 +9,9 @@ It runs on GitHub Actions, so nothing needs to stay switched on.
 > each aim is in [`spec/progress.md`](spec/progress.md). How the pipeline plans, builds and checks small tasks:
 > [`handbook/pipeline.md`](handbook/pipeline.md).
 
+> **New to the trading words?** Every term our reports use is explained in the plain-English
+> [glossary](handbook/glossary.md).
+
 ## Where things stand (29 Nov 2026)
 
 In plain words:

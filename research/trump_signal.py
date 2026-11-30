@@ -18,6 +18,7 @@ import argparse
 import numpy as np
 import pandas as pd
 
+from agent import events
 from agent.overlays import Overlay
 from research import signal_test, trump_posts
 from research.multi_start import START_DATES
@@ -66,7 +67,8 @@ class PostPause(Overlay):
         usable = pd.to_datetime(public["usable_day"]).dt.normalize()
         if self.variant == "busy":
             return None if (usable == today).sum() >= BUSY_POSTS else fc
-        gone = np.busday_count(usable.values.astype("datetime64[D]"), np.datetime64(today.date(), "D"))
+        gone = np.busday_count(usable.values.astype("datetime64[D]"), np.datetime64(today.date(), "D"),
+                             holidays=events.holidays())
         return None if (gone < PAUSE_DAYS).any() else fc
 
 

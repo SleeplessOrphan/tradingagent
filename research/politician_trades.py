@@ -93,9 +93,14 @@ def _download(url: str, dest: Path) -> bool:
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=120) as r:
-            dest.write_bytes(r.read())
+            body = r.read()
+        data = json.loads(body)
+        # An error page or a changed format must count as "unreachable", not crash the run.
+        if not isinstance(data, list) or not all(isinstance(x, dict) for x in data):
+            return False
+        dest.write_bytes(body)
         return True
-    except (urllib.error.URLError, OSError):
+    except (urllib.error.URLError, OSError, ValueError, AttributeError):
         return False
     finally:
         time.sleep(PAUSE)
@@ -138,6 +143,7 @@ def main() -> None:
         t = load(tmp, tickers=TRAIN_UNIVERSE)
     if len(missing) == len(SOURCES):
         t = t.iloc[0:0]  # nothing downloaded: say so rather than save an empty table
+        (RESULTS / "politician_trades.csv").unlink(missing_ok=True)  # don't leave an older table that disagrees
     else:
         t.to_csv(RESULTS / "politician_trades.csv", index=False)
     (RESULTS / "politician_trades.md").write_text(_summary(t, missing))

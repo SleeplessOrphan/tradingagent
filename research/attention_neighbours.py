@@ -111,10 +111,13 @@ def main(argv: list[str] | None = None) -> int:
         print(attention_signal.EMPTY.splitlines()[-1])
         return 0
     counts = {lv: spike_days(table, lv) for lv in ALL_LEVELS}
+    # Spikes long before the first trading day cannot pause anything; keep a week of margin so a late-December
+    # spike still pauses the first days of January exactly as in the earlier runs.
+    recent = table[pd.to_datetime(table["day"], errors="coerce") >= attention_signal.FIRST_DAY - pd.Timedelta(days=7)]
     results = {}
     for lv in NEW_LEVELS:
         name = f"{NAME}_{_label(lv)}"
-        results[lv] = signal_test.compare(lambda lv=lv: AttentionPause(table, lv), name, source=a.source,
+        results[lv] = signal_test.compare(lambda lv=lv: AttentionPause(recent, lv), name, source=a.source,
                                           years=a.years, out=OUT_DIR / f"{name}.json")
         print(f"{_label(lv)}:", results[lv]["verdict"], "-", results[lv]["reason"])
     earlier = {lv: _earlier(lv) for lv in EARLIER_LEVELS}

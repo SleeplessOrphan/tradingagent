@@ -4,6 +4,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Research runs may now save result files up to 25 MB (was 2 MB). The Federal Register list of tariff and chip
+  announcements is public data but bigger than 2 MB, so its run was refused. Plain vendor data is still always refused.
 - Added `research/policy_news.py`: loads tariff and chip export announcements from the Federal Register (the US
   government's free official journal) since January 2018, dated by the day they were printed, with a
   plain-English count per quarter since 2024.

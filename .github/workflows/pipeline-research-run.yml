@@ -3,7 +3,7 @@ run-name: "pipeline-research-run ${{ inputs.module }} #${{ inputs.issue }}"
 # Runs a finished task's study on REAL option prices after it merged (agent jobs never see the private data).
 # The encrypted price data is unlocked in its own step; the study itself runs without any secret in its
 # environment and without downloading prices (saved prices only). Only research/results/ is committed, after
-# a check that no plain vendor data and no file over 2 MB is in it. No AI calls.
+# a check that no plain vendor data and no file over 25 MB is in it (public data such as the Federal Register list can pass 2 MB). No AI calls.
 on:
   workflow_dispatch:
     inputs:
@@ -59,9 +59,9 @@ jobs:
           git add -A research/results
           bad=$(git diff --cached --name-only | grep -E "$(yq -r '.paths.vendor_data | join("|")' models.yaml)" || true)
           # (an `if`, not `[[ ]] && echo`: a false test on the last file would fail the step under bash -e)
-          big=$(git diff --cached --name-only | while read -r f; do if [[ -f $f && $(stat -c%s "$f") -gt 2000000 ]]; then echo "$f"; fi; done)
+          big=$(git diff --cached --name-only | while read -r f; do if [[ -f $f && $(stat -c%s "$f") -gt 25000000 ]]; then echo "$f"; fi; done)
           if [[ -n $bad$big ]]; then
-            echo "::error::Refusing to commit plain vendor data or files over 2 MB:"; echo "$bad $big"
+            echo "::error::Refusing to commit plain vendor data or files over 25 MB:"; echo "$bad $big"
             git reset -q; exit 1
           fi
           git reset -q

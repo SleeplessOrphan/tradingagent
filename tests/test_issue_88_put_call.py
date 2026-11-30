@@ -186,8 +186,8 @@ def test_spike_ignores_today_and_later_days():
     # Changing an EARLIER day inside the window (1/31) changes the later spike: 19*0.5+... check exact value
     earlier = pc.parse(TOTAL, edit(EQUITY, "1/31/2024", "1.50"))
     assert row(earlier, "2024-02-06")["spike"] != pytest.approx(row(base, "2024-02-06")["spike"])
-    # and a change dated 1/31 does not move 1/31's own spike (today is never in its own average)
-    assert row(earlier, "2024-01-31")["spike"] == pytest.approx(1.0)
+    # 1/31's own value is not in its own average: 1.50 / 0.50 (earlier days) = 3.0
+    assert row(earlier, "2024-01-31")["spike"] == pytest.approx(3.0)
     # Changing today's value scales only today's spike: 2/6 equity 1.0 -> 0.75 gives 1.5
     today = pc.parse(TOTAL, edit(EQUITY, "2/6/2024", "0.75"))
     assert row(today, "2024-02-06")["spike"] == pytest.approx(1.5)
@@ -220,7 +220,7 @@ def test_single_row_gives_nan_spike():
 def test_missing_volumes_are_blank_not_a_crash():
     # A file with only the ratio (no CALL/PUT columns) still parses; volumes are NaN.
     ratio_only = "\n".join(
-        ["DATE,P/C Ratio"] + [f"{l.split(',')[0]},{l.split(',')[-1]}" for l in TOTAL.splitlines()[5:]]) + "\n"
+        ["DATE,P/C Ratio"] + [f"{l.split(',')[0]},{l.split(',')[-1]}" for l in TOTAL.splitlines()[4:]]) + "\n"
     t = pc.parse(ratio_only, EQUITY)
     assert len(t) == 26
     assert t["put_volume"].isna().all() and t["call_volume"].isna().all()

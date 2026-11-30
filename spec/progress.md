@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 30 November 2026, 01:34 UTC by the pipeline. Spec status: `ready`._
+_Updated 30 November 2026, 01:57 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 10. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $8.96 of the $10 limit.
+- Waiting in the queue: 9. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $9.40 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -34,7 +34,7 @@ _Updated 30 November 2026, 01:34 UTC by the pipeline. Spec status: `ready`._
 - ✅ #40 Load company insider stock purchases by their SEC filing date: There is now a loader for company insider stock purchases, dated by the day each one became public, ready for testing. 
 - ✅ #47 Test whether pausing new trades before Fed, inflation and jobs days helps: There is now a study that tests whether skipping new trades just before Fed, inflation and jobs days helps, with a plain-English verdict for each of three variants. 
 - ✅ #48 Load Congress members' stock trades by the date they were published: There is now a loader for Congress members' stock trades that dates each one by the day it became public, and it no longer crashes if a download returns junk. 
-- ⬜ #49 Load daily Wikipedia page views as a free measure of crowd interest (queued)
+- ✅ #49 Load daily Wikipedia page views as a free measure of crowd interest: There is now a free daily measure of crowd interest in each ticker (Wikipedia page views), dated by the day it became public, ready for testing. 
 - ⬜ #53 Test whether company insiders buying their own stock gives the champion an edge (queued)
 - ⬜ #68 Test whether Congress members' published trades give the champion an edge (queued)
 - ⬜ #69 Test whether sudden jumps in Wikipedia page views give the champion an edge (queued)

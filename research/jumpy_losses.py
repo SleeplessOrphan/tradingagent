@@ -77,13 +77,17 @@ def _any_on(t: dict) -> bool:
     return any(t.get(w) for w in jumpy_warning.WARNINGS)
 
 
-def build(per_start: list[list[dict]], out_md=None, out_json=None) -> dict:
-    """per_start: one list of tagged trades per start date. Writes the .md and .json and returns the result."""
+def build(per_start: list[list[dict]], out_md=None, out_json=None, errors: list | None = None,
+          real_shares: list | None = None) -> dict:
+    """per_start: one list of tagged trades per start date that worked. errors: one message per start date that
+    failed (those are NOT averaged in). Writes the .md and .json and returns the result."""
     out_md, out_json = out_md or OUT_MD, out_json or OUT_JSON   # looked up now so they can be redirected
     per_start = [[t for t in rows if t.get("pnl") is not None] for rows in per_start]   # closed trades only
     everything = [t for rows in per_start for t in rows]
     res = {
         "start_dates": START_DATES[:len(per_start)],
+        "errors": list(errors or []),
+        "real_shares": list(real_shares or []),
         "labels": {k: _group(per_start, lambda t, k=k: t.get("label") == k) for k in LABEL_NAMES},
         "warnings": {w: {"on": _group(per_start, lambda t, w=w: bool(t.get(w))),
                          "off": _group(per_start, lambda t, w=w: not t.get(w))} for w in jumpy_warning.WARNINGS},
@@ -136,8 +140,16 @@ def _rows(groups: dict, title: str) -> list[str]:
 
 
 def _report(res: dict) -> str:
-    out = ["# Where the champion wins and loses in jumpy markets", "", res["summary"], "",
-           "Numbers are averaged over the start dates (trades per start date are in the JSON file). Profit or loss "
+    out = ["# Where the champion wins and loses in jumpy markets", "", res["summary"], ""]
+    if res.get("errors"):
+        out += [f"**Warning: {len(res['errors'])} start date replay(s) failed and are not in these numbers.**", ""]
+        out += [f"- {e}" for e in res["errors"]] + [""]
+    rs = res.get("real_shares") or []
+    if rs:
+        ok = all(x is not None and x >= 0.9 for x in rs)
+        out += ["Share of trades priced from real option prices, per start date: " + ", ".join(_pct(x) for x in rs)
+                + (". This counts as real (at least 90%)." if ok else ". This does NOT count as real (needs at least 90%)."), ""]
+    out += ["Numbers are averaged over the start dates (trades per start date are in the JSON file). Profit or loss "
            "is in dollars on the paper account. \"Warning on\" means at least one of the three warnings was on at "
            "the last S&P close before the trade opened. Groups with fewer than "
            f"{MIN_TRADES} trades are marked \"{TOO_FEW}\".", "", "## By quarter type", ""]
@@ -150,8 +162,10 @@ def _report(res: dict) -> str:
     return "\n".join(out) + "\n"
 
 
-def _replay(prices: dict, job: dict, years: float) -> list[list[dict]]:
-    """The champion from each start date in a keyless child process; returns the raw trades per start date."""
+def _replay(prices: dict, job: dict, years: float) -> list[dict]:
+    """The champion from each start date in a keyless child process; returns per start date the raw trades, the
+    real-price share and an error message (None when it worked)."""
+    from agent.version_pack import real_share
     from agent.improve.loop import _subprocess_env
 
     runs: list = []
@@ -164,12 +178,16 @@ def _replay(prices: dict, job: dict, years: float) -> list[list[dict]]:
             jf.write_text(json.dumps(job))
             cmd = [sys.executable, "-m", "agent.regimes", "--worker", "--job", str(jf), "--prices", str(pfile),
                    "--out", str(o), "--years", str(y)]
+            start = START_DATES[len(runs)] if len(runs) < len(START_DATES) else f"offset {off}"
             try:
                 subprocess.run(cmd, cwd=ROOT, env=_subprocess_env(), capture_output=True, text=True, timeout=3 * 3600)
                 r = json.loads(o.read_text()) if o.exists() else {}
-            except Exception:   # one broken replay must not stop the study
-                r = {}
-            runs.append(r.get("trades") or [])
+                err = None if "trades" in r and not r.get("error") else (
+                    (str(r.get("error") or "the child process wrote no result").strip().splitlines() or ["no details"])[0][:300])
+            except Exception as e:   # one broken replay must not stop the study, but it must be reported
+                r, err = {}, (str(e)[:300] or type(e).__name__)
+            runs.append({"trades": r.get("trades") or [], "real_share": real_share(r),
+                         "error": None if err is None else f"The replay from {start} failed: {err}"})
     return runs
 
 
@@ -195,9 +213,14 @@ def main(argv: list[str] | None = None) -> int:
     idx = pd.DatetimeIndex(sc.index)
     spy = pd.Series(sc.to_numpy(), index=idx.tz_localize(None) if idx.tz is not None else idx)
     job = {"kind": "version", "name": f"champion {vid}", "file": stem, "keep_trades": True}
-    per_start = [tag_trades(t, spy) for t in _replay(prices, job, years)]
-    res = build(per_start)
+    runs = _replay(prices, job, years)
+    good = [r for r in runs if not r["error"]]
+    res = build([tag_trades(r["trades"], spy) for r in good], errors=[r["error"] for r in runs if r["error"]],
+                real_shares=[r["real_share"] for r in good])
     print(res["summary"])
+    if res["errors"]:
+        print(f"WARNING: {len(res['errors'])} of {len(runs)} start date replays failed.", file=sys.stderr)
+        return 1
     return 0
 
 

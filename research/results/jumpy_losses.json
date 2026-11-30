@@ -1,0 +1,214 @@
+{
+ "start_dates": [
+  "2024-01-02",
+  "2024-01-04",
+  "2024-01-09",
+  "2024-01-17",
+  "2024-01-24"
+ ],
+ "errors": [],
+ "real_shares": [
+  0.9596774193548387,
+  0.9541984732824428,
+  0.9618320610687023,
+  0.9914529914529915,
+  0.959349593495935
+ ],
+ "labels": {
+  "smooth": {
+   "trades": 50.4,
+   "win_share": 0.40476190476190477,
+   "pnl": 38433.058000000005,
+   "per_start_trades": [
+    51,
+    54,
+    48,
+    48,
+    51
+   ]
+  },
+  "flat": {
+   "trades": 26.2,
+   "win_share": 0.37404580152671757,
+   "pnl": 887.488,
+   "per_start_trades": [
+    27,
+    27,
+    28,
+    23,
+    26
+   ]
+  },
+  "jumpy": {
+   "trades": 48.6,
+   "win_share": 0.2674897119341564,
+   "pnl": -9000.369999999999,
+   "per_start_trades": [
+    46,
+    50,
+    55,
+    46,
+    46
+   ]
+  }
+ },
+ "warnings": {
+  "fast_moves": {
+   "on": {
+    "trades": 16.4,
+    "win_share": 0.43902439024390244,
+    "pnl": 3780.29,
+    "per_start_trades": [
+     19,
+     17,
+     16,
+     16,
+     14
+    ]
+   },
+   "off": {
+    "trades": 108.8,
+    "win_share": 0.33088235294117646,
+    "pnl": 26539.88600000001,
+    "per_start_trades": [
+     105,
+     114,
+     115,
+     101,
+     109
+    ]
+   }
+  },
+  "slide": {
+   "on": {
+    "trades": 8.6,
+    "win_share": 0.4883720930232558,
+    "pnl": 13529.908,
+    "per_start_trades": [
+     8,
+     10,
+     11,
+     7,
+     7
+    ]
+   },
+   "off": {
+    "trades": 116.6,
+    "win_share": 0.3344768439108062,
+    "pnl": 16790.268000000007,
+    "per_start_trades": [
+     116,
+     121,
+     120,
+     110,
+     116
+    ]
+   }
+  },
+  "not_quiet": {
+   "on": {
+    "trades": 48.2,
+    "win_share": 0.35269709543568467,
+    "pnl": 9533.781999999997,
+    "per_start_trades": [
+     53,
+     52,
+     52,
+     42,
+     42
+    ]
+   },
+   "off": {
+    "trades": 77.0,
+    "win_share": 0.34025974025974026,
+    "pnl": 20786.394,
+    "per_start_trades": [
+     71,
+     79,
+     79,
+     75,
+     81
+    ]
+   }
+  }
+ },
+ "warning_on": {
+  "kind": {
+   "call": {
+    "trades": 48.2,
+    "win_share": 0.35269709543568467,
+    "pnl": 9533.781999999997,
+    "per_start_trades": [
+     53,
+     52,
+     52,
+     42,
+     42
+    ]
+   },
+   "put": {
+    "trades": 0.0,
+    "win_share": null,
+    "pnl": 0.0,
+    "per_start_trades": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "ticker": {
+   "AAPL": {
+    "trades": 13.0,
+    "win_share": 0.3230769230769231,
+    "pnl": 4664.508,
+    "per_start_trades": [
+     15,
+     15,
+     14,
+     11,
+     10
+    ]
+   },
+   "MSFT": {
+    "trades": 17.6,
+    "win_share": 0.3409090909090909,
+    "pnl": -218.02999999999997,
+    "per_start_trades": [
+     19,
+     18,
+     18,
+     16,
+     17
+    ]
+   },
+   "NVDA": {
+    "trades": 2.8,
+    "win_share": 0.07142857142857142,
+    "pnl": -2939.288,
+    "per_start_trades": [
+     4,
+     3,
+     4,
+     1,
+     2
+    ]
+   },
+   "QQQ": {
+    "trades": 14.8,
+    "win_share": 0.44594594594594594,
+    "pnl": 8026.592,
+    "per_start_trades": [
+     15,
+     16,
+     16,
+     14,
+     13
+    ]
+   }
+  }
+ },
+ "summary": "The biggest losing group was jumpy quarters: about 49 trades per start date, 27% of them made money, and they lost 9,000 dollars on average. A smarter switch could pause only that group instead of stopping every new trade."
+}

@@ -196,7 +196,13 @@ dispatch() { # workflow ref issue-or-empty key=value...
   # CI and review always run from main's workflow files, so a task branch made before a pipeline change can't
   # run with outdated settings or permissions; the branch to check is passed as an input instead.
   if [[ $wf =~ ^pipeline-(ci|adversary-review)\.yml$ && $ref != main ]]; then args+=(-f "branch=$ref"); ref=main; fi
-  gh workflow run "$wf" --ref "$ref" "${args[@]}"
+  # Retry: GitHub sometimes answers a dispatch with a temporary HTTP 500, which would stop the chain.
+  local wait
+  for wait in 10 30 60 0; do
+    gh workflow run "$wf" --ref "$ref" "${args[@]}" && break
+    (( wait )) || return 1
+    sleep "$wait"
+  done
   log "started $wf on $ref $*"
 }
 

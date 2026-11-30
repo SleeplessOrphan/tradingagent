@@ -130,6 +130,72 @@ class AlpacaOptions:
         return out
 
 
+class OfflineOptions:
+    """Research (branch cache-real, Kirsten 2026-11-29: "We should be using our existing data that we have
+    downloaded"): answers the book's contract and bar lookups from option data already saved, never the network.
+    data/wide_options/ (branch wide-option-data): calls and puts, a strike ladder, 2 monthly expiries, Jan 2024+.
+    Only contracts with saved bars are listed, so the book picks the nearest expiry we actually have."""
+
+    def __init__(self, root: Path | None = None):
+        import gzip
+
+        from .config import ROOT
+        root = root or ROOT / "data" / "wide_options"
+        self.bars_by: dict[str, list[dict]] = {}
+        self.listed: dict[str, list[dict]] = {}
+        self.calls = 0
+        for bp in sorted(root.glob("bars_*.csv.gz")):
+            with gzip.open(bp, "rt", newline="") as fh:
+                for r in csv.DictReader(fh):
+                    b = {k: float(r[k]) for k in BAR_FIELDS if r.get(k)}
+                    b["t"] = r["date"]
+                    self.bars_by.setdefault(r["occ"], []).append(b)
+        for cp in sorted(root.glob("contracts_*.json.gz")):
+            sym = cp.name[len("contracts_"):-len(".json.gz")]
+            seen = set()
+            for c in json.loads(gzip.decompress(cp.read_bytes())).get("contracts", []):
+                if c["symbol"] in self.bars_by and c["symbol"] not in seen:
+                    seen.add(c["symbol"])
+                    self.listed.setdefault(f"{sym}|{c['kind']}", []).append(
+                        {"symbol": c["symbol"], "expiry": c["expiry"], "strike": float(c["strike"])})
+        # 2015-2023 from Databento (private copy, decrypted by the workflow): no VWAP, so the close stands in
+        self.factors: dict = {}
+        db_root = ROOT / "data" / "databento_options"
+        for bp in sorted(db_root.glob("bars_*.csv.gz")):
+            sym = bp.name[len("bars_"):-len(".csv.gz")]
+            with gzip.open(bp, "rt", newline="") as fh:
+                for r in csv.DictReader(fh):
+                    b = {k: float(r[k]) for k in ("o", "h", "l", "c", "v") if r.get(k)}
+                    b["vw"] = b.get("c", 0.0)
+                    b["t"] = r["date"]
+                    self.bars_by.setdefault(r["occ"], []).append(b)
+            cp = db_root / f"contracts_{sym}.json.gz"
+            if cp.exists():
+                seen = set()
+                for cs in json.loads(gzip.decompress(cp.read_bytes())).values():
+                    for c in cs:
+                        if c["occ"] in self.bars_by and c["occ"] not in seen:
+                            seen.add(c["occ"])
+                            self.listed.setdefault(f"{sym}|{c['kind']}", []).append(
+                                {"symbol": c["occ"], "expiry": c["expiry"], "strike": float(c["strike"])})
+        fp = db_root / "factors.csv.gz"
+        if fp.exists():      # raw close / adjusted close per day before 2024 (written by the workflow from yfinance)
+            import pandas as pd
+            df = pd.read_csv(fp, index_col="date", parse_dates=True)
+            self.factors = {c: df[c].dropna() for c in df.columns}
+        print(f"offline option data: {len(self.bars_by)} contracts with bars, "
+              f"{sum(len(v) for v in self.listed.values())} listed", flush=True)
+
+    def contracts(self, underlying, kind, exp_lo, exp_hi, k_lo, k_hi):
+        self.calls += 1
+        return [c for c in self.listed.get(f"{underlying}|{kind}", [])
+                if exp_lo <= c["expiry"] <= exp_hi and k_lo <= c["strike"] <= k_hi]
+
+    def bars(self, symbols, start, end):
+        self.calls += 1
+        return {o: [b for b in self.bars_by.get(o, []) if start <= b["t"] <= end] for o in symbols}
+
+
 def _bar_date(t: str) -> str:
     """Alpaca daily bars are stamped at New York midnight in UTC (04:00Z or 05:00Z): the date part is the day."""
     return t[:10]
@@ -554,12 +620,21 @@ def shared_book(bt=None, cache_dir: Path = BAR_CACHE):
         keys = bool(os.environ.get("ALPACA_API_KEY") and os.environ.get("ALPACA_SECRET_KEY"))
         # AGENT_OPTION_CACHE_ONLY=1: price from the saved cache only, never download (Kirsten, 2026-11-29: "We
         # should be using our existing data that we have downloaded"). Missing contracts use the estimate.
-        keys = keys and os.environ.get("AGENT_OPTION_CACHE_ONLY") != "1"
-        if not (cache_dir / "bars.csv.gz").exists() and not keys:
+        keys = keys and os.environ.get("AGENT_OPTION_CACHE_ONLY") != "1" and os.environ.get("AGENT_OPTION_OFFLINE") != "1"
+        if not (cache_dir / "bars.csv.gz").exists() and not keys and os.environ.get("AGENT_OPTION_OFFLINE") != "1":
             _SHARED[key] = None
         else:
-            _SHARED[key] = OptionBook(load_factors(cache_dir), client=AlpacaOptions() if keys else None,
-                                      cache_dir=cache_dir, bt=bt, start=key[1])
+            offline = os.environ.get("AGENT_OPTION_OFFLINE") == "1"   # research: saved data only, no downloads
+            client = OfflineOptions() if offline else (AlpacaOptions() if keys else None)
+            factors = load_factors(cache_dir)
+            if offline and client.factors:      # pre-2024 factors from the Databento run, then the cached ones
+                import pandas as pd
+                for sym, f in client.factors.items():
+                    old = factors.get(sym)
+                    cut = old.index.min() if old is not None and len(old) else pd.Timestamp("2100-01-01")
+                    factors[sym] = pd.concat([f[f.index < cut], old]) if old is not None else f
+            _SHARED[key] = OptionBook(factors, client=client, cache_dir=cache_dir, bt=bt,
+                                      start=os.environ.get("AGENT_REAL_FROM") or key[1])
     book = _SHARED[key]
     if book is not None:
         book.bt = bt

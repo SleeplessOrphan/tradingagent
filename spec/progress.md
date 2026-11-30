@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 30 November 2026, 00:13 UTC by the pipeline. Spec status: `ready`._
+_Updated 30 November 2026, 00:58 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 7. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $6.98 of the $10 limit.
+- Waiting in the queue: 11. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $8.37 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -32,10 +32,14 @@ _Updated 30 November 2026, 00:13 UTC by the pipeline. Spec status: `ready`._
 ### A2. Nothing off the table
 
 - ✅ #40 Load company insider stock purchases by their SEC filing date: There is now a loader for company insider stock purchases, dated by the day each one became public, ready for testing. 
-- ⬜ #47 Test whether pausing new trades before Fed, inflation and jobs days helps (queued)
+- ✅ #47 Test whether pausing new trades before Fed, inflation and jobs days helps: There is now a study that tests whether skipping new trades just before Fed, inflation and jobs days helps, with a plain-English verdict for each of three variants. 
 - ⬜ #48 Load Congress members' stock trades by the date they were published (queued)
 - ⬜ #49 Load daily Wikipedia page views as a free measure of crowd interest (queued)
 - ⬜ #53 Test whether company insiders buying their own stock gives the champion an edge (queued)
+- ⬜ #68 Test whether Congress members' published trades give the champion an edge (queued)
+- ⬜ #69 Test whether sudden jumps in Wikipedia page views give the champion an edge (queued)
+- ⬜ #70 Load tariff and chip export announcements by their Federal Register publication date (queued)
+- ⬜ #71 Load Trump's posts about tariffs, chips and markets by the time they were posted (queued)
 
 ### A3. Real prices only, and an edge that holds from most start dates
 
@@ -46,6 +50,7 @@ _Updated 30 November 2026, 00:13 UTC by the pipeline. Spec status: `ready`._
 
 - ✅ #39 Write the labelled list of smooth, flat and jumpy quarters since 2024: There is now a plain list of every quarter since 2024 labelled smooth, flat or jumpy, with a table of how each technique already tried on real prices did in each kind. 
 - ⬜ #50 Measure how early simple numbers warn that a jumpy market has started (queued)
+- ⬜ #67 Test whether pausing new trades when a jumpy market is warned of helps the champion (queued)
 
 ### A5. Spend almost nothing
 

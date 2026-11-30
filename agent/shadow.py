@@ -36,6 +36,21 @@ def _live_version(default: str = "v8") -> str:
 BASE = _live_version()        # the version the add-ons are built on (the current champion)
 if BASE not in TRACKS:        # a newer champion: its own line first; the older versions stay for comparison
     TRACKS = [BASE] + TRACKS
+# Kirsten (30 Nov): practice-trade v9, v10 and every later version that is no longer live, every day (log only),
+# so older champions keep a live record next to the one trading now. With v12 live that is v9, v10 and v11.
+FIRST_PRACTICE = 9
+
+
+def practice_versions(base: str = BASE) -> list[str]:
+    """v9 up to the version before the champion (or v9 and v10 if the champion is not a plain vN)."""
+    from . import regimes
+    top = int(base[1:]) - 1 if base[:1] == "v" and base[1:].isdigit() else 10
+    return [f"v{n}" for n in range(FIRST_PRACTICE, top + 1) if f"v{n}" in regimes.VERSIONS]
+
+
+PRACTICE = practice_versions()
+TRACKS = TRACKS + [v for v in PRACTICE if v not in TRACKS]
+# "risk5" is the champion at 5% per trade with no brakes (built on BASE below), shadowed every day too.
 OUT = SCORE_DIR / "shadow.json"
 # Kirsten (30 Nov): on days the champion stands aside (logs/stand_aside.csv), practice-trade this version instead
 # and note whether it would have made money. Simulated fills only: it never touches a paper account.
@@ -95,7 +110,8 @@ def run(source: str = "auto", start: str = START, tracks=TRACKS, out: Path = OUT
     ref = prices.get("SPY") if "SPY" in prices else next(iter(prices.values()))
     days = [d for d in pd.DatetimeIndex(ref.index) if d >= pd.Timestamp(start)]
     result = {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "start": start, "base": BASE,
-              "days": len(days), "tracks": []}
+              "days": len(days), "tracks": [], "practice": [v for v in PRACTICE if v in tracks] +
+              (["risk5"] if "risk5" in tracks else [])}
     if len(days) < 2:
         result["note"] = f"starts on {start}; nothing to show until two trading days have passed"
         if len(days) == 1 and SITOUT_TRACK in tracks:   # the sit-out practice track can already score day one

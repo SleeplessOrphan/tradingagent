@@ -4,6 +4,7 @@ The pipeline does the project's coding in small steps, on GitHub Actions, while 
 pipeline as `SleeplessOrphan/testauto`, adapted for the trading agent. You write the aims (`spec/app.md`),
 it plans small tasks, writes and checks them, and tells you on the **System alerts** issue when something
 needs you. `spec/progress.md` shows where things stand against each aim.
+Not sure what a word means? Look it up in the [glossary](glossary.md).
 
 It is switched off until the repository variable `PIPELINE_ON` is `true`, and it only ever runs in
 `SleeplessOrphan/tradingagent`. The contest fork never runs it.

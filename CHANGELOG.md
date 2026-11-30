@@ -4,6 +4,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- New: `research/attention_wide.py` tests the page-view rule from all 21 start days and over the last 6 months, and says still keep, drop or needs more data (#96).
+
 - New: `research/attention_neighbours.py` tests the page-view rule at 1.5x and 2.5x and shows 1.5x, 2x, 2.5x and 3x side by side, calling the rule steady or fragile (#95).
 
 - New: the scoreboard adds a table from all 21 start days (28 Dec 2023 to 29 Jan 2024) when that study is saved (#94).

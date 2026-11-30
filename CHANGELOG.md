@@ -4,6 +4,11 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Added `research/trump_posts.py`: loads Trump's Truth Social posts about tariffs, chips and the stock market from
+  a free public archive, in New York time, with the first trading day each post could have been acted on (posts
+  from 3:30 pm on, or 12:30 pm on the market's 1 pm half days, or on weekends and holidays, count from the next
+  trading day), plus a count per topic per month.
+
 - Added `research/policy_news.py`: loads tariff and chip export announcements from the Federal Register (the US
   government's free official journal) since January 2018, dated by the day they were printed, with a
   plain-English count per quarter since 2024.

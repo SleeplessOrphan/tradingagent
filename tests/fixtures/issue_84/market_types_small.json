@@ -1,0 +1,32 @@
+{
+ "rule": {"jumpy_vol": 0.15, "jumpy_dip": 0.08, "flat_move": 0.03},
+ "quarters": [
+  {"quarter": "2024Q1", "kind": "smooth", "spy_pct": 0.11, "spy_vol": 0.1, "spy_dip": -0.02, "partial": false},
+  {"quarter": "2024Q4", "kind": "flat", "spy_pct": 0.02, "spy_vol": 0.13, "spy_dip": -0.03, "partial": false},
+  {"quarter": "2025Q2", "kind": "jumpy", "spy_pct": 0.1, "spy_vol": 0.3, "spy_dip": -0.12, "partial": false}
+ ],
+ "left_out": 0,
+ "tables": {
+  "smooth": [
+   {"id": "v11", "name": "v11: the version trading now", "quarters_played": 1, "quarters_won": 1, "change": 9000.0, "spy": false},
+   {"id": "spy", "name": "S&P 500", "quarters_played": 1, "quarters_won": 1, "change": 5000.0, "spy": true},
+   {"id": "cut60_soft", "name": "Breadth over 60% rule + soft brake", "quarters_played": 1, "quarters_won": 1, "change": 800.0, "spy": false},
+   {"id": "v9", "name": "v9: v8 with 2.3% per trade (was 2%)", "quarters_played": 1, "quarters_won": 1, "change": 700.0, "spy": false},
+   {"id": "v8", "name": "v8: v7 with calls 2% out of the money", "quarters_played": 1, "quarters_won": 1, "change": 600.0, "spy": false}
+  ],
+  "flat": [
+   {"id": "v11", "name": "v11: the version trading now", "quarters_played": 1, "quarters_won": 1, "change": 900.0, "spy": false},
+   {"id": "cut60_soft", "name": "Breadth over 60% rule + soft brake", "quarters_played": 1, "quarters_won": 1, "change": 500.0, "spy": false},
+   {"id": "v9", "name": "v9: v8 with 2.3% per trade (was 2%)", "quarters_played": 1, "quarters_won": 1, "change": 400.0, "spy": false},
+   {"id": "trend_cut60", "name": "Plain trend rule at 60 percent", "quarters_played": 1, "quarters_won": 1, "change": 300.0, "spy": false},
+   {"id": "v8", "name": "v8: v7 with calls 2% out of the money", "quarters_played": 1, "quarters_won": 0, "change": 200.0, "spy": false}
+  ],
+  "jumpy": [
+   {"id": "v11", "name": "v11: the version trading now", "quarters_played": 1, "quarters_won": 1, "change": 100.0, "spy": false},
+   {"id": "spy", "name": "S&P 500", "quarters_played": 1, "quarters_won": 1, "change": 95.0, "spy": true},
+   {"id": "trend_cut60", "name": "Plain trend rule at 60 percent", "quarters_played": 1, "quarters_won": 1, "change": 90.0, "spy": false},
+   {"id": "v8", "name": "v8: v7 with calls 2% out of the money", "quarters_played": 1, "quarters_won": 1, "change": 80.0, "spy": false},
+   {"id": "cut60_soft", "name": "Breadth over 60% rule + soft brake", "quarters_played": 1, "quarters_won": 0, "change": 70.0, "spy": false}
+  ]
+ }
+}

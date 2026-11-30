@@ -1,3 +1,11 @@
+# Main target (Kirsten, 30 Nov 2026)
+
+Judge everything on real option prices from Jan 2024 only (Kirsten: "I'm really only interested in the last 2 years
+where we've got real data"). The champion's biggest remaining gap is calm, rising markets: the S&P climbs while the
+champion stands aside or loses small (for example the calm slide Jul 2025-Mar 2026, S&P +11.6%, v9 -5.6%). At least
+one idea per cycle should aim at earning in those calm uptrends without changing how the champion trades in jumpy
+markets, e.g. a small "always in" index call while the market is calm and above its 50-day average.
+
 # Ideas to try (from Kirsten's research, 2026-11-29)
 
 Source: two MIT-licensed hackathon projects (Deflow and Should-AI-Buy). Kirsten said "yes please" to testing them.

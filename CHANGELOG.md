@@ -4,6 +4,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Added `research/trump_signal.py`: tests skipping new trades around Trump's tariff and chips posts (and on busy
+  days with 3 or more posts), dated by each post's usable day, and writes `research/results/trump_signal.md`.
 - Added `research/policy_signal.py`: tests skipping new trades for 2 trading days after a tariff announcement (all
   stocks) or a chip export announcement (chip makers), dated by Federal Register publication day, and writes
   `research/results/policy_signal.md`. Research only; live trading is unchanged.

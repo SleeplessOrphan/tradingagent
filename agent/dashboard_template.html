@@ -168,6 +168,7 @@ details.help dd { margin: 0; }
     <div class="toggles qbar" id="magic-periods"></div>
     <div class="toggles" id="magic-legend"></div>
     <div class="scroll" id="magic-table-box"></div>
+    <div id="magic-live"></div>
     <div id="magic-cands"></div>
     <details class="help"><summary>How to read this section</summary>
       <p>Every line starts at $100,000 on the first day of real option prices and runs on real prices. Instead of
@@ -943,6 +944,34 @@ function renderMagic8() {
     (l.real_share != null ? ` About ${pct(l.real_share, 0)} of the switched-in trades used real option prices.` : "") +
     (l.base && M.champion && l.base !== M.champion ? ` Built on ${esc(l.base)}; the current version is now ${esc(M.champion)}.` : "") +
     (l.source ? ` Source: ${esc(l.source)}.` : "") + `</p></div>`).join("");
+  renderMagicLive(nice);
+}
+
+// Live practice books for the magic ideas (agent/shadow_crazy.py via scores/shadow.json "crazy"): every day from the
+// shadow start, simulated fills on live stock prices, never sent to a broker.
+function renderMagicLive(nice) {
+  const SH = D.shadow || {}, C = SH.crazy || {}, box = document.getElementById("magic-live");
+  const ideas = C.ideas || [];
+  if (!ideas.length) { box.innerHTML = ""; return; }
+  const champ = (SH.tracks || []).find(t => t.id === SH.base && (t.curve || []).length);
+  const ret = c => (c || []).length ? c[c.length - 1][1] / c[0][1] - 1 : null;
+  const cell = v => v == null ? "–" : `<span class="${cls(v)}">${sgnPct(v, 1)}</span>`;
+  const money = v => (v < 0 ? "−$" : "+$") + Math.abs(Math.round(v)).toLocaleString();
+  const lastTxt = t => { const e = (t.entries || []).slice(-1)[0]; if (!e) return "No trades yet";
+    const pnl = e.pnl != null ? e.pnl : e.open_pnl;
+    return `${esc(e.symbol)} $${e.strike} call, bought ${nice(e.date)}` + (e.exit_date ? `, sold ${nice(e.exit_date)} (${esc(e.reason)})` : ", still open") +
+      (pnl != null ? `: ${money(pnl)}` : ""); };
+  const rows = ideas.map(t => t.error ? `<tr><td>${esc(t.name)}</td><td colspan="4">Could not run: ${esc(t.error)}</td></tr>` :
+    `<tr><td><b>${esc(t.name)}</b><div class="small">${esc(t.rule || "")}</div></td><td class="num">${cell(t.return)}</td>` +
+    `<td class="num">${t.trades || 0}${t.closed ? ` (${t.wins} of ${t.closed} sold at a profit)` : ""}</td><td class="num">${t.open || 0}</td><td>${lastTxt(t)}</td></tr>`).join("");
+  const champRow = champ ? `<tr><td>${esc(SH.base)} alone, same simulation (for comparison)</td><td class="num">${cell(ret(champ.curve))}</td><td class="num">${champ.trades ?? "–"}</td><td class="num">–</td><td></td></tr>` : "";
+  const to = ideas.map(t => (t.curve || []).slice(-1)[0]).filter(Boolean).map(p => p[0]).sort().slice(-1)[0];
+  box.innerHTML = `<h3 style="margin-top:16px">Live practice: the magic ideas since ${nice(C.start)}</h3>` +
+    `<p class="small">Each idea has its own $100,000 practice book that trades every day on live stock prices, ` +
+    `so we can see how it does from here on. Nothing is sent to a broker: option prices are our estimate, with 3% slippage each way.` +
+    (to ? ` Last update: ${nice(to)}.` : " The first results appear after the first trading days.") + `</p>` +
+    `<div class="scroll"><table><thead><tr><th>Idea</th><th class="num">Result so far</th><th class="num">Trades</th><th class="num">Open now</th><th>Latest trade</th></tr></thead>` +
+    `<tbody>${rows}${champRow}</tbody></table></div>`;
 }
 
 function renderFive() {

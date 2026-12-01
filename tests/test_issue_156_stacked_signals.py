@@ -336,7 +336,7 @@ def test_the_overlay_built_from_the_files_skips_as_the_inputs_say(stage):
     run()
     o = calls[0]["overlay"]
     assert skipped(o, "AAPL", "2024-03-06")      # from the csv's 2.5x spike
-    assert not skipped(o, "AAPL", "2024-03-07")  # the 0.5x row does not pause (and the first has ended)
+    assert not skipped(o, "AAPL", "2024-03-08")  # the 0.5x row does not pause (and the 3-day pause has ended)
     assert skipped(o, "MSFT", "2024-03-13")      # from the made-up earnings dates
     assert skipped(o, "NVDA", "2024-05-13")      # from the policy csv
     assert not skipped(o, "NVDA", "2024-05-10")

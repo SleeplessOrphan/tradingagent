@@ -152,7 +152,8 @@ def collect_waiting(results_dir: Path, page_dir: Path, tested: list[dict], skip:
     skipped = {p.resolve() for p in skip}
     out = []
     for path in sorted(Path(results_dir).glob("*.md")):
-        if path.resolve() in skipped or _link(path, page_dir) in done:
+        # The report index only mentions other reports' waiting words; it is not a test itself.
+        if path.name.lower() == "readme.md" or path.resolve() in skipped or _link(path, page_dir) in done:
             continue
         try:
             text = " ".join(path.read_text(encoding="utf-8").split())

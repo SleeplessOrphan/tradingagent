@@ -81,6 +81,20 @@ def _pct(x):
     return "n/a" if x is None else f"{x * 100:+.1f}%"
 
 
+def _plain_summary(ids: list[str], s: dict, n_days: int) -> str:
+    """Two plain sentences for a beginner, using only numbers already in the summary."""
+    ranked = [v for v in ids if s[v]["average"] is not None]
+    if not ranked:
+        return (f"None of the {n_days} start days had enough real option prices to count. "
+                "Nothing can be said about which version did best.")
+    best = max(ranked, key=lambda v: s[v]["average"])
+    x = s[best]
+    spy = (f"the S&P 500 (buy and hold) averaged {_pct(s['sp500']['average'])}" if "sp500" in s
+           else "no S&P 500 figure was saved")
+    return (f"{best} did best, with {x['starts_real']} of {x['starts_run']} start days counted and an average "
+            f"return of {_pct(x['average'])}. Over the same {n_days} start days, {spy}.")
+
+
 def write_md(path: Path, data: dict) -> None:
     res, s = data["results"], data["summary"]
     starts = sorted({r["planned_start"] for e in res for r in e["starts"]})
@@ -88,6 +102,7 @@ def write_md(path: Path, data: dict) -> None:
     by = {e["id"]: {r["planned_start"]: r for r in e["starts"]} for e in res}
     days = data.get("start_days") or [FIRST, LAST]
     lines = [f"# {', '.join(ids)} from every start day, {days[0]} to {days[-1]}", "",
+             _plain_summary(ids, s, len(starts)), "",
              f"Generated {data['generated_at']}. Replays end {data.get('end') or 'n/a'}. Saved real option prices only, "
              f"no AI. A start counts only if at least {MIN_REAL:.0%} of its trades used real prices.", "",
              "## Summary", "", "| Version | Starts counted | Average | Median | Worst | Best | Beat S&P |",

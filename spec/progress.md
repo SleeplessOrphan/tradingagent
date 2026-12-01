@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 1 December 2026, 16:15 UTC by the pipeline. Spec status: `ready`._
+_Updated 1 December 2026, 16:56 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 11. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $13.78 of the $10 limit.
+- Waiting in the queue: 10. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $14.35 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -96,7 +96,7 @@ _Updated 1 December 2026, 16:15 UTC by the pipeline. Spec status: `ready`._
 - ✅ #83 Write one plain-English page of every signal's verdict so far: There is now one short page that lists every signal idea tested so far, whether it was kept or dropped, and how it did against the plain champion. 
 - ✅ #111 Show which signal tests are still waiting for their data on the verdicts page: The verdicts page now has a "Waiting for data" section that lists which signal tests have not run yet and why. 
 - ✅ #125 List the studies that have never saved a result on the report index: The research report page now lists every study that has never saved a result, with a plain description and the command to run it. 
-- ⬜ #158 Show the harder 21-start-day checks on the signal verdicts page (queued)
+- ✅ #158 Show the harder 21-start-day checks on the signal verdicts page: The signal verdicts page now shows, next to each kept signal, whether it also passed the harder 21-start-day check. 
 - ⬜ #168 Fix two slips on the report pages: a wrong waiting row and a missing summary (queued)
 - ⬜ #178 Make the promotion-check report give the real reason a rule failed (queued)
 <!-- pipeline:end -->

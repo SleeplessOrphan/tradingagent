@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 1 December 2026, 03:01 UTC by the pipeline. Spec status: `ready`._
+_Updated 1 December 2026, 03:46 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 7. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $3.08 of the $10 limit.
+- Waiting in the queue: 11. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $4.42 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -31,6 +31,7 @@ _Updated 1 December 2026, 03:01 UTC by the pipeline. Spec status: `ready`._
 - ✅ #85 Test bigger bets on the champion only while no jumpy-market warning is on: There is now a test of betting bigger on the champion only while no jumpy-market warning is on, with a report ready to run on real prices. 
 - ✅ #94 Add the 21-start-day results to the scoreboard and build it on real results: The scoreboard now also shows how each version did from all 21 start days, and how far the best one is from doubling the S&P. 
 - ⬜ #137 Measure how much of the time the champion's money is actually at work (queued)
+- ⬜ #156 Test the kept signal rules all switched on together (queued)
 
 ### A2. Nothing off the table
 
@@ -52,6 +53,7 @@ _Updated 1 December 2026, 03:01 UTC by the pipeline. Spec status: `ready`._
 - ✅ #124 Make the put/call loader find a Cboe source that covers 2024 onwards: The put/call loader can now fetch Cboe's daily figures from January 2024 onwards, and its report says plainly which source it used or why none worked. 
 - ⬜ #127 Test whether spikes in put buying give the champion an edge (queued)
 - ⬜ #141 Make the Congress trades loader say why each source failed and try a backup copy (queued)
+- ⬜ #157 Test whether a big overnight move in Europe gives the champion an edge (queued)
 
 ### A3. Real prices only, and an edge that holds from most start dates
 
@@ -60,9 +62,11 @@ _Updated 1 December 2026, 03:01 UTC by the pipeline. Spec status: `ready`._
 - ✅ #95 Check whether the Wikipedia page-view rule still helps at nearby spike levels: There is now a study that tests the Wikipedia page-view rule at 1.5 and 2.5 times the usual views and shows all four levels side by side, so we can see whether the rule is steady or just luck. 
 - ✅ #96 Check the Wikipedia page-view rule from all 21 start days and over the last 6 months: There is now a harder test of the Wikipedia page-view rule from all 21 start days and over the last 6 months, ending in a plain keep, drop or needs-more-data verdict. 
 - ✖️ #108 List the trades that older techniques priced from estimates instead of real option prices (closed without finishing)
-- ⬜ #126 Check the chip announcement rule from all 21 start days and over the last 6 months (queued)
+- ✅ #126 Check the chip announcement rule from all 21 start days and over the last 6 months: There is now a harder check of the chip announcement rule from every start day and over the last 6 months, ready to run on real prices. 
 - ⬜ #138 Show which champion version each signal test was run against (queued)
 - ⬜ #140 Run the Wikipedia page-view rule through the official promotion check (queued)
+- ⬜ #154 Check the earnings-report pause from all 21 start days and over the last 6 months (queued)
+- ⬜ #155 Check the 1.5x Wikipedia page-view rule from all 21 start days and over the last 6 months (queued)
 
 ### A4. Make money in every market type
 
@@ -83,5 +87,6 @@ _Updated 1 December 2026, 03:01 UTC by the pipeline. Spec status: `ready`._
 - ✅ #52 Add a beginner's glossary of the trading words our reports use: There is now a plain-English glossary page that explains, in alphabetical order, every trading word our reports use, linked from the README and the pipeline guide. 
 - ✅ #83 Write one plain-English page of every signal's verdict so far: There is now one short page that lists every signal idea tested so far, whether it was kept or dropped, and how it did against the plain champion. 
 - ✅ #111 Show which signal tests are still waiting for their data on the verdicts page: The verdicts page now has a "Waiting for data" section that lists which signal tests have not run yet and why. 
-- ✅ #125 List the studies that have never saved a result on the report index: The research report page now lists every study that has never saved a result, with a plain description and the command to run it.
+- ✅ #125 List the studies that have never saved a result on the report index: The research report page now lists every study that has never saved a result, with a plain description and the command to run it. 
+- ⬜ #158 Show the harder 21-start-day checks on the signal verdicts page (queued)
 <!-- pipeline:end -->

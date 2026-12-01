@@ -234,14 +234,24 @@ def _overlay_table():
     ])
 
 
+def _built(stage, table, which):
+    """The overlay that main() really builds for 'tariff' or 'chips'.
+
+    The major-only filter may sit in main() or in the overlay; either way the overlay main() builds must obey it.
+    (The older task-86 tests build the overlay directly from unfiltered rows, so the filter belongs in main().)
+    """
+    _, calls = stage(table)
+    return next(o for n, o in calls if which in n)
+
+
 @pytest.mark.parametrize("day", ["2025-02-03", "2025-02-04", "2025-02-10", "2025-02-11"])
-def test_tariff_overlay_ignores_routine_notices(day):
-    o = _cls()(_overlay_table(), "tariff")
+def test_tariff_overlay_ignores_routine_notices(stage, day):
+    o = _built(stage, _overlay_table(), "tariff")
     assert _ask(o, "AAPL", day) is not None
 
 
-def test_tariff_overlay_pauses_on_major_rows_for_two_days():
-    o = _cls()(_overlay_table(), "tariff")
+def test_tariff_overlay_pauses_on_major_rows_for_two_days(stage):
+    o = _built(stage, _overlay_table(), "tariff")
     assert _ask(o, "AAPL", "2025-03-04") is not None   # before publication
     assert _ask(o, "AAPL", "2025-03-05") is None
     assert _ask(o, "SPY", "2025-03-06") is None
@@ -251,23 +261,23 @@ def test_tariff_overlay_pauses_on_major_rows_for_two_days():
     assert _ask(o, "AAPL", "2025-04-04") is not None
 
 
-def test_tariff_overlay_respects_look_ahead_for_major_rows():
+def test_tariff_overlay_respects_look_ahead_for_major_rows(stage):
     t = _overlay_table()
     t.loc[2, "signing_date"] = "2025-02-24"
-    o = _cls()(t, "tariff")
+    o = _built(stage, t, "tariff")
     assert _ask(o, "AAPL", "2025-02-25") is not None
 
 
-def test_tariff_plus_chips_row_counts_when_major_and_not_when_routine():
+def test_tariff_plus_chips_row_counts_when_major_and_not_when_routine(stage):
     t = _table([("Anti-Dumping Review of Semiconductor Wafers", "Notice", "Commerce", "2025-06-10", "tariff+chips")])
-    tariff, chips = _cls()(t, "tariff"), _cls()(t, "chips")
+    tariff, chips = _built(stage, t, "tariff"), _built(stage, t, "chips")
     assert _ask(tariff, "AAPL", "2025-06-10") is not None   # routine: not a major tariff row
     assert _ask(chips, "NVDA", "2025-06-10") is None        # chips rule unchanged
     assert _ask(chips, "AAPL", "2025-06-10") is not None
 
 
-def test_chips_overlay_is_unchanged_by_major_rule():
-    o = _cls()(_overlay_table(), "chips")
+def test_chips_overlay_is_unchanged_by_major_rule(stage):
+    o = _built(stage, _overlay_table(), "chips")
     assert _ask(o, "NVDA", "2025-05-12") is None
     assert _ask(o, "NVDA", "2025-05-13") is None
     assert _ask(o, "NVDA", "2025-05-14") is not None
@@ -277,9 +287,9 @@ def test_chips_overlay_is_unchanged_by_major_rule():
     assert _ask(o, "NVDA", "2025-03-05") is not None
 
 
-def test_all_routine_table_never_pauses_tariff_rule():
+def test_all_routine_table_never_pauses_tariff_rule(stage):
     t = _table([("Hours of duty", "Notice", "T", f"2025-02-{d:02d}", "tariff") for d in range(3, 8)])
-    o = _cls()(t, "tariff")
+    o = _built(stage, t, "tariff")
     for d in pd.bdate_range("2025-02-03", "2025-02-14"):
         assert _ask(o, "AAPL", d) is not None
 

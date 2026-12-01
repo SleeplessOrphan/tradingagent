@@ -4,6 +4,7 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- Changed: the tariff test now only counts major tariff announcements (presidential orders, Section 232/301, reciprocal), not routine anti-dumping or "hours of duty" notices; the announcements summary shows both counts (#123).
 - New: the signal verdicts page has a "Waiting for data" section listing tests that could not run because their data is missing, with the reason and a link (#111).
 - New: `research/breadth_filter.py` tests skipping the champion's new calls when breadth is below 40% and new puts when it is above 70%, from the 5 start dates (#110).
 - New: `research/jumpy_losses.py` breaks down which of the champion's trades win and lose (by quarter type, by each jumpy warning on or off, and calls versus puts and stocks while a warning is on), so the next switch can target only the losers (#109).

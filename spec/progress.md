@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 1 December 2026, 05:30 UTC by the pipeline. Spec status: `ready`._
+_Updated 1 December 2026, 05:59 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 8. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $6.05 of the $10 limit.
+- Waiting in the queue: 7. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $6.45 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -79,7 +79,7 @@ _Updated 1 December 2026, 05:30 UTC by the pipeline. Spec status: `ready`._
 
 ### A5. Spend almost nothing
 
-- ⬜ #139 Write a plain-English page of what the AI has cost each month (queued)
+- ✅ #139 Write a plain-English page of what the AI has cost each month: There is now a plain page showing what the AI has cost each month against its limit, by company and by job. 
 
 ### A6. Explain everything in plain English
 

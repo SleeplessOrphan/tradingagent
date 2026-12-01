@@ -13,3 +13,8 @@ and "fast moves" (the S&P's daily moves over 20 days are above the jumpy line). 
 **Read it:** `research/results/calm_size.md` opens with a two-sentence summary, then shows each of the three versions
 with its verdict (keep, drop or needs more data) and one row per start date, including the worst dip with and without.
 Live trading is not changed by this study.
+
+**How it is judged:** bigger bets change how much we risk, not which trades happen, so each version uses the same
+verdict rule as the bet-size study (`research/bet_size.py`): keep only if it wins from at least 3 of 5 start dates, its
+average is higher, every run is mostly real-priced, and no worst dip is deeper than 30%. The report is saved after each
+version (versions not yet run say "Not run yet"), and a version that fails is named in plain words while the rest carry on.

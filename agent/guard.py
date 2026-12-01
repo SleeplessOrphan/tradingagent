@@ -27,6 +27,9 @@ from pathlib import Path
 from . import config, log
 
 ACCOUNTS = {1: ("", "account1"), 2: ("_2", "account2"), 3: ("_3", "account3")}
+# Account 3 trades the champion at 5% per trade with no brakes (agent/run_daily.py NO_BRAKES_ACCOUNT), so the
+# 15-minute check leaves it alone. Accounts 1 and 2 are always guarded.
+NO_GUARD = {3}
 
 
 def day_change(acct) -> float | None:
@@ -136,6 +139,8 @@ def check_account(n: int, today: date, dry_run: bool = False) -> dict:
     from .run_daily import reconcile
 
     suffix, name = ACCOUNTS[n]
+    if n in NO_GUARD:
+        return {"account": name, "skipped": "no brakes account (Kirsten, 1 Dec 2026)"}
     key, secret = os.getenv("ALPACA_API_KEY" + suffix), os.getenv("ALPACA_SECRET_KEY" + suffix)
     if not (key and secret):
         return {"account": name, "skipped": "no keys"}

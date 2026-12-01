@@ -106,8 +106,9 @@ jobs:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
         run: python -m agent.kronos_view --source auto
-      # Third free paper account: three cheap AIs vote on each trade (agent/debate.py). Skipped until ALPACA_*_3 exist.
-      - name: Run account 3 (champion + AI debate club)
+      # Third free paper account: since 1 Dec 2026 the champion at 5% per trade with NO brakes (no -4% close-all,
+      # no drawdown brake; agent/run_daily.py NO_BRAKES). Before that it ran the AI debate club (agent/debate.py).
+      - name: Run account 3 (champion at 5%, no brakes)
         if: always()
         env:
           ALPACA_API_KEY_3: ${{ secrets.ALPACA_API_KEY_3 }}
@@ -115,9 +116,6 @@ jobs:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY_3 }}         # price data for this step
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY_3 }}
           ALPACA_PAPER: "true"
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           MODE="${{ github.event.inputs.mode }}"
           if [ -z "$MODE" ]; then

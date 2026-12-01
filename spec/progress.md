@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 1 December 2026, 20:15 UTC by the pipeline. Spec status: `ready`._
+_Updated 1 December 2026, 20:52 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 10. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $18.02 of the $10 limit.
+- Waiting in the queue: 9. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $18.44 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -34,7 +34,7 @@ _Updated 1 December 2026, 20:15 UTC by the pipeline. Spec status: `ready`._
 - ✅ #156 Test the kept signal rules all switched on together: The three kept rules (page views, earnings, chips) can now be tested switched on together, with a report on whether their gains add up. 
 - ✅ #164 Test the champion with bigger bets on every trade: There is now a test of the champion with bigger bets on every trade, showing whether the extra return is worth the deeper dips. 
 - ✅ #165 Make the calm-market bigger-bets test save each result and judge size changes fairly: The calm-market bigger-bets test now judges bet-size changes fairly and saves its report after every version, so a cut-short or partly broken run still keeps its results. 
-- ⬜ #176 Replay the newest versions v12 to v15 from the 5 start dates and add them to the scoreboard (queued)
+- ✅ #176 Replay the newest versions v12 to v15 from the 5 start dates and add them to the scoreboard: There is now a one-command refresh that adds the newest versions (v12 to v15) to the scoreboard and compares every version against today's champion. 
 - ⬜ #188 Replay the newest versions from all 21 start days and add them to the wide results (queued)
 
 ### A2. Nothing off the table

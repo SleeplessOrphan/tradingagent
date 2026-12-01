@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 1 December 2026, 19:01 UTC by the pipeline. Spec status: `ready`._
+_Updated 1 December 2026, 19:41 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 7. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $16.10 of the $10 limit.
+- Waiting in the queue: 11. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $17.66 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -35,6 +35,7 @@ _Updated 1 December 2026, 19:01 UTC by the pipeline. Spec status: `ready`._
 - ✅ #164 Test the champion with bigger bets on every trade: There is now a test of the champion with bigger bets on every trade, showing whether the extra return is worth the deeper dips. 
 - ✅ #165 Make the calm-market bigger-bets test save each result and judge size changes fairly: The calm-market bigger-bets test now judges bet-size changes fairly and saves its report after every version, so a cut-short or partly broken run still keeps its results. 
 - ⬜ #176 Replay the newest versions v12 to v15 from the 5 start dates and add them to the scoreboard (queued)
+- ⬜ #188 Replay the newest versions from all 21 start days and add them to the wide results (queued)
 
 ### A2. Nothing off the table
 
@@ -57,7 +58,9 @@ _Updated 1 December 2026, 19:01 UTC by the pipeline. Spec status: `ready`._
 - ✅ #127 Test whether spikes in put buying give the champion an edge: There is now a study that checks whether a sudden rush of put buying should make the champion skip new calls or new puts for two days, ready to run on real prices. 
 - ✅ #141 Make the Congress trades loader say why each source failed and try a backup copy: The Congress trades download now tries backup copies, explains in plain words why any address failed, and says what dates the data covers. 
 - ✅ #157 Test whether a big overnight move in Europe gives the champion an edge: There is now a test of whether skipping the champion's new calls or puts after a big overnight move in Europe helps, ready to run on real prices. 
-- ⬜ #167 Make the Trump posts test save each rule's result and run it on real prices (queued)
+- ✅ #167 Make the Trump posts test save each rule's result and run it on real prices: The Trump posts test now saves its findings after every rule, carries on if one rule breaks, and shows how many posts and trades each rule touched. 
+- ⬜ #187 Test whether a big overnight move in Japan gives the champion an edge (queued)
+- ⬜ #189 Load daily option trading volume from our saved chain snapshots to spot unusual activity (queued)
 
 ### A3. Real prices only, and an edge that holds from most start dates
 
@@ -73,6 +76,8 @@ _Updated 1 December 2026, 19:01 UTC by the pipeline. Spec status: `ready`._
 - ✅ #155 Check the 1.5x Wikipedia page-view rule from all 21 start days and over the last 6 months: There is now a check of the 1.5x Wikipedia page-view rule from all 21 start days and over the last 6 months, with a line comparing it to the 2x rule. 
 - ⬜ #177 Re-check the four kept signal rules against today's champion v15 (queued)
 - ⬜ #179 Run the earnings-report pause through the official promotion check (queued)
+- ⬜ #186 Check the Europe big-up rule from all 21 start days and over the last 6 months (queued)
+- ⬜ #190 Run the Europe big-up rule through the official promotion check (queued)
 
 ### A4. Make money in every market type
 

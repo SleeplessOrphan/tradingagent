@@ -125,6 +125,12 @@ details.help summary { cursor: pointer; color: var(--text-2); font-size: 13px; m
     <div class="chartbox" id="chartbox"></div>
     <div class="legend" id="legend"></div>
     <div class="small" id="readout"></div>
+    <div class="row" style="margin-top:10px;">
+      <button type="button" id="export">Export (JSON file)</button>
+      <label class="f" style="flex-direction:row;align-items:center;gap:6px;"><button type="button" id="importb">Import a saved file</button>
+        <input type="file" id="importf" accept=".json,application/json" style="display:none"></label>
+      <span class="small" id="iomsg">Saves the base, candidates, filter, gap settings, your switch dates and the resulting curve.</span>
+    </div>
     <h2 style="margin-top:14px;">Switch dates <span class="small" id="tablenote"></span></h2>
     <div class="row" id="manualbar" style="margin:4px 0 4px;"></div>
     <div class="scroll"><table id="sw"></table></div>
@@ -587,6 +593,55 @@ const D = /*__DATA__*/null;
     });
     svg.addEventListener("pointerleave", () => { const h = $("hair"); if (h) h.setAttribute("visibility", "hidden"); });
   }
+
+  // ---------------------------------------------------------------- export / import (a JSON file on the viewer's device)
+  const KEYS = ["base", "cands", "style", "mode", "win", "flat", "rise", "minlen", "merge", "kinds", "ruleIn", "ruleOut", "rulePick", "pointers"];
+  $("export").onclick = () => {
+    const dates = CTX.dates, end = dates.length - 1, settings = {};
+    KEYS.forEach((k) => settings[k] = S[k]);
+    const book = (id) => ({ id, short: BOOKS[id].short, name: BOOKS[id].name });
+    const out = {
+      what: "Gap-filling Switcher export", exported_at: new Date().toISOString(), page_built_at: D.generated_at,
+      data_from: D.from, ideas_end: D.ideas_end, champion: D.champion,
+      mode: { hind: "best with hindsight", rule: "same-day rule", manual: "my own dates" }[S.mode],
+      settings, base: book(S.base), candidates: S.cands.map(book),
+      result: { base_return: CTX.bv[end] / CTX.bv[0] - 1, switched_return: CTX.comb[end] / CTX.comb[0] - 1,
+                switches: CTX.segs.filter((x) => x.book !== S.base).length },
+      switches: CTX.segs.map((x) => ({ switch_in_at_close_of: x.from, back_at_close_of: x.to, trading_days: x.i1 - x.i0,
+                book: x.book, book_name: BOOKS[x.book].name, gap_kind: x.kind || null, market: mktOf(x.i0, x.i1),
+                book_return: x.ret, base_return: x.baseRet })),
+      gaps: CTX.gaps.map((g) => ({ from: g.from, to: g.to, kind: g.kind, base_return: g.baseRet })),
+      curve: dates.map((d, i) => ({ date: d, switched: Math.round(CTX.comb[i] * 100) / 100, base: Math.round(CTX.bv[i] / CTX.bv[0] * 1e7) / 100,
+                market: MKT.lab[i] })),
+    };
+    const blob = new Blob([JSON.stringify(out, null, 1)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `switcher-${S.base}-${S.mode}-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    $("iomsg").textContent = "Exported " + a.download + ".";
+  };
+  $("importb").onclick = () => $("importf").click();
+  $("importf").onchange = async () => {
+    const f = $("importf").files[0]; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text()), st = j.settings || j;
+      const skipped = [];
+      KEYS.forEach((k) => { if (st[k] !== undefined) S[k] = st[k]; });
+      if (!BOOKS[S.base] || BOOKS[S.base].kind !== "version") { skipped.push(String(S.base)); S.base = champ; }
+      S.cands = (S.cands || []).filter((c) => BOOKS[c] || (skipped.push(c), false));
+      S.pointers = (S.pointers || []).filter((p) => p && p.date && (BOOKS[p.book] || (skipped.push(p.book), false)))
+        .map((p) => Object.assign({}, p, { id: p.id || newId() }));
+      if (!["hind", "rule", "manual"].includes(S.mode)) S.mode = "hind";
+      $("base").value = S.base; $("style").value = S.style || "all";
+      render();
+      $("iomsg").textContent = "Loaded " + f.name + "." + (skipped.length ? " Not on this page any more, so left out: " + skipped.join(", ") + "." : "");
+    } catch (e) {
+      $("iomsg").textContent = "Could not read " + f.name + ": it is not a Switcher export.";
+    }
+    $("importf").value = "";
+  };
 
   let rt = null; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
   render();

@@ -1046,8 +1046,8 @@ function renderToday() {
     ...practiceIds.map((id, i) => ({id, t: trackOf(id)})).filter(x => x.t).map(({id, t}, i) => ({id: "p_" + id, name: `Practice: ${verName(id)}`,
       short: `Practice ${id === "risk5" ? LV + " 5%" : id}`, color: ["--s5", "--s6", "--s8", "--s3", "--neutral"][i % 5], dash: true, points: rebase(t.curve), kind: "Practice book", trades: t.trades,
       note: id === "risk5" ? "The version trading now, with the biggest bets the contest allows" : (t.name || "") + " (an earlier version, no longer trading live)"})),
-    ...ideas.map((t, i) => ({id: "i_" + t.id, name: `Practice: ${t.name}`, short: t.name.split(" ").slice(0, 3).join(" "), color: ["--s4", "--s6", "--s5", "--s3", "--s8", "--neutral"][i % 6], dash: !["split138", "race_round62", "race_split138"].includes(t.id), bold: ["split138", "race_round62", "race_split138"].includes(t.id),
-      points: rebase(t.curve), kind: t.id.startsWith("race_") ? "Practice book (switching rule)" : "Practice book (magic idea)", trades: t.trades, note: (t.rule || "") + " " + lastTxt(t), open: t.open, wins: t.wins, closed: t.closed})),
+    ...ideas.map((t, i) => ({id: "i_" + t.id, name: `Practice: ${t.name}`, short: t.name.split(" ").slice(0, 3).join(" "), color: ["--s4", "--s6", "--s5", "--s3", "--s8", "--neutral"][i % 6], dash: !["split138", "race_round62", "race_split138", "switch_gap"].includes(t.id), bold: ["split138", "race_round62", "race_split138", "switch_gap"].includes(t.id),
+      points: rebase(t.curve), kind: t.id.startsWith("race_") || t.id === "switch_gap" ? "Practice book (switching rule)" : "Practice book (magic idea)", trades: t.trades, note: (t.rule || "") + " " + lastTxt(t), open: t.open, wins: t.wins, closed: t.closed})),
     {id: "spy", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: rebase((A2.spy || {}).equity), kind: "Benchmark"},
   ];
   const shown = lines.filter(l => l.points.length);

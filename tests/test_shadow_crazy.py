@@ -59,7 +59,7 @@ def test_run_gives_three_books_with_plain_numbers_and_no_orders():
     prices, idx = _prices()
     r = sc.run(prices, idx[100].date().isoformat())
     json.dumps(r)   # saved as plain JSON
-    assert [t["id"] for t in r["ideas"]] == ["odd45", "left54", "round62", "split138"]
+    assert [t["id"] for t in r["ideas"]] == ["odd45", "left54", "round62", "loner113", "split138"]
     for t in r["ideas"]:
         assert not t.get("error") and t["curve"][0][0] == idx[100].date().isoformat()
         assert isinstance(t["return"], float) and t["curve"][0][1] <= sc.BOOK
@@ -142,3 +142,28 @@ def test_tech_books_find_nothing_when_downloads_fail():
     empty = {"hack_wiki": pd.Series(dtype=float), "hack_hn": pd.Series(dtype=float), "ai_wiki": pd.Series(dtype=float)}
     books = st.run(prices, "2026-11-20", empty)
     assert all(x["trades"] == 0 and x["curve"][-1][1] == st.sc.BOOK for x in books)
+
+
+def test_gap_switch_moves_to_an_idea_when_the_champion_slips_and_back_when_it_recovers():
+    prices, idx = _prices(n=200)
+    start = idx[120].date().isoformat()
+    days = [d.date().isoformat() for d in idx]
+    # the champion fell 5% over the 20 days before the start, then climbs 0.5% a day
+    history = [[d, 100.0 - 0.25 * max(0, k - 100)] for k, d in enumerate(days[:121])]
+    live = [[d, 100000 * 1.005 ** k] for k, d in enumerate(days[120:])]
+    r = sc.gap_switch(prices, start, live, history, "v14")
+    json.dumps(r)
+    assert r["curve"][0] == [start, sc.BOOK] and r["switches"] >= 2
+    assert r["switch_log"][0]["date"] == start and r["switch_log"][0]["to"] in ("#138 three-way split", "#113 loner going up", "#62 round-number magnet")
+    assert r["switch_log"][1]["to"] == "v14" and r["holding"] == "v14"
+
+
+def test_gap_switch_stays_with_the_champion_while_it_does_well():
+    prices, idx = _prices(n=200)
+    start = idx[120].date().isoformat()
+    days = [d.date().isoformat() for d in idx]
+    history = [[d, 100 * 1.003 ** k] for k, d in enumerate(days[:121])]
+    live = [[d, 100000 * 1.003 ** k] for k, d in enumerate(days[120:])]
+    r = sc.gap_switch(prices, start, live, history, "v14")
+    assert r["switches"] == 0 and r["holding"] == "v14"
+    assert abs(r["curve"][-1][1] / sc.BOOK - 1.003 ** (len(live) - 1)) < 1e-6

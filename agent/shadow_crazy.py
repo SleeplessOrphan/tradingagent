@@ -49,7 +49,11 @@ IDEAS = {
                "rule": "Buy a call on a name that fell over 1% on a day at least 12 of the other 14 rose."},
     "round62": {"n": 62, "name": "#62 round-number magnet", "magic8": "v11_round62",
                 "rule": "Buy a call at the round number just above a calm name sitting less than 1% under it."},
+    # Kirsten (1 Dec): #113 is one of the three books the gap-switch rule can hand the money to (agent/switcher.py)
+    "loner113": {"n": 113, "name": "#113 loner going up", "magic8": None,
+                 "rule": "Like #45, but only buy the loner while it is above its 50-day average."},
 }
+THREE = ("odd45", "left54", "round62")   # the parts of #138
 
 
 def closes(prices: dict) -> pd.DataFrame:
@@ -165,7 +169,17 @@ def rule_round62(b: Book, day, i: int) -> None:
             b.buy(s, float(nxt), day, i, hold=10, why=f"calm and {(nxt - px) / px:.1%} under {nxt}")
 
 
-RULES = {"odd45": rule_odd45, "left54": rule_left54, "round62": rule_round62}
+def rule_loner113(b: Book, day, i: int) -> None:
+    if b.open:
+        return
+    for s in _odd_one(b.ret, i)[:3]:
+        c = b.cl[s].iloc[: i + 1]
+        if len(c) >= 50 and float(c.iloc[-1]) > float(c.tail(50).mean()) and \
+                b.buy(s, _strike(float(b.cl.at[day, s]), 0.02), day, i, hold=15, why="loner, above its 50-day average"):
+            return
+
+
+RULES = {"odd45": rule_odd45, "left54": rule_left54, "round62": rule_round62, "loner113": rule_loner113}
 
 
 def simulate(prices: dict, start: str, idea: str) -> dict:
@@ -195,8 +209,8 @@ def simulate(prices: dict, start: str, idea: str) -> dict:
 def split138(books: list[dict]) -> dict:
     """#138: hold #45, #54 and #62 side by side with a third of the money each (research: made money in both of
     the champion's losing stretches, A +5.4%, B +14.7%). Its value is the average of the three books."""
-    parts = [b for b in books if b.get("id") in IDEAS and not b.get("error")]
-    if len(parts) != len(IDEAS):
+    parts = [b for b in books if b.get("id") in THREE and not b.get("error")]
+    if len(parts) != len(THREE):
         raise ValueError("needs all three idea books")
     days = [d for d, _ in parts[0]["curve"]]
     vals = [dict(b["curve"]) for b in parts]
@@ -256,6 +270,80 @@ def add_races(crazy: dict, champ_curve: list, champ: str) -> None:
             crazy["ideas"].append(race(champ_curve, b, champ))
         except Exception as exc:
             crazy["ideas"].append({"id": "race_" + key, "name": f"10-day race: {champ} vs {key}", "error": repr(exc)})
+
+
+GAP_DAYS, GAP_IN, GAP_OUT, WARMUP = 20, 0.0, 0.02, 45
+
+
+def gap_switch(prices: dict, start: str, champ_curve: list, champ_history: list, champ: str,
+               n: int = GAP_DAYS, go_in: float = GAP_IN, go_out: float = GAP_OUT) -> dict:
+    """Kirsten (1 Dec): the Switcher's same-day rule as a practice book. At each close, if the champion made less than
+    `go_in` over the last n trading days, the money moves (from the next day) to whichever of #138, #113 and #62 made
+    the most over the same n days; it goes back to the champion once the champion's last n days are above `go_out`.
+    Research (agent/switcher.py, 2 Jan 2024 to 23 Oct 2026, real option prices, 5 start days): v14 + this rule +109%
+    against v14 alone +80%, better from 5 of 5 starts.
+
+    So the rule can work from day one, the look-back uses the champion's real-price replay before `start`
+    (champ_history) and idea books that started WARMUP trading days early. Only the days from `start` count."""
+    cl = closes(prices)
+    days_all = list(cl.index)
+    k0 = next((k for k, d in enumerate(days_all) if d >= pd.Timestamp(start)), None)
+    if k0 is None:
+        raise ValueError("no trading days from the start date")
+    warm = days_all[max(0, k0 - WARMUP)].date().isoformat()
+    books = {k: dict(simulate(prices, warm, k)["curve"]) for k in ("odd45", "left54", "round62", "loner113")}
+    cdays = [d for d in books["odd45"] if all(d in b for b in books.values())]
+    books["split138"] = {d: sum(books[k][d] for k in THREE) / 3 for d in cdays}
+    names = {"split138": "#138 three-way split", "loner113": "#113 loner going up", "round62": "#62 round-number magnet"}
+    # the champion: its replay before the start, then its practice book (scaled to join up)
+    hist = {d: float(v) for d, v in (champ_history or []) if d < start}
+    live = {d: float(v) for d, v in (champ_curve or []) if d >= start}
+    if hist and live:
+        first = min(live)
+        joint = float(dict(champ_history).get(first) or hist[max(hist)])
+        live = {d: v / live[first] * joint for d, v in live.items()}
+    base = {**hist, **live}
+    bdays = sorted(base)
+    days = sorted(d for d in live if d in books["split138"])
+    value, curve, holding, switches, log = BOOK, [], None, 0, []
+
+    def ret(book, d, y):
+        return book[d] / book[y] - 1 if d in book and y in book and book[y] else 0.0
+    for k, d in enumerate(days):
+        if k:
+            y = days[k - 1]
+            value *= 1 + ret(books[holding] if holding else base, d, y)
+        j = bdays.index(d)
+        if j >= n:
+            t = base[d] / base[bdays[j - n]] - 1      # known at today's close
+            if holding is None and t < go_in:
+                ci = cdays.index(d) if d in cdays else -1
+                if ci >= n:
+                    a = cdays[ci - n]
+                    holding = max(("split138", "loner113", "round62"), key=lambda c: books[c][d] / books[c][a])
+                    switches += 1
+                    log.append({"date": d, "to": names[holding], "why": f"{champ} made {t:+.1%} over the last {n} days"})
+            elif holding and t > go_out:
+                holding = None
+                switches += 1
+                log.append({"date": d, "to": champ, "why": f"{champ} made {t:+.1%} over the last {n} days"})
+        curve.append([d, round(value, 2)])
+    return {"id": "switch_gap", "n": None, "name": f"Gap switch: {champ} or the best of #138, #113, #62",
+            "rule": (f"Hold {champ}; when it made less than {go_in:.0%} over the last {n} trading days, switch to "
+                     f"whichever of #138, #113 and #62 made the most over those days; switch back once {champ}'s "
+                     f"last {n} days are above +{go_out:.0%}."),
+            "magic8": None, "curve": curve, "return": float(curve[-1][1] / BOOK - 1) if curve else None,
+            "trades": None, "closed": 0, "open": None, "wins": 0, "entries": [], "switches": switches,
+            "switch_log": log[-30:], "holding": (names[holding] if holding else champ) if curve else None}
+
+
+def add_gap_switch(crazy: dict, prices: dict, start: str, champ_curve: list, champ_history: list, champ: str) -> None:
+    """Append the gap-switch book to the practice books; never raises."""
+    try:
+        crazy["ideas"].append(json.loads(json.dumps(gap_switch(prices, start, champ_curve, champ_history, champ),
+                                                    default=lambda o: o.item() if hasattr(o, "item") else str(o))))
+    except Exception as exc:
+        crazy["ideas"].append({"id": "switch_gap", "name": f"Gap switch: {champ}", "error": repr(exc)})
 
 
 def run(prices: dict, start: str) -> dict:

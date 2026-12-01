@@ -1,0 +1,24 @@
+name: Week forecast
+# Next week's market type (calm, flat or jumpy) for the dashboard (agent/week_forecast.py). Saturday morning, after
+# Friday's close, so each forecast is made before its week starts. Free index prices only; no AI, no trading.
+on:
+  schedule:
+    - cron: "15 7 * * 6"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: week-forecast
+  cancel-in-progress: false
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: python -m agent.week_forecast
+      - name: Save the forecast and rebuild the dashboard
+        run: .github/scripts/commit_and_push.sh "Week forecast $(date -u +'%F')" scores/week_forecast.json

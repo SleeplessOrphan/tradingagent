@@ -133,6 +133,7 @@ details.help dd { margin: 0; }
     <h2>Today's market</h2>
     <p class="sub" id="market-sub"></p>
     <div id="market-body"></div>
+    <div id="week-body"></div>
   </section>
 
   <section id="today-box">
@@ -984,6 +985,37 @@ function renderMarket() {
     `<p class="small">${esc(M.caveat || "")}</p>`;
 }
 
+// Next week's kind of market (agent/week_forecast.py, Saturdays): the newest forecast, then forecast against actual.
+function renderWeek() {
+  const W = D.week_forecast || {}, weeks = W.weeks || [], box = document.getElementById("week-body");
+  if (!weeks.length) { box.innerHTML = ""; return; }
+  document.getElementById("market-box").style.display = "";
+  const nice = d => d ? new Date(d + "T00:00:00Z").toLocaleDateString(undefined, {day: "numeric", month: "short", timeZone: "UTC"}) : "";
+  const word = {calm: "calm (a steady move)", flat: "flat (little change)", jumpy: "jumpy (big daily swings)"};
+  const chance = w => ["jumpy", "calm", "flat"].map(k => `${k} ${Math.round(((w.probs || {})[k] || 0) * 100)}%`).join(", ");
+  const cur = weeks[weeks.length - 1], T = W.test_score || {}, L = W.live_score || {}, R = W.rule || {};
+  const done = weeks.filter(w => w.actual).slice().reverse();
+  let html = `<h3>Next week's forecast</h3>` +
+    `<p class="verdict"><b>${nice(cur.week_start)} to ${nice(cur.week_end)}: ${esc(word[cur.call] || cur.call)}</b></p>` +
+    `<p class="small" style="margin:6px 0">Chances: ${chance(cur)}. Made ${esc(cur.made_on || "")} from the weeks up to ${nice(cur.based_on_week_ending)}` +
+    (cur.late ? " (made after the week had started, so it does not count in the score)." : ".") + `</p>` +
+    `<p class="small" style="margin:6px 0">How good is it? Tested on ${T.weeks || "–"} past weeks (${esc(T.period || "")}), it was right ` +
+    `${Math.round((T.accuracy || 0) * 100)}% of the time. Guessing "next week will be like this week" was right ${Math.round((T.same_as_this_week || 0) * 100)}%. ` +
+    `It caught ${esc(T.jumpy_caught || "–")} jumpy weeks. Jumpy means daily moves add up to ${Math.round((R.jumpy_vol || 0) * 100)}% a year or more, or a fall of ` +
+    `${((R.jumpy_dip || 0) * 100).toFixed(2)}% from a high inside the week; flat means it ended less than ${((R.flat_move || 0) * 100).toFixed(2)}% up or down.</p>`;
+  if (done.length) {
+    html += `<h3>Forecast against what happened</h3>` +
+      `<p class="small">So far: right ${L.right || 0} of ${L.weeks || 0} weeks (forecasts made before their week started).</p>` +
+      `<div class="scroll"><table><thead><tr><th>Week</th><th>Forecast</th><th>What happened</th><th class="num">S&P move</th><th>Right?</th></tr></thead><tbody>` +
+      done.map(w => `<tr><td>${nice(w.week_start)} to ${nice(w.week_end)}${w.late ? " *" : ""}</td><td>${esc(w.call)} (${Math.round(((w.probs || {})[w.call] || 0) * 100)}%)</td>` +
+        `<td>${esc(w.actual)}</td><td class="num"><span class="${cls(w.actual_move)}">${sgnPct(w.actual_move, 1)}</span></td><td>${w.right ? "Yes" : "No"}</td></tr>`).join("") +
+      `</tbody></table></div>` + (done.some(w => w.late) ? `<p class="small">* made after the week had started; not counted.</p>` : "");
+  } else {
+    html += `<p class="small">Forecast against what happened appears here once the first forecast week is over.</p>`;
+  }
+  box.innerHTML = html;
+}
+
 function renderToday() {
   const SH = D.shadow || {}, C = SH.crazy || {}, start = SH.start || C.start || "", box = document.getElementById("today-box");
   const nice = d => d ? new Date(d + "T00:00:00Z").toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric", timeZone: "UTC"}) : "";
@@ -1396,6 +1428,7 @@ table(document.getElementById("promising"), [
 function renderCharts() {
   try { renderMagic8(); } catch (e) { console.error(e); }   // never lets this section stop the rest of the page
   try { renderMarket(); } catch (e) { console.error(e); }
+  try { renderWeek(); } catch (e) { console.error(e); }
   try { renderToday(); } catch (e) { console.error(e); }
   const S = D.summary || {}, C = S.chart || {};
   const snames = {debit: "Debit spreads", credit: "Credit spreads", single: "Single options"};

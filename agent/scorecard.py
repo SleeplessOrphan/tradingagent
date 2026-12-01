@@ -23,7 +23,7 @@ from .config import LOG_DIR, SCORE_DIR
 
 OUT = SCORE_DIR / "scorecard.json"
 ACCOUNTS = {"Account 1 (champion)": LOG_DIR, "Account 2 (champion + AI check)": LOG_DIR / "account2",
-            "Account 3 (champion + AI debate)": LOG_DIR / "account3"}
+            "Account 3 (champion at 5%, no brakes)": LOG_DIR / "account3"}
 RUNS_PER_DAY = 6          # trade.yml: 14:45 entries, 15:50-18:50 hourly checks, 19:30 exits
 
 

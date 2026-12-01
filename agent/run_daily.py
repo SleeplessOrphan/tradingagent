@@ -31,7 +31,13 @@ RISK_CEILING = STRATEGY.__class__(daily_loss_stop_pct=RISK.daily_loss_stop_pct)
 # RUNNER_UP (agent/runner_up.py) can make an account trade the runner-up instead; not used at the moment.
 RUNNER_UP: dict | None = None
 JUDGE = False
-DEBATE = False   # account 3: three AIs vote on each trade (agent/debate.py)
+DEBATE = False   # three AIs vote on each trade (agent/debate.py); account 3 ran this until 1 Dec 2026, now unused
+# Account 3 since 1 Dec 2026 (Kirsten chose it): the champion at 5% per trade with NO brakes, i.e. the live twin of
+# the "5% per trade, no brakes" practice line. Its own run only: no -4% close-all guard, no drawdown brake.
+# Accounts 1 and 2 keep every brake. Set by main().
+NO_BRAKES = False
+NO_BRAKES_ACCOUNT = 3
+NO_BRAKES_RISK = 0.05   # the contest's per-trade maximum (config.RISK still caps it)
 PRICES: dict = {}     # the latest daily bars, for the judge's briefing
 FRESHNESS: dict | None = None   # set by forecasts(): newest bar and stale-symbol count, for the health check
 # Account 1 records each trade it places in today's plan (agent/plan.py); account 2 copies only those.
@@ -250,6 +256,8 @@ def forecasts(source: str):
     key = model_key()
     cls = model_cls(key)
     params = for_model(cls)
+    if NO_BRAKES:
+        params = no_brakes(params)
     data = build_dataset(prices, params.horizon_days)
     last_date = data["date"].max()
     if RUNNER_UP and RUNNER_UP.get("file"):
@@ -274,6 +282,12 @@ def forecasts(source: str):
     PRICES.clear()
     PRICES.update({s: prices[s] for s in WATCHLIST if s in prices})
     return fcs, closes, params, key
+
+
+def no_brakes(params):
+    """The champion's settings at 5% per trade with the drawdown brake off (the "no brakes" account only)."""
+    from dataclasses import replace
+    return replace(params, risk_per_trade_pct=NO_BRAKES_RISK, dd_brake_pct=None)
 
 
 def note_stand_aside(model, latest, fcs, key) -> None:
@@ -330,7 +344,7 @@ def _equity_history() -> list[float]:
 def open_new(broker, spreads, acct, source: str, dry_run: bool, today: date) -> None:
     """Find and open today's new trades. Account 1 also writes them to today's plan, for account 2."""
     global PLAN_ENTRIES
-    record = not (JUDGE or DEBATE)
+    record = not (JUDGE or DEBATE or NO_BRAKES)   # only account 1 writes the plan account 2 copies
     PLAN_ENTRIES = [] if record else None
     complete = False
     try:
@@ -676,10 +690,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--source", default="auto")
     ap.add_argument("--account", type=int, choices=[1, 2, 3], default=1,
                     help="1 = champion (ALPACA_API_KEY); 2 = champion + AI judge (ALPACA_API_KEY_2, logs/account2, "
-                         "state/account2); 3 = champion + AI debate club (ALPACA_API_KEY_3, logs/account3, state/account3)")
+                         "state/account2); 3 = champion at 5%% per trade, no brakes (ALPACA_API_KEY_3, logs/account3, state/account3)")
     args = ap.parse_args(argv)
     today = date.today()
-    global JUDGE, DEBATE, SAVE_AS_WE_GO
+    global JUDGE, DEBATE, NO_BRAKES, SAVE_AS_WE_GO
     spreads = None
     health.reset()
 
@@ -701,8 +715,12 @@ def main(argv: list[str] | None = None) -> int:
             if not has_keys and not args.dry_run:
                 print("third paper account not set up (ALPACA_API_KEY_3 / ALPACA_SECRET_KEY_3): skipped")
                 return 0
-            DEBATE = True
-            log.event("account 3: the champion's trades, each voted on by three AIs (2 of 3 must agree)")
+        if args.account == NO_BRAKES_ACCOUNT:
+            NO_BRAKES = True
+            from . import config
+            config.GUARD = config.GuardLimits(stop_pct=1.0)   # this process only: no -4% close-all for this account
+            log.event(f"account {args.account}: the champion at {NO_BRAKES_RISK:.0%} per trade, no brakes "
+                      "(no -4% close-all, no drawdown brake)")
         if not has_keys and not args.dry_run:
             log.event("ALPACA_API_KEY / ALPACA_SECRET_KEY not set", "error")
             return 1

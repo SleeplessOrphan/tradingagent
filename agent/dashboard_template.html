@@ -382,7 +382,7 @@ details.help dd { margin: 0; }
     <div class="scroll"><table id="judge-scores"></table></div>
     <h3 style="font-size:14px;margin:14px 0 4px">What the AI panel decided, and why</h3>
     <div class="scroll"><table id="judge"></table></div>
-    <h3 style="font-size:14px;margin:14px 0 4px">Account 3: the AI debate club</h3>
+    <h3 style="font-size:14px;margin:14px 0 4px">Account 3: the AI debate club (stopped 1 Dec; account 3 now trades 5% no brakes)</h3>
     <p class="small" id="debate-note"></p>
     <div class="scroll"><table id="debate"></table></div>
     <h3 style="font-size:14px;margin:14px 0 4px">Kronos (unreliable, not used: logged only)</h3>
@@ -1040,7 +1040,8 @@ function renderToday() {
   const lines = [
     {id: "a1", name: `Account 1 (paper): ${LV} alone`, short: `Account 1 (${LV})`, color: "--s1", bold: true, points: rebase((D.live || {}).equity), kind: "Paper account", trades: ((A2.account1 || {}).trades)},
     {id: "a2", name: `Account 2 (paper): ${LV} + AI check`, short: `Account 2 (${LV} + AI)`, color: "--s7", points: rebase((A2.account2 || {}).equity), kind: "Paper account"},
-    {id: "a3", name: `Account 3 (paper): ${LV} + AI debate`, short: `Account 3 (${LV} debate)`, color: "--s4", points: rebase((A2.account3 || {}).equity), kind: "Paper account"},
+    {id: "a3", name: `Account 3 (paper, live): ${LV} at 5% per trade, no brakes`, short: `Account 3 (${LV} 5% no brakes)`, color: "--s4", points: rebase((A2.account3 || {}).equity), kind: "Paper account",
+      note: "Live since 1 Dec: the same version at 5% per trade with no -4% close-all and no drawdown brake (account 3 ran the AI debate club before, and never traded)"},
     ...(trackOf(LV) ? [{id: "p_" + LV, name: `Practice: ${LV} alone (simulated)`, short: `Practice ${LV}`, color: "--s1", dash: true, points: rebase(trackOf(LV).curve), kind: "Practice book", trades: trackOf(LV).trades,
       note: "The same version as account 1, simulated: shows how far real fills differ from the simulation"}] : []),
     ...practiceIds.map((id, i) => ({id, t: trackOf(id)})).filter(x => x.t).map(({id, t}, i) => ({id: "p_" + id, name: `Practice: ${verName(id)}`,
@@ -1314,12 +1315,12 @@ renderSkim();
     `<div class="small">${sp.return == null ? "" : sgnPct(sp.return) + " · "}worst dip ${pct(sp.worst_dip)}</div></div>`;
   const a3 = A.account3 || {};
   document.getElementById("acct-cards").innerHTML = card("Account 1: current version", a1) + card("Account 2: with AI check", a2) +
-    ((a3.equity || []).length ? card("Account 3: AI debate club", a3) : "") + spyCard;
+    ((a3.equity || []).length ? card(`Account 3: ${(D.champion || {}).version || "current version"} at 5%, no brakes`, a3) : "") + spyCard;
   table(document.getElementById("acct-days"), [
     {label: "Day", f: r => esc(r.date), sort: "date"},
     {label: "Account 1", f: r => money(r.a1) + (r.a1_day != null ? `<div class="small ${cls(r.a1_day)}">${sgnPct(r.a1_day, 2)}</div>` : ""), num: true},
     {label: "Account 2 (AI check)", f: r => money(r.a2) + (r.a2_day != null ? `<div class="small ${cls(r.a2_day)}">${sgnPct(r.a2_day, 2)}</div>` : ""), num: true},
-    ...(((A.account3 || {}).equity || []).length ? [{label: "Account 3 (AI debate)", f: r => money(r.a3) + (r.a3_day != null ? `<div class="small ${cls(r.a3_day)}">${sgnPct(r.a3_day, 2)}</div>` : ""), num: true}] : []),
+    ...(((A.account3 || {}).equity || []).length ? [{label: "Account 3 (5%, no brakes)", f: r => money(r.a3) + (r.a3_day != null ? `<div class="small ${cls(r.a3_day)}">${sgnPct(r.a3_day, 2)}</div>` : ""), num: true}] : []),
     {label: "S&P 500 (same start)", f: r => money(r.spy), num: true},
   ], A.days || [], {empty: "No trading days yet.", noun: "days", limit: 5});
   const JR = A.judge_report || {}, LG = JR.ledger || {}, issues = JR.clone_issues || [];
@@ -1499,7 +1500,7 @@ function renderCharts() {
   const simTiny = id => id === LV || id === "v8" ? "Sim " + id : ({v7: "Sim v7", index_qqq_70: "Sim +QQQ", earn_075: "Sim +tickets", risk3: "Sim 3%", risk5: `Sim ${LV} 5%`, v7_risk5: "Sim v7 5%", fix_streak_qqq70: "Sim +QQQ+pause", trend_cut60: "Sim breadth"})[id];
   const ls = [{id: "a1", name: `Account 1: ${LV} alone`, short: `Account 1 (${LV})`, color: "--s1", points: live, bold: true, sim: LV},
               {id: "a2", name: `Account 2: ${LV} + AI check`, short: `Account 2 (${LV} + AI)`, color: "--s7", points: live2, sim: LV},
-              {id: "a3", name: `Account 3: ${LV} + AI debate`, short: `Account 3 (${LV} debate)`, color: "--s4", points: live3, sim: LV},
+              {id: "a3", name: `Account 3: ${LV} at 5% per trade, no brakes (live)`, short: `Account 3 (${LV} 5% no brakes)`, color: "--s4", points: live3, sim: "risk5"},
               ...tracks.map((t, i) => ({id: "sh_" + t.id, name: "Simulated on live prices: " + t.name, short: simShort(t.id) || "Sim: " + t.id, tiny: simTiny(t.id), color: t.id === "v7_risk5" ? "--s4" : t.id === "fix_streak_qqq70" ? "--s2" : shadowCols[i % shadowCols.length], dash: true, points: scaled(t), on: t.id === LV})),
               {id: "spy", name: "S&P 500 (SPY), same starting money", short: "S&P 500", color: "--s2", points: since(((D.account2 || {}).spy || {}).equity || [])},
               {id: "cash", name: "Cash at " + pct((S.benchmarks || {}).cash_rate, 0) + " a year", short: "Cash", color: "--s3", dash: true, points: cash}].filter(s => s.points.length);
@@ -1508,9 +1509,9 @@ function renderCharts() {
      empty: start ? `The practice week starts on ${start}. Lines appear after the first trading days.` : "The program has not traded live yet."});
   const ret = pts => pts.length > 1 ? pts[pts.length - 1][1] / pts[0][1] - 1 : null;
   const ddip = pts => { let pk = 0, d = 0; for (const [, v] of pts) { pk = Math.max(pk, v); d = Math.min(d, v / pk - 1); } return pts.length ? d : null; };
-  const simV8 = ls.find(x => x.id === "sh_" + LV);
-  const rows = ls.map(x => ({name: x.name, ret: ret(x.points), dip: ddip(x.points),
-    gap: x.sim && simV8 && ret(x.points) != null && ret(simV8.points) != null ? ret(x.points) - ret(simV8.points) : null}));
+  const simOf = x => ls.find(y => y.id === "sh_" + (x.sim === "risk5" ? "risk5" : LV));   // account 3 vs its own 5% no-brakes simulation
+  const rows = ls.map(x => { const sv = x.sim && simOf(x); return {name: x.name, ret: ret(x.points), dip: ddip(x.points),
+    gap: sv && ret(x.points) != null && ret(sv.points) != null ? ret(x.points) - ret(sv.points) : null}; });
   document.getElementById("live-table-box").innerHTML = `<table id="live-table"></table>`;
   table(document.getElementById("live-table"), [
     {label: "Line", f: r => esc(r.name), wrap: true},

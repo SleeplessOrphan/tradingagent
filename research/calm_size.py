@@ -4,6 +4,9 @@ The warning comes from research/jumpy_warning.py (imported, not copied) and the 
 research/jumpy_switch.py. The champion's own trades are handed back unchanged, each with a bigger bet size on calm
 days. Every trade still goes through the normal risk gate; the size is capped at the contest's 5%.
 
+Each variant is judged with research/bet_size.py's verdict rule (bigger bets change trade size, not which trades
+happen), and the report is saved after every variant so a run cut short keeps its work.
+
     python -m research.calm_size --source synthetic --years 1
 """
 from __future__ import annotations
@@ -13,7 +16,7 @@ from dataclasses import replace
 
 from agent import quarter_blocks as qb
 from agent.config import RISK
-from research import jumpy_switch, jumpy_warning, signal_test
+from research import bet_size, jumpy_switch, jumpy_warning, signal_test
 
 OUT_DIR = signal_test.OUT_DIR
 LABELS = jumpy_warning.LABELS
@@ -63,28 +66,53 @@ def _rule(w: str, size: float) -> list[str]:
 
 
 def _gain(r: dict) -> float:
-    return jumpy_switch._gain(r)
+    return sum(x["big_return"] - x["plain_return"] for x in r["rows"]) / len(r["rows"])
 
 
-def build_report(results: dict) -> str:
+def _judge(rows: list[dict]) -> dict:
+    """Re-label signal_test's rows the way bet_size.decide reads them (looked up at call time, not copied)."""
+    big = [{**x, "big_return": x["signal_return"], "big_dip": x["signal_dip"],
+            "big_real_share": x["signal_real_share"]} for x in rows]
+    v = bet_size.decide(big)
+    return {"verdict": v["verdict"], "reason": v["reason"], "rows": big}
+
+
+def _summary(results: dict, failed: dict) -> list[str]:
+    if not results:
+        return [f"No version has a result yet, and {len(failed)} of {len(VARIANTS)} failed. "
+                "Live trading is not changed.", ""]
     best = min(results, key=lambda k: (jumpy_switch.RANK.get(results[k]["verdict"], 3), -_gain(results[k])))
     w, size = best
-    out = ["# Bigger bets only while the market is calm", "",
-           f"The best version was the {LABELS[w]} warning with {size:.0%} bets on calm days, and its verdict is "
-           f"{results[best]['verdict']}. It changed the champion's average return by {_gain(results[best]) * 100:+.1f} "
-           "percentage points compared with the plain champion.", ""]
-    for (w, size), r in results.items():
-        out += [f"## {_title(w, size)}", ""] + _rule(w, size) + [
+    return [f"The best version was the {LABELS[w]} warning with {size:.0%} bets on calm days, and its verdict is "
+            f"{results[best]['verdict']}. It changed the champion's average return by {_gain(results[best]) * 100:+.1f} "
+            "percentage points compared with the plain champion.", ""]
+
+
+def build_report(results: dict, failed: dict | None = None) -> str:
+    failed = failed or {}
+    out = ["# Bigger bets only while the market is calm", ""] + _summary(results, failed)
+    for key in VARIANTS:
+        w, size = key
+        out += [f"## {_title(w, size)}", ""]
+        if key in failed:
+            out += [f"This version failed ({failed[key]}), so it has no result. The other versions carried on.", ""]
+            continue
+        if key not in results:
+            out += ["Not run yet.", ""]
+            continue
+        r = results[key]
+        out += _rule(w, size) + [
             "", f"Verdict: {r['verdict']}. {r['reason']}", "",
             "| Start date | Return without | Return with | Worst dip without | Worst dip with | Trades changed |",
             "|" + " --- |" * 6]
         for x in r["rows"]:
-            out.append(f"| {x['start']} | {_pct(x['plain_return'])} | {_pct(x['signal_return'])} | "
-                       f"{_pct(x.get('plain_dip'))} | {_pct(x.get('signal_dip'))} | {x.get('trades_changed')} |")
+            out.append(f"| {x['start']} | {_pct(x['plain_return'])} | {_pct(x['big_return'])} | "
+                       f"{_pct(x.get('plain_dip'))} | {_pct(x.get('big_dip'))} | {x.get('trades_changed')} |")
         out.append("")
     out.append("A version is kept only if it wins from at least 3 of the 5 start dates, its average return is "
-               "higher, and every run priced at least 90% of its trades from real option prices. This is research "
-               "only; live trading is not changed.")
+               "higher, every run priced at least 90% of its trades from real option prices, and no worst dip is "
+               "deeper than 30%. Bigger bets change how much we risk, not which trades happen, so the "
+               "trades-changed count is not used. This is research only; live trading is not changed.")
     return "\n".join(out) + "\n"
 
 
@@ -93,14 +121,22 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--source", default="auto")
     ap.add_argument("--years", type=float, default=None)
     a = ap.parse_args(argv)
-    results = {}
+    results: dict = {}
+    failed: dict = {}
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
     for w, size in VARIANTS:
         name = f"calm_size_{w}_{round(size * 100)}"
-        results[(w, size)] = signal_test.compare(lambda w=w, size=size: CalmSize(w, size), name, a.source, a.years,
-                                                 out=OUT_DIR / f"{name}.json")
-    (OUT_DIR / "calm_size.md").write_text(build_report(results))
+        try:
+            r = signal_test.compare(lambda w=w, size=size: CalmSize(w, size), name, a.source, a.years,
+                                    out=OUT_DIR / f"{name}.json")
+            results[(w, size)] = _judge(r["rows"])
+        except Exception as e:   # one broken variant must not stop the others
+            failed[(w, size)] = f"the run stopped with a {type(e).__name__}"
+        (OUT_DIR / "calm_size.md").write_text(build_report(results, failed))
     for (w, size), r in results.items():
         print(w, f"{size:.0%}", r["verdict"], "-", r["reason"])
+    for (w, size), why in failed.items():
+        print(w, f"{size:.0%}", "failed -", why)
     return 0
 
 

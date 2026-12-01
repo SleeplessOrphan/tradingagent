@@ -4,6 +4,7 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- New study `research/idle_money.py` measures how many of the champion's trading days had no trade open and how much of the account was tied up in trades, overall and by quarter (#137).
 - New study `research/put_call_signal.py` checks whether a spike in put buying should make the champion skip new calls ("follow the fear") or new puts ("bet against the fear") for 2 trading days, with a keep / drop / needs more data verdict for each (#127).
 - New study `research/chips_wide.py` checks the chips announcement rule from every start day (28 Dec 2023 to 29 Jan 2024) and over the last 6 months, with a still keep / drop / needs more data verdict (#126).
 - New: Export and Import buttons on the Switcher page: save the chart, settings and switch dates as a JSON file and load it back, plus a Fine-tune button that tries every nearby day around each switch date and shows the best day and the good range (Kirsten 1 Dec).

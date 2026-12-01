@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 1 December 2026, 07:06 UTC by the pipeline. Spec status: `ready`._
+_Updated 1 December 2026, 07:42 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 10. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $8.80 of the $10 limit.
+- Waiting in the queue: 9. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $9.39 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -68,7 +68,7 @@ _Updated 1 December 2026, 07:06 UTC by the pipeline. Spec status: `ready`._
 - ✅ #126 Check the chip announcement rule from all 21 start days and over the last 6 months: There is now a harder check of the chip announcement rule from every start day and over the last 6 months, ready to run on real prices. 
 - ✅ #138 Show which champion version each signal test was run against: The signal verdicts page now shows which champion version each test was measured against and flags the ones that are out of date. 
 - ✅ #140 Run the Wikipedia page-view rule through the official promotion check: There is now a study that runs the Wikipedia page-view rule through the official promotion check and reports in plain English whether it passed, without promoting anything. 
-- ⬜ #154 Check the earnings-report pause from all 21 start days and over the last 6 months (queued)
+- ✅ #154 Check the earnings-report pause from all 21 start days and over the last 6 months: There is now a harder check of the earnings-report pause, from all 21 start days and over the last 6 months, with a plain-English report and verdict. 
 - ⬜ #155 Check the 1.5x Wikipedia page-view rule from all 21 start days and over the last 6 months (queued)
 
 ### A4. Make money in every market type

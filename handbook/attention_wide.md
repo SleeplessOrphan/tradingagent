@@ -14,3 +14,11 @@ the **last 6 months**.
 Run it: `python -m research.attention_wide` (needs `research/results/crowd_attention.csv`), or offline with
 `python -m research.attention_wide --source synthetic --years 3.5 --first 2024-01-02 --last 2024-01-04`.
 It writes `research/results/attention_wide.json` and `attention_wide.md`. It only reports; it never changes live trading.
+
+## The 1.5x run
+
+`python -m research.attention_wide_15` does the same check with the rule set to 1.5 times the usual views (it won
+from 5 of 5 start dates in the earlier test, with a bigger gain than 2x). It uses the same code and verdict rules,
+and takes `--source`, `--years`, `--first`, `--last` and `--out`. It writes `research/results/attention_wide_1.5x.json`
+and `attention_wide_1.5x.md`. The last line of the report compares it with the saved 2x result
+(`attention_wide.json`: start days won and last-6-months return for each), or says there is no 2x result yet.

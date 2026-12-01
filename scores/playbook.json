@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-01T16:59:10+00:00",
+ "generated_at": "2026-12-01T17:58:28+00:00",
  "base": "v7",
  "as_of": "2026-12-01",
  "months": 34,
@@ -7,13 +7,13 @@
  "caveat": "Fitted on 3 years (about 36 months) that the versions were also chosen on. Small samples and hindsight: treat as advice, never as a rule. Live results decide.",
  "today": {
   "breadth": 0.3913,
-  "trend": 0.0096,
-  "vix": 19.95,
-  "vix_trend": -0.0567,
-  "vix_term": 0.9384,
-  "rv_iv": 1.5891,
-  "rates": 0.158,
-  "dollar": 0.0328,
+  "trend": 0.0099,
+  "vix": 19.65,
+  "vix_trend": -0.0709,
+  "vix_term": 0.9362,
+  "rv_iv": 1.614,
+  "rates": 0.162,
+  "dollar": 0.0333,
   "leader": "shops",
   "events": 3.0
  },
@@ -65,6 +65,22 @@
    "most_often_best_name": "v7: v6 + 15-day hold, -50% stop, 35-day options",
    "best_count": 3,
    "about": "market fear (VIX)"
+  },
+  {
+   "indicator": "vix_trend",
+   "band": "low",
+   "range": [
+    -0.4167,
+    -0.0593
+   ],
+   "months": 12,
+   "beat_spy_share": 0.5,
+   "avg_ours": 0.01,
+   "avg_spy": 0.02,
+   "most_often_best": "v6",
+   "most_often_best_name": "v6: v5 without SPY",
+   "best_count": 2,
+   "about": "change in market fear over the last month"
   },
   {
    "indicator": "vix_term",
@@ -1250,7 +1266,7 @@
   "lines": [
    {
     "lens": "Trend",
-    "text": "The S&P is 2.3% below its 50-day average, 0.3% above its 20-day average and 1.0% above its 200-day average. Last week +2.2%, last month -2.3%, 5.2% below its high of the past year."
+    "text": "The S&P is 2.3% below its 50-day average, 0.3% above its 20-day average and 1.0% above its 200-day average. Last week +2.2%, last month -2.2%, 5.2% below its high of the past year."
    },
    {
     "lens": "Calm or jumpy",
@@ -1258,7 +1274,7 @@
    },
    {
     "lens": "Fear",
-    "text": "The VIX (the market's fear gauge) is 20, down 4% in a month; Google searches for \"stock market crash\" are 1.7x usual."
+    "text": "The VIX (the market's fear gauge) is 20, down 6% in a month; Google searches for \"stock market crash\" are 1.7x usual."
    },
    {
     "lens": "Stocks together or apart",
@@ -1270,7 +1286,7 @@
    },
    {
     "lens": "Big or broad",
-    "text": "The equal-weight S&P (RSP, every company counted the same) is ahead of the normal S&P over the last month (+1.3%), so most stocks are joining in; small companies (Russell 2000, IWM) are ahead of it (+0.8%)."
+    "text": "The equal-weight S&P (RSP, every company counted the same) is ahead of the normal S&P over the last month (+1.1%), so most stocks are joining in; small companies (Russell 2000, IWM) are ahead of it (+0.6%)."
    },
    {
     "lens": "World markets",
@@ -1284,24 +1300,24 @@
   "caveat": "Description only: nothing here changes what any version trades. 'What has done best' quotes past studies on real option prices (Jan 2024 to Oct 2026), judged with hindsight on few periods.",
   "readings": {
    "as_of": "2026-12-01",
-   "vs_20": 0.0028,
-   "vs_50": -0.023,
-   "vs_200": 0.0096,
-   "week": 0.0222,
-   "month": -0.0227,
-   "from_high": -0.052,
+   "vs_20": 0.003,
+   "vs_50": -0.0227,
+   "vs_200": 0.0099,
+   "week": 0.0225,
+   "month": -0.0224,
+   "from_high": -0.0517,
    "high_date": "2026-10-06",
-   "vol20": 0.317,
+   "vol20": 0.3171,
    "vol_norm": 0.1222,
-   "move20": 0.0142,
+   "move20": 0.0143,
    "move_norm": 0.0067,
    "big_days": 10,
-   "corr20": 0.5365,
+   "corr20": 0.5363,
    "corr_norm": 0.2394,
    "breadth": 0.3913,
-   "qqq_vs_spy": -0.0022,
-   "rsp_vs_spy": 0.0131,
-   "iwm_vs_spy": 0.0084,
+   "qqq_vs_spy": -0.0016,
+   "rsp_vs_spy": 0.0113,
+   "iwm_vs_spy": 0.0058,
    "world": [
     {
      "symbol": "^N225",
@@ -1337,11 +1353,11 @@
     }
    ],
    "leader": "shops",
-   "vix": 19.95,
-   "vix_change": -0.0422,
+   "vix": 19.65,
+   "vix_change": -0.0566,
    "crash_search": 1.69,
    "q_kind": "jumpy",
-   "q_move": -0.0279,
+   "q_move": -0.0276,
    "q_vol": 0.1973,
    "q_dip": -0.1135
   }
@@ -5870,7 +5886,7 @@
    ],
    [
     "2026-12-01",
-    667.54
+    668.13
    ]
   ]
  }

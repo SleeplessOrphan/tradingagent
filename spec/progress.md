@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 1 December 2026, 02:26 UTC by the pipeline. Spec status: `ready`._
+_Updated 1 December 2026, 03:01 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 8. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $2.70 of the $10 limit.
+- Waiting in the queue: 7. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $3.08 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -83,5 +83,5 @@ _Updated 1 December 2026, 02:26 UTC by the pipeline. Spec status: `ready`._
 - ✅ #52 Add a beginner's glossary of the trading words our reports use: There is now a plain-English glossary page that explains, in alphabetical order, every trading word our reports use, linked from the README and the pipeline guide. 
 - ✅ #83 Write one plain-English page of every signal's verdict so far: There is now one short page that lists every signal idea tested so far, whether it was kept or dropped, and how it did against the plain champion. 
 - ✅ #111 Show which signal tests are still waiting for their data on the verdicts page: The verdicts page now has a "Waiting for data" section that lists which signal tests have not run yet and why. 
-- ⬜ #125 List the studies that have never saved a result on the report index (queued)
+- ✅ #125 List the studies that have never saved a result on the report index: The research report page now lists every study that has never saved a result, with a plain description and the command to run it.
 <!-- pipeline:end -->

@@ -88,18 +88,55 @@ def _mean_gain(res: dict) -> float:
     return float(np.mean([(r["signal_return"] or 0) - (r["plain_return"] or 0) for r in rows])) if rows else 0.0
 
 
-def build_report(results: dict[str, dict], counts: dict[str, int]) -> str:
+def period_counts(table: pd.DataFrame) -> list[tuple[str, int, int, int]]:
+    """Posts per topic whose usable day falls on or after each start date (what a test period could use)."""
+    day = pd.to_datetime(table["usable_day"]).dt.normalize()
+    topic = table["topic"].fillna("").astype(str)
+    busy_day = day.map(day.value_counts()) >= BUSY_POSTS
+    rows = []
+    for s in START_DATES:
+        late = day >= pd.Timestamp(s)
+        rows.append((str(s), int((late & topic.str.contains("tariff", regex=False)).sum()),
+                     int((late & topic.str.contains("chips", regex=False)).sum()), int((late & busy_day).sum())))
+    return rows
+
+
+def _summary(results: dict[str, dict], failures: dict[str, str]) -> str:
+    if not results:
+        why = "every rule that ran failed" if failures else "no rule has finished yet"
+        return (f"No rule has a result yet because {why}, so there is no best rule. "
+                "The sections below say what happened to each rule.")
     order = {"keep": 0, "needs more data": 1, "drop": 2}
     best = min(results, key=lambda v: (order[results[v]["verdict"]], -_mean_gain(results[v])))
-    out = [TITLE, "",
-           f"The best rule was the {LABELS[best]} rule, with the verdict {results[best]['verdict']}. "
-           "Each rule was tried with and without it from the 5 start dates, using only posts we could already "
-           "have acted on.", ""]
-    for v, res in results.items():
+    return (f"The best rule so far was the {LABELS[best]} rule, with the verdict {results[best]['verdict']}. "
+            "Each rule is tried with and without it from the 5 start dates, using only posts we could already "
+            "have acted on.")
+
+
+def build_report(results: dict[str, dict], counts: dict[str, int], failures: dict[str, str] | None = None,
+                 periods: list[tuple[str, int, int, int]] | None = None) -> str:
+    failures = failures or {}
+    out = [TITLE, "", _summary(results, failures), ""]
+    if periods:
+        out += ["## Posts in each test period", "",
+                "Posts whose usable day falls on or after each start date. The busy-day column counts posts "
+                "made on days with 3 or more posts.", "",
+                "| Start date | Tariff posts | Chips posts | Busy-day posts |", "| --- | --- | --- | --- |"]
+        out += [f"| {s} | {t} | {c} | {b} |" for s, t, c, b in periods]
+        out.append("")
+    for v in VARIANTS:
+        out += [f"## The {LABELS[v]} rule", "", RULES[v], ""]
+        if v in failures:
+            out += [f"The {LABELS[v]} rule did not finish: it stopped with a {failures[v]}, so it has no verdict. "
+                    "The other rules carried on.", ""]
+            continue
+        if v not in results:
+            out += ["Not run yet.", ""]
+            continue
+        res = results[v]
         changed = sum(int(r.get("trades_changed") or 0) for r in res["rows"])
         what = "Posts on busy days" if v == "busy" else "Posts of this kind"
-        out += [f"## The {LABELS[v]} rule", "", RULES[v], "",
-                f"{what} in the table: {counts[v]}. The rule changed {changed} trades in total.",
+        out += [f"{what} in the table: {counts[v]}. The rule changed {changed} trades in total.",
                 "", f"**Verdict for the {LABELS[v]} rule: {res['verdict']}.** {res['reason']}", "",
                 "| Start date | Return without | Return with | Trades without | Trades with | Trades changed | "
                 "Real-priced with |", "|" + " --- |" * 7]
@@ -147,14 +184,24 @@ def main(argv: list[str] | None = None) -> int:
         print("No posts were found, so the verdict is needs more data.")
         return 0
     per_day = pd.to_datetime(table["usable_day"]).value_counts()
-    results, counts = {}, {}
+    periods = period_counts(table)
+    results, counts, failures = {}, {}, {}
+
+    def save():   # rewritten after every rule so a cut-off run still leaves its findings
+        report.write_text(build_report(results, counts, failures, periods))
+
+    save()
     for v in VARIANTS:
         name = f"{NAME}_{v}"
         counts[v] = int(per_day[per_day >= BUSY_POSTS].sum()) if v == "busy" else len(PostPause(table, v).table)
-        results[v] = signal_test.compare(lambda v=v: PostPause(table, v), name, source=a.source,
-                                         years=a.years, out=OUT_DIR / f"{name}.json")
-        print(f"{v}:", results[v]["verdict"], "-", results[v]["reason"])
-    report.write_text(build_report(results, counts))
+        try:
+            results[v] = signal_test.compare(lambda v=v: PostPause(table, v), name, source=a.source,
+                                             years=a.years, out=OUT_DIR / f"{name}.json")
+            print(f"{v}:", results[v]["verdict"], "-", results[v]["reason"])
+        except Exception as e:   # one broken rule must not lose the others
+            failures[v] = type(e).__name__
+            print(f"The {v} rule failed with a {type(e).__name__}; carrying on with the others.")
+        save()
     return 0
 
 

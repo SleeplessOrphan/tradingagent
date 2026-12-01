@@ -16,3 +16,8 @@ peeks ahead. Trades already open are left alone.
 Run it with `python -m research.trump_signal`. It reads `research/results/trump_posts.csv` (fetching it first if
 missing) and writes `research/results/trump_signal.md` with a two-sentence summary, then a verdict (keep, drop or
 needs more data) and 5 start-date rows for each rule. With no posts it says so and the verdict is "needs more data".
+
+The report is saved again after each rule, so a run that gets cut off still leaves what it found (rules not yet
+run say "Not run yet"). If one rule breaks, the report names it and the kind of error, and the other rules carry
+on. Before the verdicts, a table shows how many tariff, chips and busy-day posts fall in each start date's test
+period, and each rule's section says how many trades it changed.

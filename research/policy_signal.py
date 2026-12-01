@@ -49,8 +49,6 @@ class PolicyPause(Overlay):
             self.table = t.iloc[0:0]
         else:
             self.table = t[t["topic"].fillna("").astype(str).str.contains(topic, regex=False)]
-            if topic == "tariff":   # only big announcements count; routine notices come almost daily
-                self.table = self.table[policy_news.is_major_tariff(self.table)]
         self.chips_only = topic == "chips"
 
     def adjust(self, i, day, fc):
@@ -146,15 +144,18 @@ def main(argv: list[str] | None = None) -> int:
         report.write_text(NO_DATA)
         print("No announcements were found, so the verdict is needs more data.")
         return 0
+    is_tariff = table["topic"].fillna("").astype(str).str.contains("tariff", regex=False)
+    # The tariff rule only sees major announcements (routine notices come almost daily); the chips rule sees all.
+    # The filter sits here, not in the overlay, so the overlay keeps its simple "every row counts" meaning.
+    tables = {"tariff": table[is_tariff & policy_news.is_major_tariff(table)], "chips": table}
     results, counts = {}, {}
     for v in VARIANTS:
         name = f"{NAME}_{v}"
-        counts[v] = len(PolicyPause(table, v).table)
-        results[v] = signal_test.compare(lambda v=v: PolicyPause(table, v), name, source=a.source,
+        counts[v] = len(PolicyPause(tables[v], v).table)
+        results[v] = signal_test.compare(lambda v=v: PolicyPause(tables[v], v), name, source=a.source,
                                          years=a.years, out=OUT_DIR / f"{name}.json")
         print(f"{v}:", results[v]["verdict"], "-", results[v]["reason"])
-    all_tariff = int(table["topic"].fillna("").astype(str).str.contains("tariff", regex=False).sum())
-    report.write_text(build_report(results, counts, all_tariff))
+    report.write_text(build_report(results, counts, int(is_tariff.sum())))
     return 0
 
 

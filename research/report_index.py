@@ -2,11 +2,16 @@
 
 Run with: python -m research.report_index
 """
+import ast
 import re
 from pathlib import Path
 
-RESULTS_DIR = Path(__file__).parent / "results"
+# Helper modules that are not studies, so they never need a saved report.
+SKIP_MODULES = ["__init__", "signal_test", "report_index", "signal_verdicts", "scoreboard", "chain_snapshot"]
+RESEARCH_DIR = Path(__file__).parent
+RESULTS_DIR = RESEARCH_DIR / "results"
 INDEX_NAME = "README.md"
+UNRUN = "Studies with no saved results yet"
 MISSING = "Reports missing a plain-English summary"
 
 _VERDICT = re.compile(r"verdict[^.\n]{0,60}?\b(keep|drop|needs more data)\b", re.I)
@@ -49,38 +54,70 @@ def _cell(s: str) -> str:
     return s.replace("|", "\\|") or "-"
 
 
-def build_index(results_dir: Path = RESULTS_DIR) -> str:
+def _unrun_studies(results_dir: Path, research_dir: Path) -> list[tuple[str, str]]:
+    """(name, one-line description) for each study module with no file in results_dir."""
+    names = [p.name for p in results_dir.iterdir()] if results_dir.is_dir() else []
+    found = []
+    for path in sorted(research_dir.glob("*.py")):
+        if path.stem in SKIP_MODULES:
+            continue
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+        except (SyntaxError, UnicodeDecodeError):
+            continue
+        if not any(isinstance(n, ast.FunctionDef) and n.name == "main" for n in tree.body):
+            continue
+        if any(n.startswith(path.stem) for n in names):
+            continue
+        doc = (ast.get_docstring(tree) or "").strip()
+        found.append((path.stem, doc.splitlines()[0].strip() if doc else ""))
+    return found
+
+
+def build_index(results_dir: Path = RESULTS_DIR, research_dir: Path = RESEARCH_DIR) -> str:
     results_dir = Path(results_dir)
     files = sorted(p for p in results_dir.glob("*.md") if p.name != INDEX_NAME) if results_dir.is_dir() else []
+    unrun = _unrun_studies(results_dir, Path(research_dir))
+    n = len(unrun)
+    count = f"{n} stud{'y has' if n == 1 else 'ies have'} no saved results yet."
     out = ["# Research results", ""]
     if not files:
-        out.append("No results have been saved yet. When a study is run, its report will be listed here.")
-        return "\n".join(out) + "\n"
-    out += [
-        "This folder holds the written reports from our research studies. Each row below gives the "
-        "report's title, a short summary of what it found, its verdict (keep, drop or needs more data) "
-        "when it has one, and when it was generated when it says so.",
-        "",
-    ]
-    reports = [_read_report(p) for p in files]
-    out += ["| Report | Title | Summary | Verdict | Generated |", "| --- | --- | --- | --- | --- |"]
-    for r in reports:
-        if r["summary"]:
-            cells = [r["file"], r["title"], r["summary"], r["verdict"], r["generated"]]
-            out.append("| " + " | ".join(_cell(c) for c in cells) + " |")
-    missing = [r for r in reports if not r["summary"]]
-    if missing:
-        out += ["", "## " + MISSING, "",
-                "These reports should start with a short beginner summary under the title:", ""]
-        out += ["- " + r["title"] + " (" + r["file"] + ")" for r in missing]
+        out += ["No results have been saved yet. When a study is run, its report will be listed here. " + count, ""]
+    else:
+        out += [
+            "This folder holds the written reports from our research studies. Each row below gives the "
+            "report's title, a short summary of what it found, its verdict (keep, drop or needs more data) "
+            "when it has one, and when it was generated when it says so. " + count,
+            "",
+        ]
+        reports = [_read_report(p) for p in files]
+        out += ["| Report | Title | Summary | Verdict | Generated |", "| --- | --- | --- | --- | --- |"]
+        for r in reports:
+            if r["summary"]:
+                cells = [r["file"], r["title"], r["summary"], r["verdict"], r["generated"]]
+                out.append("| " + " | ".join(_cell(c) for c in cells) + " |")
+        missing = [r for r in reports if not r["summary"]]
+        if missing:
+            out += ["", "## " + MISSING, "",
+                    "These reports should start with a short beginner summary under the title:", ""]
+            out += ["- " + r["title"] + " (" + r["file"] + ")" for r in missing]
+        out.append("")
+    out += ["## " + UNRUN, ""]
+    if unrun:
+        out += ["These studies have no saved report, so we cannot tell whether they failed, are waiting "
+                "or were never run.", "",
+                "| Study | What it does | How to run it |", "| --- | --- | --- |"]
+        out += [f"| {_cell(name)} | {_cell(desc)} | `python -m research.{name}` |" for name, desc in unrun]
+    else:
+        out.append("Every study has at least one saved result.")
     return "\n".join(out) + "\n"
 
 
-def write_index(results_dir: Path = RESULTS_DIR) -> Path:
+def write_index(results_dir: Path = RESULTS_DIR, research_dir: Path = RESEARCH_DIR) -> Path:
     results_dir = Path(results_dir)
     results_dir.mkdir(parents=True, exist_ok=True)
     path = results_dir / INDEX_NAME
-    path.write_text(build_index(results_dir), encoding="utf-8")
+    path.write_text(build_index(results_dir, research_dir), encoding="utf-8")
     return path
 
 

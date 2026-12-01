@@ -20,17 +20,17 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 1 December 2026, 04:22 UTC by the pipeline. Spec status: `ready`._
+_Updated 1 December 2026, 04:57 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 10. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $5.14 of the $10 limit.
+- Waiting in the queue: 9. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $5.61 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
 - ✅ #38 Build a plain-English scoreboard of every version against the S&P: There is now a plain-English scoreboard that shows how close every version is to doubling the S&P 500, from all five start dates. 
 - ✅ #85 Test bigger bets on the champion only while no jumpy-market warning is on: There is now a test of betting bigger on the champion only while no jumpy-market warning is on, with a report ready to run on real prices. 
 - ✅ #94 Add the 21-start-day results to the scoreboard and build it on real results: The scoreboard now also shows how each version did from all 21 start days, and how far the best one is from doubling the S&P. 
-- ⬜ #137 Measure how much of the time the champion's money is actually at work (queued)
+- ✅ #137 Measure how much of the time the champion's money is actually at work: There is now a report showing how many days the champion had no trade open and how much of the account was actually at work. 
 - ⬜ #156 Test the kept signal rules all switched on together (queued)
 
 ### A2. Nothing off the table

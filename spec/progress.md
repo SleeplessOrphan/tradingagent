@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 1 December 2026, 15:30 UTC by the pipeline. Spec status: `ready`._
+_Updated 1 December 2026, 16:15 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 7. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $11.95 of the $10 limit.
+- Waiting in the queue: 11. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $13.78 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -34,6 +34,7 @@ _Updated 1 December 2026, 15:30 UTC by the pipeline. Spec status: `ready`._
 - ✅ #156 Test the kept signal rules all switched on together: The three kept rules (page views, earnings, chips) can now be tested switched on together, with a report on whether their gains add up. 
 - ⬜ #164 Test the champion with bigger bets on every trade (queued)
 - ⬜ #165 Make the calm-market bigger-bets test save each result and judge size changes fairly (queued)
+- ⬜ #176 Replay the newest versions v12 to v15 from the 5 start dates and add them to the scoreboard (queued)
 
 ### A2. Nothing off the table
 
@@ -55,7 +56,7 @@ _Updated 1 December 2026, 15:30 UTC by the pipeline. Spec status: `ready`._
 - ✅ #124 Make the put/call loader find a Cboe source that covers 2024 onwards: The put/call loader can now fetch Cboe's daily figures from January 2024 onwards, and its report says plainly which source it used or why none worked. 
 - ✅ #127 Test whether spikes in put buying give the champion an edge: There is now a study that checks whether a sudden rush of put buying should make the champion skip new calls or new puts for two days, ready to run on real prices. 
 - ✅ #141 Make the Congress trades loader say why each source failed and try a backup copy: The Congress trades download now tries backup copies, explains in plain words why any address failed, and says what dates the data covers. 
-- ⬜ #157 Test whether a big overnight move in Europe gives the champion an edge (queued)
+- ✅ #157 Test whether a big overnight move in Europe gives the champion an edge: There is now a test of whether skipping the champion's new calls or puts after a big overnight move in Europe helps, ready to run on real prices. 
 - ⬜ #167 Make the Trump posts test save each rule's result and run it on real prices (queued)
 
 ### A3. Real prices only, and an edge that holds from most start dates
@@ -70,6 +71,8 @@ _Updated 1 December 2026, 15:30 UTC by the pipeline. Spec status: `ready`._
 - ✅ #140 Run the Wikipedia page-view rule through the official promotion check: There is now a study that runs the Wikipedia page-view rule through the official promotion check and reports in plain English whether it passed, without promoting anything. 
 - ✅ #154 Check the earnings-report pause from all 21 start days and over the last 6 months: There is now a harder check of the earnings-report pause, from all 21 start days and over the last 6 months, with a plain-English report and verdict. 
 - ✅ #155 Check the 1.5x Wikipedia page-view rule from all 21 start days and over the last 6 months: There is now a check of the 1.5x Wikipedia page-view rule from all 21 start days and over the last 6 months, with a line comparing it to the 2x rule. 
+- ⬜ #177 Re-check the four kept signal rules against today's champion v15 (queued)
+- ⬜ #179 Run the earnings-report pause through the official promotion check (queued)
 
 ### A4. Make money in every market type
 
@@ -80,6 +83,7 @@ _Updated 1 December 2026, 15:30 UTC by the pipeline. Spec status: `ready`._
 - ✅ #109 Break down where the champion wins and loses in jumpy markets: There is now a breakdown of which of the champion's trades win and lose in jumpy markets, ready for building a smarter pause. 
 - ✅ #110 Test skipping the champion's riskiest trades when few big stocks are rising: There is now a test of whether skipping the champion's calls in weak markets and puts in strong ones helps, ready to run on real prices. 
 - ⬜ #166 Test a written-down switch to cash when the champion's recent results turn bad (queued)
+- ⬜ #180 Break down the champion's jumpy-quarter losses by stock and by call or put (queued)
 
 ### A5. Spend almost nothing
 
@@ -94,4 +98,5 @@ _Updated 1 December 2026, 15:30 UTC by the pipeline. Spec status: `ready`._
 - ✅ #125 List the studies that have never saved a result on the report index: The research report page now lists every study that has never saved a result, with a plain description and the command to run it. 
 - ⬜ #158 Show the harder 21-start-day checks on the signal verdicts page (queued)
 - ⬜ #168 Fix two slips on the report pages: a wrong waiting row and a missing summary (queued)
+- ⬜ #178 Make the promotion-check report give the real reason a rule failed (queued)
 <!-- pipeline:end -->

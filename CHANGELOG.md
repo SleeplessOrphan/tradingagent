@@ -4,6 +4,7 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- New study `research/chips_wide.py` checks the chips announcement rule from every start day (28 Dec 2023 to 29 Jan 2024) and over the last 6 months, with a still keep / drop / needs more data verdict (#126).
 - The research report index now has a "Studies with no saved results yet" section listing each study that has never saved a report, with what it does and the command to run it, and its opening paragraph says how many there are (#125).
 - The put/call loader now falls back to Cboe's daily market statistics (one day at a time from January 2024) when the old archive files stop before 2024, and its report says which source it used and why a source failed (#124).
 

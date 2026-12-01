@@ -66,7 +66,20 @@ def _link(report: Path, page_dir: Path) -> str:
     return Path(os.path.relpath(report.resolve(), page_dir.resolve())).as_posix()
 
 
-def summarise(data: dict, path: Path, page_dir: Path) -> dict:
+MARK = "older champion, worth re-running"
+
+
+def _today_champion() -> str | None:
+    try:
+        from research.signal_test import champion_file
+        return champion_file()[0]
+    except Exception:   # no readable champion: then nothing can be shown as current
+        return None
+
+
+def summarise(data: dict, path: Path, page_dir: Path, today: str | None = None) -> dict:
+    version = data.get("champion_version")
+    version = version.strip() if isinstance(version, str) and version.strip() else None
     rows = data["rows"]
     wins = sum(1 for r in rows if r["signal_return"] > r["plain_return"])   # a tie is not a win, as in decide()
     change = sum(r["signal_return"] - r["plain_return"] for r in rows) / len(rows) * 100
@@ -74,7 +87,9 @@ def summarise(data: dict, path: Path, page_dir: Path) -> dict:
     shares = [r.get(k) for r in rows for k in ("plain_real_share", "signal_real_share")]
     known = [s for s in shares if _is_number(s)]
     return {"name": data["name"], "label": readable(data["name"]), "verdict": data["verdict"],
-            "reason": data.get("reason", ""), "wins": wins, "starts": len(rows),
+            "reason": data.get("reason", ""), "champion_version": version,
+            "champion_model_key": data.get("champion_model_key"), "generated_at": data.get("generated_at"),
+            "older_champion": version is None or version != today, "wins": wins, "starts": len(rows),
             "avg_change_pp": round(change, 4), "lowest_real_share": min(known) if known else None,
             "missing_real_share": len(known) < len(shares), "report": _link(path.with_suffix(".md"), page_dir),
             "report_exists": path.with_suffix(".md").exists()}
@@ -82,12 +97,13 @@ def summarise(data: dict, path: Path, page_dir: Path) -> dict:
 
 def collect(results_dir: Path, page_dir: Path, skip: Path | None = None) -> list[dict]:
     out = []
+    today = _today_champion()
     for path in sorted(Path(results_dir).glob("*.json")):
         if skip is not None and path.resolve() == skip.resolve():
             continue
         data = _load(path)
         if data is not None:
-            out.append(summarise(data, path, page_dir))
+            out.append(summarise(data, path, page_dir, today))
     return sorted(out, key=lambda s: (ORDER.get(s["verdict"].lower(), len(ORDER)), s["label"].lower()))
 
 
@@ -124,6 +140,11 @@ def _share_text(s: dict) -> str:
     if s["lowest_real_share"] < 0.9:
         text += " (below 90%)"
     return text + " (some runs not recorded)" if s["missing_real_share"] else text
+
+
+def _tested_text(s: dict) -> str:
+    text = (s["champion_version"] or "not recorded").replace("|", "/")
+    return f"{text} ({MARK})" if s["older_champion"] else text
 
 
 def _change_text(pp: float) -> str:
@@ -163,8 +184,12 @@ def page(signals: list[dict], waiting: list[dict] = ()) -> str:
     kept = sum(1 for s in signals if s["verdict"].lower() == "keep")
     tested = f"{n} signal{'s have' if n != 1 else ' has'} been tested"
     kept_text = "none of them was kept" if kept == 0 else f"{kept} of them {'was' if kept == 1 else 'were'} kept"
+    older = sum(1 for s in signals if s["older_champion"])
+    older_text = ("no verdicts were measured against an older champion or one not recorded" if older == 0 else
+                  f"{older} verdict{' was' if older == 1 else 's were'} measured against an older champion "
+                  "or one not recorded")
     out += [f"So far {tested} against the plain champion, and {kept_text} "
-            f"({w} more test{' is' if w == 1 else 's are'} waiting for data). "
+            f"({w} more test{' is' if w == 1 else 's are'} waiting for data); {older_text}. "
             f"Each one traded with and without the signal from {_starts_text(signals)}, and it is only kept if it "
             "clearly helps using real option prices.", "",
             "**What the verdicts mean:** keep = the signal helped and can be used; needs more data = not clear yet, "
@@ -173,13 +198,14 @@ def page(signals: list[dict], waiting: list[dict] = ()) -> str:
             "dates, in percentage points (pp): -2.0 means 2 points lower, for example 10% instead of 12%. "
             "\"Lowest real-priced share\" is the smallest share of trades priced from real option prices in any of "
             "its runs; 90% or more is needed for a result to count as real.", "",
-            "| Signal | Verdict | Start dates won | Average change (pp) | Lowest real-priced share | Report |",
-            "| --- | --- | --- | --- | --- | --- |"]
+            "| Signal | Verdict | Tested against | Start dates won | Average change (pp) | Lowest real-priced share "
+            "| Report |",
+            "| --- | --- | --- | --- | --- | --- | --- |"]
     for s in signals:
         # A "|" would split the table cell, so swap it for "/" in every free-text cell.
         label, verdict = s["label"].replace("|", "/"), s["verdict"].replace("|", "/")
         dates = "start date" if s["starts"] == 1 else "start dates"
-        out.append(f"| {label} | {verdict} | won from {s['wins']} of {s['starts']} {dates} | "
+        out.append(f"| {label} | {verdict} | {_tested_text(s)} | won from {s['wins']} of {s['starts']} {dates} | "
                    f"{_change_text(s['avg_change_pp'])} | {_share_text(s)} | [report]({s['report']})"
                    + ("" if s["report_exists"] else " (not saved yet)") + " |")
     return "\n".join(out + _waiting_section(waiting)) + "\n"

@@ -15,6 +15,9 @@ were kept and which were dropped.
   - **Average change (pp)**: the return with the signal minus the return without it, averaged over the start
     dates, in percentage points. -2.0 means 2 points lower, for example 10% instead of 12%. 0.0 means no real
     difference.
+  - **Tested against**: the champion version the test was run against (for example "v13"). If it is not today's
+    champion, or the results file never recorded it, the row says "older champion, worth re-running" and the
+    summary counts it.
   - **Lowest real-priced share**: the smallest share of trades priced from real option prices in any of its runs.
     It must be 90% or more for a result to count as real; anything lower is marked "(below 90%)".
   - **Report**: a link to that signal's own, more detailed report. If that report has not been saved yet, the link

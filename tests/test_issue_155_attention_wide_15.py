@@ -275,7 +275,7 @@ def test_verdict_by_same_rules(stage):
     assert data["verdict"] == "still keep" and "still keep" in md.lower()
     data, md, _p = run(gain=-0.02)
     assert data["verdict"] == "drop" and re.search(r"\bdrop\b", md.lower()) and "still keep" not in md.lower()
-    data, md, _p = run(last6_gain=-0.02)
+    data, md, _p = run(gain=0.02, last6_gain=-0.02)
     assert data["verdict"] == "needs more data" and "needs more data" in md.lower()
 
 

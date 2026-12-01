@@ -12,6 +12,11 @@ start dates, and the last 6 months must hold.
 
 **Nothing is promoted.** Promoting is Kirsten's decision.
 
+**Why a rule failed.** The summary gives the real reason: too few start dates passed (it says how many passed and
+how many were needed), the average lead over the champion was too small (it says the lead and the margin needed, in
+points), or both. The report also says which champion the rule was checked against, and whether that is still
+today's champion.
+
 **Run it** (needs the page-views table from `python -m research.crowd_attention`):
 
     python -m research.attention_gate

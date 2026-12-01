@@ -116,21 +116,65 @@ def _why(names) -> str:
     return "; ".join(NOTES.get(n, n.replace("_", " ")) for n in names)
 
 
-def build_report(res: dict) -> str:
+DESCRIPTION = "skips new trades for 3 trading days after a stock's Wikipedia page views reach 2 times the usual"
+CANDIDATE_FILE = "attention_gate_candidate.py"
+
+
+def _points(x: float) -> str:
+    """A return gap as points, e.g. 0.0018 -> '0.18', 0.002 -> '0.2'."""
+    return f"{x * 100:.2f}".rstrip("0").rstrip(".")
+
+
+def _fail_reason(v: dict, ok: int, n: int) -> str:
+    """The real reason(s) the check failed, read from the saved verdict."""
+    from agent.config import IMPROVE
+    need, margin, avg = int(v.get("min_pass") or 3), IMPROVE.gate_margin, v.get("avg_delta")
+    few = ok < need
+    small = avg is not None and avg < margin
+    lead = f"{_points(avg)} points" if avg is not None else "n/a"
+    bar = f"{_points(margin)} points"
+    if few and small:
+        return (f"too few start dates passed ({ok} of {n}, with {need} needed), and the average lead over the "
+                f"champion was too small ({lead}, with {bar} needed).")
+    if few:
+        return f"too few start dates passed ({ok} of {n}, with {need} needed)."
+    if small:
+        return (f"enough start dates passed ({ok} of {n}), but the average lead over the champion was too small "
+                f"({lead}, with {bar} needed).")
+    return "it did not meet the check's other conditions (see the table)."
+
+
+def _champion_line(res: dict) -> str:
+    used = res.get("champion")
+    if not used:
+        return ""
+    try:
+        today = json.loads(CHAMPION_JSON.read_text()).get("model_key")
+    except (OSError, ValueError):
+        today = None
+    if today is None or today == used:
+        return f"It was checked against champion `{used}`, which is still today's champion."
+    return (f"It was checked against champion `{used}`, which is no longer today's champion "
+            f"(today's is `{today}`), so the check should be re-run before any decision.")
+
+
+def build_report(res: dict, title: str = TITLE, description: str = DESCRIPTION,
+                 candidate_file: str = CANDIDATE_FILE) -> str:
     v = res.get("verdict") or {}
     starts = res.get("starts") or []
     n, ok = int(v.get("starts") or len(starts)), int(v.get("passed_starts") or 0)
+    rule = "The page-view rule" if title == TITLE else "The rule"
     if v.get("passed"):
-        summary = (f"The page-view rule passed the official promotion check, winning from {ok} of {n} start dates. "
+        summary = (f"{rule} passed the official promotion check, winning from {ok} of {n} start dates. "
                    "It still needs Kirsten's decision before it could become the champion.")
     else:
-        summary = (f"The page-view rule failed the official promotion check, passing from only {ok} of {n} start "
-                   "dates. It would need to pass from at least 3 of 5 to be worth promoting.")
-    out = [TITLE, "", summary, "",
+        summary = f"{rule} failed the official promotion check. The reason: {_fail_reason(v, ok, n)}"
+    champ = _champion_line(res)
+    out = [title, "", summary, "",
            "Nothing was promoted: the champion is unchanged, and whether to promote is Kirsten's decision. "
-           "The candidate file is saved next to this report as `attention_gate_candidate.py` so it can be read.", "",
-           "The check replays the champion and the candidate (the champion that skips new trades for 3 trading days "
-           "after a stock's Wikipedia page views reach 2 times the usual) from 5 start dates, using real option "
+           f"The candidate file is saved next to this report as `{candidate_file}` so it can be read.", "",
+           *([champ, ""] if champ else []),
+           f"The check replays the champion and the candidate (the champion that {description}) from 5 start dates, using real option "
            "prices. At least 90% of trades must be real-priced, and the candidate must win from 3 of 5 start dates "
            "and hold up over the last 6 months.", "",
            "| Start date | Champion return | Candidate return | Champion worst dip | Candidate worst dip | "

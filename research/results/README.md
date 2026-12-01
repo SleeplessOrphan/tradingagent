@@ -50,6 +50,7 @@ This folder holds the written reports from our research studies. Each row below 
 | scoreboard.md | Scoreboard: every version against the S&P 500 | From the 5 start dates, v10 is closest to doubling the S&P 500: it made 35.8% on average against the S&P's 58.6%, which is 0.61 times as much. In the wide study (planned for 21 start days, 21 in this file), v11 did best: it made 0.57 times the S&P's return, which is 1.43 short of the 2.00 target. | - | - |
 | signal_verdicts.md | Signal verdicts so far | So far 17 signals have been tested against the plain champion, and 4 of them were kept (4 more tests are waiting for data); 17 verdicts were measured against an older champion or one not recorded. Each one traded with and without the signal from 5 start dates, and it is only kept if it clearly helps using real option prices. | keep | - |
 | spending.md | What the AI has cost | In December 2026 the AI has cost $1.08 of its $25 limit (4.3%). The biggest cost is anthropic at $0.83, mostly the coder job. | - | - |
+| stacked_signals.md | Stacked signals: the three kept rules together | Switching the rules on together did not beat the plain champion, which averaged 85.7% across the 5 start dates. On average it finished 4.3 percentage points behind. | drop | - |
 | trump_posts.md | Trump's Truth Social posts about tariffs, chips and the stock market | These are Donald Trump's posts on **Truth Social** that mention tariffs (**tariff**), computer chips or semiconductors (**chips**), or the stock market (**market**), found by simple word matching. One post can be about two topics. | - | - |
 | world_markets.md | World markets before the US opens | Run 2026-12-01 02:01 UTC. Jan 2024 onwards. Index prices from Yahoo Finance. Research only: nothing here changes trading. | - | - |
 
@@ -67,5 +68,5 @@ These studies have no saved report, so we cannot tell whether they failed, are w
 | --- | --- | --- |
 | attention_wide_15 | Research: the Wikipedia page-view rule at 1.5 times, from all 21 start days and over the last 6 months (aim A3). | `python -m research.attention_wide_15` |
 | calm_size | Research: bet bigger on the champion only while no jumpy-market warning is on (aims A1 and A4). | `python -m research.calm_size` |
-| stacked_signals | Research: the three kept signal rules switched on together (aim A1). | `python -m research.stacked_signals` |
+| europe_signal | Research: does a big overnight move in Europe give the champion an edge? (aim A2, task 157) | `python -m research.europe_signal` |
 | trump_signal | Research: do Trump's posts about tariffs and chips give the champion an edge? (aim A2) | `python -m research.trump_signal` |

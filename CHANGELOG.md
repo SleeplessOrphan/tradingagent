@@ -4,6 +4,7 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- New study `research/earnings_wide.py` checks the earnings-report pause from all 21 start days and over the last 6 months, with a plain-English report and verdict (#154).
 - The Congress trades loader now tries backup copies of the data, explains in plain words why each address failed, and says what dates the data covers (#141).
 - New study `research/attention_gate.py` runs the Wikipedia page-view rule through the official promotion check (real prices, 3 of 5 start dates) and writes a plain-English report, without promoting anything (#140).
 - New page of what the AI has cost each month against its limit, by company and by job (#139).

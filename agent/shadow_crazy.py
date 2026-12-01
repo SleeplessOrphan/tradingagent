@@ -277,8 +277,8 @@ GAP_DAYS, GAP_IN, GAP_OUT, WARMUP = 20, 0.0, 0.02, 45
 
 def gap_switch(prices: dict, start: str, champ_curve: list, champ_history: list, champ: str,
                n: int = GAP_DAYS, go_in: float = GAP_IN, go_out: float = GAP_OUT) -> dict:
-    """Kirsten (1 Dec): the Switcher's same-day rule as a practice book. At each close, if the champion made less than
-    `go_in` over the last n trading days, the money moves (from the next day) to whichever of #138, #113 and #62 made
+    """Kirsten (1 Dec): the Switcher's same-day rule as a practice book. At each close, if the champion made `go_in` or
+    less (a flat, sitting-out champion counts) over the last n trading days, the money moves (from the next day) to whichever of #138, #113 and #62 made
     the most over the same n days; it goes back to the champion once the champion's last n days are above `go_out`.
     Research (agent/switcher.py, 2 Jan 2024 to 23 Oct 2026, real option prices, 5 start days): v14 + this rule +109%
     against v14 alone +80%, better from 5 of 5 starts.
@@ -316,7 +316,7 @@ def gap_switch(prices: dict, start: str, champ_curve: list, champ_history: list,
         j = bdays.index(d)
         if j >= n:
             t = base[d] / base[bdays[j - n]] - 1      # known at today's close
-            if holding is None and t < go_in:
+            if holding is None and t <= go_in + 1e-9:   # Kirsten (1 Dec): a flat champion counts as a gap
                 ci = cdays.index(d) if d in cdays else -1
                 if ci >= n:
                     a = cdays[ci - n]
@@ -329,7 +329,7 @@ def gap_switch(prices: dict, start: str, champ_curve: list, champ_history: list,
                 log.append({"date": d, "to": champ, "why": f"{champ} made {t:+.1%} over the last {n} days"})
         curve.append([d, round(value, 2)])
     return {"id": "switch_gap", "n": None, "name": f"Gap switch: {champ} or the best of #138, #113, #62",
-            "rule": (f"Hold {champ}; when it made less than {go_in:.0%} over the last {n} trading days, switch to "
+            "rule": (f"Hold {champ}; when it made {go_in:.0%} or less (flat counts) over the last {n} trading days, switch to "
                      f"whichever of #138, #113 and #62 made the most over those days; switch back once {champ}'s "
                      f"last {n} days are above +{go_out:.0%}."),
             "magic8": None, "curve": curve, "return": float(curve[-1][1] / BOOK - 1) if curve else None,

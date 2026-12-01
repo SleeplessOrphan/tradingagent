@@ -167,3 +167,13 @@ def test_gap_switch_stays_with_the_champion_while_it_does_well():
     r = sc.gap_switch(prices, start, live, history, "v14")
     assert r["switches"] == 0 and r["holding"] == "v14"
     assert abs(r["curve"][-1][1] / sc.BOOK - 1.003 ** (len(live) - 1)) < 1e-6
+
+
+def test_gap_switch_treats_a_flat_champion_as_a_gap():
+    prices, idx = _prices(n=200)
+    start = idx[120].date().isoformat()
+    days = [d.date().isoformat() for d in idx]
+    history = [[d, 150.0] for d in days[:121]]                 # sat out: no change at all
+    live = [[d, 100000.0] for d in days[120:]]
+    r = sc.gap_switch(prices, start, live, history, "v15")
+    assert r["switch_log"] and r["switch_log"][0]["date"] == start and r["holding"] != "v15"

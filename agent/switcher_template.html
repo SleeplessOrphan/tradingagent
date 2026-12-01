@@ -125,9 +125,16 @@ details.help summary { cursor: pointer; color: var(--text-2); font-size: 13px; m
     <div class="chartbox" id="chartbox"></div>
     <div class="legend" id="legend"></div>
     <div class="small" id="readout"></div>
+    <div class="row" style="margin-top:10px;">
+      <button type="button" id="export">Export (JSON file)</button>
+      <label class="f" style="flex-direction:row;align-items:center;gap:6px;"><button type="button" id="importb">Import a saved file</button>
+        <input type="file" id="importf" accept=".json,application/json" style="display:none"></label>
+      <span class="small" id="iomsg">Saves the base, candidates, filter, gap settings, your switch dates and the resulting curve.</span>
+    </div>
     <h2 style="margin-top:14px;">Switch dates <span class="small" id="tablenote"></span></h2>
     <div class="row" id="manualbar" style="margin:4px 0 4px;"></div>
     <div class="scroll"><table id="sw"></table></div>
+    <div id="tune"></div>
   </section>
 
   <section>
@@ -451,9 +458,13 @@ const D = /*__DATA__*/null;
     if (S.mode === "manual") {
       $("tablenote").textContent = "(tap the chart to add one; the candidate list follows the market filter above)";
       bar.innerHTML = `<button type="button" id="addp">Add a pointer</button> <button type="button" id="copyh">Start from the hindsight switches</button>
-        <button type="button" id="copyr">Start from the same-day rule</button> <button type="button" id="clearp">Remove all</button>`;
+        <button type="button" id="copyr">Start from the same-day rule</button> <button type="button" id="clearp">Remove all</button>
+        <label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-left:8px;">Fine-tune: try every day within ± <input type="number" id="tunew" min="1" max="40" step="1" value="${S.tuneW || 10}"> trading days</label>
+        <button type="button" id="tuneb">Fine-tune the dates</button>`;
       $("addp").onclick = () => addPointer(dates[Math.floor(dates.length / 2)]);
       $("clearp").onclick = () => { S.pointers = []; render(); };
+      $("tunew").onchange = () => { const x = parseInt($("tunew").value, 10); if (x > 0) S.tuneW = Math.min(40, x); save(); };
+      $("tuneb").onclick = () => { S.tuneW = Math.min(40, parseInt($("tunew").value, 10) || 10); fineTune(); };
       $("copyh").onclick = () => copyFrom("hind"); $("copyr").onclick = () => copyFrom("rule");
       const ps = S.pointers.map((p) => Object.assign({}, p, { i: snap(dates, p.date) })).sort((a, b) => a.i - b.i);
       t.innerHTML = `<tr><th>#</th><th>Switch at the close of</th><th>Who takes over</th><th>Until</th><th>Market then</th><th class="num">They made</th><th class="num">${esc(BOOKS[S.base].short)} made</th><th class="num">Difference</th><th></th></tr>` +
@@ -467,9 +478,10 @@ const D = /*__DATA__*/null;
       t.querySelectorAll("input[type=date]").forEach((el) => el.onchange = () => { const p = S.pointers.find((x) => x.id === el.dataset.pid); if (p && el.value) { p.date = el.value; render(); } });
       t.querySelectorAll("select").forEach((el) => el.onchange = () => { const p = S.pointers.find((x) => x.id === el.dataset.pid); if (p) { p.book = el.value; render(); } });
       t.querySelectorAll("button[data-del]").forEach((el) => el.onclick = () => { S.pointers = S.pointers.filter((x) => x.id !== el.dataset.del); render(); });
+      if (TUNE && TUNE.rows.every((r) => S.pointers.some((p) => p.id === r.id))) showTune(); else { TUNE = null; $("tune").innerHTML = ""; }
       return;
     }
-    bar.innerHTML = "";
+    bar.innerHTML = ""; $("tune").innerHTML = ""; TUNE = null;
     $("tablenote").textContent = S.mode === "hind" ? "(the gaps the system found, and who filled each)" : "(the dates the same-day rule switched)";
     const rows = S.mode === "hind" ? segs : segs;
     t.innerHTML = `<tr><th>#</th><th>Switch in at the close of</th><th>Back at the close of</th><th class="num">Days</th>${S.mode === "hind" ? "<th>Base was</th>" : ""}<th>Market then</th><th>Who took over</th><th class="num">They made</th><th class="num">${esc(BOOKS[S.base].short)} made</th><th class="num">Difference</th></tr>` +
@@ -480,6 +492,52 @@ const D = /*__DATA__*/null;
         : `<tr><td colspan="10" class="small">${S.cands.length ? "No switches." : "Tick at least one growth candidate above."}</td></tr>`);
   }
   let pidN = 0, lastDrag = 0;
+  // ---------------------------------------------------------------- fine-tune: try nearby days for each switch date
+  let TUNE = null;
+  function endValue(ps) {                  // the switched result for a list of pointers [{i, book}]
+    const dates = CTX.dates, segs = [], q = ps.slice().sort((a, b) => a.i - b.i);
+    q.forEach((p, k) => { const i1 = q[k + 1] ? q[k + 1].i : dates.length - 1;
+      if (p.book !== S.base && i1 > p.i) segs.push({ i0: p.i, i1, book: p.book }); });
+    const c = combine(CTX.baseRets, segs, CTX.R); return c[c.length - 1] / c[0] - 1;
+  }
+  function fineTune() {
+    const dates = CTX.dates, w = S.tuneW || 10;
+    const ps = S.pointers.map((p) => ({ id: p.id, book: p.book, i: snap(dates, p.date) })).sort((a, b) => a.i - b.i);
+    if (!ps.length) { $("tune").innerHTML = `<p class="small">Add some switch dates first.</p>`; return; }
+    const now = endValue(ps);
+    const rows = ps.map((p, k) => {
+      const lo = Math.max(1, (ps[k - 1] ? ps[k - 1].i + 1 : 1), p.i - w), hi = Math.min(dates.length - 1, (ps[k + 1] ? ps[k + 1].i - 1 : dates.length - 1), p.i + w);
+      const tries = [];
+      for (let i = lo; i <= hi; i++) tries.push({ i, r: endValue(ps.map((x) => x.id === p.id ? Object.assign({}, x, { i }) : x)) });
+      const best = tries.reduce((a, b) => b.r > a.r ? b : a, tries[0]);
+      const good = tries.filter((t) => t.r >= best.r - 0.01);          // within 1 point of the best
+      return { id: p.id, book: p.book, i: p.i, best: best.i, now, bestR: best.r, tries, goodFrom: good[0].i, goodTo: good[good.length - 1].i,
+               goodN: good.length, k };
+    });
+    TUNE = { window: w, before: now, rows };
+    showTune();
+  }
+  function spark(t) {
+    const W = 140, H = 28, rs = t.tries.map((x) => x.r), lo = Math.min(...rs), hi = Math.max(...rs), n = rs.length;
+    const X = (k) => n > 1 ? k / (n - 1) * (W - 4) + 2 : W / 2, Y = (r) => hi > lo ? H - 3 - (r - lo) / (hi - lo) * (H - 6) : H / 2;
+    const at = (i) => t.tries.findIndex((x) => x.i === i);
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="vertical-align:middle"><path d="${rs.map((r, k) => (k ? "L" : "M") + X(k).toFixed(1) + "," + Y(r).toFixed(1)).join("")}" fill="none" stroke="${css("--s1")}" stroke-width="1.5"/>` +
+      `<circle cx="${X(at(t.i))}" cy="${Y(rs[at(t.i)])}" r="3" fill="${css("--base")}"/><circle cx="${X(at(t.best))}" cy="${Y(rs[at(t.best)])}" r="3" fill="${css("--good-text")}"/></svg>`;
+  }
+  function showTune() {
+    const T = TUNE, dates = CTX.dates; if (!T) return;
+    $("tune").innerHTML = `<h2 style="margin-top:14px;">Fine-tuned dates <span class="small">(each date moved on its own, up to ${T.window} trading days either way, the others kept where they are)</span></h2>
+      <p class="small">With your dates the switched result is <b>${pct(T.before)}</b>. The little chart shows the whole result for each nearby day: black dot is your date, green dot the best. "Good range" is every nearby day within 1 point of the best: a wide range means the exact day hardly matters, a single day means it is fragile.</p>
+      <div class="scroll"><table><tr><th>#</th><th>Who takes over</th><th>Your date</th><th>Best nearby date</th><th class="num">Moved (days)</th><th class="num">Whole result at best</th><th>Good range</th><th>Result by day</th></tr>` +
+      T.rows.map((r) => `<tr><td>${r.k + 1}</td><td>${esc(BOOKS[r.book].short)}${r.book === S.base ? " (back to base)" : ""}</td><td>${fmtDate(dates[r.i])}</td><td>${fmtDate(dates[r.best])}</td>
+        <td class="num">${r.best - r.i > 0 ? "+" : ""}${r.best - r.i}</td><td class="num ${cls(r.bestR - T.before)}">${pct(r.bestR)} (${r.bestR - T.before >= 0 ? "+" : ""}${((r.bestR - T.before) * 100).toFixed(1)} pts)</td>
+        <td>${fmtDate(dates[r.goodFrom])} to ${fmtDate(dates[r.goodTo])} (${r.goodN} day${r.goodN > 1 ? "s" : ""})</td><td>${spark(r)}</td></tr>`).join("") +
+      `</table></div><div class="row" style="margin-top:6px;"><button type="button" id="tuneapply">Move every date to its best day</button><span class="small">Moving them all together can give a slightly different total, because the dates affect each other. Run the fine-tune again afterwards to check.</span></div>`;
+    $("tuneapply").onclick = () => {
+      T.rows.forEach((r) => { const p = S.pointers.find((x) => x.id === r.id); if (p) p.date = dates[r.best]; });
+      render(); $("iomsg").textContent = "Moved every date to its best nearby day. Fine-tune again to check.";
+    };
+  }
   const newId = () => "p" + Date.now().toString(36) + (pidN++);
   function addPointer(date, book) {
     if (S.mode !== "manual") { S.mode = "manual"; }
@@ -587,6 +645,58 @@ const D = /*__DATA__*/null;
     });
     svg.addEventListener("pointerleave", () => { const h = $("hair"); if (h) h.setAttribute("visibility", "hidden"); });
   }
+
+  // ---------------------------------------------------------------- export / import (a JSON file on the viewer's device)
+  const KEYS = ["base", "cands", "style", "mode", "win", "flat", "rise", "minlen", "merge", "kinds", "ruleIn", "ruleOut", "rulePick", "pointers", "tuneW"];
+  $("export").onclick = () => {
+    const dates = CTX.dates, end = dates.length - 1, settings = {};
+    KEYS.forEach((k) => settings[k] = S[k]);
+    const book = (id) => ({ id, short: BOOKS[id].short, name: BOOKS[id].name });
+    const out = {
+      what: "Gap-filling Switcher export", exported_at: new Date().toISOString(), page_built_at: D.generated_at,
+      data_from: D.from, ideas_end: D.ideas_end, champion: D.champion,
+      mode: { hind: "best with hindsight", rule: "same-day rule", manual: "my own dates" }[S.mode],
+      settings, base: book(S.base), candidates: S.cands.map(book),
+      result: { base_return: CTX.bv[end] / CTX.bv[0] - 1, switched_return: CTX.comb[end] / CTX.comb[0] - 1,
+                switches: CTX.segs.filter((x) => x.book !== S.base).length },
+      switches: CTX.segs.map((x) => ({ switch_in_at_close_of: x.from, back_at_close_of: x.to, trading_days: x.i1 - x.i0,
+                book: x.book, book_name: BOOKS[x.book].name, gap_kind: x.kind || null, market: mktOf(x.i0, x.i1),
+                book_return: x.ret, base_return: x.baseRet })),
+      fine_tune: TUNE ? { window_trading_days: TUNE.window, result_with_your_dates: TUNE.before, dates: TUNE.rows.map((r) => ({
+                your_date: CTX.dates[r.i], book: r.book, best_date: CTX.dates[r.best], moved_days: r.best - r.i, result_at_best: r.bestR,
+                good_range: [CTX.dates[r.goodFrom], CTX.dates[r.goodTo]], result_by_day: r.tries.map((x) => ({ date: CTX.dates[x.i], result: x.r })) })) } : null,
+      gaps: CTX.gaps.map((g) => ({ from: g.from, to: g.to, kind: g.kind, base_return: g.baseRet })),
+      curve: dates.map((d, i) => ({ date: d, switched: Math.round(CTX.comb[i] * 100) / 100, base: Math.round(CTX.bv[i] / CTX.bv[0] * 1e7) / 100,
+                market: MKT.lab[i] })),
+    };
+    const blob = new Blob([JSON.stringify(out, null, 1)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `switcher-${S.base}-${S.mode}-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    $("iomsg").textContent = "Exported " + a.download + ".";
+  };
+  $("importb").onclick = () => $("importf").click();
+  $("importf").onchange = async () => {
+    const f = $("importf").files[0]; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text()), st = j.settings || j;
+      const skipped = [];
+      KEYS.forEach((k) => { if (st[k] !== undefined) S[k] = st[k]; });
+      if (!BOOKS[S.base] || BOOKS[S.base].kind !== "version") { skipped.push(String(S.base)); S.base = champ; }
+      S.cands = (S.cands || []).filter((c) => BOOKS[c] || (skipped.push(c), false));
+      S.pointers = (S.pointers || []).filter((p) => p && p.date && (BOOKS[p.book] || (skipped.push(p.book), false)))
+        .map((p) => Object.assign({}, p, { id: p.id || newId() }));
+      if (!["hind", "rule", "manual"].includes(S.mode)) S.mode = "hind";
+      $("base").value = S.base; $("style").value = S.style || "all";
+      render();
+      $("iomsg").textContent = "Loaded " + f.name + "." + (skipped.length ? " Not on this page any more, so left out: " + skipped.join(", ") + "." : "");
+    } catch (e) {
+      $("iomsg").textContent = "Could not read " + f.name + ": it is not a Switcher export.";
+    }
+    $("importf").value = "";
+  };
 
   let rt = null; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
   render();

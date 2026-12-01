@@ -113,3 +113,32 @@ def test_races_are_added_for_62_and_138():
     ids = [t["id"] for t in crazy["ideas"]]
     assert ids[-2:] == ["race_round62", "race_split138"]
     assert all(not t.get("error") and t["curve"] for t in crazy["ideas"][-2:])
+
+
+def test_tech_books_178_and_187_trade_on_their_signals_only():
+    from agent import shadow_tech as st
+    idx = pd.bdate_range("2025-01-01", periods=140)
+    rng = np.random.default_rng(5)
+    prices = {s: pd.DataFrame({"close": 100 * np.exp(np.cumsum(rng.normal(0.001, 0.015, len(idx))))}, index=idx)
+              for s in st.CYBER}
+    calm = pd.Series(100.0, index=pd.date_range("2024-11-01", "2025-07-30"))
+    hack = calm.copy()
+    hack[pd.Timestamp("2025-05-05")] = 400.0          # one day of very high 'Data breach' reads
+    books = st.run(prices, "2025-04-01", {"hack_wiki": hack, "hack_hn": pd.Series(dtype=float), "ai_wiki": calm})
+    b = {x["id"]: x for x in books}
+    assert not b["cyber178"].get("error") and not b["cyber187"].get("error")
+    dates = [t["date"] for t in b["cyber178"]["entries"]]
+    assert dates and dates[0] == "2025-05-06" and dates[-1] <= "2025-05-09"   # known the next day, for a few days
+    launches = {t["date"] for t in b["cyber187"]["entries"]}
+    assert launches == {"2025-04-07", "2025-04-17", "2025-05-23"}   # first trading day after 5 Apr, 16 Apr, 22 May
+    assert all(t["symbol"] in st.LAUNCH_BUYS for t in b["cyber187"]["entries"])
+    json.dumps(books)
+
+
+def test_tech_books_find_nothing_when_downloads_fail():
+    from agent import shadow_tech as st
+    idx = pd.bdate_range("2026-11-02", periods=25)
+    prices = {s: pd.DataFrame({"close": np.linspace(100, 110, len(idx))}, index=idx) for s in st.CYBER}
+    empty = {"hack_wiki": pd.Series(dtype=float), "hack_hn": pd.Series(dtype=float), "ai_wiki": pd.Series(dtype=float)}
+    books = st.run(prices, "2026-11-20", empty)
+    assert all(x["trades"] == 0 and x["curve"][-1][1] == st.sc.BOOK for x in books)

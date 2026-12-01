@@ -157,6 +157,13 @@ def run(source: str = "auto", start: str = START, tracks=TRACKS, out: Path = OUT
         result["crazy"] = shadow_crazy.run(prices, start)
         champ = next((t for t in result["tracks"] if t.get("id") == BASE and not t.get("error")), {})
         shadow_crazy.add_races(result["crazy"], champ.get("curve") or [], BASE)   # Kirsten (30 Nov): 10-day races
+        # Kirsten (1 Dec): tech ideas #178 and #187 on the cybersecurity names (agent/shadow_tech.py), log only
+        try:
+            from . import shadow_tech
+            cyber = load_prices(shadow_tech.CYBER, years=1.0, source=source, use_cache=False)
+            result["crazy"]["ideas"] += shadow_tech.run(cyber, start)
+        except Exception as exc:
+            result["crazy"]["ideas"].append({"id": "cyber178", "name": "#178 and #187 tech books", "error": repr(exc)})
     except Exception as exc:   # a practice book must never stop the nightly run
         result["crazy"] = {"error": repr(exc)}
     out.parent.mkdir(parents=True, exist_ok=True)

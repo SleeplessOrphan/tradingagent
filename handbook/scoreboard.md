@@ -20,3 +20,9 @@ shows each version replayed from all 21 trading days in that window. "Start days
 more real-priced trades (the others are left out). "Beat the champion from N of M start days" compares the same start
 day, and ties do not count. The opening summary names the best version from those 21 start days and how far its ratio
 is from 2.00. If the file is missing, one sentence says so.
+
+## Adding newly promoted versions
+
+`python -m research.scoreboard_refresh` looks at the saved replay file, replays only the promoted versions that have no
+row yet (from the same 5 start dates), keeps the old rows as they were, and then rebuilds the scoreboard. If nothing is
+missing it says so and only rebuilds the scoreboard. Use it after a new version is promoted.

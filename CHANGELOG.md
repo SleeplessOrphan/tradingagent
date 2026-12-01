@@ -3,6 +3,7 @@
 Every change made by the auto coding pipeline adds a line here, in plain English.
 
 ## Unreleased
+- New `research/scoreboard_refresh.py` replays only the promoted versions missing from the scoreboard (such as v12 to v15) from the 5 start dates, then rebuilds the scoreboard against today's champion (#176).
 - The signal verdicts page no longer lists the report index as a test waiting for data, and the 21-start-day report now opens with a two-sentence plain-English summary (#168).
 - The Trump posts test now saves its report after each rule, carries on if one rule fails, and shows post counts and trades changed.
 

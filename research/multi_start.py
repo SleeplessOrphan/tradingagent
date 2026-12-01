@@ -63,7 +63,8 @@ def _write(out: Path, results: list[dict], source: str, years: float) -> None:
                               indent=1, default=str))
 
 
-def run(source: str = "auto", years: float | None = None, only: list[str] | None = None, out: Path = OUT) -> dict:
+def run(source: str = "auto", years: float | None = None, only: list[str] | None = None, out: Path = OUT,
+        keep_existing: bool = False) -> dict:
     from agent.data import load_prices
     from agent.improve.loop import _subprocess_env
 
@@ -78,6 +79,13 @@ def run(source: str = "auto", years: float | None = None, only: list[str] | None
     else:
         prices = load_prices(universe, years=years + BACKTEST.warmup_years, source=source)
     results: list[dict] = []
+    if keep_existing and out.exists():
+        # Old rows stay on disk the whole time; a row for a version replayed again is replaced, not duplicated.
+        try:
+            redo = {k for k, _ in promoted_versions(only)}
+            results = [r for r in json.loads(out.read_text()).get("results", []) if r.get("id") not in redo]
+        except (ValueError, OSError):
+            results = []
     _write(out, results, source, years)
     with tempfile.TemporaryDirectory() as tmp:
         pfile = Path(tmp) / "prices.pkl"

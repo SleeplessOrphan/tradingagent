@@ -22,6 +22,14 @@ were kept and which were dropped.
 
 If no signal has been tested yet, the page says so.
 
+**Waiting for data**
+
+Under the table, a second section lists ideas that could not be tested because their data is missing, for example
+when the insider buying or Congress trades loader could not download anything. Each row has a readable name, the
+reason in one sentence taken from the report (such as "The loader must run first" or "Could not reach: House,
+Senate"), and a link to that report. The opening two sentences also say how many tests are waiting. If nothing is
+waiting, the section says so. `signal_verdicts.json` has a matching `waiting` list.
+
 **Making the page**
 
 ```

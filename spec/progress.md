@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 1 December 2026, 17:37 UTC by the pipeline. Spec status: `ready`._
+_Updated 1 December 2026, 18:21 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 9. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $14.92 of the $10 limit.
+- Waiting in the queue: 8. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $15.50 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -33,7 +33,7 @@ _Updated 1 December 2026, 17:37 UTC by the pipeline. Spec status: `ready`._
 - ✅ #137 Measure how much of the time the champion's money is actually at work: There is now a report showing how many days the champion had no trade open and how much of the account was actually at work. 
 - ✅ #156 Test the kept signal rules all switched on together: The three kept rules (page views, earnings, chips) can now be tested switched on together, with a report on whether their gains add up. 
 - ✅ #164 Test the champion with bigger bets on every trade: There is now a test of the champion with bigger bets on every trade, showing whether the extra return is worth the deeper dips. 
-- ⬜ #165 Make the calm-market bigger-bets test save each result and judge size changes fairly (queued)
+- ✅ #165 Make the calm-market bigger-bets test save each result and judge size changes fairly: The calm-market bigger-bets test now judges bet-size changes fairly and saves its report after every version, so a cut-short or partly broken run still keeps its results. 
 - ⬜ #176 Replay the newest versions v12 to v15 from the 5 start dates and add them to the scoreboard (queued)
 
 ### A2. Nothing off the table

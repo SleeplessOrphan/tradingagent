@@ -4,7 +4,7 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
-- New: Export and Import buttons on the Switcher page: save the chart, settings and switch dates as a JSON file and load it back (Kirsten 1 Dec).
+- New: Export and Import buttons on the Switcher page: save the chart, settings and switch dates as a JSON file and load it back, plus a Fine-tune button that tries every nearby day around each switch date and shows the best day and the good range (Kirsten 1 Dec).
 - The put/call loader now falls back to Cboe's daily market statistics (one day at a time from January 2024) when the old archive files stop before 2024, and its report says which source it used and why a source failed (#124).
 
 - New: the Switcher page (`docs/switcher.html`, `agent/switcher.py`, Kirsten 1 Dec): pick any version as the base and any growth candidates; it finds the base's own falling, flat and slow stretches, fills them (with hindsight, with a same-day rule, or at switch dates you place on the chart) and lists every switch date. Candidate curves in `research/results/switcher.json` (`research/switcher.py`). Display only. See `handbook/switcher.md`.

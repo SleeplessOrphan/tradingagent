@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 1 December 2026, 20:52 UTC by the pipeline. Spec status: `ready`._
+_Updated 1 December 2026, 21:34 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 9. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $18.44 of the $10 limit.
+- Waiting in the queue: 8. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $19.03 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -74,7 +74,7 @@ _Updated 1 December 2026, 20:52 UTC by the pipeline. Spec status: `ready`._
 - ✅ #140 Run the Wikipedia page-view rule through the official promotion check: There is now a study that runs the Wikipedia page-view rule through the official promotion check and reports in plain English whether it passed, without promoting anything. 
 - ✅ #154 Check the earnings-report pause from all 21 start days and over the last 6 months: There is now a harder check of the earnings-report pause, from all 21 start days and over the last 6 months, with a plain-English report and verdict. 
 - ✅ #155 Check the 1.5x Wikipedia page-view rule from all 21 start days and over the last 6 months: There is now a check of the 1.5x Wikipedia page-view rule from all 21 start days and over the last 6 months, with a line comparing it to the 2x rule. 
-- ⬜ #177 Re-check the four kept signal rules against today's champion v15 (queued)
+- ✅ #177 Re-check the four kept signal rules against today's champion v15: There is now a re-check of the four kept signal rules against today's champion, showing the old verdict beside the new one. 
 - ⬜ #179 Run the earnings-report pause through the official promotion check (queued)
 - ⬜ #186 Check the Europe big-up rule from all 21 start days and over the last 6 months (queued)
 - ⬜ #190 Run the Europe big-up rule through the official promotion check (queued)

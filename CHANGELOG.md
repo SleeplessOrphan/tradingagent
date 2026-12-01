@@ -4,6 +4,7 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- New study `research/curve_switch.py` tests stepping into cash when the champion's own recent results turn bad, replayed on saved money curves (#166).
 - The calm-market bigger-bets study (`research/calm_size.py`) now judges each version with the bet-size rule, saves its report after every version, and carries on if one version fails (#165).
 
 - New study `research/bet_size.py` tests the champion with bigger bets (3%, 4% and 5% of the account per trade, never above the contest cap) from the 5 start dates, with a plain-English report and verdict (#164).

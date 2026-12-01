@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 1 December 2026, 04:57 UTC by the pipeline. Spec status: `ready`._
+_Updated 1 December 2026, 05:30 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 9. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $5.61 of the $10 limit.
+- Waiting in the queue: 8. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $6.05 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -63,7 +63,7 @@ _Updated 1 December 2026, 04:57 UTC by the pipeline. Spec status: `ready`._
 - ✅ #96 Check the Wikipedia page-view rule from all 21 start days and over the last 6 months: There is now a harder test of the Wikipedia page-view rule from all 21 start days and over the last 6 months, ending in a plain keep, drop or needs-more-data verdict. 
 - ✖️ #108 List the trades that older techniques priced from estimates instead of real option prices (closed without finishing)
 - ✅ #126 Check the chip announcement rule from all 21 start days and over the last 6 months: There is now a harder check of the chip announcement rule from every start day and over the last 6 months, ready to run on real prices. 
-- ⬜ #138 Show which champion version each signal test was run against (queued)
+- ✅ #138 Show which champion version each signal test was run against: The signal verdicts page now shows which champion version each test was measured against and flags the ones that are out of date. 
 - ⬜ #140 Run the Wikipedia page-view rule through the official promotion check (queued)
 - ⬜ #154 Check the earnings-report pause from all 21 start days and over the last 6 months (queued)
 - ⬜ #155 Check the 1.5x Wikipedia page-view rule from all 21 start days and over the last 6 months (queued)

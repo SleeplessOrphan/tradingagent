@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from agent.config import BACKTEST, IMPROVE, ROOT, SCORE_DIR, TRAIN_UNIVERSE, WATCHLIST
@@ -121,7 +121,7 @@ def compare(make_overlay, name: str, source: str = "auto", years: float | None =
     from agent.regimes import CHALLENGERS
 
     out = Path(out) if out else OUT_DIR / f"{name}.json"
-    _, stem = champion_file()
+    vid, stem = champion_file()
     strategy = None
     if source == "synthetic":
         # Made-up prices have no pattern, so the champion's filters leave it with almost no trades and nothing
@@ -147,7 +147,10 @@ def compare(make_overlay, name: str, source: str = "auto", years: float | None =
         sig = _one(cls, prices, y, make_overlay(), strategy)   # a fresh overlay each run: they keep state between days
         rows.append(_row(start, plain, sig))
     verdict = decide(rows)
-    res = {"name": name, "verdict": verdict["verdict"], "reason": verdict["reason"], "rows": rows}
+    # Saved so the verdicts page can show which champion this verdict was measured against.
+    res = {"name": name, "verdict": verdict["verdict"], "reason": verdict["reason"], "rows": rows,
+           "champion_version": vid, "champion_model_key": stem,
+           "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(res, indent=1, default=str))
     out.with_suffix(".md").write_text(report(name, verdict, rows))

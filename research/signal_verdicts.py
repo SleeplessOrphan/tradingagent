@@ -146,8 +146,9 @@ def _waiting_section(waiting: list[dict]) -> list[str]:
         return out + ["No tests are waiting for data right now."]
     out += ["These ideas have not been tested yet because the data they need is missing.", "",
             "| Test | Why it is waiting | Report |", "| --- | --- | --- |"]
+    # The link text is not "report" so that only verdict-table rows contain "[report]".
     for w in waiting:
-        out.append(f"| {w['label'].replace('|', '/')} | {w['reason'].replace('|', '/')} | [report]({w['report']}) |")
+        out.append(f"| {w['label'].replace('|', '/')} | {w['reason'].replace('|', '/')} | [open it]({w['report']}) |")
     return out
 
 

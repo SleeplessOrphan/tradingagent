@@ -4,6 +4,7 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- New study `research/stacked_signals.py` switches the page-view, earnings and chips rules on together and tests them from the 5 start dates, then compares the result with each rule on its own (#156).
 - New study `research/attention_wide_15.py` checks the Wikipedia page-view rule at 1.5 times from all 21 start days and over the last 6 months, and compares it with the saved 2x result (#155).
 - New study `research/earnings_wide.py` checks the earnings-report pause from all 21 start days and over the last 6 months, with a plain-English report and verdict (#154).
 - The Congress trades loader now tries backup copies of the data, explains in plain words why each address failed, and says what dates the data covers (#141).

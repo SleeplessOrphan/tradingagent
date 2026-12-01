@@ -20,16 +20,17 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 30 November 2026, 23:28 UTC by the pipeline. Spec status: `ready`._
+_Updated 1 December 2026, 00:06 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 7. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $45.91 of the $10 limit.
+- Waiting in the queue: 11. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $0.00 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
 - ✅ #38 Build a plain-English scoreboard of every version against the S&P: There is now a plain-English scoreboard that shows how close every version is to doubling the S&P 500, from all five start dates. 
 - ✅ #85 Test bigger bets on the champion only while no jumpy-market warning is on: There is now a test of betting bigger on the champion only while no jumpy-market warning is on, with a report ready to run on real prices. 
 - ✅ #94 Add the 21-start-day results to the scoreboard and build it on real results: The scoreboard now also shows how each version did from all 21 start days, and how far the best one is from doubling the S&P. 
+- ⬜ #137 Measure how much of the time the champion's money is actually at work (queued)
 
 ### A2. Nothing off the table
 
@@ -50,6 +51,7 @@ _Updated 30 November 2026, 23:28 UTC by the pipeline. Spec status: `ready`._
 - ⬜ #123 Count only major tariff announcements in the tariff and chips test (queued)
 - ⬜ #124 Make the put/call loader find a Cboe source that covers 2024 onwards (queued)
 - ⬜ #127 Test whether spikes in put buying give the champion an edge (queued)
+- ⬜ #141 Make the Congress trades loader say why each source failed and try a backup copy (queued)
 
 ### A3. Real prices only, and an edge that holds from most start dates
 
@@ -59,6 +61,8 @@ _Updated 30 November 2026, 23:28 UTC by the pipeline. Spec status: `ready`._
 - ✅ #96 Check the Wikipedia page-view rule from all 21 start days and over the last 6 months: There is now a harder test of the Wikipedia page-view rule from all 21 start days and over the last 6 months, ending in a plain keep, drop or needs-more-data verdict. 
 - ✖️ #108 List the trades that older techniques priced from estimates instead of real option prices (closed without finishing)
 - ⬜ #126 Check the chip announcement rule from all 21 start days and over the last 6 months (queued)
+- ⬜ #138 Show which champion version each signal test was run against (queued)
+- ⬜ #140 Run the Wikipedia page-view rule through the official promotion check (queued)
 
 ### A4. Make money in every market type
 
@@ -67,11 +71,11 @@ _Updated 30 November 2026, 23:28 UTC by the pipeline. Spec status: `ready`._
 - ✅ #67 Test whether pausing new trades when a jumpy market is warned of helps the champion: There is now a test of a simple safety switch that stops the champion opening new trades while a "jumpy market" warning is on, run for each of the three warnings from 5 start dates, with each rule written out in plain English. 
 - ✅ #84 Replay the best technique for each market type from the 5 start dates: There is now a study that replays the best technique for each kind of market from all 5 start dates and counts how often each beat the champion. 
 - ✅ #109 Break down where the champion wins and loses in jumpy markets: There is now a breakdown of which of the champion's trades win and lose in jumpy markets, ready for building a smarter pause. 
-- ⬜ #110 Test skipping the champion's riskiest trades when few big stocks are rising (queued)
+- ✅ #110 Test skipping the champion's riskiest trades when few big stocks are rising: There is now a test of whether skipping the champion's calls in weak markets and puts in strong ones helps, ready to run on real prices. 
 
 ### A5. Spend almost nothing
 
-No tasks yet.
+- ⬜ #139 Write a plain-English page of what the AI has cost each month (queued)
 
 ### A6. Explain everything in plain English
 

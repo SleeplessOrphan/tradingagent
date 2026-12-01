@@ -11,6 +11,7 @@ import argparse
 import json
 import math
 import os
+import re
 from pathlib import Path
 
 RESULTS_DIR = Path(__file__).resolve().parent / "results"
@@ -90,6 +91,32 @@ def collect(results_dir: Path, page_dir: Path, skip: Path | None = None) -> list
     return sorted(out, key=lambda s: (ORDER.get(s["verdict"].lower(), len(ORDER)), s["label"].lower()))
 
 
+# Phrases that mean a study could not run because its input is missing, most telling first. A report that says
+# "must run first" names the fix, so that sentence is the best reason to show.
+WAITING_PHRASES = ("must run first", "not there yet", "could not reach", "no trades were saved",
+                   "no rows were saved")
+
+
+def collect_waiting(results_dir: Path, page_dir: Path, tested: list[dict], skip: tuple[Path, ...] = ()) -> list[dict]:
+    """Reports with no finished signal test whose text says their data is missing."""
+    done = {s["report"] for s in tested}
+    skipped = {p.resolve() for p in skip}
+    out = []
+    for path in sorted(Path(results_dir).glob("*.md")):
+        if path.resolve() in skipped or _link(path, page_dir) in done:
+            continue
+        try:
+            text = " ".join(path.read_text(encoding="utf-8").split())
+        except OSError:
+            continue
+        sentences = re.split(r"(?<=[.!?])\s+", text)
+        reason = next((sen for ph in WAITING_PHRASES for sen in sentences if ph in sen.lower()), None)
+        if reason is not None:
+            out.append({"name": path.stem, "label": readable(path.stem), "reason": reason,
+                        "report": _link(path, page_dir)})
+    return out
+
+
 def _share_text(s: dict) -> str:
     if s["lowest_real_share"] is None:
         return "not recorded"
@@ -113,17 +140,31 @@ def _starts_text(signals: list[dict]) -> str:
     return f"{counts[0]} to {counts[-1]} start dates"
 
 
-def page(signals: list[dict]) -> str:
+def _waiting_section(waiting: list[dict]) -> list[str]:
+    out = ["", "## Waiting for data", ""]
+    if not waiting:
+        return out + ["No tests are waiting for data right now."]
+    out += ["These ideas have not been tested yet because the data they need is missing.", "",
+            "| Test | Why it is waiting | Report |", "| --- | --- | --- |"]
+    # The link text is not "report" so that only verdict-table rows contain "[report]".
+    for w in waiting:
+        out.append(f"| {w['label'].replace('|', '/')} | {w['reason'].replace('|', '/')} | [open it]({w['report']}) |")
+    return out
+
+
+def page(signals: list[dict], waiting: list[dict] = ()) -> str:
     out = ["# Signal verdicts so far", ""]
+    w = len(waiting)
     if not signals:
         out += ["No signals have been tested yet. When a signal test saves its results in the results folder, "
-                "its verdict will appear here.", ""]
-        return "\n".join(out)
+                f"its verdict will appear here, and {w} test{' is' if w == 1 else 's are'} waiting for data.", ""]
+        return "\n".join(out + _waiting_section(waiting)) + "\n"
     n = len(signals)
     kept = sum(1 for s in signals if s["verdict"].lower() == "keep")
     tested = f"{n} signal{'s have' if n != 1 else ' has'} been tested"
     kept_text = "none of them was kept" if kept == 0 else f"{kept} of them {'was' if kept == 1 else 'were'} kept"
-    out += [f"So far {tested} against the plain champion, and {kept_text}. "
+    out += [f"So far {tested} against the plain champion, and {kept_text} "
+            f"({w} more test{' is' if w == 1 else 's are'} waiting for data). "
             f"Each one traded with and without the signal from {_starts_text(signals)}, and it is only kept if it "
             "clearly helps using real option prices.", "",
             "**What the verdicts mean:** keep = the signal helped and can be used; needs more data = not clear yet, "
@@ -141,7 +182,7 @@ def page(signals: list[dict]) -> str:
         out.append(f"| {label} | {verdict} | won from {s['wins']} of {s['starts']} {dates} | "
                    f"{_change_text(s['avg_change_pp'])} | {_share_text(s)} | [report]({s['report']})"
                    + ("" if s["report_exists"] else " (not saved yet)") + " |")
-    return "\n".join(out) + "\n"
+    return "\n".join(out + _waiting_section(waiting)) + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -152,11 +193,13 @@ def main(argv: list[str] | None = None) -> int:
     out_json = a.out.with_suffix(".json")
     signals = collect(a.results_dir, a.out.parent, skip=out_json)   # never read our own JSON back in
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    a.out.write_text(page(signals), encoding="utf-8")
+    waiting = collect_waiting(a.results_dir, a.out.parent, signals, skip=(a.out, out_json))
+    a.out.write_text(page(signals, waiting), encoding="utf-8")
     kept = sum(1 for s in signals if s["verdict"].lower() == "keep")
-    out_json.write_text(json.dumps({"tested": len(signals), "kept": kept, "signals": signals}, indent=1),
+    out_json.write_text(json.dumps({"tested": len(signals), "kept": kept, "signals": signals,
+                                "waiting": waiting}, indent=1),
                         encoding="utf-8")
-    print(f"{len(signals)} signal(s) tested, {kept} kept: {a.out}")
+    print(f"{len(signals)} signal(s) tested, {kept} kept, {len(waiting)} waiting for data: {a.out}")
     return 0
 
 

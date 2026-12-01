@@ -37,7 +37,7 @@
    ],
    "What is being tried next": [
     "The improvement loop's latest ideas: Tighter 40pct stop on dynamic hurdle calls (rejected by adversary); Dynamic hurdle with IV-rank credit sizing (lost to another idea); Calm trend modest call overlay (lost to another idea); Soft dynamic hurdle with gentle scale (rejected by adversary); Convexity profit ladder at 100pct gain (lost to another idea).",
-    "Forward-tested on live prices since 30 Nov 2026: v10 at 5% per trade, no brakes (practice on v11's sit-out days)."
+    "Forward-tested on live prices since 30 Nov 2026: v15: Dynamic 0.505 hurdle during high vol, v8: v7 with calls 2% out of the money, v15 + a QQQ call (2%) only in very broad calm rallies (breadth over 70%, VIX under 18), v15 + pause 5 days after 2 stops in a row + QQQ call in very broad calm rallies, v15 + earnings lottery tickets (0.75% each), v15 at 3% per trade (no brake), v15 at 5% per trade, the contest maximum (no brake), v15 + breadth rule: short holds only when over 60% of stocks are above their 50-day average, v7: v6 + 15-day hold, -50% stop, 35-day options, v7 at 5% per trade, no brakes, v9: v8 with 2.3% per trade (was 2%), v10: Target 40 DTE preserving 2pct OTM convexity, v11: v9 + stand aside from calls while Google 'stock market crash' searches are 2x usual, v12: Faster vol recovery with tighter risk caps, v13: Combine 92/8 blend with 2.18pct risk and faster retrain, v14: Re-enable SPY via Deflow credit spreads with exits, v10 at 5% per trade, no brakes (practice on v11's sit-out days)."
    ]
   },
   "note": "Written automatically from the simulation each time the page is rebuilt; 94% of its trades since January 2024 used real option prices. The live accounts are the real test."
@@ -159276,8 +159276,8 @@
   },
   "live": {
    "from": "2026-11-28",
-   "to": "2026-11-30",
-   "days": 3,
+   "to": "2026-12-01",
+   "days": 4,
    "start": 100000.0,
    "end": 100000.0,
    "profit": 0.0,
@@ -159292,7 +159292,7 @@
    "lowest_on": "2026-11-28"
   },
   "live_dip_pct": 0.0,
-  "live_days": 3,
+  "live_days": 4,
   "live_first_equity": 100000.0
  },
  "magic8": {
@@ -178534,8 +178534,8 @@
   "to": "2026-11-30",
   "champion": "v15"
  },
- "generated_at": "2026-12-01T15:38:12+00:00",
- "live_model": "c714_re_enable_spy_via_deflow_c",
+ "generated_at": "2026-12-01T16:00:52+00:00",
+ "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
   "version": "v15",
@@ -230139,6 +230139,10 @@
    [
     "2026-11-30",
     100000.0
+   ],
+   [
+    "2026-12-01",
+    100000.0
    ]
   ],
   "trades": 0
@@ -230156,6 +230160,10 @@
     ],
     [
      "2026-11-30",
+     100000.0
+    ],
+    [
+     "2026-12-01",
      100000.0
     ]
    ],
@@ -230179,6 +230187,10 @@
     [
      "2026-11-30",
      100000.0
+    ],
+    [
+     "2026-12-01",
+     100000.0
     ]
    ],
    "profit": 0.0,
@@ -230200,6 +230212,10 @@
     ],
     [
      "2026-11-30",
+     100000.0
+    ],
+    [
+     "2026-12-01",
      100000.0
     ]
    ],
@@ -230223,13 +230239,27 @@
     [
      "2026-11-30",
      100858.1
+    ],
+    [
+     "2026-12-01",
+     101469.07
     ]
    ],
-   "profit": 858.1,
-   "return": 0.00858,
+   "profit": 1469.07,
+   "return": 0.01469,
    "worst_dip": 0.0
   },
   "days": [
+   {
+    "date": "2026-12-01",
+    "a1": 100000.0,
+    "a2": 100000.0,
+    "a3": 100000.0,
+    "a1_day": 0.0,
+    "a2_day": 0.0,
+    "a3_day": 0.0,
+    "spy": 101469.07
+   },
    {
     "date": "2026-11-30",
     "a1": 100000.0,
@@ -230432,47 +230462,41 @@
   ]
  },
  "calibration": {
-  "generated_at": "2026-12-01T09:04:14+00:00",
+  "generated_at": "2026-12-01T15:55:57+00:00",
   "backtest": {
-   "n": 1992,
-   "claimed": 0.5638,
-   "actual": 0.5612,
-   "gap": 0.0371,
-   "brier": 0.2474,
+   "n": 3630,
+   "claimed": 0.5448,
+   "actual": 0.4656,
+   "gap": 0.08,
+   "brier": 0.2543,
    "bands": [
     {
      "band": "50%-55%",
-     "n": 609,
-     "claimed": 0.5341,
-     "actual": 0.5878
+     "n": 3130,
+     "claimed": 0.5394,
+     "actual": 0.4511
     },
     {
      "band": "55%-60%",
-     "n": 1174,
-     "claimed": 0.5698,
-     "actual": 0.5503
+     "n": 418,
+     "claimed": 0.5709,
+     "actual": 0.5478
     },
     {
      "band": "60%-65%",
-     "n": 198,
-     "claimed": 0.6141,
-     "actual": 0.5303
+     "n": 78,
+     "claimed": 0.6137,
+     "actual": 0.5769
     },
     {
      "band": "65%-70%",
-     "n": 10,
-     "claimed": 0.6622,
-     "actual": 0.8
-    },
-    {
-     "band": "70%-100%",
-     "n": 1,
-     "claimed": 0.7031,
+     "n": 4,
+     "claimed": 0.6591,
      "actual": 1.0
     }
    ],
-   "no_view": 1638,
-   "verdict": "On average it says it is 56% sure and is right 56% of the time: about as often as it claims. (1992 forecasts)"
+   "no_view": 0,
+   "verdict": "On average it says it is 54% sure and is right 47% of the time: less often than it claims (overconfident by 8 points). (3630 forecasts)"
   },
   "live": {
    "n": 0,
@@ -231098,14 +231122,14 @@
   "backtest_available": true,
   "live_forecasts": 25,
   "live_trade_rows": 0,
-  "live_balance_rows": 11,
+  "live_balance_rows": 12,
   "live_forecasts_by_champion": 0,
   "returns": {
    "live": 0.0,
    "backtest": null,
    "from": "2026-11-28",
-   "to": "2026-11-30",
-   "days": 3
+   "to": "2026-12-01",
+   "days": 4
   },
   "notes": [
    "live forecasts and the backtest do not share any dates yet",
@@ -231118,8 +231142,8 @@
     "live": 0.0,
     "backtest": null,
     "from": "2026-11-28",
-    "to": "2026-11-30",
-    "days": 3
+    "to": "2026-12-01",
+    "days": 4
    }
   },
   "status": "ok"
@@ -239537,11 +239561,352 @@
   ]
  },
  "shadow": {
-  "generated_at": "2026-12-01T09:04:30+00:00",
+  "generated_at": "2026-12-01T15:56:15+00:00",
   "start": "2026-11-30",
-  "base": "v14",
-  "days": 1,
+  "base": "v15",
+  "days": 2,
   "tracks": [
+   {
+    "id": "v15",
+    "name": "v15: Dynamic 0.505 hurdle during high vol",
+    "error": null,
+    "curve": [
+     [
+      "2026-11-30",
+      100000.0
+     ],
+     [
+      "2026-12-01",
+      100000.0
+     ]
+    ],
+    "return": 0.0,
+    "worst_dip": 0.0,
+    "trades": 0,
+    "entries": [],
+    "forecasts": [
+     {
+      "date": "2026-11-30",
+      "symbol": "AAPL",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-11-30",
+      "symbol": "MSFT",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-11-30",
+      "symbol": "NVDA",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-11-30",
+      "symbol": "QQQ",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-11-30",
+      "symbol": "SPY",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-12-01",
+      "symbol": "AAPL",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-12-01",
+      "symbol": "MSFT",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-12-01",
+      "symbol": "NVDA",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-12-01",
+      "symbol": "QQQ",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-12-01",
+      "symbol": "SPY",
+      "p_up": 0.46
+     }
+    ]
+   },
+   {
+    "id": "v8",
+    "name": "v8: v7 with calls 2% out of the money",
+    "error": null,
+    "curve": [
+     [
+      "2026-11-30",
+      100000.0
+     ],
+     [
+      "2026-12-01",
+      100000.0
+     ]
+    ],
+    "return": 0.0,
+    "worst_dip": 0.0,
+    "trades": 0
+   },
+   {
+    "id": "index_qqq_70",
+    "name": "v15 + a QQQ call (2%) only in very broad calm rallies (breadth over 70%, VIX under 18)",
+    "error": null,
+    "curve": [
+     [
+      "2026-11-30",
+      100000.0
+     ],
+     [
+      "2026-12-01",
+      100000.0
+     ]
+    ],
+    "return": 0.0,
+    "worst_dip": 0.0,
+    "trades": 0
+   },
+   {
+    "id": "fix_streak_qqq70",
+    "name": "v15 + pause 5 days after 2 stops in a row + QQQ call in very broad calm rallies",
+    "error": null,
+    "curve": [
+     [
+      "2026-11-30",
+      100000.0
+     ],
+     [
+      "2026-12-01",
+      100000.0
+     ]
+    ],
+    "return": 0.0,
+    "worst_dip": 0.0,
+    "trades": 0
+   },
+   {
+    "id": "earn_075",
+    "name": "v15 + earnings lottery tickets (0.75% each)",
+    "error": null,
+    "curve": [
+     [
+      "2026-11-30",
+      100000.0
+     ],
+     [
+      "2026-12-01",
+      100000.0
+     ]
+    ],
+    "return": 0.0,
+    "worst_dip": 0.0,
+    "trades": 0
+   },
+   {
+    "id": "risk3",
+    "name": "v15 at 3% per trade (no brake)",
+    "error": null,
+    "curve": [
+     [
+      "2026-11-30",
+      100000.0
+     ],
+     [
+      "2026-12-01",
+      100000.0
+     ]
+    ],
+    "return": 0.0,
+    "worst_dip": 0.0,
+    "trades": 0
+   },
+   {
+    "id": "risk5",
+    "name": "v15 at 5% per trade, the contest maximum (no brake)",
+    "error": null,
+    "curve": [
+     [
+      "2026-11-30",
+      100000.0
+     ],
+     [
+      "2026-12-01",
+      100000.0
+     ]
+    ],
+    "return": 0.0,
+    "worst_dip": 0.0,
+    "trades": 0
+   },
+   {
+    "id": "trend_cut60",
+    "name": "v15 + breadth rule: short holds only when over 60% of stocks are above their 50-day average",
+    "error": null,
+    "curve": [
+     [
+      "2026-11-30",
+      100000.0
+     ],
+     [
+      "2026-12-01",
+      100000.0
+     ]
+    ],
+    "return": 0.0,
+    "worst_dip": 0.0,
+    "trades": 0
+   },
+   {
+    "id": "v7",
+    "name": "v7: v6 + 15-day hold, -50% stop, 35-day options",
+    "error": null,
+    "curve": [
+     [
+      "2026-11-30",
+      100000.0
+     ],
+     [
+      "2026-12-01",
+      100000.0
+     ]
+    ],
+    "return": 0.0,
+    "worst_dip": 0.0,
+    "trades": 0
+   },
+   {
+    "id": "v7_risk5",
+    "name": "v7 at 5% per trade, no brakes",
+    "error": null,
+    "curve": [
+     [
+      "2026-11-30",
+      100000.0
+     ],
+     [
+      "2026-12-01",
+      100000.0
+     ]
+    ],
+    "return": 0.0,
+    "worst_dip": 0.0,
+    "trades": 0
+   },
+   {
+    "id": "v9",
+    "name": "v9: v8 with 2.3% per trade (was 2%)",
+    "error": null,
+    "curve": [
+     [
+      "2026-11-30",
+      100000.0
+     ],
+     [
+      "2026-12-01",
+      100000.0
+     ]
+    ],
+    "return": 0.0,
+    "worst_dip": 0.0,
+    "trades": 0
+   },
+   {
+    "id": "v10",
+    "name": "v10: Target 40 DTE preserving 2pct OTM convexity",
+    "error": null,
+    "curve": [
+     [
+      "2026-11-30",
+      100000.0
+     ],
+     [
+      "2026-12-01",
+      100000.0
+     ]
+    ],
+    "return": 0.0,
+    "worst_dip": 0.0,
+    "trades": 0
+   },
+   {
+    "id": "v11",
+    "name": "v11: v9 + stand aside from calls while Google 'stock market crash' searches are 2x usual",
+    "error": null,
+    "curve": [
+     [
+      "2026-11-30",
+      100000.0
+     ],
+     [
+      "2026-12-01",
+      100000.0
+     ]
+    ],
+    "return": 0.0,
+    "worst_dip": 0.0,
+    "trades": 0
+   },
+   {
+    "id": "v12",
+    "name": "v12: Faster vol recovery with tighter risk caps",
+    "error": null,
+    "curve": [
+     [
+      "2026-11-30",
+      100000.0
+     ],
+     [
+      "2026-12-01",
+      100000.0
+     ]
+    ],
+    "return": 0.0,
+    "worst_dip": 0.0,
+    "trades": 0
+   },
+   {
+    "id": "v13",
+    "name": "v13: Combine 92/8 blend with 2.18pct risk and faster retrain",
+    "error": null,
+    "curve": [
+     [
+      "2026-11-30",
+      100000.0
+     ],
+     [
+      "2026-12-01",
+      100000.0
+     ]
+    ],
+    "return": 0.0,
+    "worst_dip": 0.0,
+    "trades": 0
+   },
+   {
+    "id": "v14",
+    "name": "v14: Re-enable SPY via Deflow credit spreads with exits",
+    "error": null,
+    "curve": [
+     [
+      "2026-11-30",
+      100000.0
+     ],
+     [
+      "2026-12-01",
+      100000.0
+     ]
+    ],
+    "return": 0.0,
+    "worst_dip": 0.0,
+    "trades": 0
+   },
    {
     "id": "v10_risk5",
     "name": "v10 at 5% per trade, no brakes (practice on v11's sit-out days)",
@@ -239553,6 +239918,10 @@
      ],
      [
       "2026-11-30",
+      100000.0
+     ],
+     [
+      "2026-12-01",
       100000.0
      ]
     ],
@@ -239610,6 +239979,31 @@
       "date": "2026-11-30",
       "symbol": "SPY",
       "p_up": 0.5
+     },
+     {
+      "date": "2026-12-01",
+      "symbol": "AAPL",
+      "p_up": 0.5475
+     },
+     {
+      "date": "2026-12-01",
+      "symbol": "MSFT",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-01",
+      "symbol": "NVDA",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-01",
+      "symbol": "QQQ",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-01",
+      "symbol": "SPY",
+      "p_up": 0.5
      }
     ]
    }
@@ -239620,9 +240014,9 @@
    "v11",
    "v12",
    "v13",
+   "v14",
    "risk5"
   ],
-  "note": "starts on 2026-11-30; nothing to show until two trading days have passed",
   "sitout": {
    "track": "v10_risk5",
    "days": [
@@ -239647,9 +240041,13 @@
       [
        "2026-11-30",
        99940.34
+      ],
+      [
+       "2026-12-01",
+       99893.12
       ]
      ],
-     "return": -0.0005966000000000582,
+     "return": -0.001068800000000092,
      "trades": 1,
      "closed": 0,
      "open": 1,
@@ -239665,7 +240063,8 @@
        "cost": 2048.17,
        "why": "moved least like the others",
        "pnl": null,
-       "open_pnl": -61.45
+       "last_price": 2.4266,
+       "open_pnl": -165.13
       }
      ]
     },
@@ -239678,6 +240077,10 @@
      "curve": [
       [
        "2026-11-30",
+       100000.0
+      ],
+      [
+       "2026-12-01",
        100000.0
       ]
      ],
@@ -239698,6 +240101,10 @@
       [
        "2026-11-30",
        100000.0
+      ],
+      [
+       "2026-12-01",
+       100000.0
       ]
      ],
      "return": 0.0,
@@ -239717,9 +240124,13 @@
       [
        "2026-11-30",
        99964.98
+      ],
+      [
+       "2026-12-01",
+       99846.3
       ]
      ],
-     "return": -0.0003502000000000782,
+     "return": -0.0015370000000000106,
      "trades": 1,
      "closed": 0,
      "open": 1,
@@ -239735,7 +240146,8 @@
        "cost": 1202.48,
        "why": "loner, above its 50-day average",
        "pnl": null,
-       "open_pnl": -36.07
+       "last_price": 10.4878,
+       "open_pnl": -185.16
       }
      ]
     },
@@ -239749,9 +240161,13 @@
       [
        "2026-11-30",
        99980.11
+      ],
+      [
+       "2026-12-01",
+       99964.37
       ]
      ],
-     "return": -0.00019890000000000185,
+     "return": -0.0003563000000000871,
      "trades": 1,
      "closed": 0,
      "open": 1,
@@ -239767,19 +240183,24 @@
        "cost": 2048.17,
        "why": "moved least like the others",
        "pnl": null,
-       "open_pnl": -61.45
+       "last_price": 2.4266,
+       "open_pnl": -165.13
       }
      ]
     },
     {
      "id": "race_round62",
      "n": null,
-     "name": "10-day race: v14 vs #62",
-     "rule": "Each day hold whichever of v14 and #62 round-number magnet did better over the last 10 trading days.",
+     "name": "10-day race: v15 vs #62",
+     "rule": "Each day hold whichever of v15 and #62 round-number magnet did better over the last 10 trading days.",
      "magic8": null,
      "curve": [
       [
        "2026-11-30",
+       100000.0
+      ],
+      [
+       "2026-12-01",
        100000.0
       ]
      ],
@@ -239790,17 +240211,21 @@
      "wins": 0,
      "entries": [],
      "switches": 0,
-     "holding": "v14"
+     "holding": "v15"
     },
     {
      "id": "race_split138",
      "n": null,
-     "name": "10-day race: v14 vs #138",
-     "rule": "Each day hold whichever of v14 and #138 three-way split did better over the last 10 trading days.",
+     "name": "10-day race: v15 vs #138",
+     "rule": "Each day hold whichever of v15 and #138 three-way split did better over the last 10 trading days.",
      "magic8": null,
      "curve": [
       [
        "2026-11-30",
+       100000.0
+      ],
+      [
+       "2026-12-01",
        100000.0
       ]
      ],
@@ -239811,16 +240236,25 @@
      "wins": 0,
      "entries": [],
      "switches": 0,
-     "holding": "v14"
+     "holding": "v15"
     },
     {
      "id": "switch_gap",
      "n": null,
-     "name": "Gap switch: v14 or the best of #138, #113, #62",
-     "rule": "Hold v14; when it made less than 0% over the last 20 trading days, switch to whichever of #138, #113 and #62 made the most over those days; switch back once v14's last 20 days are above +2%.",
+     "name": "Gap switch: v15 or the best of #138, #113, #62",
+     "rule": "Hold v15; when it made less than 0% over the last 20 trading days, switch to whichever of #138, #113 and #62 made the most over those days; switch back once v15's last 20 days are above +2%.",
      "magic8": null,
-     "curve": [],
-     "return": null,
+     "curve": [
+      [
+       "2026-11-30",
+       100000.0
+      ],
+      [
+       "2026-12-01",
+       100000.0
+      ]
+     ],
+     "return": 0.0,
      "trades": null,
      "closed": 0,
      "open": null,
@@ -239828,7 +240262,7 @@
      "entries": [],
      "switches": 0,
      "switch_log": [],
-     "holding": null
+     "holding": "v15"
     },
     {
      "id": "cyber178",
@@ -239839,6 +240273,10 @@
      "curve": [
       [
        "2026-11-30",
+       100000.0
+      ],
+      [
+       "2026-12-01",
        100000.0
       ]
      ],
@@ -239859,6 +240297,10 @@
       [
        "2026-11-30",
        100000.0
+      ],
+      [
+       "2026-12-01",
+       100000.0
       ]
      ],
      "return": 0.0,
@@ -239873,20 +240315,18 @@
   }
  },
  "scorecard": {
-  "generated_at": "2026-12-01T09:05:00+00:00",
+  "generated_at": "2026-12-01T15:59:53+00:00",
   "start": "2026-11-30",
   "accounts": [
    {
     "name": "Account 1 (champion)",
     "health": {
-     "status": "problem",
+     "status": "ok",
      "trading_days": 2,
-     "days_with_runs": 1,
-     "runs": 7,
+     "days_with_runs": 2,
+     "runs": 8,
      "expected_runs": 12,
-     "missing_days": [
-      "2026-12-01"
-     ],
+     "missing_days": [],
      "errors": 0,
      "warnings": 0,
      "positions_recovered": 0,
@@ -239920,14 +240360,12 @@
    {
     "name": "Account 2 (champion + AI check)",
     "health": {
-     "status": "problem",
+     "status": "ok",
      "trading_days": 2,
-     "days_with_runs": 1,
-     "runs": 7,
+     "days_with_runs": 2,
+     "runs": 8,
      "expected_runs": 12,
-     "missing_days": [
-      "2026-12-01"
-     ],
+     "missing_days": [],
      "errors": 0,
      "warnings": 0,
      "positions_recovered": 0,
@@ -239959,16 +240397,14 @@
     }
    },
    {
-    "name": "Account 3 (champion + AI debate)",
+    "name": "Account 3 (champion at 5%, no brakes)",
     "health": {
-     "status": "problem",
+     "status": "ok",
      "trading_days": 2,
-     "days_with_runs": 1,
-     "runs": 7,
+     "days_with_runs": 2,
+     "runs": 8,
      "expected_runs": 12,
-     "missing_days": [
-      "2026-12-01"
-     ],
+     "missing_days": [],
      "errors": 0,
      "warnings": 0,
      "positions_recovered": 0,
@@ -240024,7 +240460,7 @@
    }
   },
   "fills": {
-   "generated_at": "2026-12-01T09:04:15+00:00",
+   "generated_at": "2026-12-01T15:55:58+00:00",
    "now": {
     "iv_multiplier": 1.15,
     "iv_floor": 0.12,
@@ -240042,7 +240478,7 @@
    "verdict": "Option prices: no real quotes logged yet. Fills: no real fills yet. Needs 20 more quotes and 10 more fills before suggesting new settings."
   },
   "drift": {
-   "generated_at": "2026-12-01T09:04:15+00:00",
+   "generated_at": "2026-12-01T15:55:58+00:00",
    "rules": {
     "window": 20,
     "min_n": 10,
@@ -240054,61 +240490,58 @@
      "model": "champion",
      "symbol": "AAPL",
      "recent_n": 20,
-     "recent_right": 0.7,
-     "longrun_n": 471,
-     "longrun_right": 0.558,
-     "since": "2026-10-05",
+     "recent_right": 0.4,
+     "longrun_n": 726,
+     "longrun_right": 0.478,
+     "since": "2026-10-26",
      "flag": null
     },
     {
      "model": "champion",
      "symbol": "MSFT",
      "recent_n": 20,
-     "recent_right": 0.4,
-     "longrun_n": 491,
-     "longrun_right": 0.55,
-     "since": "2026-10-05",
+     "recent_right": 0.7,
+     "longrun_n": 726,
+     "longrun_right": 0.521,
+     "since": "2026-10-26",
      "flag": null
     },
     {
      "model": "champion",
      "symbol": "NVDA",
      "recent_n": 20,
-     "recent_right": 0.2,
-     "longrun_n": 495,
-     "longrun_right": 0.564,
-     "since": "2026-09-28",
-     "flag": "right only 20% of the last 20"
+     "recent_right": 0.85,
+     "longrun_n": 726,
+     "longrun_right": 0.499,
+     "since": "2026-10-26",
+     "flag": null
     },
     {
      "model": "champion",
      "symbol": "QQQ",
      "recent_n": 20,
-     "recent_right": 0.25,
-     "longrun_n": 497,
-     "longrun_right": 0.567,
-     "since": "2026-09-28",
-     "flag": "right only 25% of the last 20"
+     "recent_right": 0.8,
+     "longrun_n": 726,
+     "longrun_right": 0.43,
+     "since": "2026-10-26",
+     "flag": null
     },
     {
      "model": "champion",
      "symbol": "SPY",
      "recent_n": 20,
-     "recent_right": 0.8,
-     "longrun_n": 38,
-     "longrun_right": 0.632,
-     "since": "2024-08-02",
+     "recent_right": 0.75,
+     "longrun_n": 726,
+     "longrun_right": 0.401,
+     "since": "2026-10-26",
      "flag": null
     }
    ],
    "live": [],
    "live_account2": [],
    "live_account3": [],
-   "flags": [
-    "Backtest champion NVDA: right only 20% of the last 20",
-    "Backtest champion QQQ: right only 25% of the last 20"
-   ],
-   "verdict": "2 warning(s): Backtest champion NVDA: right only 20% of the last 20; Backtest champion QQQ: right only 25% of the last 20"
+   "flags": [],
+   "verdict": "No drift: every model and stock is right about as often as usual."
   },
   "stress": {
    "generated_at": "2026-11-29T15:20:39+00:00",
@@ -240343,38 +240776,38 @@
    }
   },
   "montecarlo": {
-   "generated_at": "2026-12-01T09:04:15+00:00",
-   "champion": "c714_re_enable_spy_via_deflow_c",
+   "generated_at": "2026-12-01T15:55:59+00:00",
+   "champion": "c806_dynamic_0_505_hurdle_durin",
    "period": [
     "2024-01-02",
     "2026-11-30"
    ],
-   "trades": 103,
+   "trades": 107,
    "runs": 5000,
    "actual": {
-    "return": 0.899,
-    "worst_dip": -0.131
+    "return": 1.1702,
+    "worst_dip": -0.13
    },
    "shuffled": {
-    "worst_dip_median": -0.0863,
-    "worst_dip_bad_5pct": -0.1351,
-    "worst_dip_worst": -0.2277
+    "worst_dip_median": -0.0946,
+    "worst_dip_bad_5pct": -0.1472,
+    "worst_dip_worst": -0.2433
    },
    "resampled": {
-    "return_median": 0.8738,
-    "return_bad_5pct": 0.258,
-    "return_good_95pct": 1.9722,
-    "chance_of_loss": 0.0038,
-    "worst_dip_median": -0.0881,
-    "worst_dip_bad_5pct": -0.1568
+    "return_median": 1.1199,
+    "return_bad_5pct": 0.3333,
+    "return_good_95pct": 2.6421,
+    "chance_of_loss": 0.003,
+    "worst_dip_median": -0.0959,
+    "worst_dip_bad_5pct": -0.1694
    },
    "risk_of_big_dip": {
-    "20%": 0.0102,
-    "30%": 0.0002,
+    "20%": 0.0152,
+    "30%": 0.0,
     "50%": 0.0
    },
-   "luck_share": 0.0618,
-   "verdict": "From 103 backtest trades, 5,000 random replays: a typical result is +87% and a bad one (1 in 20) is +26%; the chance of ending down is 0%. The same trades in a random order give a typical worst dip of -9% and a bad one of -14% (the real one was -13%): the real order of trades was unluckier than most random orders. Chance of a dip worse than 20%: 1%; worse than 30%: 0%; worse than 50%: 0%."
+   "luck_share": 0.1168,
+   "verdict": "From 107 backtest trades, 5,000 random replays: a typical result is +112% and a bad one (1 in 20) is +33%; the chance of ending down is 0%. The same trades in a random order give a typical worst dip of -9% and a bad one of -15% (the real one was -13%): the real order of trades was unluckier than most random orders. Chance of a dip worse than 20%: 2%; worse than 30%: 0%; worse than 50%: 0%."
   },
   "health": {
    "account1": {
@@ -417467,21 +417900,21 @@
   ]
  },
  "playbook": {
-  "generated_at": "2026-12-01T09:05:03+00:00",
+  "generated_at": "2026-12-01T15:59:56+00:00",
   "base": "v7",
-  "as_of": "2026-11-30",
+  "as_of": "2026-12-01",
   "months": 34,
   "beat_spy_months": 14,
   "caveat": "Fitted on 3 years (about 36 months) that the versions were also chosen on. Small samples and hindsight: treat as advice, never as a rule. Live results decide.",
   "today": {
-   "breadth": 0.3043,
-   "trend": 0.0012,
-   "vix": 21.96,
-   "vix_trend": 0.1308,
-   "vix_term": 0.9704,
-   "rv_iv": 1.4357,
-   "rates": -0.006,
-   "dollar": 0.0286,
+   "breadth": 0.3913,
+   "trend": 0.0101,
+   "vix": 19.75,
+   "vix_trend": -0.0662,
+   "vix_term": 0.9351,
+   "rv_iv": 1.6063,
+   "rates": 0.146,
+   "dollar": 0.0316,
    "leader": "shops",
    "events": 3.0
   },
@@ -417536,18 +417969,18 @@
    },
    {
     "indicator": "vix_trend",
-    "band": "high",
+    "band": "low",
     "range": [
-     0.0713,
-     0.3599
+     -0.4167,
+     -0.0593
     ],
-    "months": 11,
-    "beat_spy_share": 0.364,
-    "avg_ours": -0.0007,
-    "avg_spy": 0.0161,
-    "most_often_best": "v7",
-    "most_often_best_name": "v7: v6 + 15-day hold, -50% stop, 35-day options",
-    "best_count": 3,
+    "months": 12,
+    "beat_spy_share": 0.5,
+    "avg_ours": 0.01,
+    "avg_spy": 0.02,
+    "most_often_best": "v6",
+    "most_often_best_name": "v6: v5 without SPY",
+    "best_count": 2,
     "about": "change in market fear over the last month"
    },
    {
@@ -417584,17 +418017,17 @@
    },
    {
     "indicator": "rates",
-    "band": "middle",
+    "band": "high",
     "range": [
-     -0.046,
-     0.072
+     0.077,
+     0.497
     ],
     "months": 11,
-    "beat_spy_share": 0.455,
-    "avg_ours": 0.0007,
-    "avg_spy": 0.0137,
-    "most_often_best": "v5",
-    "most_often_best_name": "v5: single options, 5-day hold",
+    "beat_spy_share": 0.182,
+    "avg_ours": 0.0087,
+    "avg_spy": 0.0338,
+    "most_often_best": "v6",
+    "most_often_best_name": "v6: v5 without SPY",
     "best_count": 3,
     "about": "change in the 10-year interest rate over the last month"
    },
@@ -418116,11 +418549,11 @@
   ],
   "market_now": {
    "headline": "Jumpy",
-   "label": "Jumpy: over the last 3 months the S&P moved -4.3%, jumpiness 20% a year, biggest fall 11.3%.",
+   "label": "Jumpy: over the last 3 months the S&P moved -2.7%, jumpiness 20% a year, biggest fall 11.3%.",
    "lines": [
     {
      "lens": "Trend",
-     "text": "The S&P is 3.2% below its 50-day average, 0.7% below its 20-day average and 0.1% above its 200-day average. Last week +6.0%, last month -4.9%, 6.0% below its high of the past year."
+     "text": "The S&P is 2.2% below its 50-day average, 0.3% above its 20-day average and 1.0% above its 200-day average. Last week +2.3%, last month -2.2%, 5.1% below its high of the past year."
     },
     {
      "lens": "Calm or jumpy",
@@ -418128,23 +418561,23 @@
     },
     {
      "lens": "Fear",
-     "text": "The VIX (the market's fear gauge) is 22, up 4% in a month; Google searches for \"stock market crash\" are 1.7x usual."
+     "text": "The VIX (the market's fear gauge) is 20, down 5% in a month; Google searches for \"stock market crash\" are 1.7x usual."
     },
     {
      "lens": "Stocks together or apart",
-     "text": "Big stocks are moving together more than usual (how alike their daily moves are: 0.53, usual 0.24, where 1 = all the same). 30% are above their 50-day average."
+     "text": "Big stocks are moving together more than usual (how alike their daily moves are: 0.54, usual 0.24, where 1 = all the same). 39% are above their 50-day average."
     },
     {
      "lens": "Tech",
-     "text": "Tech (QQQ) is lagging the S&P over the last month (-1.6% against it). The sector fund that led: shops."
+     "text": "Tech (QQQ) is level with the S&P over the last month (-0.3% against it). The sector fund that led: shops."
     },
     {
      "lens": "Big or broad",
-     "text": "The equal-weight S&P (RSP, every company counted the same) is ahead of the normal S&P over the last month (+2.9%), so most stocks are joining in; small companies (Russell 2000, IWM) are ahead of it (+1.1%), a sign of confidence."
+     "text": "The equal-weight S&P (RSP, every company counted the same) is ahead of the normal S&P over the last month (+1.2%), so most stocks are joining in; small companies (Russell 2000, IWM) are level with it (+0.4%)."
     },
     {
      "lens": "World markets",
-     "text": "Last close: Japan (Nikkei 225) +0.5% on the day, -6.7% over a month; Hong Kong (Hang Seng) -0.4% on the day, -2.5% over a month; UK (FTSE 100) +0.5% on the day, -0.1% over a month; Europe (Euro Stoxx 50) +0.3% on the day, -1.1% over a month. Shown for context only: we can only trade US-listed funds and shares."
+     "text": "Last close: Japan (Nikkei 225) +2.3% on the day, -6.1% over a month; Hong Kong (Hang Seng) -0.4% on the day, -2.5% over a month; UK (FTSE 100) +0.7% on the day, +0.1% over a month; Europe (Euro Stoxx 50) +0.4% on the day, -0.9% over a month. Shown for context only: we can only trade US-listed funds and shares."
     }
    ],
    "suits": [
@@ -418153,33 +418586,33 @@
    ],
    "caveat": "Description only: nothing here changes what any version trades. 'What has done best' quotes past studies on real option prices (Jan 2024 to Oct 2026), judged with hindsight on few periods.",
    "readings": {
-    "as_of": "2026-11-30",
-    "vs_20": -0.0069,
-    "vs_50": -0.0324,
-    "vs_200": 0.0012,
-    "week": 0.06,
-    "month": -0.0486,
-    "from_high": -0.0603,
+    "as_of": "2026-12-01",
+    "vs_20": 0.0033,
+    "vs_50": -0.0225,
+    "vs_200": 0.0101,
+    "week": 0.0227,
+    "month": -0.0222,
+    "from_high": -0.0515,
     "high_date": "2026-10-06",
-    "vol20": 0.3153,
+    "vol20": 0.3172,
     "vol_norm": 0.1222,
-    "move20": 0.014,
+    "move20": 0.0143,
     "move_norm": 0.0067,
     "big_days": 10,
-    "corr20": 0.5258,
-    "corr_norm": 0.2382,
-    "breadth": 0.3043,
-    "qqq_vs_spy": -0.0164,
-    "rsp_vs_spy": 0.0291,
-    "iwm_vs_spy": 0.0107,
+    "corr20": 0.539,
+    "corr_norm": 0.2394,
+    "breadth": 0.3913,
+    "qqq_vs_spy": -0.003,
+    "rsp_vs_spy": 0.012,
+    "iwm_vs_spy": 0.0037,
     "world": [
      {
       "symbol": "^N225",
       "name": "Japan (Nikkei 225)",
-      "as_of": "2026-12-01",
-      "day": 0.0047,
-      "month": -0.0666,
-      "from_high": -0.166
+      "as_of": "2026-11-30",
+      "day": 0.0232,
+      "month": -0.0607,
+      "from_high": -0.1699
      },
      {
       "symbol": "^HSI",
@@ -418193,26 +418626,26 @@
       "symbol": "^FTSE",
       "name": "UK (FTSE 100)",
       "as_of": "2026-12-01",
-      "day": 0.005,
-      "month": -0.0011,
-      "from_high": -0.0148
+      "day": 0.0072,
+      "month": 0.001,
+      "from_high": -0.0127
      },
      {
       "symbol": "^STOXX50E",
       "name": "Europe (Euro Stoxx 50)",
       "as_of": "2026-12-01",
-      "day": 0.0028,
-      "month": -0.0108,
-      "from_high": -0.0674
+      "day": 0.0045,
+      "month": -0.0092,
+      "from_high": -0.0659
      }
     ],
     "leader": "shops",
-    "vix": 21.96,
-    "vix_change": 0.0383,
-    "crash_search": 1.67,
+    "vix": 19.75,
+    "vix_change": -0.0518,
+    "crash_search": 1.69,
     "q_kind": "jumpy",
-    "q_move": -0.0429,
-    "q_vol": 0.1968,
+    "q_move": -0.0273,
+    "q_vol": 0.1974,
     "q_dip": -0.1135
    }
   },
@@ -422737,6 +423170,10 @@
     [
      "2026-11-30",
      658.03
+    ],
+    [
+     "2026-12-01",
+     667.36
     ]
    ]
   }

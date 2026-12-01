@@ -4,6 +4,7 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- The research report index now has a "Studies with no saved results yet" section listing each study that has never saved a report, with what it does and the command to run it, and its opening paragraph says how many there are (#125).
 - The put/call loader now falls back to Cboe's daily market statistics (one day at a time from January 2024) when the old archive files stop before 2024, and its report says which source it used and why a source failed (#124).
 
 - New: the Switcher page (`docs/switcher.html`, `agent/switcher.py`, Kirsten 1 Dec): pick any version as the base and any growth candidates; it finds the base's own falling, flat and slow stretches, fills them (with hindsight, with a same-day rule, or at switch dates you place on the chart) and lists every switch date. Candidate curves in `research/results/switcher.json` (`research/switcher.py`). Display only. See `handbook/switcher.md`.

@@ -20,6 +20,10 @@ were kept and which were dropped.
     summary counts it.
   - **Lowest real-priced share**: the smallest share of trades priced from real option prices in any of its runs.
     It must be 90% or more for a result to count as real; anything lower is marked "(below 90%)".
+  - **Harder check**: for kept signals that have one, the result of the wider re-run from 21 start days and the
+    last 6 months, for example "still keep: won 20 of 21, last 6 months held". It says "not run yet" when there is
+    no saved file and "run not finished" when the file has no verdict yet. The opening summary counts how many
+    kept signals also passed it.
   - **Report**: a link to that signal's own, more detailed report. If that report has not been saved yet, the link
     is marked "(not saved yet)".
 

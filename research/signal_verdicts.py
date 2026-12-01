@@ -29,6 +29,15 @@ FAMILIES = {
 }
 
 
+# Which saved wide-check file (21 start days plus the last 6 months) belongs to which signal result file.
+WIDE_CHECKS = {
+    "attention_signal_2x": "attention_wide.json",
+    "attention_neighbours_1.5x": "attention_wide_1.5x.json",
+    "policy_signal_chips": "chips_wide.json",
+    "earnings_days_v1_day_before_and_day_of": "earnings_wide.json",
+}
+
+
 def readable(name: str) -> str:
     for prefix, label in FAMILIES.items():
         if name == prefix:
@@ -61,6 +70,28 @@ def _load(path: Path) -> dict | None:
     return data
 
 
+def harder_check(results_dir: Path, name: str) -> dict:
+    """The wide-check result for one signal, as text for the table plus whether it passed."""
+    fname = WIDE_CHECKS.get(name)
+    if fname is None or not (Path(results_dir) / fname).exists():
+        return {"text": "not run yet", "passed": False}
+    try:
+        data = json.loads((Path(results_dir) / fname).read_text(encoding="utf-8"))
+        verdict = data.get("verdict")
+        if not isinstance(verdict, str) or not verdict.strip():
+            return {"text": "run not finished", "passed": False}
+        rows = data["rows"]
+        wins = sum(1 for r in rows if r["signal_return"] > r["plain_return"])   # a tie is not a win
+        last6 = data.get("last6")
+        held = (isinstance(last6, dict) and _is_number(last6.get("signal_return"))
+                and _is_number(last6.get("plain_return")) and last6["signal_return"] >= last6["plain_return"])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {"text": "result file could not be read", "passed": False}
+    verdict = verdict.strip().replace("|", "/")
+    text = f"{verdict}: won {wins} of {len(rows)}, last 6 months " + ("held" if held else "did not hold")
+    return {"text": text, "passed": verdict.lower() == "still keep"}
+
+
 def _link(report: Path, page_dir: Path) -> str:
     """The report's path as seen from the page's folder, so the link works wherever the page is written."""
     return Path(os.path.relpath(report.resolve(), page_dir.resolve())).as_posix()
@@ -77,7 +108,8 @@ def _today_champion() -> str | None:
         return None
 
 
-def summarise(data: dict, path: Path, page_dir: Path, today: str | None = None) -> dict:
+def summarise(data: dict, path: Path, page_dir: Path, today: str | None = None,
+              results_dir: Path | None = None) -> dict:
     version = data.get("champion_version")
     version = version.strip() if isinstance(version, str) and version.strip() else None
     rows = data["rows"]
@@ -92,7 +124,8 @@ def summarise(data: dict, path: Path, page_dir: Path, today: str | None = None) 
             "older_champion": version is None or version != today, "wins": wins, "starts": len(rows),
             "avg_change_pp": round(change, 4), "lowest_real_share": min(known) if known else None,
             "missing_real_share": len(known) < len(shares), "report": _link(path.with_suffix(".md"), page_dir),
-            "report_exists": path.with_suffix(".md").exists()}
+            "report_exists": path.with_suffix(".md").exists(),
+            "harder_check": harder_check(results_dir if results_dir is not None else path.parent, path.stem)}
 
 
 def collect(results_dir: Path, page_dir: Path, skip: Path | None = None) -> list[dict]:
@@ -103,7 +136,7 @@ def collect(results_dir: Path, page_dir: Path, skip: Path | None = None) -> list
             continue
         data = _load(path)
         if data is not None:
-            out.append(summarise(data, path, page_dir, today))
+            out.append(summarise(data, path, page_dir, today, Path(results_dir)))
     return sorted(out, key=lambda s: (ORDER.get(s["verdict"].lower(), len(ORDER)), s["label"].lower()))
 
 
@@ -184,12 +217,15 @@ def page(signals: list[dict], waiting: list[dict] = ()) -> str:
     kept = sum(1 for s in signals if s["verdict"].lower() == "keep")
     tested = f"{n} signal{'s have' if n != 1 else ' has'} been tested"
     kept_text = "none of them was kept" if kept == 0 else f"{kept} of them {'was' if kept == 1 else 'were'} kept"
+    passed = sum(1 for s in signals if s["verdict"].lower() == "keep" and s["harder_check"]["passed"])
+    harder_text = (f"{passed} of the {kept} kept signal{'' if kept == 1 else 's'} also passed the harder check"
+                   if kept else "no kept signal has passed the harder check")
     older = sum(1 for s in signals if s["older_champion"])
     older_text = ("no verdicts were measured against an older champion or one not recorded" if older == 0 else
                   f"{older} verdict{' was' if older == 1 else 's were'} measured against an older champion "
                   "or one not recorded")
     out += [f"So far {tested} against the plain champion, and {kept_text} "
-            f"({w} more test{' is' if w == 1 else 's are'} waiting for data); {older_text}. "
+            f"({w} more test{' is' if w == 1 else 's are'} waiting for data); {harder_text}; {older_text}. "
             f"Each one traded with and without the signal from {_starts_text(signals)}, and it is only kept if it "
             "clearly helps using real option prices.", "",
             "**What the verdicts mean:** keep = the signal helped and can be used; needs more data = not clear yet, "
@@ -198,15 +234,17 @@ def page(signals: list[dict], waiting: list[dict] = ()) -> str:
             "dates, in percentage points (pp): -2.0 means 2 points lower, for example 10% instead of 12%. "
             "\"Lowest real-priced share\" is the smallest share of trades priced from real option prices in any of "
             "its runs; 90% or more is needed for a result to count as real.", "",
+            "The harder check re-runs a kept signal from 21 start days and over the last 6 months, to see whether "
+            "it still helps when the start date and the most recent months change.", "",
             "| Signal | Verdict | Tested against | Start dates won | Average change (pp) | Lowest real-priced share "
-            "| Report |",
-            "| --- | --- | --- | --- | --- | --- | --- |"]
+            "| Harder check | Report |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for s in signals:
         # A "|" would split the table cell, so swap it for "/" in every free-text cell.
         label, verdict = s["label"].replace("|", "/"), s["verdict"].replace("|", "/")
         dates = "start date" if s["starts"] == 1 else "start dates"
         out.append(f"| {label} | {verdict} | {_tested_text(s)} | won from {s['wins']} of {s['starts']} {dates} | "
-                   f"{_change_text(s['avg_change_pp'])} | {_share_text(s)} | [report]({s['report']})"
+                   f"{_change_text(s['avg_change_pp'])} | {_share_text(s)} | {s["harder_check"]["text"]} | [report]({s['report']})"
                    + ("" if s["report_exists"] else " (not saved yet)") + " |")
     return "\n".join(out + _waiting_section(waiting)) + "\n"
 

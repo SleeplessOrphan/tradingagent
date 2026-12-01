@@ -4,6 +4,7 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- The signal verdicts page has a "Harder check" column showing whether a kept signal also survived the 21-start-day and last-6-months check, and its summary counts how many did (#158).
 - New study `research/europe_signal.py` tests skipping the champion's new calls after a big-up Europe opening and new puts after a big-down one, with a plain-English report and verdict (#157).
 - New study `research/stacked_signals.py` switches the page-view, earnings and chips rules on together and tests them from the 5 start dates, then compares the result with each rule on its own (#156).
 - New study `research/attention_wide_15.py` checks the Wikipedia page-view rule at 1.5 times from all 21 start days and over the last 6 months, and compares it with the saved 2x result (#155).

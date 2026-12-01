@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 1 December 2026, 21:34 UTC by the pipeline. Spec status: `ready`._
+_Updated 1 December 2026, 23:03 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 8. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $19.03 of the $10 limit.
+- Waiting in the queue: 7. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $19.52 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -103,5 +103,5 @@ _Updated 1 December 2026, 21:34 UTC by the pipeline. Spec status: `ready`._
 - ✅ #125 List the studies that have never saved a result on the report index: The research report page now lists every study that has never saved a result, with a plain description and the command to run it. 
 - ✅ #158 Show the harder 21-start-day checks on the signal verdicts page: The signal verdicts page now shows, next to each kept signal, whether it also passed the harder 21-start-day check. 
 - ✅ #168 Fix two slips on the report pages: a wrong waiting row and a missing summary: Two small fixes on the report pages: the verdicts page no longer shows the report index as waiting for data, and the 21-start-day report now opens with a plain-English summary. 
-- ⬜ #178 Make the promotion-check report give the real reason a rule failed (queued)
+- ✅ #178 Make the promotion-check report give the real reason a rule failed: The promotion-check report now tells you the real reason a rule failed, and which champion it was checked against.
 <!-- pipeline:end -->

@@ -3,6 +3,7 @@
 Every change made by the auto coding pipeline adds a line here, in plain English.
 
 ## Unreleased
+- The Trump posts test now saves its report after each rule, carries on if one rule fails, and shows post counts and trades changed.
 
 - New study `research/curve_switch.py` tests stepping into cash when the champion's own recent results turn bad, replayed on saved money curves (#166).
 - The calm-market bigger-bets study (`research/calm_size.py`) now judges each version with the bet-size rule, saves its report after every version, and carries on if one version fails (#165).

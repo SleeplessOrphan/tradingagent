@@ -1,14 +1,14 @@
 # Signal test: policy_signal_tariff
 
-The verdict for policy_signal_tariff is drop. With the signal the champion averaged -1.0% against 41.1% without it, ahead from 0 of 5 start dates.
+The verdict for policy_signal_tariff is drop. With the signal the champion averaged 35.3% against 40.7% without it, ahead from 0 of 5 start dates.
 
 | Start date | Return without | Return with | S&P 500 | Worst dip without | Worst dip with | Trades without | Trades with | Real-priced without | Real-priced with |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2024-01-02 | 62.0% | -0.3% | 59.1% | -20.3% | -3.4% | 122 | 5 | 92.6% | 100.0% |
-| 2024-01-04 | 66.2% | -1.6% | 61.0% | -19.4% | -4.1% | 120 | 5 | 93.3% | 100.0% |
-| 2024-01-09 | 22.7% | -1.6% | 58.7% | -21.9% | -4.1% | 123 | 5 | 93.5% | 100.0% |
-| 2024-01-17 | 34.3% | -1.0% | 59.3% | -23.2% | -4.1% | 120 | 6 | 95.8% | 100.0% |
-| 2024-01-24 | 20.3% | -0.3% | 55.0% | -23.2% | -3.4% | 118 | 5 | 94.9% | 100.0% |
+| 2024-01-02 | 68.0% | 65.0% | 60.1% | -23.2% | -20.5% | 129 | 112 | 96.1% | 94.6% |
+| 2024-01-04 | 46.5% | 36.4% | 62.0% | -23.3% | -21.2% | 130 | 113 | 96.9% | 95.6% |
+| 2024-01-09 | 26.0% | 19.3% | 59.7% | -22.0% | -19.1% | 134 | 117 | 96.3% | 96.6% |
+| 2024-01-17 | 33.3% | 27.0% | 60.3% | -20.6% | -18.5% | 119 | 107 | 100.0% | 99.1% |
+| 2024-01-24 | 29.8% | 28.8% | 55.9% | -22.0% | -20.4% | 119 | 107 | 98.3% | 97.2% |
 
 ## What this means
 

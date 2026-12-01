@@ -61,7 +61,8 @@ def _pct(x) -> str:
     return "n/a" if x is None else f"{x * 100:.1f}%"
 
 
-def build_report(data: dict) -> str:
+def build_report(data: dict, title: str = TITLE, level: str = "") -> str:
+    """title and level (e.g. ' at 1.5 times the usual views') let other levels reuse this; defaults give the 2x text."""
     rows, last6 = data["rows"], data.get("last6")
     counted = [r for r in rows if not r["estimated"]]
     wins = sum(1 for r in counted if r["signal_return"] > r["plain_return"])
@@ -72,8 +73,8 @@ def build_report(data: dict) -> str:
             f", returning {_pct(last6['signal_return'])} with the rule against {_pct(last6['plain_return'])} without")
     else:
         tail = "the last 6 months were not run"
-    out = [TITLE, "",
-           f"Trading with the page-view rule did better than trading without it from {wins} of {len(counted)} counted "
+    out = [title, "",
+           f"Trading with the page-view rule{level} did better than trading without it from {wins} of {len(counted)} counted "
            f"start days. Over the last 6 months {tail}.", "",
            f"**Verdict: {data['verdict']}.** {data['reason']}", "",
            f"{left} start day{'s' if left != 1 else ''} had fewer than 90% of trades priced from real option prices "
@@ -95,25 +96,27 @@ def build_report(data: dict) -> str:
     return "\n".join(out) + "\n"
 
 
-def _pair(cls, prices, years, table, strategy) -> dict:
+def _pair(cls, prices, years, table, strategy, threshold: float = THRESHOLD) -> dict:
     plain = st._one(cls, prices, years, None, strategy)
-    sig = st._one(cls, prices, years, AttentionPause(table, THRESHOLD), strategy)   # fresh: overlays keep state
+    sig = st._one(cls, prices, years, AttentionPause(table, threshold), strategy)   # fresh: overlays keep state
     return {"plain_return": plain["full"]["total_return"], "signal_return": sig["full"]["total_return"],
             "spy_return": plain.get("spy_return"), "trades_changed": len(st._keys(plain) ^ st._keys(sig)),
             "plain_real_share": st._share(plain), "signal_real_share": st._share(sig)}
 
 
-def _save(out: Path, rows: list[dict], last6: dict | None, source: str, final: bool) -> dict:
-    data = {"source": source, "threshold": THRESHOLD, "rows": rows, "last6": last6}
+def _save(out: Path, rows: list[dict], last6: dict | None, source: str, final: bool, threshold: float = THRESHOLD,
+          title: str = TITLE, level: str = "") -> dict:
+    data = {"source": source, "threshold": threshold, "rows": rows, "last6": last6}
     data.update(decide_wide(rows, last6) if final else {"verdict": None, "reason": "run not finished"})
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, indent=1, default=str))
     if final:
-        out.with_suffix(".md").write_text(build_report(data))
+        out.with_suffix(".md").write_text(build_report(data, title, level))
     return data
 
 
-def run(source: str, years: float | None, first: str, last: str, out: Path) -> dict:
+def run(source: str, years: float | None, first: str, last: str, out: Path, threshold: float = THRESHOLD,
+        title: str = TITLE, level: str = "") -> dict:
     from agent.data import load_prices
     from agent.improve.loop import real_years
     from agent.models.challengers import load_file
@@ -135,12 +138,12 @@ def run(source: str, years: float | None, first: str, last: str, out: Path) -> d
     years = years or real_years(prices) or rough
     rows: list[dict] = []
     for day, off in start_days(prices, first, last):
-        r = _pair(cls, prices, round(years - off / 252, 4), table, strategy)
+        r = _pair(cls, prices, round(years - off / 252, 4), table, strategy, threshold)
         rows.append({"start": day, **r, "estimated": _is_estimated(r)})
-        _save(out, rows, None, source, final=False)
+        _save(out, rows, None, source, False, threshold, title, level)
         print(day, r["plain_return"], r["signal_return"], flush=True)
-    last6 = _pair(cls, prices, LAST6_YEARS, table, strategy)
-    return _save(out, rows, last6, source, final=True)
+    last6 = _pair(cls, prices, LAST6_YEARS, table, strategy, threshold)
+    return _save(out, rows, last6, source, True, threshold, title, level)
 
 
 def main(argv: list[str] | None = None) -> int:

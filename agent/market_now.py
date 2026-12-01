@@ -12,6 +12,10 @@ Lenses
   together   average correlation of the 23 names' daily moves over 20 days versus its past-year median,
              plus the share of names above their 50-day average
   tech       QQQ versus SPY over 20 days; which sector fund led over 20 days
+  breadth    equal-weight S&P (RSP) and small companies (Russell 2000, IWM) versus the S&P over 20 days
+  world      last day and last month for Japan (Nikkei 225), Hong Kong (Hang Seng), the UK (FTSE 100) and Europe
+             (Euro Stoxx 50). Context only: Alpaca trades US-listed securities, so we can't trade those markets
+             directly, and research/world_markets.py found whether an overnight move there tells us anything
   kind       the dashboard's quarter label applied to the last 3 months (jumpy: volatility >= 15% a year or a
              fall of 8% or more from a high; flat: moved less than 3%; smooth: otherwise)
 """
@@ -25,6 +29,10 @@ import pandas as pd
 SECTORS = {"XLK": "tech", "XLF": "banks", "XLE": "energy", "XLV": "health care", "XLY": "shops", "XLI": "industry"}
 JUMPY_VOL, JUMPY_DIP, FLAT_MOVE = 0.15, 0.08, 0.03   # the same rule as agent/quarter_blocks.py
 PAUSE_X = 2.0
+# Extra prices loaded only for this panel (never for training): US-listed funds and the world indices themselves.
+EXTRA_FUNDS = ("RSP",)
+WORLD = {"^N225": "Japan (Nikkei 225)", "^HSI": "Hong Kong (Hang Seng)", "^FTSE": "UK (FTSE 100)",
+         "^STOXX50E": "Europe (Euro Stoxx 50)"}
 
 # What past studies found for each kind of market (hand-entered from the 30 Nov 2026 studies; hindsight, real
 # option prices, Jan 2024 to Oct 2026). Sources: research/results/market_types.md, the crazy-ideas switch-in study
@@ -76,7 +84,33 @@ def kind_of(spy: pd.Series) -> dict:
     return {"kind": k, "move": _r(move), "vol": _r(vol), "dip": _r(dip)}
 
 
-def readings(closes: pd.DataFrame, market: pd.DataFrame | None = None, crash: float | None = None) -> dict:
+def _vs_spy(x: pd.Series, spy: pd.Series, n: int = 20):
+    """How much x beat (+) or lagged (-) the S&P over the last n trading days, on the S&P's dates."""
+    x = x.reindex(spy.index).ffill().dropna()
+    if len(x) <= n:
+        return None
+    s = spy.reindex(x.index)
+    return _r((x.iloc[-1] / x.iloc[-n - 1]) / (s.iloc[-1] / s.iloc[-n - 1]) - 1)
+
+
+def world_readings(world: dict[str, pd.Series] | None) -> list[dict]:
+    """Last day's and last month's move for each world index (each on its own trading days)."""
+    out = []
+    for sym, name in WORLD.items():
+        x = (world or {}).get(sym)
+        if x is None:
+            continue
+        x = x.dropna()
+        if len(x) < 23:
+            continue
+        out.append({"symbol": sym, "name": name, "as_of": str(pd.Timestamp(x.index[-1]).date()),
+                    "day": _r(x.iloc[-1] / x.iloc[-2] - 1), "month": _r(x.iloc[-1] / x.iloc[-22] - 1),
+                    "from_high": _r(x.iloc[-1] / x.iloc[-252:].max() - 1)})
+    return out
+
+
+def readings(closes: pd.DataFrame, market: pd.DataFrame | None = None, crash: float | None = None,
+             world: dict[str, pd.Series] | None = None) -> dict:
     """Every reading uses data up to the last close only."""
     closes = closes.sort_index().ffill()
     spy = closes["SPY"].dropna()
@@ -97,7 +131,7 @@ def readings(closes: pd.DataFrame, market: pd.DataFrame | None = None, crash: fl
     out["move_norm"] = _r(rets.iloc[-252:].abs().mean())
     out["big_days"] = int((rets.iloc[-20:].abs() > 0.01).sum())
     # stocks moving together: average pairwise correlation of daily moves over 20 days (every 5th day for the norm)
-    names = [c for c in closes.columns if closes[c].notna().sum() > 60]
+    names = [c for c in closes.columns if c not in EXTRA_FUNDS and closes[c].notna().sum() > 60]
     r = closes[names].pct_change().iloc[-272:]
 
     def avg_corr(w):
@@ -112,6 +146,10 @@ def readings(closes: pd.DataFrame, market: pd.DataFrame | None = None, crash: fl
     if "QQQ" in closes:
         q = closes["QQQ"].dropna()
         out["qqq_vs_spy"] = _r((q.iloc[-1] / q.iloc[-21]) / (last / spy.iloc[-21]) - 1) if len(q) > 21 else None
+    for sym, key in (("RSP", "rsp_vs_spy"), ("IWM", "iwm_vs_spy")):
+        if sym in closes:
+            out[key] = _vs_spy(closes[sym], spy)
+    out["world"] = world_readings(world)
     sect = [s for s in SECTORS if s in closes]
     if sect:
         r20 = closes[sect].iloc[-1] / closes[sect].iloc[-21] - 1
@@ -168,6 +206,24 @@ def words(r: dict) -> dict:
         lines.append(("Tech", f"Tech (QQQ) is {'leading' if q > 0.005 else 'lagging' if q < -0.005 else 'level with'} the "
                       f"S&P over the last month ({_pct(q)} against it)."
                       + (f" The sector fund that led: {r['leader']}." if r.get("leader") else "")))
+    eq, sm = r.get("rsp_vs_spy"), r.get("iwm_vs_spy")
+    if eq is not None or sm is not None:
+        how = lambda x: "ahead of" if x > 0.005 else "behind" if x < -0.005 else "level with"  # noqa: E731
+        parts = []
+        if eq is not None:
+            parts.append(f"the equal-weight S&P (RSP, every company counted the same) is {how(eq)} the normal S&P over the "
+                         f"last month ({_pct(eq)})" + (", so a few giants are doing the lifting" if eq < -0.01 else
+                                                        ", so most stocks are joining in" if eq > 0.01 else ""))
+        if sm is not None:
+            parts.append(f"small companies (Russell 2000, IWM) are {how(sm)} it ({_pct(sm)})"
+                         + (", a sign of confidence" if sm > 0.01 else ", a sign of caution" if sm < -0.01 else ""))
+        txt = "; ".join(parts)
+        lines.append(("Big or broad", txt[0].upper() + txt[1:] + "."))
+    w = r.get("world") or []
+    if w:
+        lines.append(("World markets", "Last close: " + "; ".join(
+            f"{x['name']} {_pct(x['day'])} on the day, {_pct(x['month'])} over a month" for x in w)
+            + ". Shown for context only: we can only trade US-listed funds and shares."))
     suits = list(SUITS.get(k, []))
     if (r.get("crash_search") or 0) >= PAUSE_X:
         suits.insert(0, PAUSE_NOTE.format(x=r["crash_search"]))
@@ -178,10 +234,34 @@ def words(r: dict) -> dict:
                        "past studies on real option prices (Jan 2024 to Oct 2026), judged with hindsight on few periods.")}
 
 
-def build(prices: dict, market: pd.DataFrame | None = None) -> dict:
-    closes = pd.DataFrame({s: df["close"].astype(float) for s, df in prices.items()}).sort_index()
-    idx = pd.DatetimeIndex(closes.index)
-    closes.index = idx.tz_localize(None) if idx.tz is not None else idx
+def _close(df) -> pd.Series:
+    x = (df["close"] if isinstance(df, pd.DataFrame) else df).astype(float)
+    idx = pd.DatetimeIndex(x.index)
+    x.index = (idx.tz_localize(None) if idx.tz is not None else idx).normalize()
+    return x[~x.index.duplicated(keep="last")].sort_index()
+
+
+def load_world(years: float = 1.5) -> dict[str, pd.Series]:
+    """World index closes from Yahoo Finance (no key). Empty if Yahoo can't be reached; never raises."""
+    try:
+        import yfinance as yf
+        raw = yf.download(list(WORLD), period=f"{max(1, int(years * 365))}d", auto_adjust=True, progress=False,
+                          group_by="ticker", threads=False)
+        out = {}
+        for sym in WORLD:
+            try:
+                out[sym] = _close(raw[sym]["Close"].dropna())
+            except Exception:
+                pass
+        return {k: v for k, v in out.items() if len(v)}
+    except Exception:
+        return {}
+
+
+def build(prices: dict, market: pd.DataFrame | None = None, extra: dict | None = None,
+          world: dict[str, pd.Series] | None = None) -> dict:
+    """prices: the training names. extra: more US-listed funds for this panel only (RSP). world: index closes."""
+    closes = pd.DataFrame({s: _close(df) for s, df in {**(extra or {}), **prices}.items()}).sort_index()
     if market is None:
         try:
             from . import market as mk
@@ -194,5 +274,5 @@ def build(prices: dict, market: pd.DataFrame | None = None) -> dict:
         crash = float(ratio([closes.index[-1]])[0])
     except Exception:
         pass
-    r = readings(closes, market, crash)
+    r = readings(closes, market, crash, world)
     return {**words(r), "readings": r}

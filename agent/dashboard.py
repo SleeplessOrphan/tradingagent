@@ -533,6 +533,24 @@ def five_pct_versions(score_dir: Path) -> list[str]:
     return [f"v{n}" for n in nums if n >= FIRST_FIVE_PCT] or ["v8", "v7", "v6", "v5"]
 
 
+def _qqq_curve(score_dir: Path, spy_curve: list) -> list:
+    """Nasdaq-100 (QQQ) bought and held on the S&P line's dates, starting from the same money (Kirsten, 1 Dec 2026).
+    The closes come from the nightly playbook (scores/playbook.json "benchmarks"); empty until it has run."""
+    closes = dict((_read_json(score_dir / "playbook.json", {}).get("benchmarks") or {}).get("qqq") or [])
+    if not closes or not spy_curve:
+        return []
+    out, base, start, last = [], None, None, None
+    for d, v in spy_curve:
+        q = closes.get(d, last)
+        if q is None:
+            continue
+        last = q
+        if base is None:
+            base, start = q, v
+        out.append([d, round(start * q / base, 2)])
+    return out if len(out) > 1 and out[0][0] == spy_curve[0][0] else []
+
+
 def _five_pct(score_dir: Path, tag: str, fallback: dict | None = None) -> list[dict]:
     """Each version at 5% per trade with no brakes (regimes --base vN --only risk5 --tag r5vN_<tag>)."""
     out = []
@@ -715,6 +733,7 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
                        "spy_recent": _money_path(recent_of(spy_curve)), "cash_recent": _money_path(recent_of(cash_curve)),
                        "cash_rate": BACKTEST.risk_free_rate},
         "chart": {"champion": champ_curve, "spy": spy_curve, "cash": cash_curve,
+                  "qqq": _qqq_curve(score_dir, spy_curve),
                   "starting_model": curves.get("logreg", [])},
         "champion_key": champ_key,
         "champion_title": title or {"logreg": "Simple statistics model (logistic regression)",

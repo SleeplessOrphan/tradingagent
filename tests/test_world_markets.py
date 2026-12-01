@@ -44,3 +44,12 @@ def test_markdown_and_verdict_without_v14_or_costs():
     md = wm.markdown(res)
     assert "World markets before the US opens" in md and "| EWJ | Japan |" in md
     assert any("t of 2 or more" in x for x in res["verdict"])
+
+
+def test_robustness_columns_present():
+    tests = wm.signal_tests(wm.build_table(_px()))
+    assert "us_gap_itself" in tests and tests["asia"]["beyond_us_gap"]["n"] > 300
+    assert tests["asia"]["without_apr_2025"]["n"] < tests["asia"]["SPY_oc"]["n"]
+    res = {"run_at": "now", "tests": tests, "v14": {}, "option_costs": []}
+    res["verdict"] = wm.verdict(tests, {}, [])
+    assert "## Robustness" in wm.markdown(res)

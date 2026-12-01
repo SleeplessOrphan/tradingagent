@@ -128,6 +128,15 @@ def _corr(x: pd.Series, y: pd.Series) -> dict:
     return {"n": n, "corr": _r(c, 3), "t": _r(tt, 2), "same_direction": _r(same, 3)}
 
 
+def _resid(y: pd.Series, x: pd.Series) -> pd.Series:
+    """y with the straight-line pull of x taken out (fitted on the same days)."""
+    d = pd.concat([y.rename("y"), x.rename("x")], axis=1).dropna()
+    if len(d) < 30:
+        return pd.Series(dtype=float)
+    b = float(np.cov(d["x"], d["y"])[0, 1] / np.var(d["x"], ddof=1))
+    return d["y"] - d["y"].mean() - b * (d["x"] - d["x"].mean())
+
+
 def _halves(x: pd.Series, y: pd.Series) -> list[dict]:
     d = pd.concat([x, y], axis=1).dropna()
     out = []
@@ -148,6 +157,9 @@ def buckets(sig: pd.Series, y: pd.Series) -> list[dict]:
 def signal_tests(t: pd.DataFrame) -> dict:
     t = t[t.index >= FIRST_DAY]
     out = {}
+    if "SPY_gap" in t:   # the baseline: does the US opening gap on its own predict the rest of the day?
+        out["us_gap_itself"] = {"SPY_oc": _corr(t["SPY_gap"], t["SPY_oc"]), "SPY_5d": _corr(t["SPY_gap"], t["SPY_5d"]),
+                                "halves_SPY_oc": _halves(t["SPY_gap"], t["SPY_oc"])}
     for sig in ("asia", "asia_surprise", "^N225", "^HSI", "europe_gap", "europe_day"):
         if sig not in t or t[sig].notna().sum() < 30:
             continue
@@ -158,6 +170,11 @@ def signal_tests(t: pd.DataFrame) -> dict:
                 if col in t:
                     row[col] = _corr(t[sig], t[col])
         row["halves_SPY_oc"] = _halves(t[sig], t["SPY_oc"])
+        # does it add anything beyond the US opening gap itself? (what's left after the gap's own pull is removed)
+        row["beyond_us_gap"] = _corr(_resid(t[sig], t["SPY_gap"]), _resid(t["SPY_oc"], t["SPY_gap"]))
+        # without the April 2025 tariff crash (2 Apr to 30 Apr 2025), which can drive a whole result on its own
+        calm = (t.index < "2025-04-02") | (t.index > "2025-04-30")
+        row["without_apr_2025"] = _corr(t[sig][calm], t["SPY_oc"][calm])
         row["buckets_SPY_oc"] = buckets(t[sig], t["SPY_oc"])
         row["buckets_SPY_5d"] = buckets(t[sig], t["SPY_5d"])
         out[sig] = row
@@ -245,7 +262,7 @@ def verdict(tests: dict, v14: dict, costs: list[dict]) -> list[str]:
     so = s.get("SPY_oc") or {}
     lines.append(f"Asia's surprise (its move minus what the previous US day predicted) and the US day after the open: "
                  f"correlation {so.get('corr')} (t {so.get('t')}).")
-    usable = [k for k, v in tests.items() if k != "europe_day" and abs(((v.get("SPY_oc") or {}).get("t") or 0)) >= 2]
+    usable = [k for k, v in tests.items() if k not in ("europe_day", "us_gap_itself") and abs(((v.get("SPY_oc") or {}).get("t") or 0)) >= 2]
     lines.append("A t of 2 or more (either sign) is the usual bar for 'probably not luck'. "
                  + (f"Signals over the bar for the US day after the open: {', '.join(usable)}." if usable else
                     "No overnight signal clears it for the US day after the open."))
@@ -272,6 +289,11 @@ def markdown(res: dict) -> str:
     for k, v in res["tests"].items():
         f = lambda c: "–" if not v.get(c) or v[c].get("corr") is None else f"{v[c]['corr']:+.3f} ({v[c]['t']:+.1f})"  # noqa: E731
         out.append(f"| {k} | {f('SPY_gap')} | {f('SPY_oc')} | {f('SPY_5d')} | {f('QQQ_oc')} | {f('QQQ_5d')} |")
+    out += ["", "## Robustness (SPY open to close)", "", "| Signal | Beyond the US gap itself | Without April 2025 | Half-years |", "|---|---|---|---|"]
+    for k, v in res["tests"].items():
+        g = lambda c: "–" if not v.get(c) or v[c].get("corr") is None else f"{v[c]['corr']:+.3f} ({v[c]['t']:+.1f})"  # noqa: E731
+        hv = ", ".join(f"{h['half']} {h['corr']:+.2f}" for h in v.get("halves_SPY_oc", []) if h.get("corr") is not None)
+        out.append(f"| {k} | {g('beyond_us_gap')} | {g('without_apr_2025')} | {hv} |")
     a = res["tests"].get("asia", {})
     if a:
         out += ["", "## US day after the open, by Asia's overnight move", "", "| Asia | Days | SPY avg | SPY up share | SPY next 5 days avg |", "|---|---|---|---|---|"]
@@ -286,7 +308,9 @@ def markdown(res: dict) -> str:
         sk = v["skip_calls_after_big_asia_fall"]
         out += ["", f"Skip v14's calls after a big Asia fall (rough): {sk['skipped']} trades skipped, which made "
                 f"{_money(sk['pnl_of_skipped'])} between them."]
-    out += ["", "## Options on world funds against Kirsten's cost rule", "", "| Fund | Market | Expiry | Strikes | Median bid/ask gap | Open interest | Volume |", "|---|---|---|---|---|---|---|"]
+    out += ["", "## Options on world funds against Kirsten's cost rule", "", "Quotes as of the run time. Outside US market hours (9:30 am to 4 pm New York) quotes are stale and gaps look wider, "
+            "so compare funds with the AAPL/MSFT rows from the same run.", "",
+            "| Fund | Market | Expiry | Strikes | Median bid/ask gap | Open interest | Volume |", "|---|---|---|---|---|---|---|"]
     for c in res["option_costs"]:
         if c.get("error"):
             out.append(f"| {c['symbol']} | {c['what']} | – | – | {c['error']} | – | – |")

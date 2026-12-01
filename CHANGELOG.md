@@ -4,6 +4,7 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- New study `research/bet_size.py` tests the champion with bigger bets (3%, 4% and 5% of the account per trade, never above the contest cap) from the 5 start dates, with a plain-English report and verdict (#164).
 - The signal verdicts page has a "Harder check" column showing whether a kept signal also survived the 21-start-day and last-6-months check, and its summary counts how many did (#158).
 - New study `research/europe_signal.py` tests skipping the champion's new calls after a big-up Europe opening and new puts after a big-down one, with a plain-English report and verdict (#157).
 - New study `research/stacked_signals.py` switches the page-view, earnings and chips rules on together and tests them from the 5 start dates, then compares the result with each rule on its own (#156).

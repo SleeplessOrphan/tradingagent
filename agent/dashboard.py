@@ -798,6 +798,7 @@ def build_data(paths: Paths = Paths(), log_dir: Path = LOG_DIR, score_dir: Path 
                  **_five_view(score_dir),
                  "five_pct": _five_pct(score_dir, "5y")},
         "playbook": {k: v for k, v in _read_json(score_dir / "playbook.json", {}).items() if k != "month_table"},
+        "week_forecast": _read_json(score_dir / "week_forecast.json", {}),   # agent/week_forecast.py
         "tiers": esc,
         "spend": {"month": month_key(), "this_month": spend.get(month_key(), {}),
                   "cap_usd": ai_caps(paths)[0], "total_usd": total_spend(paths),

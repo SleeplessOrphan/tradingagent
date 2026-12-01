@@ -4,6 +4,8 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- The put/call loader now falls back to Cboe's daily market statistics (one day at a time from January 2024) when the old archive files stop before 2024, and its report says which source it used and why a source failed (#124).
+
 - New: the Switcher page (`docs/switcher.html`, `agent/switcher.py`, Kirsten 1 Dec): pick any version as the base and any growth candidates; it finds the base's own falling, flat and slow stretches, fills them (with hindsight, with a same-day rule, or at switch dates you place on the chart) and lists every switch date. Candidate curves in `research/results/switcher.json` (`research/switcher.py`). Display only. See `handbook/switcher.md`.
 - Changed: the tariff test now only counts major tariff announcements (presidential orders, Section 232/301, reciprocal), not routine anti-dumping or "hours of duty" notices; the announcements summary shows both counts (#123).
 - New: the signal verdicts page has a "Waiting for data" section listing tests that could not run because their data is missing, with the reason and a link (#111).

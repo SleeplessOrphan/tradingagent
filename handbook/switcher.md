@@ -18,6 +18,19 @@ Page: `docs/switcher.html` on the dashboard site (link at the top of the Magic 8
    - *My own dates*: tap the chart to drop switch pointers, drag them or type dates, and pick who takes over at each.
 5. **Show the switch dates** in a table under the chart, with what each book made in each stretch.
 
+## Fine-tuning switch dates
+
+In "My own dates", the Fine-tune button tries every trading day within a chosen number of days (10 by default)
+either side of each switch date, one date at a time with the others kept still. It shows the best nearby day, how
+much it adds, the "good range" (days within 1 point of the best: wide means the exact day hardly matters) and a
+small chart of the result by day. "Move every date to its best day" applies them all. The fine-tune results are
+included in the export. All of this is hindsight.
+
+## Export and import
+
+Export saves a JSON file with the base, candidates, filter, gap settings, your switch dates (and who takes
+over at each), the switch table and the day-by-day switched curve. Import loads such a file back into the page.
+
 ## How a switch is counted
 
 Every book (version or idea) runs every day from 2 Jan 2024 on real option prices. On a switched day the page uses

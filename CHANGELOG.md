@@ -4,6 +4,7 @@ Every change made by the auto coding pipeline adds a line here, in plain English
 
 ## Unreleased
 
+- New study `research/attention_gate.py` runs the Wikipedia page-view rule through the official promotion check (real prices, 3 of 5 start dates) and writes a plain-English report, without promoting anything (#140).
 - New page of what the AI has cost each month against its limit, by company and by job (#139).
 - The signal verdicts page now shows which champion version each test was run against and flags verdicts from an older champion, and new signal tests save that version (#138).
 - New study `research/idle_money.py` measures how many of the champion's trading days had no trade open and how much of the account was tied up in trades, overall and by quarter (#137).

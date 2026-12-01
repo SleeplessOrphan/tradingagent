@@ -1,6 +1,6 @@
 {
- "tested": 17,
- "kept": 4,
+ "tested": 20,
+ "kept": 5,
  "signals": [
   {
    "name": "attention_neighbours_1.5x",
@@ -17,7 +17,11 @@
    "lowest_real_share": 0.9533,
    "missing_real_share": false,
    "report": "attention_neighbours_1.5x.md",
-   "report_exists": true
+   "report_exists": true,
+   "harder_check": {
+    "text": "drop: won 9 of 21, last 6 months held",
+    "passed": false
+   }
   },
   {
    "name": "attention_neighbours_2.5x",
@@ -34,7 +38,11 @@
    "lowest_real_share": 0.9297,
    "missing_real_share": false,
    "report": "attention_neighbours_2.5x.md",
-   "report_exists": true
+   "report_exists": true,
+   "harder_check": {
+    "text": "not run yet",
+    "passed": false
+   }
   },
   {
    "name": "earnings_days_v1_day_before_and_day_of",
@@ -51,7 +59,32 @@
    "lowest_real_share": 0.9508,
    "missing_real_share": false,
    "report": "earnings_days_v1_day_before_and_day_of.md",
-   "report_exists": true
+   "report_exists": true,
+   "harder_check": {
+    "text": "still keep: won 19 of 21, last 6 months held",
+    "passed": true
+   }
+  },
+  {
+   "name": "europe_signal_call",
+   "label": "Europe signal call",
+   "verdict": "keep",
+   "reason": "The signal version won from 4 of 5 start dates, its average return is higher, and every run used real option prices.",
+   "champion_version": "v15",
+   "champion_model_key": "c806_dynamic_0_505_hurdle_durin",
+   "generated_at": "2026-12-01T16:21:14+00:00",
+   "older_champion": false,
+   "wins": 4,
+   "starts": 5,
+   "avg_change_pp": 1.8439,
+   "lowest_real_share": 0.9483,
+   "missing_real_share": false,
+   "report": "europe_signal_call.md",
+   "report_exists": true,
+   "harder_check": {
+    "text": "not run yet",
+    "passed": false
+   }
   },
   {
    "name": "attention_signal_2x",
@@ -68,7 +101,11 @@
    "lowest_real_share": 0.9217,
    "missing_real_share": false,
    "report": "attention_signal_2x.md",
-   "report_exists": true
+   "report_exists": true,
+   "harder_check": {
+    "text": "still keep: won 20 of 21, last 6 months held",
+    "passed": true
+   }
   },
   {
    "name": "breadth_filter_both",
@@ -85,7 +122,11 @@
    "lowest_real_share": 0.9464,
    "missing_real_share": false,
    "report": "breadth_filter_both.md",
-   "report_exists": true
+   "report_exists": true,
+   "harder_check": {
+    "text": "not run yet",
+    "passed": false
+   }
   },
   {
    "name": "breadth_filter_calls",
@@ -102,7 +143,11 @@
    "lowest_real_share": 0.9469,
    "missing_real_share": false,
    "report": "breadth_filter_calls.md",
-   "report_exists": true
+   "report_exists": true,
+   "harder_check": {
+    "text": "not run yet",
+    "passed": false
+   }
   },
   {
    "name": "breadth_filter_puts",
@@ -119,7 +164,11 @@
    "lowest_real_share": 0.9535,
    "missing_real_share": false,
    "report": "breadth_filter_puts.md",
-   "report_exists": true
+   "report_exists": true,
+   "harder_check": {
+    "text": "not run yet",
+    "passed": false
+   }
   },
   {
    "name": "earnings_days_v2_three_before_one_after",
@@ -136,7 +185,32 @@
    "lowest_real_share": 0.9483,
    "missing_real_share": false,
    "report": "earnings_days_v2_three_before_one_after.md",
-   "report_exists": true
+   "report_exists": true,
+   "harder_check": {
+    "text": "not run yet",
+    "passed": false
+   }
+  },
+  {
+   "name": "europe_signal_put",
+   "label": "Europe signal put",
+   "verdict": "drop",
+   "reason": "The signal version won from 0 of 5 start dates (it needs at least 3 to be kept), so it is not helping.",
+   "champion_version": "v15",
+   "champion_model_key": "c806_dynamic_0_505_hurdle_durin",
+   "generated_at": "2026-12-01T16:25:49+00:00",
+   "older_champion": false,
+   "wins": 0,
+   "starts": 5,
+   "avg_change_pp": 0.0,
+   "lowest_real_share": 0.9492,
+   "missing_real_share": false,
+   "report": "europe_signal_put.md",
+   "report_exists": true,
+   "harder_check": {
+    "text": "not run yet",
+    "passed": false
+   }
   },
   {
    "name": "fed_days_all_three",
@@ -153,7 +227,11 @@
    "lowest_real_share": 0.9298,
    "missing_real_share": false,
    "report": "fed_days_all_three.md",
-   "report_exists": true
+   "report_exists": true,
+   "harder_check": {
+    "text": "not run yet",
+    "passed": false
+   }
   },
   {
    "name": "fed_days_fed_only",
@@ -170,7 +248,11 @@
    "lowest_real_share": 0.9316,
    "missing_real_share": false,
    "report": "fed_days_fed_only.md",
-   "report_exists": true
+   "report_exists": true,
+   "harder_check": {
+    "text": "not run yet",
+    "passed": false
+   }
   },
   {
    "name": "fed_days_inflation_and_jobs",
@@ -187,7 +269,11 @@
    "lowest_real_share": 0.9298,
    "missing_real_share": false,
    "report": "fed_days_inflation_and_jobs.md",
-   "report_exists": true
+   "report_exists": true,
+   "harder_check": {
+    "text": "not run yet",
+    "passed": false
+   }
   },
   {
    "name": "jumpy_switch_fast_moves",
@@ -204,7 +290,11 @@
    "lowest_real_share": 0.9279,
    "missing_real_share": false,
    "report": "jumpy_switch_fast_moves.md",
-   "report_exists": true
+   "report_exists": true,
+   "harder_check": {
+    "text": "not run yet",
+    "passed": false
+   }
   },
   {
    "name": "jumpy_switch_not_quiet",
@@ -221,7 +311,11 @@
    "lowest_real_share": 0.931,
    "missing_real_share": false,
    "report": "jumpy_switch_not_quiet.md",
-   "report_exists": true
+   "report_exists": true,
+   "harder_check": {
+    "text": "not run yet",
+    "passed": false
+   }
   },
   {
    "name": "jumpy_switch_slide",
@@ -238,7 +332,11 @@
    "lowest_real_share": 0.9266,
    "missing_real_share": false,
    "report": "jumpy_switch_slide.md",
-   "report_exists": true
+   "report_exists": true,
+   "harder_check": {
+    "text": "not run yet",
+    "passed": false
+   }
   },
   {
    "name": "policy_signal_chips",
@@ -255,7 +353,11 @@
    "lowest_real_share": 0.9542,
    "missing_real_share": false,
    "report": "policy_signal_chips.md",
-   "report_exists": true
+   "report_exists": true,
+   "harder_check": {
+    "text": "still keep: won 13 of 21, last 6 months held",
+    "passed": true
+   }
   },
   {
    "name": "policy_signal_tariff",
@@ -272,7 +374,32 @@
    "lowest_real_share": 0.9464,
    "missing_real_share": false,
    "report": "policy_signal_tariff.md",
-   "report_exists": true
+   "report_exists": true,
+   "harder_check": {
+    "text": "not run yet",
+    "passed": false
+   }
+  },
+  {
+   "name": "stacked_signals",
+   "label": "Stacked signals",
+   "verdict": "drop",
+   "reason": "The signal version won from 1 of 5 start dates (it needs at least 3 to be kept), so it is not helping.",
+   "champion_version": "v15",
+   "champion_model_key": "c806_dynamic_0_505_hurdle_durin",
+   "generated_at": "2026-12-01T15:37:27+00:00",
+   "older_champion": false,
+   "wins": 1,
+   "starts": 5,
+   "avg_change_pp": -4.2903,
+   "lowest_real_share": 0.9455,
+   "missing_real_share": false,
+   "report": "stacked_signals.md",
+   "report_exists": true,
+   "harder_check": {
+    "text": "not run yet",
+    "passed": false
+   }
   },
   {
    "name": "attention_signal_3x",
@@ -289,7 +416,11 @@
    "lowest_real_share": 0.9304,
    "missing_real_share": false,
    "report": "attention_signal_3x.md",
-   "report_exists": true
+   "report_exists": true,
+   "harder_check": {
+    "text": "not run yet",
+    "passed": false
+   }
   }
  ],
  "waiting": [
@@ -314,7 +445,7 @@
   {
    "name": "politician_trades",
    "label": "Politician trades",
-   "reason": "Could not reach: House, Senate.",
+   "reason": "## Downloads - House: https://house-stock-watcher-data.s3-us-west-2.amazonaws.com/data/all_transactions.json: failed: refused (the site would not let us in) - House: https://raw.githubusercontent.com/timothycarambat/house-stock-watcher-data/master/data/all_transactions.json: failed: not found - Senate: https://senate-stock-watcher-data.s3-us-west-2.amazonaws.com/aggregate/all_transactions.json: failed: refused (the site would not let us in) - Senate: https://raw.githubusercontent.com/timothycarambat/senate-stock-watcher-data/master/aggregate/all_transactions.json: failed: no usable trades in it Could not reach: House, Senate.",
    "report": "politician_trades.md"
   }
  ]

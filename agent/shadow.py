@@ -11,6 +11,7 @@ or choose these versions, so this is a true forward test. Results go to scores/s
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import pickle
 import subprocess
@@ -157,6 +158,14 @@ def run(source: str = "auto", start: str = START, tracks=TRACKS, out: Path = OUT
         result["crazy"] = shadow_crazy.run(prices, start)
         champ = next((t for t in result["tracks"] if t.get("id") == BASE and not t.get("error")), {})
         shadow_crazy.add_races(result["crazy"], champ.get("curve") or [], BASE)   # Kirsten (30 Nov): 10-day races
+        # Kirsten (1 Dec): the Switcher's same-day gap rule as a practice book (look-back uses the champion's replay)
+        history = []
+        try:
+            with (SCORE_DIR / "champion_backtest" / "equity.csv").open() as fh:
+                history = [[r[0][:10], float(r[1])] for r in list(csv.reader(fh))[1:] if len(r) > 1 and r[1]]
+        except (OSError, ValueError):
+            pass
+        shadow_crazy.add_gap_switch(result["crazy"], prices, start, champ.get("curve") or [], history, BASE)
         # Kirsten (1 Dec): tech ideas #178 and #187 on the cybersecurity names (agent/shadow_tech.py), log only
         try:
             from . import shadow_tech

@@ -5,7 +5,11 @@ better if it had skipped new trades for a short while after such news?
 
 Two rules are tested, each against the plain champion from the 5 start dates:
 
-- **Tariff rule:** after a tariff announcement, skip new trades on every stock for 2 trading days.
+- **Tariff rule:** after a *major* tariff announcement, skip new trades on every stock for 2 trading days. Major
+  means a presidential document, or a title mentioning Section 232, Section 301, "reciprocal" or "tariff". Routine
+  anti-dumping, countervailing duty and five-year (sunset) review notices, and "hours of duty" style notices, are
+  not major. (About 300 notices a quarter match the word "tariff" or "duty", nearly one a day, which used to stop
+  the champion trading.)
 - **Chips rule:** after a chip export announcement, skip new trades on chip makers (NVDA, AMD and a few more) for 2 trading days.
 
 An announcement only counts from the day the Federal Register printed it, never from the earlier signing day, so

@@ -28,7 +28,11 @@ PAUSE_DAYS = 2   # trading days skipped: the publication day itself and the next
 VARIANTS = ("tariff", "chips")
 _AFTER = f"for {PAUSE_DAYS} trading days (the publication day and the day after)."
 RULES = {
-    "tariff": "When a tariff announcement is published, the champion skips new trades on every stock " + _AFTER,
+    "tariff": ("When a major tariff announcement is published, the champion skips new trades on every stock "
+               + _AFTER + " An announcement is major if it is a presidential document, or its title mentions "
+               "Section 232, Section 301, \"reciprocal\" or \"tariff\". Routine anti-dumping, countervailing "
+               "duty and five-year (sunset) review notices, and notices that only mention \"duty\" in another "
+               "sense (such as hours of duty), are not major."),
     "chips": ("When a chip export announcement is published, the champion skips new trades on the chip makers ("
               + ", ".join(CHIP_TICKERS) + ") " + _AFTER),
 }
@@ -78,7 +82,7 @@ def _mean_gain(res: dict) -> float:
     return float(np.mean([(r["signal_return"] or 0) - (r["plain_return"] or 0) for r in rows])) if rows else 0.0
 
 
-def build_report(results: dict[str, dict], counts: dict[str, int]) -> str:
+def build_report(results: dict[str, dict], counts: dict[str, int], all_tariff: int | None = None) -> str:
     order = {"keep": 0, "needs more data": 1, "drop": 2}
     best = min(results, key=lambda v: (order[results[v]["verdict"]], -_mean_gain(results[v])))
     out = [TITLE, "",
@@ -87,9 +91,13 @@ def build_report(results: dict[str, dict], counts: dict[str, int]) -> str:
            "printed in the Federal Register.", ""]
     for v, res in results.items():
         changed = sum(int(r.get("trades_changed") or 0) for r in res["rows"])
+        if v == "tariff" and all_tariff is not None:
+            seen = (f"Announcements of this kind in the table: {counts[v]} major tariff announcements, out of "
+                    f"{all_tariff} tariff announcements in all.")
+        else:
+            seen = f"Announcements of this kind in the table: {counts[v]}."
         out += [f"## The {v} rule", "", RULES[v], "",
-                f"Announcements of this kind in the table: {counts[v]}. The rule changed {changed} trades in total.",
-                "", f"**Verdict for the {v} rule: {res['verdict']}.** {res['reason']}", "",
+                f"{seen} The rule changed {changed} trades in total.", "", f"**Verdict for the {v} rule: {res['verdict']}.** {res['reason']}", "",
                 "| Start date | Return without | Return with | Trades without | Trades with | Trades changed | "
                 "Real-priced with |", "|" + " --- |" * 7]
         for r in res["rows"]:
@@ -136,14 +144,18 @@ def main(argv: list[str] | None = None) -> int:
         report.write_text(NO_DATA)
         print("No announcements were found, so the verdict is needs more data.")
         return 0
+    is_tariff = table["topic"].fillna("").astype(str).str.contains("tariff", regex=False)
+    # The tariff rule only sees major announcements (routine notices come almost daily); the chips rule sees all.
+    # The filter sits here, not in the overlay, so the overlay keeps its simple "every row counts" meaning.
+    tables = {"tariff": table[is_tariff & policy_news.is_major_tariff(table)], "chips": table}
     results, counts = {}, {}
     for v in VARIANTS:
         name = f"{NAME}_{v}"
-        counts[v] = len(PolicyPause(table, v).table)
-        results[v] = signal_test.compare(lambda v=v: PolicyPause(table, v), name, source=a.source,
+        counts[v] = len(PolicyPause(tables[v], v).table)
+        results[v] = signal_test.compare(lambda v=v: PolicyPause(tables[v], v), name, source=a.source,
                                          years=a.years, out=OUT_DIR / f"{name}.json")
         print(f"{v}:", results[v]["verdict"], "-", results[v]["reason"])
-    report.write_text(build_report(results, counts))
+    report.write_text(build_report(results, counts, int(is_tariff.sum())))
     return 0
 
 

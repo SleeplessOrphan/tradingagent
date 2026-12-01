@@ -23,6 +23,12 @@ import pandas as pd
 TARIFF_WORDS = ["tariff", "duty", "section 232", "section 301"]
 CHIP_WORDS = ["semiconductor", "export controls", "advanced computing"]
 SEARCH_WORDS = TARIFF_WORDS + CHIP_WORDS
+# "Major" tariff announcements: a presidential document always is; otherwise the title needs one of the BIG words
+# and none of the ROUTINE words (anti-dumping reviews, countervailing duties and five-year/sunset reviews happen
+# all the time). A title that only matched "duty" (hours of duty, jury duty) has no big word, so it is not major.
+MAJOR_DOC_TYPE = "Presidential Document"
+MAJOR_WORDS = [r"section\s+232", r"section\s+301", r"reciprocal", r"tariffs?"]
+ROUTINE_WORDS = [r"anti-?\s?dumping", r"countervailing", r"five[-\s]year", r"sunset"]
 
 RESULTS = Path(__file__).parent / "results"
 API = "https://www.federalregister.gov/api/v1/documents.json"
@@ -44,6 +50,18 @@ def _pattern(words: list[str]) -> re.Pattern:
 
 
 TOPICS = {"tariff": _pattern(TARIFF_WORDS), "chips": _pattern(CHIP_WORDS)}
+
+
+_MAJOR = re.compile(r"\b(?:" + "|".join(MAJOR_WORDS) + r")\b", re.IGNORECASE)
+_ROUTINE = re.compile(r"\b(?:" + "|".join(ROUTINE_WORDS) + r")", re.IGNORECASE)
+
+
+def is_major_tariff(table: pd.DataFrame) -> pd.Series:
+    """True for each row that is a major tariff announcement (see the word lists at the top of the file)."""
+    title = table["title"].fillna("").astype(str)
+    kind = table["doc_type"].fillna("").astype(str)
+    major = kind.eq(MAJOR_DOC_TYPE) | (title.str.contains(_MAJOR) & ~title.str.contains(_ROUTINE))
+    return major.astype(bool)
 
 
 def _empty() -> pd.DataFrame:
@@ -157,20 +175,26 @@ def summary(table: pd.DataFrame, error: str | None = None, today: datetime.date 
         "A document counts as **tariff** news if its title or summary mentions a tariff, a duty, Section 232 or "
         "Section 301, and as **chip** news if it mentions semiconductors, export controls or advanced "
         "computing. One document can be both.", "",
+        "A tariff announcement is **major** if it is a presidential document, or its title mentions Section "
+        "232, Section 301, \"reciprocal\" or \"tariff\" and is not a routine anti-dumping, countervailing "
+        "duty or five-year (sunset) review notice. Notices that only matched the word \"duty\" (such as "
+        "\"hours of duty\") are not major.", "",
     ]
     if error:
         lines += [f"The Federal Register could not be reached, so nothing new was saved this time ({error}).", ""]
         return "\n".join(lines)
     lines += [f"In total {len(table)} announcements were found since January 2018.", "",
               "## Announcements per quarter since 2024", "",
-              "| Quarter | Tariff | Chips |", "| --- | --- | --- |"]
+              "| Quarter | Tariff | Major tariff | Chips |", "| --- | --- | --- | --- |"]
     quarter = pd.to_datetime(table["publication_date"]).dt.to_period("Q")
     topic = table["topic"].astype(str)
+    major = topic.str.contains("tariff") & is_major_tariff(table)
     for q in pd.period_range(pd.Period("2024Q1"), pd.Period(today, "Q"), freq="Q"):
         in_q = quarter == q
         tariff = int((in_q & topic.str.contains("tariff")).sum())
         chips = int((in_q & topic.str.contains("chips")).sum())
-        lines.append(f"| {q.year} quarter {q.quarter} | {tariff} | {chips} |")
+        n_major = int((in_q & major).sum())
+        lines.append(f"| {q.year} quarter {q.quarter} | {tariff} | {n_major} | {chips} |")
     return "\n".join(lines) + "\n"
 
 

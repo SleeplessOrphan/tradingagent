@@ -1444,6 +1444,8 @@ function renderCharts() {
   const all = [
     {id: "champion", name: "This program" + (S.backtest_stale ? ` (${runV}'s latest automatic run; ${champV || "the new version"} replaces it after the next improvement cycle)` : champV ? ` (${champV}, the current version, latest automatic run)` : " (current version)") + (S.champion_real ? "" : S.champion_real_share ? ` (partly estimated prices: ${pct(S.champion_real_share, 0)} of trades real)` : " (estimated prices)"), short: "This program" + (runV ? " (" + runV + ")" : ""), tiny: "Program" + (runV ? " " + runV : ""), color: "--s1", points: C.champion || [], bold: true, real: !!S.champion_real},
     {id: "spy", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: C.spy || [], real: true, bench: true},
+    // second line to beat (Kirsten, 1 Dec 2026): most of our names are tech, so the Nasdaq-100 is the fairer, tougher yardstick
+    {id: "qqq", name: "Nasdaq-100 (QQQ), bought and held", short: "Nasdaq-100", color: "--s2", points: C.qqq || [], real: true, bench: true, dashed: true},
     {id: "cash", name: "Cash at " + pct((S.benchmarks || {}).cash_rate, 0) + " a year", short: "Cash", color: "--s3", points: C.cash || [], real: true, bench: true},
     ...(S.versions || []).map((v, i) => ({id: "ver_" + v.id, name: v.name, short: /^v\d+:/.test(v.name || "") ? v.name.split(":")[0] : v.name, color: v.id === champV ? "--s1" : VC[i % VC.length], points: v.curve || [], real: !!v.real, bold: v.id === champV && !S.champion_real})),
     ...fivePct(S.five_pct, id => id === champV ? "--s1" : ({v8: "--s7", v7: "--s4", v6: "--s8", v5: "--s6"})[id]),
@@ -1453,7 +1455,7 @@ function renderCharts() {
     ...(S.structure_study || []).map((v, i) => ({id: "ss_" + v.id, name: v.name, short: v.short, color: ["--s5", "--s7", "--s4", "--s6", "--s8", "--neutral"][i % 6], points: v.curve || [], real: !!v.real})),
     ...(S.structures || []).filter(r => !r.own).map(r => ({id: "st_" + r.structure, name: (runV || "Current version") + " as " + snames[r.structure].toLowerCase(), color: scolor[r.structure], points: r.curve || [], real: !!S.champion_real, alt: true})),
     {id: "first", name: "v1: first version, before the AIs (estimated prices)", short: "v1 (first)", color: "--neutral", points: C.starting_model || [], real: false},
-  ].filter(s => s.points.length).map(s => ({...s, dash: false, est: !s.real, on: s.real && !s.alt}));
+  ].filter(s => s.points.length).map(s => ({...s, dash: !!s.dashed, est: !s.real, on: s.real && !s.alt}));
   // every real line shown together gets a colour of its own (the current version keeps blue, S&P orange, cash green)
   const own = ["--s7", "--s4", "--s5", "--s6", "--s8", "--neutral"];
   all.filter(s => s.real && !s.bench && !s.alt && s.id !== "champion" && s.id !== "ver_" + champV).forEach((s, i) => { s.color = own[i % own.length]; });
@@ -1461,7 +1463,7 @@ function renderCharts() {
   // the 3-year chart: the same lines unclipped (the champion's own backtest covers only the real-price stretch,
   // so its 3-year line comes from the version lines, and the S&P from the same 3-year run)
   const T = D.three || {};
-  const three = all.filter(s => !["champion", "spy", "cash", "first"].includes(s.id) && !s.id.startsWith("st_") && !s.id.startsWith("ss_"));
+  const three = all.filter(s => !["champion", "spy", "qqq", "cash", "first"].includes(s.id) && !s.id.startsWith("st_") && !s.id.startsWith("ss_"));
   if ((T.spy || []).length) three.push({id: "spy3", name: "S&P 500 (SPY), bought and held", short: "S&P 500", color: "--s2", points: T.spy, real: true, est: false, on: true, bench: true});
   const threeQ = quarterList(three, QB);
   splitChart("three", document.getElementById("three-chart"), three, threeQ,

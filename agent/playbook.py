@@ -216,6 +216,15 @@ def current_base(versions: dict[str, dict]) -> str:
         return "v7"
 
 
+def qqq_closes(prices: dict) -> list:
+    """[[date, close], ...] for QQQ, for the dashboard's Nasdaq-100 line. Empty if QQQ is missing."""
+    df = prices.get("QQQ")
+    if df is None or not len(df):
+        return []
+    c = df["close"].astype(float).dropna()
+    return [[str(pd.Timestamp(d).date()), round(float(v), 4)] for d, v in c.items()]
+
+
 def run(source: str = "auto") -> dict:
     from .data import load_prices
     from .events import prefetch_earnings
@@ -228,10 +237,19 @@ def run(source: str = "auto") -> dict:
         prefetch_earnings(["SPY"])   # also refreshes the VIX / yield / dollar cache
     p = build(prices, versions, spy_curve, base=current_base(versions))
     try:   # the dashboard's "Today's market" panel (agent/market_now.py); never stops the playbook
-        from .market_now import build as market_now
-        p["market_now"] = market_now(prices)
+        from .market_now import EXTRA_FUNDS, build as market_now, load_world
+        extra, world = {}, {}
+        if source != "synthetic":
+            try:   # panel-only prices: never added to the training names
+                extra = load_prices(EXTRA_FUNDS, years=1.5, source=source)
+            except Exception:
+                extra = {}
+            world = load_world()
+        p["market_now"] = market_now(prices, extra=extra, world=world)
     except Exception as exc:
         p["market_now"] = {"error": repr(exc)[:200]}
+    # Nasdaq-100 (QQQ) closes for the dashboard's second "line to beat" (Kirsten, 1 Dec 2026)
+    p["benchmarks"] = {"qqq": qqq_closes(prices)}
     OUT.write_text(json.dumps(p, indent=1, default=str))
     MD.write_text(markdown(p))
     return p

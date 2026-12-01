@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gap-filling Switcher</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f7f5; --surface: #ffffff; --border: #e4e4e0; --grid: #ececea;
+  --text: #191919; --text-2: #666666; --text-3: #8a8a86;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+  --base: #191919; --spy: #9c9c9c;
+  --band-falling: rgba(236,70,71,0.13); --band-flat: rgba(140,140,140,0.15); --band-slow: rgba(242,166,0,0.16);
+  --good-text: #006c10; --critical-text: #b3261e; --accent-bg: rgba(37,125,224,0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111111; --surface: #191919; --border: #2c2c2c; --grid: #262626;
+    --text: #efefef; --text-2: #9c9c9c; --text-3: #7a7a7a;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+    --base: #efefef; --spy: #7a7a7a;
+    --band-falling: rgba(235,98,99,0.16); --band-flat: rgba(160,160,160,0.13); --band-slow: rgba(210,142,5,0.18);
+    --good-text: #4fd36a; --critical-text: #ff8a84; --accent-bg: rgba(51,140,237,0.12);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111111; --surface: #191919; --border: #2c2c2c; --grid: #262626;
+  --text: #efefef; --text-2: #9c9c9c; --text-3: #7a7a7a;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+  --base: #efefef; --spy: #7a7a7a;
+  --band-falling: rgba(235,98,99,0.16); --band-flat: rgba(160,160,160,0.13); --band-slow: rgba(210,142,5,0.18);
+  --good-text: #4fd36a; --critical-text: #ff8a84; --accent-bg: rgba(51,140,237,0.12);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 64px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 0 0 6px; }
+a { color: var(--s1); }
+.sub { color: var(--text-2); margin: 0 0 10px; }
+.small { font-size: 12px; color: var(--text-2); }
+section { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-top: 14px; }
+.warn { border-left: 3px solid var(--s4); padding: 6px 10px; background: var(--accent-bg); border-radius: 6px; margin: 8px 0; }
+.row { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: flex-end; }
+label.f { min-width: 0; max-width: 100%; display: flex; flex-direction: column; font-size: 12px; color: var(--text-2); gap: 3px; }
+select { max-width: 100%; }
+select, input[type=number], input[type=date], button { font: inherit; font-size: 13px; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; }
+input[type=number] { width: 80px; }
+button { cursor: pointer; }
+button.on { background: var(--s1); border-color: var(--s1); color: #fff; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+.tile { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.tile .label { font-size: 12px; color: var(--text-2); }
+.tile .value { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile .note { font-size: 11px; color: var(--text-3); }
+.chartbox { position: relative; width: 100%; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font-size: 11px; fill: var(--text-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 6px; font-size: 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.sw { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; margin-top: 6px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap; font-size: 13px; }
+th { font-size: 12px; font-weight: 600; color: var(--text-2); }
+td.num, th.num { text-align: right; }
+td.wrap { white-space: normal; min-width: 220px; }
+.pos { color: var(--good-text); } .neg { color: var(--critical-text); }
+.cands { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px 14px; margin-top: 8px; }
+.cand { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; }
+.cand small { color: var(--text-3); display: block; }
+.pill { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 9px; background: var(--grid); color: var(--text-2); }
+.pill.falling { background: var(--band-falling); } .pill.flat { background: var(--band-flat); } .pill.slow { background: var(--band-slow); }
+details.help summary { cursor: pointer; color: var(--text-2); font-size: 13px; margin-top: 8px; }
+.theme { float: right; font-size: 12px; }
+#readout { min-height: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <button class="theme" id="theme" type="button">Theme</button>
+  <h1>Gap-filling Switcher</h1>
+  <p class="sub">Pick a base version and some growth candidates. The page finds where the base falls, goes flat or only
+    rises slowly, and fills those gaps with a candidate. <a href="./index.html">Back to the dashboard</a></p>
+  <p class="warn"><b>Research only, nothing here trades.</b> "Best with hindsight" uses dates picked after seeing the
+    results, so it shows the prize, not something we could have traded. "Same-day rule" only uses what was known at
+    each day's close. Every line starts at $100,000 on <span id="from"></span> and runs on real option prices.</p>
+
+  <section>
+    <div class="row">
+      <label class="f">Base version <select id="base"></select></label>
+      <label class="f">Show candidates good in
+        <select id="style">
+          <option value="all">any market</option>
+          <option value="falling">falling markets</option>
+          <option value="flat">flat markets</option>
+          <option value="slow">slowly rising markets</option>
+          <option value="jumpy">jumpy markets</option>
+        </select></label>
+      <label class="f" style="flex-direction:row;align-items:center;gap:6px;"><input type="checkbox" id="showall"> list losers too</label>
+      <button type="button" id="pickbest">Tick the top 3 for this market</button>
+      <button type="button" id="clearc">Untick all</button>
+    </div>
+    <div class="small" style="margin-top:8px;">Growth candidates (ticked ones are used to fill the gaps). The number is
+      the candidate's average result per 20 trading days in the chosen kind of market.</div>
+    <div class="cands" id="cands"></div>
+  </section>
+
+  <section>
+    <div class="tabs" id="modes">
+      <button type="button" data-mode="hind">Best with hindsight</button>
+      <button type="button" data-mode="rule">Same-day rule</button>
+      <button type="button" data-mode="manual">My own dates</button>
+    </div>
+    <div id="modehelp" class="small"></div>
+    <div class="row" id="ruleopts" style="margin-top:8px;"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="chartbox" id="chartbox"></div>
+    <div class="legend" id="legend"></div>
+    <div class="small" id="readout"></div>
+    <h2 style="margin-top:14px;">Switch dates <span class="small" id="tablenote"></span></h2>
+    <div class="row" id="manualbar" style="margin:4px 0 4px;"></div>
+    <div class="scroll"><table id="sw"></table></div>
+  </section>
+
+  <section>
+    <h2>Gap settings</h2>
+    <p class="small">How the page reads the base's own shape. Each day looks at the base's change over a window around it
+      (hindsight) and is called falling, flat, slowly rising or rising. Runs of the kinds you tick become gaps.</p>
+    <div class="row">
+      <label class="f">Window (trading days) <input type="number" id="win" min="5" max="80" step="1"></label>
+      <label class="f">Flat means within ± (%) <input type="number" id="flat" min="0.2" max="10" step="0.1"></label>
+      <label class="f">Slow rise means below (%) <input type="number" id="rise" min="0.2" max="20" step="0.1"></label>
+      <label class="f">Shortest gap (days) <input type="number" id="minlen" min="1" max="120" step="1"></label>
+      <label class="f">Join gaps closer than (days) <input type="number" id="merge" min="0" max="40" step="1"></label>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <label><input type="checkbox" id="k_falling"> falling</label>
+      <label><input type="checkbox" id="k_flat"> flat</label>
+      <label><input type="checkbox" id="k_slow"> slowly rising</label>
+      <button type="button" id="resetg">Reset to defaults</button>
+    </div>
+    <p class="small" id="risehint"></p>
+  </section>
+
+  <section>
+    <h2>Candidate scorecard by market type</h2>
+    <p class="small">Average result per 20 trading days on the days the S&amp;P 500 was in each kind of market (labelled
+      with hindsight). Use it to see which candidate suits which gap. <span id="scnote"></span></p>
+    <div class="scroll"><table id="score"></table></div>
+  </section>
+
+  <details class="help"><summary>How it works, in plain English</summary>
+    <p><b>Gaps.</b> For each day the page looks at how much the base made over the window around that day. Below minus
+      the flat band it is falling, inside the band it is flat, below the slow-rise line it is slowly rising, otherwise it
+      is rising. Runs of the ticked kinds, at least the shortest-gap length, are the gaps (shaded on the chart).</p>
+    <p><b>Best with hindsight.</b> In each gap, every ticked candidate is checked and the one that made the most there
+      takes over. If none beats the base, the base stays. It switches at the close of the gap's first day and back at the
+      close of its last day.</p>
+    <p><b>Same-day rule.</b> At each close it checks the base's own result over the last window of days (which it knows
+      by then). If that falls below the "switch in" level it hands the money to a candidate from the next day; once the
+      base's own recent result climbs above the "switch back" level, it goes back. "Race" picks whichever ticked
+      candidate did best over the same window, using only past days.</p>
+    <p><b>My own dates.</b> Tap the chart to drop a switch pointer. Drag its round handle, or type a date in the table,
+      to move it. Pick which book takes over at each pointer ("back to base" ends a switch). The result updates straight away.
+      Your pointers are kept in this browser only.</p>
+    <p><b>How a switch is counted.</b> Every book runs every day in the background, so on a switched day the page uses
+      that book's % move for the day. That is a little kinder than real life, where a switch means selling one set of
+      options and buying another. Candidate prices end on <span id="ideasend"></span>; after that the base is used.</p>
+  </details>
+</main>
+<script>
+const D = /*__DATA__*/null;
+(function () {
+  // ---------------------------------------------------------------- theme (per viewer)
+  const root = document.documentElement;
+  try { const t = localStorage.getItem("theme"); if (t) root.dataset.theme = t; } catch (e) {}
+  document.getElementById("theme").onclick = () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+    render();
+  };
+  if (!D || !D.books || !D.books.length) { document.querySelector("main").insertAdjacentHTML("beforeend", "<p>No data yet.</p>"); return; }
+
+  const $ = (id) => document.getElementById(id);
+  const css = (v) => getComputedStyle(root).getPropertyValue(v).trim();
+  const pct = (x, d = 1) => x == null || !isFinite(x) ? "–" : (x >= 0 ? "+" : "") + (x * 100).toFixed(d) + "%";
+  const cls = (x) => x == null ? "" : x >= 0 ? "pos" : "neg";
+  const money = (x) => "$" + Math.round(x).toLocaleString("en-US");
+  const fmtDate = (d) => { const [y, m, dd] = d.split("-"); return +dd + " " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m - 1] + " " + y; };
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const KIND = { falling: "falling", flat: "flat", slow: "slowly rising", rising: "rising", jumpy: "jumpy" };
+
+  $("from").textContent = fmtDate(D.from);
+  $("ideasend").textContent = D.ideas_end ? fmtDate(D.ideas_end) : "–";
+
+  const BOOKS = {};
+  D.books.forEach((b) => { BOOKS[b.id] = b; b.map = new Map(b.curve); });
+  const versions = D.books.filter((b) => b.kind === "version");
+  const champ = (versions.find((b) => b.champion) || versions[0]).id;
+
+  // ---------------------------------------------------------------- saved settings (this browser only)
+  const DEF = { base: champ, cands: ["c138", "c113", "c62"], style: "all", mode: "hind", win: 20, flat: 1, rise: null,
+                minlen: 10, merge: 3, kinds: { falling: true, flat: true, slow: true }, ruleIn: 0, ruleOut: 2,
+                rulePick: "race", pointers: [] };
+  let S = Object.assign({}, DEF);
+  try { Object.assign(S, JSON.parse(localStorage.getItem("switcher-v1") || "{}")); } catch (e) {}
+  if (!BOOKS[S.base]) S.base = champ;
+  S.cands = (S.cands || []).filter((c) => BOOKS[c]);
+  S.pointers = (S.pointers || []).filter((p) => p && p.date && BOOKS[p.book]);
+  const save = () => { try { localStorage.setItem("switcher-v1", JSON.stringify(S)); } catch (e) {} };
+
+  // ---------------------------------------------------------------- maths
+  function series(id, dates) {            // values on the base's dates (null when the book has no value)
+    const m = BOOKS[id].map; return dates.map((d) => m.has(d) ? m.get(d) : null);
+  }
+  function dailyRet(v) { return v.map((x, i) => i === 0 || x == null || v[i - 1] == null ? null : x / v[i - 1] - 1); }
+  function avgPace(v, w) {                // the book's own average change per w days
+    const n = v.length - 1; return Math.pow(v[n] / v[0], w / n) - 1;
+  }
+  function labelDays(v, w, flat, rise) {  // hindsight: centred change over the window
+    const n = v.length, h = Math.floor(w / 2);
+    return v.map((_, i) => {
+      const a = Math.max(0, i - h), b = Math.min(n - 1, i + h);
+      const c = Math.pow(v[b] / v[a], w / Math.max(1, b - a)) - 1;
+      return c < -flat ? "falling" : c < flat ? "flat" : c < rise ? "slow" : "rising";
+    });
+  }
+  function findGaps(v, dates, lab) {
+    const want = (k) => k !== "rising" && S.kinds[k];
+    let runs = [], st = null;
+    lab.forEach((k, i) => { if (want(k)) { if (st == null) st = i; } else if (st != null) { runs.push([st, i - 1]); st = null; } });
+    if (st != null) runs.push([st, lab.length - 1]);
+    const merged = [];
+    runs.forEach((r) => { const last = merged[merged.length - 1]; if (last && r[0] - last[1] - 1 <= S.merge) last[1] = r[1]; else merged.push(r.slice()); });
+    return merged.filter((r) => r[1] - r[0] + 1 >= S.minlen).map(([a, b]) => {
+      const a0 = Math.max(0, a - 1);      // switch in at the close before the gap's first day
+      const r = v[b] / v[a0] - 1, per = Math.pow(1 + r, S.win / Math.max(1, b - a0)) - 1;
+      return { i0: a0, i1: b, from: dates[a0], to: dates[b], kind: per < -S.flat / 100 ? "falling" : per < S.flat / 100 ? "flat" : "slow", baseRet: r };
+    });
+  }
+  function segRet(rets, baseRets, i0, i1) {        // book's result from close i0 to close i1 (base where missing)
+    let x = 1, missing = 0;
+    for (let i = i0 + 1; i <= i1; i++) { const r = rets[i] == null ? (missing++, baseRets[i] || 0) : rets[i]; x *= 1 + r; }
+    return { ret: x - 1, missing };
+  }
+  function combine(baseRets, segs, R) {            // money curve: base, or the segment's book inside a segment
+    const n = baseRets.length, use = new Array(n).fill(null);
+    segs.forEach((s) => { if (s.book && s.book !== S.base) for (let i = s.i0 + 1; i <= s.i1; i++) use[i] = s.book; });
+    const out = [100000];
+    for (let i = 1; i < n; i++) {
+      const r = use[i] && R[use[i]][i] != null ? R[use[i]][i] : baseRets[i] || 0;
+      out.push(out[i - 1] * (1 + r));
+    }
+    return out;
+  }
+  function dip(v) { let p = -Infinity, d = 0; v.forEach((x) => { if (x == null) return; p = Math.max(p, x); d = Math.min(d, x / p - 1); }); return d; }
+
+  // market type of each day from the S&P (hindsight), used for the candidate filter and scorecard
+  let MKT = null;
+  function marketLabels(dates) {
+    const spyMap = new Map(D.spy), v = []; let last = null;
+    dates.forEach((d) => { if (spyMap.has(d)) last = spyMap.get(d); v.push(last); });
+    const f = v.findIndex((x) => x != null); for (let i = 0; i < f; i++) v[i] = v[f];
+    const lab = labelDays(v, 20, 0.01, 0.03);
+    const r = dailyRet(v), vol = r.map((_, i) => {
+      const a = Math.max(1, i - 10), b = Math.min(r.length - 1, i + 10); let s = 0, s2 = 0, n = 0;
+      for (let j = a; j <= b; j++) if (r[j] != null) { s += r[j]; s2 += r[j] * r[j]; n++; }
+      return n > 2 ? Math.sqrt(Math.max(0, s2 / n - (s / n) ** 2)) : 0;
+    });
+    const med = vol.slice().sort((a, b) => a - b)[Math.floor(vol.length / 2)];
+    return { v, lab: lab.map((k, i) => vol[i] > 1.3 * med ? "jumpy" : k) };
+  }
+  function styleScores(id, dates, mk) {          // per 20 trading days, on the days of each market type
+    const r = dailyRet(series(id, dates)), out = {};
+    ["all", "falling", "flat", "slow", "rising", "jumpy"].forEach((k) => {
+      let x = 1, n = 0;
+      r.forEach((y, i) => { if (y == null || i === 0) return; if (k === "all" || mk.lab[i] === k) { x *= 1 + y; n++; } });
+      out[k] = n ? { per20: Math.pow(x, 20 / n) - 1, days: n } : null;
+    });
+    return out;
+  }
+
+  // ---------------------------------------------------------------- UI: controls
+  const baseSel = $("base");
+  versions.forEach((b) => baseSel.insertAdjacentHTML("beforeend", `<option value="${b.id}">${esc(b.short)}${b.champion ? " (champion)" : ""}: ${esc(b.description || "")}</option>`));
+  baseSel.value = S.base;
+  baseSel.onchange = () => { S.base = baseSel.value; S.rise = null; S.cands = S.cands.filter((c) => c !== S.base); render(); };
+  $("style").value = S.style;
+  $("style").onchange = () => { S.style = $("style").value; render(); };
+  $("showall").onchange = render;
+  $("clearc").onclick = () => { S.cands = []; render(); };
+  $("pickbest").onclick = () => { S.cands = rankedCands().filter((c) => c.score > 0).slice(0, 3).map((c) => c.id); render(); };
+  document.querySelectorAll("#modes button").forEach((b) => b.onclick = () => { S.mode = b.dataset.mode; render(); });
+  const num = (id, key, scale = 1) => { const el = $(id); el.onchange = () => { const x = parseFloat(el.value); if (isFinite(x)) { S[key] = x; render(); } }; };
+  num("win", "win"); num("flat", "flat"); num("rise", "rise"); num("minlen", "minlen"); num("merge", "merge");
+  ["falling", "flat", "slow"].forEach((k) => { const el = $("k_" + k); el.onchange = () => { S.kinds[k] = el.checked; render(); }; });
+  $("resetg").onclick = () => { Object.assign(S, { win: 20, flat: 1, rise: null, minlen: 10, merge: 3, kinds: { falling: true, flat: true, slow: true } }); render(); };
+
+  let CTX = null;          // the latest computed state, used by the chart's drag handlers
+  function rankedCands() {
+    const st = S.style;
+    return D.books.filter((b) => b.id !== S.base).map((b) => ({ id: b.id, b, sc: CTX.scores[b.id], score: (CTX.scores[b.id][st] || {}).per20 }))
+      .sort((a, b) => (b.score ?? -9) - (a.score ?? -9));
+  }
+
+  // ---------------------------------------------------------------- render
+  function render() {
+    save();
+    const base = BOOKS[S.base], dates = base.curve.map((p) => p[0]), bv = base.curve.map((p) => p[1]);
+    if (!MKT || MKT.n !== dates.length || MKT.base !== S.base) { MKT = Object.assign(marketLabels(dates), { n: dates.length, base: S.base }); }
+    const scores = {}; D.books.forEach((b) => scores[b.id] = styleScores(b.id, dates, MKT));
+    const R = {}; D.books.forEach((b) => R[b.id] = dailyRet(series(b.id, dates)));
+    const baseRets = R[S.base];
+    const pace = avgPace(bv, S.win);
+    if (S.rise == null) S.rise = Math.round(Math.max(0.5, pace * 100) * 10) / 10;
+    $("win").value = S.win; $("flat").value = S.flat; $("rise").value = S.rise; $("minlen").value = S.minlen; $("merge").value = S.merge;
+    ["falling", "flat", "slow"].forEach((k) => $("k_" + k).checked = !!S.kinds[k]);
+    $("risehint").textContent = `${base.short}'s own average pace is ${pct(pace)} per ${S.win} trading days; the slow-rise line starts there.`;
+    const lab = labelDays(bv, S.win, S.flat / 100, S.rise / 100);
+    const gaps = findGaps(bv, dates, lab);
+    CTX = { dates, bv, R, baseRets, gaps, scores };
+
+    // candidate list
+    const ranked = rankedCands(), showAll = $("showall").checked;
+    const box = $("cands"); box.innerHTML = "";
+    ranked.forEach((c) => {
+      const ticked = S.cands.includes(c.id);
+      if (!showAll && S.style !== "all" && !(c.score > 0) && !ticked) return;
+      const kinds = ["falling", "flat", "slow", "jumpy"].filter((k) => (c.sc[k] || {}).per20 > 0).map((k) => `<span class="pill ${k}">${KIND[k]}</span>`).join(" ");
+      box.insertAdjacentHTML("beforeend", `<label class="cand"><input type="checkbox" data-id="${c.id}" ${ticked ? "checked" : ""}>
+        <span><b>${esc(c.b.short)}</b> <span class="${cls(c.score)}">${pct(c.score)}</span> ${c.b.kind === "version" ? '<span class="pill">version</span>' : ""}
+        <small>${esc(c.b.description || c.b.name)}</small><small>good in: ${kinds || "none"}</small></span></label>`);
+    });
+    box.querySelectorAll("input").forEach((el) => el.onchange = () => {
+      S.cands = el.checked ? S.cands.concat(el.dataset.id) : S.cands.filter((x) => x !== el.dataset.id); render();
+    });
+
+    // segments for the chosen mode
+    let segs = [];
+    if (S.mode === "hind") {
+      segs = gaps.map((g) => {
+        let best = { book: S.base, ret: g.baseRet, missing: 0 };
+        S.cands.forEach((c) => { const r = segRet(R[c], baseRets, g.i0, g.i1); if (r.ret > best.ret) best = { book: c, ret: r.ret, missing: r.missing }; });
+        return Object.assign({}, g, best);
+      });
+    } else if (S.mode === "rule") {
+      segs = ruleSegments(bv, dates, R);
+    } else {
+      segs = manualSegments(dates, R, baseRets);
+    }
+    segs.forEach((s) => { if (s.ret == null) Object.assign(s, segRet(R[s.book], baseRets, s.i0, s.i1)); s.baseRet = bv[s.i1] / bv[s.i0] - 1; });
+    const comb = combine(baseRets, segs, R);
+    CTX.segs = segs; CTX.comb = comb;
+
+    // mode buttons and help
+    document.querySelectorAll("#modes button").forEach((b) => b.classList.toggle("on", b.dataset.mode === S.mode));
+    $("modehelp").innerHTML = {
+      hind: "<b>Hindsight.</b> Each shaded gap goes to the ticked candidate that made the most in it. This is the prize, not a tradable result.",
+      rule: "<b>No hindsight.</b> Switches using only the base's own recent result, known at each day's close.",
+      manual: "<b>Your dates.</b> Tap the chart to add a switch pointer, drag its handle or type a date to move it, and pick who takes over.",
+    }[S.mode];
+    renderRuleOpts();
+
+    // tiles
+    const spyV = series("cash", dates).map(() => null); const spyMap = new Map(D.spy); let lastS = null;
+    dates.forEach((d, i) => { if (spyMap.has(d)) lastS = spyMap.get(d); spyV[i] = lastS; });
+    const s0 = spyV.find((x) => x != null);
+    const end = dates.length - 1, n = segs.filter((s) => s.book !== S.base).length;
+    const tiles = [
+      [base.short + " alone", pct(bv[end] / bv[0] - 1), "worst dip " + pct(dip(bv))],
+      ["Switched (" + ({ hind: "hindsight", rule: "same-day rule", manual: "your dates" }[S.mode]) + ")", pct(comb[end] / comb[0] - 1), "worst dip " + pct(dip(comb))],
+      ["S&P 500", pct(spyV[end] / s0 - 1), "bought and held"],
+      ["Switches", String(n), n ? Math.round(segs.filter((s) => s.book !== S.base).reduce((a, s) => a + s.i1 - s.i0, 0) / dates.length * 100) + "% of days switched" : "none"],
+    ];
+    $("tiles").innerHTML = tiles.map(([l, v, nt]) => `<div class="tile"><div class="label">${esc(l)}</div><div class="value">${v}</div><div class="note">${esc(nt)}</div></div>`).join("");
+
+    drawChart(dates, bv, comb, spyV.map((x) => x == null ? null : x / s0 * 100000), segs, gaps);
+    renderTable(segs, dates);
+    renderScore();
+  }
+
+  function renderRuleOpts() {
+    const box = $("ruleopts");
+    if (S.mode !== "rule") { box.innerHTML = ""; return; }
+    const opts = [`<option value="race" ${S.rulePick === "race" ? "selected" : ""}>Race: the ticked candidate that did best lately</option>`]
+      .concat(S.cands.map((c) => `<option value="${c}" ${S.rulePick === c ? "selected" : ""}>Always ${esc(BOOKS[c].short)}</option>`));
+    box.innerHTML = `<label class="f">Switch in when ${esc(BOOKS[S.base].short)}'s last ${S.win} days are below (%) <input type="number" id="rin" step="0.5" value="${S.ruleIn}"></label>
+      <label class="f">Switch back when they are above (%) <input type="number" id="rout" step="0.5" value="${S.ruleOut}"></label>
+      <label class="f">Who takes over <select id="rpick">${opts.join("")}</select></label>`;
+    $("rin").onchange = () => { S.ruleIn = parseFloat($("rin").value) || 0; render(); };
+    $("rout").onchange = () => { S.ruleOut = parseFloat($("rout").value) || 0; render(); };
+    $("rpick").onchange = () => { S.rulePick = $("rpick").value; render(); };
+  }
+
+  function ruleSegments(bv, dates, R) {
+    const w = S.win, segs = []; let cur = null;
+    const pickAt = (i) => {
+      if (S.rulePick !== "race") return S.cands.includes(S.rulePick) ? S.rulePick : S.cands[0];
+      let best = null, bx = -Infinity;
+      S.cands.forEach((c) => { const v = BOOKS[c].map, a = v.get(dates[i - w]), b = v.get(dates[i]); if (a && b && b / a > bx) { bx = b / a; best = c; } });
+      return best;
+    };
+    for (let i = w; i < dates.length; i++) {
+      const t = bv[i] / bv[i - w] - 1;         // known at day i's close
+      if (!cur && t < S.ruleIn / 100 && S.cands.length) {
+        const b = pickAt(i); if (b) cur = { i0: i, book: b, from: dates[i] };
+      } else if (cur && t > S.ruleOut / 100) {
+        cur.i1 = i; cur.to = dates[i]; segs.push(cur); cur = null;
+      }
+    }
+    if (cur) { cur.i1 = dates.length - 1; cur.to = dates[cur.i1]; segs.push(cur); }
+    segs.forEach((s) => s.kind = null);
+    return segs;
+  }
+
+  function snap(dates, d) {                // nearest trading day on or after d
+    const i = dates.findIndex((x) => x >= d); return i < 0 ? dates.length - 1 : i;
+  }
+  function manualSegments(dates, R, baseRets) {
+    const ps = S.pointers.map((p) => Object.assign({}, p, { i: snap(dates, p.date) })).sort((a, b) => a.i - b.i);
+    const segs = [];
+    ps.forEach((p, k) => {
+      const nx = ps[k + 1], i1 = nx ? nx.i : dates.length - 1;
+      if (p.book !== S.base && i1 > p.i) segs.push({ i0: p.i, i1, from: dates[p.i], to: dates[i1], book: p.book, pid: p.id, kind: null });
+    });
+    return segs;
+  }
+
+  // ---------------------------------------------------------------- table
+  function bookOptions(sel) {
+    const ranked = rankedCands();
+    const list = ranked.filter((c) => S.style === "all" || c.score > 0 || c.id === sel);
+    return `<option value="${S.base}" ${sel === S.base ? "selected" : ""}>Back to ${esc(BOOKS[S.base].short)} (base)</option>` +
+      list.map((c) => `<option value="${c.id}" ${c.id === sel ? "selected" : ""}>${esc(c.b.short)}${S.style !== "all" ? " (" + pct(c.score) + " in " + KIND[S.style] + ")" : ""}</option>`).join("");
+  }
+  function mktOf(i0, i1) {                 // what the S&P mostly did inside a segment (hindsight)
+    const c = {}; for (let i = i0 + 1; i <= i1; i++) c[MKT.lab[i]] = (c[MKT.lab[i]] || 0) + 1;
+    return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k]) => k)[0] || "–";
+  }
+  function renderTable(segs, dates) {
+    const t = $("sw"), bar = $("manualbar");
+    if (S.mode === "manual") {
+      $("tablenote").textContent = "(tap the chart to add one; the candidate list follows the market filter above)";
+      bar.innerHTML = `<button type="button" id="addp">Add a pointer</button> <button type="button" id="copyh">Start from the hindsight switches</button>
+        <button type="button" id="copyr">Start from the same-day rule</button> <button type="button" id="clearp">Remove all</button>`;
+      $("addp").onclick = () => addPointer(dates[Math.floor(dates.length / 2)]);
+      $("clearp").onclick = () => { S.pointers = []; render(); };
+      $("copyh").onclick = () => copyFrom("hind"); $("copyr").onclick = () => copyFrom("rule");
+      const ps = S.pointers.map((p) => Object.assign({}, p, { i: snap(dates, p.date) })).sort((a, b) => a.i - b.i);
+      t.innerHTML = `<tr><th>#</th><th>Switch at the close of</th><th>Who takes over</th><th>Until</th><th>Market then</th><th class="num">They made</th><th class="num">${esc(BOOKS[S.base].short)} made</th><th class="num">Difference</th><th></th></tr>` +
+        (ps.length ? ps.map((p, k) => {
+          const nx = ps[k + 1], i1 = nx ? nx.i : dates.length - 1, r = segRet(CTX.R[p.book], CTX.baseRets, p.i, i1).ret, br = CTX.bv[i1] / CTX.bv[p.i] - 1;
+          return `<tr><td>${k + 1}</td><td><input type="date" data-pid="${p.id}" value="${dates[p.i]}" min="${dates[0]}" max="${dates[dates.length - 1]}"></td>
+            <td><select data-pid="${p.id}">${bookOptions(p.book)}</select></td><td>${fmtDate(dates[i1])}</td><td><span class="pill ${mktOf(p.i, i1)}">${KIND[mktOf(p.i, i1)] || "–"}</span></td>
+            <td class="num ${cls(r)}">${pct(r)}</td><td class="num ${cls(br)}">${pct(br)}</td><td class="num ${cls(r - br)}">${p.book === S.base ? "–" : pct(r - br)}</td>
+            <td><button type="button" data-del="${p.id}">Remove</button></td></tr>`;
+        }).join("") : `<tr><td colspan="9" class="small">No pointers yet. Tap the chart, or start from the hindsight switches.</td></tr>`);
+      t.querySelectorAll("input[type=date]").forEach((el) => el.onchange = () => { const p = S.pointers.find((x) => x.id === el.dataset.pid); if (p && el.value) { p.date = el.value; render(); } });
+      t.querySelectorAll("select").forEach((el) => el.onchange = () => { const p = S.pointers.find((x) => x.id === el.dataset.pid); if (p) { p.book = el.value; render(); } });
+      t.querySelectorAll("button[data-del]").forEach((el) => el.onclick = () => { S.pointers = S.pointers.filter((x) => x.id !== el.dataset.del); render(); });
+      return;
+    }
+    bar.innerHTML = "";
+    $("tablenote").textContent = S.mode === "hind" ? "(the gaps the system found, and who filled each)" : "(the dates the same-day rule switched)";
+    const rows = S.mode === "hind" ? segs : segs;
+    t.innerHTML = `<tr><th>#</th><th>Switch in at the close of</th><th>Back at the close of</th><th class="num">Days</th>${S.mode === "hind" ? "<th>Base was</th>" : ""}<th>Market then</th><th>Who took over</th><th class="num">They made</th><th class="num">${esc(BOOKS[S.base].short)} made</th><th class="num">Difference</th></tr>` +
+      (rows.length ? rows.map((s, k) => `<tr><td>${k + 1}</td><td>${fmtDate(s.from)}</td><td>${fmtDate(s.to)}</td><td class="num">${s.i1 - s.i0}</td>
+        ${S.mode === "hind" ? `<td><span class="pill ${s.kind}">${KIND[s.kind]}</span></td>` : ""}<td><span class="pill ${mktOf(s.i0, s.i1)}">${KIND[mktOf(s.i0, s.i1)] || "–"}</span></td>
+        <td>${s.book === S.base ? "kept " + esc(BOOKS[S.base].short) + " (nothing did better)" : esc(BOOKS[s.book].name)}${s.missing ? ` <span class="small">(${s.missing} days after the candidate's prices end used the base)</span>` : ""}</td>
+        <td class="num ${cls(s.ret)}">${pct(s.ret)}</td><td class="num ${cls(s.baseRet)}">${pct(s.baseRet)}</td><td class="num ${cls(s.ret - s.baseRet)}">${s.book === S.base ? "–" : pct(s.ret - s.baseRet)}</td></tr>`).join("")
+        : `<tr><td colspan="10" class="small">${S.cands.length ? "No switches." : "Tick at least one growth candidate above."}</td></tr>`);
+  }
+  let pidN = 0, lastDrag = 0;
+  const newId = () => "p" + Date.now().toString(36) + (pidN++);
+  function addPointer(date, book) {
+    if (S.mode !== "manual") { S.mode = "manual"; }
+    const st = S.style;
+    const def = book || (rankedCands().find((c) => c.score > 0 && (S.cands.includes(c.id) || !S.cands.length)) || rankedCands()[0]).id;
+    S.pointers.push({ id: newId(), date, book: def }); S.style = st; render();
+  }
+  function copyFrom(mode) {
+    const keep = S.mode; S.mode = mode; render();
+    const ps = [];
+    CTX.segs.forEach((s) => { if (s.book !== S.base) { ps.push({ id: newId(), date: s.from, book: s.book }); ps.push({ id: newId(), date: s.to, book: S.base }); } });
+    S.pointers = ps; S.mode = "manual"; render();
+  }
+
+  // ---------------------------------------------------------------- scorecard
+  function renderScore() {
+    const ks = ["all", "falling", "flat", "slow", "jumpy", "rising"];
+    const days = {}; ks.forEach((k) => days[k] = k === "all" ? MKT.lab.length - 1 : MKT.lab.slice(1).filter((x) => x === k).length);
+    $("scnote").textContent = "Days of each type: " + ks.slice(1).map((k) => KIND[k] + " " + days[k]).join(", ") + ".";
+    const rows = D.books.map((b) => ({ b, s: CTX.scores[b.id] })).sort((a, b) => ((b.s[S.style] || {}).per20 ?? -9) - ((a.s[S.style] || {}).per20 ?? -9));
+    $("score").innerHTML = `<tr><th>Book</th>${ks.map((k) => `<th class="num">${k === "all" ? "whole time" : KIND[k]}</th>`).join("")}<th class="num">Trades</th><th class="num">Real prices</th></tr>` +
+      rows.map(({ b, s }) => `<tr><td>${esc(b.short)}${b.id === S.base ? " (base)" : ""} <span class="small">${esc(b.kind === "version" ? "version" : b.kind === "cash" ? "" : b.name.replace(/^#\S+\s*/, ""))}</span></td>${ks.map((k) => { const x = (s[k] || {}).per20; return `<td class="num ${cls(x)}">${pct(x)}</td>`; }).join("")}
+        <td class="num">${b.trades ?? "–"}</td><td class="num">${b.real_share == null ? "–" : Math.round(b.real_share * 100) + "%"}</td></tr>`).join("");
+  }
+
+  // ---------------------------------------------------------------- chart
+  const PALETTE = ["--s2", "--s3", "--s7", "--s5", "--s4", "--s6", "--s8"];
+  function colourOf(id) { const i = S.cands.indexOf(id); return css(PALETTE[(i < 0 ? 0 : i) % PALETTE.length]); }
+  function drawChart(dates, bv, comb, spy, segs, gaps) {
+    const box = $("chartbox"), W = Math.max(320, box.clientWidth || 900), H = W < 600 ? 300 : 380;
+    const L = 56, Rm = W < 600 ? 62 : 110, T = 26, B = 26, pw = W - L - Rm, ph = H - T - B, n = dates.length;
+    const cand = S.cands.map((c) => ({ id: c, v: series(c, dates) }));
+    const all = [bv, comb, spy].concat(cand.map((c) => c.v)).flat().filter((x) => x != null);
+    let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo) * 0.05; lo -= pad; hi += pad;
+    const X = (i) => L + (i / (n - 1)) * pw, Y = (v) => T + (1 - (v - lo) / (hi - lo)) * ph;
+    const path = (v) => { let d = "", on = false; v.forEach((x, i) => { if (x == null) { on = false; return; } d += (on ? "L" : "M") + X(i).toFixed(1) + "," + Y(x).toFixed(1); on = true; }); return d; };
+    let s = `<svg viewBox="0 0 ${W} ${H}" id="svg" role="img" aria-label="Value of $100,000: base, switched and candidates">`;
+    // shading: hindsight gaps by kind, or switched stretches
+    const bandVar = { falling: "--band-falling", flat: "--band-flat", slow: "--band-slow" };
+    if (S.mode === "hind") gaps.forEach((g) => s += `<rect x="${X(g.i0)}" y="${T}" width="${Math.max(1, X(g.i1) - X(g.i0))}" height="${ph}" fill="${css(bandVar[g.kind])}"/>`);
+    segs.forEach((g) => { if (g.book !== S.base) s += `<rect x="${X(g.i0)}" y="${T + ph - 6}" width="${Math.max(1, X(g.i1) - X(g.i0))}" height="6" fill="${colourOf(g.book)}" opacity="0.8"/>`; });
+    // grid
+    const step = Math.pow(10, Math.floor(Math.log10((hi - lo) / 4))), st2 = (hi - lo) / step > 8 ? step * 2 : step;
+    for (let y = Math.ceil(lo / st2) * st2; y <= hi; y += st2) s += `<line x1="${L}" x2="${L + pw}" y1="${Y(y)}" y2="${Y(y)}" stroke="${css("--grid")}"/><text x="${L - 6}" y="${Y(y) + 4}" text-anchor="end">$${Math.round(y / 1000)}k</text>`;
+    let lastY = "";
+    dates.forEach((d, i) => { const y = d.slice(0, 4), m = d.slice(5, 7); if ((m === "01" || m === "07") && d.slice(0, 7) !== lastY) { lastY = d.slice(0, 7); s += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle">${m === "01" ? y : "Jul"}</text><line x1="${X(i)}" x2="${X(i)}" y1="${T + ph}" y2="${T + ph + 4}" stroke="${css("--text-3")}"/>`; } });
+    const ends = [];
+    const line = (v, col, w, dash, label) => { s += `<path d="${path(v)}" fill="none" stroke="${col}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ""} stroke-linejoin="round"/>`;
+      let k = v.length - 1; while (k > 0 && v[k] == null) k--; ends.push({ y: Y(v[k]), x: X(k), col, label }); };
+    cand.forEach((c) => line(c.v, colourOf(c.id), 1.2, "4 3", BOOKS[c.id].short));
+    line(spy, css("--spy"), 1.4, "", "S&P 500");
+    line(bv, css("--base"), 2, "", BOOKS[S.base].short + " (base)");
+    line(comb, css("--s1"), 2.6, "", "Switched");
+    // end labels without overlaps
+    ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+    ends.forEach((e) => s += `<text x="${L + pw + 6}" y="${e.y + 4}" style="fill:${e.col};font-weight:600">${esc(e.label)}</text>`);
+    // pointers (manual)
+    if (S.mode === "manual") S.pointers.forEach((p) => { const i = snap(dates, p.date), x = X(i), col = p.book === S.base ? css("--base") : colourOf(p.book);
+      s += `<g class="ptr" data-pid="${p.id}" style="cursor:ew-resize"><line x1="${x}" x2="${x}" y1="${T - 8}" y2="${T + ph}" stroke="${col}" stroke-width="2" stroke-dasharray="5 3"/>
+        <rect x="${x - 14}" y="${T - 4}" width="28" height="${ph}" fill="transparent"/><circle cx="${x}" cy="${T - 10}" r="9" fill="${col}" stroke="${css("--surface")}" stroke-width="2"/></g>`; });
+    s += `<line id="hair" x1="0" x2="0" y1="${T}" y2="${T + ph}" stroke="${css("--text-3")}" stroke-width="1" visibility="hidden"/>`;
+    s += `</svg>`;
+    box.innerHTML = s;
+    $("legend").innerHTML = [["Switched", css("--s1")], [BOOKS[S.base].short + " (base)", css("--base")], ["S&P 500", css("--spy")]]
+      .concat(S.cands.map((c) => [BOOKS[c].short + ": " + BOOKS[c].name.replace(/^#\S+\s*/, ""), colourOf(c)]))
+      .map(([t, c]) => `<span><i class="sw" style="background:${c}"></i>${esc(t)}</span>`).join("") +
+      (S.mode === "hind" ? `<span><i class="sw" style="background:${css("--band-falling")};height:10px"></i>falling gap</span><span><i class="sw" style="background:${css("--band-flat")};height:10px"></i>flat gap</span><span><i class="sw" style="background:${css("--band-slow")};height:10px"></i>slow-rise gap</span>` : "") +
+      `<span class="small">Coloured strip at the bottom = who was switched in.</span>`;
+    CTX.chart = { X, L, pw, n, W, T, ph };
+    hookChart(dates, comb, bv, spy);
+  }
+
+  function hookChart(dates, comb, bv, spy) {
+    const svg = $("svg"); if (!svg) return;
+    const toIdx = (ev) => { const r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * (CTX.chart.W / r.width);
+      return Math.max(0, Math.min(CTX.chart.n - 1, Math.round((x - CTX.chart.L) / CTX.chart.pw * (CTX.chart.n - 1)))); };
+    let drag = null, moved = false;
+    svg.addEventListener("pointerdown", (ev) => {
+      const g = ev.target.closest(".ptr"); moved = false;
+      if (g) { drag = g.dataset.pid; svg.setPointerCapture(ev.pointerId); ev.preventDefault(); }
+    });
+    svg.addEventListener("pointermove", (ev) => {
+      const i = toIdx(ev), hair = $("hair");
+      hair.setAttribute("x1", CTX.chart.X(i)); hair.setAttribute("x2", CTX.chart.X(i)); hair.setAttribute("visibility", "visible");
+      $("readout").textContent = `${fmtDate(dates[i])}: switched ${money(comb[i])}, ${BOOKS[S.base].short} ${money(bv[i])}` + (spy[i] ? `, S&P ${money(spy[i])}` : "") + (MKT ? ` (market ${KIND[MKT.lab[i]]})` : "");
+      if (drag) {
+        moved = true;
+        const g = svg.querySelector(`.ptr[data-pid="${drag}"]`), x = CTX.chart.X(i);
+        g.querySelectorAll("line").forEach((l) => { l.setAttribute("x1", x); l.setAttribute("x2", x); });
+        g.querySelector("circle").setAttribute("cx", x); g.querySelector("rect").setAttribute("x", x - 14);
+        g.dataset.i = i;
+      }
+    });
+    svg.addEventListener("pointerup", (ev) => {
+      if (drag) {
+        const g = svg.querySelector(`.ptr[data-pid="${drag}"]`), p = S.pointers.find((x) => x.id === drag);
+        if (p && moved && g.dataset.i != null) p.date = dates[+g.dataset.i];
+        drag = null; lastDrag = Date.now(); render(); return;
+      }
+    });
+    svg.addEventListener("click", (ev) => {
+      if (ev.target.closest(".ptr") || Date.now() - lastDrag < 400) return;
+      const i = toIdx(ev); if (i <= 0) return;
+      addPointer(dates[i]);
+    });
+    svg.addEventListener("pointerleave", () => { const h = $("hair"); if (h) h.setAttribute("visibility", "hidden"); });
+  }
+
+  let rt = null; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+  render();
+})();
+</script>
+</body>
+</html>

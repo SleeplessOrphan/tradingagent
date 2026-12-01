@@ -983,6 +983,11 @@ def build(out_dir: Path = DOCS, **kw) -> Path:
     html = TEMPLATE.read_text().replace("/*__DATA__*/null", blob.replace("</", "<\\/"))
     (out_dir / "index.html").write_text(html)
     (out_dir / ".nojekyll").write_text("")
+    try:   # the Switcher page (agent/switcher.py) sits next to the dashboard; never stops the dashboard
+        from .switcher import build as build_switcher
+        build_switcher(out_dir)
+    except Exception as e:
+        print(f"switcher page failed: {e!r}")
     return out_dir / "index.html"
 
 

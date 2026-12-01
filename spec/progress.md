@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 1 December 2026, 01:53 UTC by the pipeline. Spec status: `ready`._
+_Updated 1 December 2026, 02:26 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 9. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $1.97 of the $10 limit.
+- Waiting in the queue: 8. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $2.70 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -49,7 +49,7 @@ _Updated 1 December 2026, 01:53 UTC by the pipeline. Spec status: `ready`._
 - ✅ #97 Test whether pausing a stock's new trades around its earnings report helps: There is now a test of whether skipping new trades around each stock's own earnings report helps, with the dates used saved so they can be checked. 
 - ✅ #107 Make the insider purchase loader say why the SEC download failed and keep what it got: The insider purchase download now keeps every quarter it can get and explains in plain English why any quarter was refused. 
 - ✅ #123 Count only major tariff announcements in the tariff and chips test: The tariff test now pauses only after big tariff announcements (presidential orders, Section 232/301 and "reciprocal" tariff news), not after the routine notices that showed up nearly every day, so the idea gets a fair test. 
-- ⬜ #124 Make the put/call loader find a Cboe source that covers 2024 onwards (queued)
+- ✅ #124 Make the put/call loader find a Cboe source that covers 2024 onwards: The put/call loader can now fetch Cboe's daily figures from January 2024 onwards, and its report says plainly which source it used or why none worked. 
 - ⬜ #127 Test whether spikes in put buying give the champion an edge (queued)
 - ⬜ #141 Make the Congress trades loader say why each source failed and try a backup copy (queued)
 

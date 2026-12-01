@@ -1,7 +1,59 @@
 {
- "tested": 8,
- "kept": 1,
+ "tested": 17,
+ "kept": 5,
  "signals": [
+  {
+   "name": "attention_neighbours_1.5x",
+   "label": "Attention neighbours 1.5x",
+   "verdict": "keep",
+   "reason": "The signal version won from 5 of 5 start dates, its average return is higher, and every run used real option prices.",
+   "wins": 5,
+   "starts": 5,
+   "avg_change_pp": 7.0132,
+   "lowest_real_share": 0.9533,
+   "missing_real_share": false,
+   "report": "attention_neighbours_1.5x.md",
+   "report_exists": true
+  },
+  {
+   "name": "attention_neighbours_2.5x",
+   "label": "Attention neighbours 2.5x",
+   "verdict": "keep",
+   "reason": "The signal version won from 4 of 5 start dates, its average return is higher, and every run used real option prices.",
+   "wins": 4,
+   "starts": 5,
+   "avg_change_pp": 0.1338,
+   "lowest_real_share": 0.9297,
+   "missing_real_share": false,
+   "report": "attention_neighbours_2.5x.md",
+   "report_exists": true
+  },
+  {
+   "name": "earnings_days_v1_day_before_and_day_of",
+   "label": "Earnings days v1 day before and day of",
+   "verdict": "keep",
+   "reason": "The signal version won from 5 of 5 start dates, its average return is higher, and every run used real option prices.",
+   "wins": 5,
+   "starts": 5,
+   "avg_change_pp": 2.3779,
+   "lowest_real_share": 0.9508,
+   "missing_real_share": false,
+   "report": "earnings_days_v1_day_before_and_day_of.md",
+   "report_exists": true
+  },
+  {
+   "name": "policy_signal_chips",
+   "label": "Policy signal chips",
+   "verdict": "keep",
+   "reason": "The signal version won from 4 of 5 start dates, its average return is higher, and every run used real option prices.",
+   "wins": 4,
+   "starts": 5,
+   "avg_change_pp": 0.7254,
+   "lowest_real_share": 0.9298,
+   "missing_real_share": false,
+   "report": "policy_signal_chips.md",
+   "report_exists": true
+  },
   {
    "name": "attention_signal_2x",
    "label": "Wikipedia views: 2x",
@@ -13,6 +65,58 @@
    "lowest_real_share": 0.9217,
    "missing_real_share": false,
    "report": "attention_signal_2x.md",
+   "report_exists": true
+  },
+  {
+   "name": "breadth_filter_both",
+   "label": "Breadth filter both",
+   "verdict": "drop",
+   "reason": "The signal version won from 0 of 5 start dates (it needs at least 3 to be kept), so it is not helping.",
+   "wins": 0,
+   "starts": 5,
+   "avg_change_pp": -12.4862,
+   "lowest_real_share": 0.9464,
+   "missing_real_share": false,
+   "report": "breadth_filter_both.md",
+   "report_exists": true
+  },
+  {
+   "name": "breadth_filter_calls",
+   "label": "Breadth filter calls",
+   "verdict": "drop",
+   "reason": "The signal version won from 0 of 5 start dates (it needs at least 3 to be kept), so it is not helping.",
+   "wins": 0,
+   "starts": 5,
+   "avg_change_pp": -16.2735,
+   "lowest_real_share": 0.9469,
+   "missing_real_share": false,
+   "report": "breadth_filter_calls.md",
+   "report_exists": true
+  },
+  {
+   "name": "breadth_filter_puts",
+   "label": "Breadth filter puts",
+   "verdict": "drop",
+   "reason": "The signal version won from 0 of 5 start dates (it needs at least 3 to be kept), so it is not helping.",
+   "wins": 0,
+   "starts": 5,
+   "avg_change_pp": 0.0,
+   "lowest_real_share": 0.9535,
+   "missing_real_share": false,
+   "report": "breadth_filter_puts.md",
+   "report_exists": true
+  },
+  {
+   "name": "earnings_days_v2_three_before_one_after",
+   "label": "Earnings days v2 three before one after",
+   "verdict": "drop",
+   "reason": "The signal version won from 1 of 5 start dates (it needs at least 3 to be kept), so it is not helping.",
+   "wins": 1,
+   "starts": 5,
+   "avg_change_pp": -6.4486,
+   "lowest_real_share": 0.9483,
+   "missing_real_share": false,
+   "report": "earnings_days_v2_three_before_one_after.md",
    "report_exists": true
   },
   {
@@ -94,6 +198,19 @@
    "report_exists": true
   },
   {
+   "name": "policy_signal_tariff",
+   "label": "Policy signal tariff",
+   "verdict": "drop",
+   "reason": "The signal version won from 0 of 5 start dates (it needs at least 3 to be kept), so it is not helping.",
+   "wins": 0,
+   "starts": 5,
+   "avg_change_pp": -42.0708,
+   "lowest_real_share": 0.9262,
+   "missing_real_share": false,
+   "report": "policy_signal_tariff.md",
+   "report_exists": true
+  },
+  {
    "name": "attention_signal_3x",
    "label": "Wikipedia views: 3x",
    "verdict": "drop",
@@ -105,6 +222,26 @@
    "missing_real_share": false,
    "report": "attention_signal_3x.md",
    "report_exists": true
+  }
+ ],
+ "waiting": [
+  {
+   "name": "insider_signal",
+   "label": "Insider buying",
+   "reason": "The loader must run first: `python -m research.insider_buys`.",
+   "report": "insider_signal.md"
+  },
+  {
+   "name": "politician_signal",
+   "label": "Congress trades",
+   "reason": "The loader must run first: `python -m research.politician_trades`.",
+   "report": "politician_signal.md"
+  },
+  {
+   "name": "politician_trades",
+   "label": "Politician trades",
+   "reason": "Could not reach: House, Senate.",
+   "report": "politician_trades.md"
   }
  ]
 }

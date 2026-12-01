@@ -6,4 +6,4 @@ fall, below 1 more on a rise. The **spike** compares a day's equity-only ratio w
 before it, so 2.0 means twice the usual share of put buying. Each day's figures are only final after the close,
 so we treat them as public on the next trading day.
 
-We could not use the data: the answer was not in the expected shape, so there is no data to show. Nothing was saved.
+We could not use the data this time, so nothing was saved. The old archive files stop before January 2024 (their last day is 2019-10-04), so they cannot cover our test period. The daily page refused our requests. The daily fetch stopped after 10 bad days in a row (at 2024-01-12). It will be tried again on the next run.

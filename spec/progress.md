@@ -20,10 +20,10 @@ or a finished task updates it.
 <!-- pipeline:start -->
 ## Pipeline work
 
-_Updated 1 December 2026, 18:21 UTC by the pipeline. Spec status: `ready`._
+_Updated 1 December 2026, 19:01 UTC by the pipeline. Spec status: `ready`._
 
-- Waiting in the queue: 8. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
-- AI spend this month: $15.50 of the $10 limit.
+- Waiting in the queue: 7. Being worked on: 0. Waiting for Kirsten's merge: 0. Stalled: 0.
+- AI spend this month: $16.10 of the $10 limit.
 
 ### A1. Beat the S&P 500 by 100% (stretch)
 
@@ -82,7 +82,7 @@ _Updated 1 December 2026, 18:21 UTC by the pipeline. Spec status: `ready`._
 - ✅ #84 Replay the best technique for each market type from the 5 start dates: There is now a study that replays the best technique for each kind of market from all 5 start dates and counts how often each beat the champion. 
 - ✅ #109 Break down where the champion wins and loses in jumpy markets: There is now a breakdown of which of the champion's trades win and lose in jumpy markets, ready for building a smarter pause. 
 - ✅ #110 Test skipping the champion's riskiest trades when few big stocks are rising: There is now a test of whether skipping the champion's calls in weak markets and puts in strong ones helps, ready to run on real prices. 
-- ⬜ #166 Test a written-down switch to cash when the champion's recent results turn bad (queued)
+- ✅ #166 Test a written-down switch to cash when the champion's recent results turn bad: There is now a quick test of a plain-English switch that moves the champion into cash when its own recent results turn bad, ready to run. 
 - ⬜ #180 Break down the champion's jumpy-quarter losses by stock and by call or put (queued)
 
 ### A5. Spend almost nothing

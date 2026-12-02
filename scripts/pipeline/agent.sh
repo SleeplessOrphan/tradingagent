@@ -129,7 +129,8 @@ $questions
       exit 0
     fi
     if git diff --cached --quiet; then
-      comment "$n" "Adversary run wrote no tests. <!-- cost:$cost -->"
+      err=$(run_error "$exec_file" || true); [[ -n $err ]] && err=" The AI run ended with an error: \`$err\`"
+      comment "$n" "Adversary run wrote no tests.$err <!-- cost:$cost -->"
       stall "$n" "the adversary did not write any tests"
       exit 0
     fi
@@ -197,7 +198,8 @@ $(clip .pipeline/coder-notes.md)
         dispatch pipeline-ci.yml "$branch" "$n" "issue=$n"
         exit 0
       fi
-      comment "$n" "Coder round $r made no changes. <!-- cost:$cost --> <!-- coder-round:$r -->"
+      err=$(run_error "$exec_file" || true); [[ -n $err ]] && err=" The AI run ended with an error: \`$err\`"
+      comment "$n" "Coder round $r made no changes.$err <!-- cost:$cost --> <!-- coder-round:$r -->"
       stall "$n" "the coder made no changes in round $r"
       exit 0
     fi

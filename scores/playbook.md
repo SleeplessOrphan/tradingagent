@@ -1,4 +1,4 @@
-# Market playbook (as of 2026-12-01)
+# Market playbook (as of 2026-12-02)
 
 Fitted on 3 years (about 36 months) that the versions were also chosen on. Small samples and hindsight: treat as advice, never as a rule. Live results decide.
 

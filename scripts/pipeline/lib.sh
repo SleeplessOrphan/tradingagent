@@ -124,6 +124,15 @@ run_cost() {
   jq -r '[.[]? | select(.type=="result") | .total_cost_usd // 0] | last // 0' "$f" 2>/dev/null || echo 0
 }
 
+# When the AI run ended with an error before doing any work, the error text it gave (for example an API
+# message about credit or a bad model name), cut to 300 characters. Empty when there was no error.
+run_error() {
+  local f=${1:-}
+  [[ -n $f && -f $f ]] || return 0
+  jq -r '[.[]? | select(.type=="result" and .is_error==true) | (.result // .error // .subtype // "unknown error") | tostring] | last // empty' "$f" 2>/dev/null |
+    tr '\n' ' ' | cut -c1-300
+}
+
 paused() { [[ -n $(gh issue list --label pause --state open --json number -q '.[0].number // empty') ]]; }
 
 # GitHub doesn't count check runs from workflow_dispatch runs towards a PR's required checks (the merge box

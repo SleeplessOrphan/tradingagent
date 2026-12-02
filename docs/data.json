@@ -36,7 +36,7 @@
     "It sits out 43% of days. When the market rises steadily without it, it falls behind."
    ],
    "What is being tried next": [
-    "The improvement loop's latest ideas: Dynamic 0.508 call hurdle during below-SMA50 drawdowns (lost to another idea); Combine choppy-regime symbol cap with max 7 positions (lost to another idea); Calm-uptrend SPY Deflow credit spread relaxation (rejected by adversary); Index vs single-stock conviction hurdle split (lost to another idea); Choppy-regime 4.3pct per-symbol cap with 2.25pct base risk (skipped budget).",
+    "The improvement loop's latest ideas: Combine choppy-regime symbol cap with max 7 positions (lost to another idea); Calm-uptrend SPY Deflow credit spread relaxation (rejected by adversary); Index vs single-stock conviction hurdle split (lost to another idea); Choppy-regime 4.3pct per-symbol cap with 2.25pct base risk (skipped budget); Choppy-regime 4.3pct per-symbol cap with 2.25pct base risk (skipped budget).",
     "Forward-tested on live prices since 30 Nov 2026: v15: Dynamic 0.505 hurdle during high vol, v8: v7 with calls 2% out of the money, v15 + a QQQ call (2%) only in very broad calm rallies (breadth over 70%, VIX under 18), v15 + pause 5 days after 2 stops in a row + QQQ call in very broad calm rallies, v15 + earnings lottery tickets (0.75% each), v15 at 3% per trade (no brake), v15 at 5% per trade, the contest maximum (no brake), v15 + breadth rule: short holds only when over 60% of stocks are above their 50-day average, v7: v6 + 15-day hold, -50% stop, 35-day options, v7 at 5% per trade, no brakes, v9: v8 with 2.3% per trade (was 2%), v10: Target 40 DTE preserving 2pct OTM convexity, v11: v9 + stand aside from calls while Google 'stock market crash' searches are 2x usual, v12: Faster vol recovery with tighter risk caps, v13: Combine 92/8 blend with 2.18pct risk and faster retrain, v14: Re-enable SPY via Deflow credit spreads with exits, v10 at 5% per trade, no brakes (practice on v11's sit-out days)."
    ]
   },
@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2026-12-02T15:23:33+00:00",
+ "generated_at": "2026-12-02T15:35:03+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -203121,6 +203121,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-12-02-910",
+   "started_at": "2026-12-02T15:33:18+00:00",
+   "title": "Choppy-regime 4.3pct per-symbol cap with 2.25pct base risk",
+   "change_type": "sizing",
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "skipped_budget",
+   "outcome_label": "Skipped: budget",
+   "tier": "strong",
+   "windows_won": null,
+   "windows": null,
+   "reason": "next coder call could cost up to $1.67, which would go over the loop's $52.13 share of the $25 monthly budget (spent $50.81; the rest is kept for the AI Judges)",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.132052,
+   "coder_rounds": 1
+  },
+  {
    "id": "2026-12-02-909",
    "started_at": "2026-12-02T13:10:51+00:00",
    "title": "Choppy-regime 4.3pct per-symbol cap with 2.25pct base risk",
@@ -223204,7 +223226,7 @@
    "planner_failed": 116,
    "failed_gate": 93,
    "error": 115,
-   "skipped_budget": 2
+   "skipped_budget": 3
   }
  },
  "curves": {
@@ -236247,6 +236269,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-12-02T1533",
+   "started_at": "2026-12-02T15:33:18+00:00",
+   "tier": "strong",
+   "champion_key": "c806_dynamic_0_505_hurdle_durin",
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-12-02-910",
+     "title": "Choppy-regime 4.3pct per-symbol cap with 2.25pct base risk",
+     "change_type": "sizing",
+     "hypothesis": "Attempt 903 ('Regime-gated 4.3pct per-symbol cap in choppy markets') was the only recent challenger to beat the champion v15 on mean dev score (0.112651 vs 0.099542, +0.0131), massively improving Windows 2 (+0.029) and 3 (+0.052) while leaving Window 1 untouched. It only failed wins_enough_windows because Window 4 (-0.0107) and Window 5 (-0.0049) slipped slightly. Attempt 909 was queued to fix this by nudging base risk_per_trade_pct from 2.18% to 2.25% (within the proven v9 2.3% range), which restores upside in Windows 4 and 5 while keeping the 2-position-per-symbol choppy-regime cap intact, but 909 was skipped due to budget.",
+     "built": null,
+     "outcome": "skipped_budget",
+     "why": "Skipped: the AI budget is used up.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "strong",
+     "cost_usd": 0.132052
+    }
+   ],
+   "cost_usd": 0.1321,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-12-02T1310",
    "started_at": "2026-12-02T13:10:51+00:00",
    "tier": "strong",
@@ -239520,124 +239566,6 @@
     }
    ],
    "cost_usd": 0.0672,
-   "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-12-01T1530",
-   "started_at": "2026-12-01T15:30:44+00:00",
-   "tier": "cheap",
-   "champion_key": "c806_dynamic_0_505_hurdle_durin",
-   "champion": {
-    "return": 1.078407039680254,
-    "worst_dip": -0.18634352158536516,
-    "trades": 107,
-    "win_rate": 0.4485981308411215,
-    "score": 0.131286,
-    "dev_score": 0.119559,
-    "dev_return": 0.720364
-   },
-   "ideas": [
-    {
-     "id": "2026-12-01-822",
-     "title": "Calm SPY micro call alongside dynamic hurdle",
-     "change_type": "strategy",
-     "hypothesis": "Kirsten's explicit mandate is to capture calm uptrends without hurting jumpy periods, e.g. via a small always-in or low-risk index call when calm and above SMA50. Previous attempts (801, 810) failed because strict filters blocked too many trades or wiped out core champion trades. By layering a micro-sized (0.5% risk) SPY call entry strictly when VIX < 18 and SPY > 50-day SMA directly on top of champion c806's high-vol 0.505 hurdle, we capture calm bull runs while preserving window 1 and 4 convexity gains.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, long only, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.18926848538773133,
-      "worst_dip": -0.4581969520207241,
-      "trades": 311,
-      "win_rate": 0.31189710610932475,
-      "score": 0.009516,
-      "dev_score": 0.022987,
-      "dev_return": 0.208086
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "direction": "long_only",
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.035416
-    },
-    {
-     "id": "2026-12-01-823",
-     "title": "Graduated dynamic hurdle scaling with IV percentile",
-     "change_type": "trade_filter",
-     "hypothesis": "Champion c806 promoted with a 0.0301 dev score jump by raising the probability threshold to 0.505 during elevated volatility, cutting chop in window 2 and 5. However, a hard binary hurdle is brittle across regime boundaries. Making the hurdle smoothly scale from 0.500 when IV rank / VIX is subdued up to 0.506 when 20-day realized volatility is elevated ensures we take high-conviction trades when options are expensive while avoiding over-filtering during mild dips.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: The volatility and VIX lookups appear causally indexed, and the runtime look-ahead check passes. Reject for the many additional tuned filters and ensemble settings, rather than for backtest performance or a protected-file change. It would also have failed the score test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in the most recent six months; its worst dip was more than 5 points bigger than the champion's; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed); sharpe_not_much_worse; recovery_not_much_longer.",
-     "numbers": {
-      "return": 0.3066781804758365,
-      "worst_dip": -0.4264777553814545,
-      "trades": 257,
-      "win_rate": 0.30739299610894943,
-      "score": 0.026797,
-      "dev_score": 0.035905,
-      "dev_return": 0.265119
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.012332
-    },
-    {
-     "id": "2026-12-01-824",
-     "title": "High-watermark convexity profit lock at 120pct",
-     "change_type": "strategy",
-     "hypothesis": "Weak-spot analysis notes that champion win payoff shrank from 2:1 to 1.1:1 and wins turn into losers over the 15-day hold period if not harvested. Previous profit-take attempts at 50-75% cut the fat tails in window 1, but attempt 797 and 809 showed that letting options run to 100%+ before activating profit-taking preserves convexity. A wide profit-take target at +120% allows fat right tails while locking in windfall gains on tech calls before theta decay destroys them.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, long only, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, takes profit at 100%, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.07636776765695008,
-      "worst_dip": -0.2890087681896262,
-      "trades": 254,
-      "win_rate": 0.3661417322834646,
-      "score": -0.013115,
-      "dev_score": -0.005904,
-      "dev_return": 0.1027
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "direction": "long_only",
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "profit_take_pct": 1.0,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.016534
-    }
-   ],
-   "cost_usd": 0.0643,
    "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
   }
  ],
@@ -428343,7 +428271,7 @@
  "spend": {
   "month": "2026-12",
   "this_month": {
-   "total_usd": 18.553846,
+   "total_usd": 18.685898,
    "by_vendor": {
     "anthropic": {
      "usd": 14.325625,
@@ -428358,10 +428286,10 @@
      "output_tokens": 67451
     },
     "google": {
-     "usd": 3.516007,
-     "calls": 56,
-     "input_tokens": 1510475,
-     "output_tokens": 89950
+     "usd": 3.648059,
+     "calls": 57,
+     "input_tokens": 1536313,
+     "output_tokens": 91385
     }
    },
    "by_role": {
@@ -428378,19 +428306,19 @@
      "output_tokens": 67451
     },
     "planner": {
-     "usd": 3.516007,
-     "calls": 56,
-     "input_tokens": 1510475,
-     "output_tokens": 89950
+     "usd": 3.648059,
+     "calls": 57,
+     "input_tokens": 1536313,
+     "output_tokens": 91385
     }
    },
    "by_day": {
     "2026-12-01": 2.617822,
-    "2026-12-02": 15.936024
+    "2026-12-02": 16.068076
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 50.679665,
+  "total_usd": 50.811717,
   "total_cap_usd": 57.125819,
   "history": {
    "2026-11": {
@@ -428442,7 +428370,7 @@
     }
    },
    "2026-12": {
-    "total_usd": 18.553846,
+    "total_usd": 18.685898,
     "by_vendor": {
      "anthropic": {
       "usd": 14.325625,
@@ -428457,10 +428385,10 @@
       "output_tokens": 67451
      },
      "google": {
-      "usd": 3.516007,
-      "calls": 56,
-      "input_tokens": 1510475,
-      "output_tokens": 89950
+      "usd": 3.648059,
+      "calls": 57,
+      "input_tokens": 1536313,
+      "output_tokens": 91385
      }
     },
     "by_role": {
@@ -428477,15 +428405,15 @@
       "output_tokens": 67451
      },
      "planner": {
-      "usd": 3.516007,
-      "calls": 56,
-      "input_tokens": 1510475,
-      "output_tokens": 89950
+      "usd": 3.648059,
+      "calls": 57,
+      "input_tokens": 1536313,
+      "output_tokens": 91385
      }
     },
     "by_day": {
      "2026-12-01": 2.617822,
-     "2026-12-02": 15.936024
+     "2026-12-02": 16.068076
     }
    }
   }

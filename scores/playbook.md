@@ -1,4 +1,4 @@
-# Market playbook (as of 2026-12-02)
+# Market playbook (as of 2026-12-03)
 
 Fitted on 3 years (about 36 months) that the versions were also chosen on. Small samples and hindsight: treat as advice, never as a rule. Live results decide.
 
@@ -9,13 +9,12 @@ Over 34 months the current version beat simply holding the S&P 500 in 14.
 - **share of big stocks above their 50-day average** is low: in the 14 months like this we beat the S&P 43% of the time (us +0.3% a month vs S&P +1.1%); best version most often: Current version + earnings lottery tickets (0.75% each) (4 of 14).
 - **S&P 500 versus its 200-day average** is low: in the 12 months like this we beat the S&P 50% of the time (us +0.5% a month vs S&P +1.7%); best version most often: v7: v6 + 15-day hold, -50% stop, 35-day options (3 of 12).
 - **market fear (VIX)** is high: in the 11 months like this we beat the S&P 46% of the time (us +0.2% a month vs S&P +1.4%); best version most often: v7: v6 + 15-day hold, -50% stop, 35-day options (3 of 11).
-- **change in market fear over the last month** is low: in the 12 months like this we beat the S&P 50% of the time (us +1.0% a month vs S&P +2.0%); best version most often: v6: v5 without SPY (2 of 12).
+- **change in market fear over the last month** is high: in the 11 months like this we beat the S&P 36% of the time (us -0.1% a month vs S&P +1.6%); best version most often: v7: v6 + 15-day hold, -50% stop, 35-day options (3 of 11).
 - **short-term fear versus 3-month fear (above 1 = stress)** is high: in the 11 months like this we beat the S&P 46% of the time (us +0.9% a month vs S&P +2.1%); best version most often: Current version + earnings lottery tickets (0.75% each) (3 of 11).
 - **how much the S&P actually moved versus what options expected** is high: in the 11 months like this we beat the S&P 36% of the time (us +0.9% a month vs S&P +2.2%); best version most often: v5: single options, 5-day hold (3 of 11).
 - **change in the 10-year interest rate over the last month** is high: in the 11 months like this we beat the S&P 18% of the time (us +0.9% a month vs S&P +3.4%); best version most often: v6: v5 without SPY (3 of 11).
 - **change in the US dollar over the last month** is high: in the 11 months like this we beat the S&P 36% of the time (us +1.8% a month vs S&P +2.0%); best version most often: Current version + earnings lottery tickets (0.75% each) (3 of 11).
 - **Fed, inflation and jobs announcements in the coming month** is middle: in the 20 months like this we beat the S&P 50% of the time (us +1.2% a month vs S&P +1.8%); best version most often: v6: v5 without SPY (4 of 20).
-- **sector fund that led the last month** is shops: in the 5 months like this we beat the S&P 20% of the time (us -0.5% a month vs S&P +1.2%); best version most often: v7: v6 + 15-day hold, -50% stop, 35-day options (2 of 5).
 
 ## All entries
 

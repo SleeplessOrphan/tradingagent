@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2026-12-04T18:23:25+00:00",
+ "generated_at": "2026-12-04T18:52:42+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -203121,6 +203121,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-12-04-913",
+   "started_at": "2026-12-04T18:51:40+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "skipped_budget",
+   "outcome_label": "Skipped: budget",
+   "tier": "strong",
+   "windows_won": null,
+   "windows": null,
+   "reason": "next planner call could cost up to $1.24, which would go over the loop's $52.13 share of the $25 monthly budget (spent $50.95; the rest is kept for the AI Judges)",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-12-04-912",
    "started_at": "2026-12-04T09:34:37+00:00",
    "title": null,
@@ -223270,7 +223292,7 @@
    "planner_failed": 116,
    "failed_gate": 93,
    "error": 115,
-   "skipped_budget": 5
+   "skipped_budget": 6
   }
  },
  "curves": {
@@ -236440,6 +236462,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-12-04T1851",
+   "started_at": "2026-12-04T18:51:40+00:00",
+   "tier": "strong",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-12-04-913",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "skipped_budget",
+     "why": "Skipped: the AI budget is used up.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "strong",
+     "cost_usd": 0
+    }
+   ],
+   "cost_usd": 0,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-12-04T0934",
    "started_at": "2026-12-04T09:34:37+00:00",
    "tier": "strong",
@@ -239436,122 +239482,6 @@
     }
    ],
    "cost_usd": 0.0654,
-   "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-12-01T1756",
-   "started_at": "2026-12-01T17:56:53+00:00",
-   "tier": "cheap",
-   "champion_key": "c806_dynamic_0_505_hurdle_durin",
-   "champion": {
-    "return": 0.8934864235556688,
-    "worst_dip": -0.17390304998238582,
-    "trades": 107,
-    "win_rate": 0.4205607476635514,
-    "score": 0.107026,
-    "dev_score": 0.086932,
-    "dev_return": 0.548738
-   },
-   "ideas": [
-    {
-     "id": "2026-12-01-831",
-     "title": "Calm trend modest SPY call overlay",
-     "change_type": "strategy",
-     "hypothesis": "Kirsten's explicit mandate is to capture calm rising markets where the champion flatlines or loses small, e.g., holding a small companion call on SPY when calm and above SMA50. Previous attempts (813, 822) failed because they piled on too much broad risk across all tickers (50+ trades, crashing window 3). In attempt 819, restricting risk per trade to 1.0% dramatically tempered drawdown in window 3 (-12% vs -31%). We can safely add a calm-regime SPY call overlay onto Champion c806: when VIX is below 18 and SPY > SMA50, allocate a tiny 0.75% risk per trade only to SPY with a 20-day hold, while letting the champion trade its existing core calls.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 20 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: The historical features appear causal, and no protected files changed. Reject because the advertised small, capped SPY overlay is implemented as a forecast override under the much larger shared position sizing and capacity settings, and its claimed SMA exit is not explicitly implemented. It would also have failed the score test: its average score across the six test periods was not higher than the champion's by enough; it did clearly worse than the champion in the most recent six months; its worst dip was more than 5 points bigger than the champion's; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed); sharpe_not_much_worse; recovery_not_much_longer.",
-     "numbers": {
-      "return": 0.46908360491728596,
-      "worst_dip": -0.4214595863294488,
-      "trades": 259,
-      "win_rate": 0.30115830115830117,
-      "score": 0.040815,
-      "dev_score": 0.061721,
-      "dev_return": 0.488915
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 20,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.039605
-    },
-    {
-     "id": "2026-12-01-832",
-     "title": "Dynamic hurdle with mild IV discount dampener",
-     "change_type": "sizing",
-     "hypothesis": "Attempt 830 (Deflow IV-RV discount sizing dampener) showed exceptional drawdown control in window 2 (+0.025 score, -6% DD) and window 5 (+0.049 score, -5.3% DD), but narrowly failed the gate because it dampened sizing too broadly across all trades. Attempt 806 (the champion) achieved +0.12 dev score when it dynamically raised the hurdle during high vol. By layering Deflow's IV-RV concept strictly as a risk dampener during overpriced implied volatility regimes (scale risk from 2.18% down to 1.4% when IV > 20d RV + 3 vol points), we insulate windows 2, 3, and 5 without suppressing convexity during cheap-vol breakouts.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.24219694250951895,
-      "worst_dip": -0.5158040470461296,
-      "trades": 301,
-      "win_rate": 0.3089700996677741,
-      "score": 0.011324,
-      "dev_score": -0.006734,
-      "dev_return": 0.102124
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.008789
-    },
-    {
-     "id": "2026-12-01-833",
-     "title": "Dynamic hurdle with Should-AI-Buy tiered take-profit",
-     "change_type": "strategy",
-     "hypothesis": "Weak-spot analysis notes that champion trade payoff is heavily lottery-ticket styled, with wins shrinking significantly in 2025-2026 and round-tripping gains back into stop-outs. Attempt 814 (trailing profit lock at 80%) had positive scores in window 4 (+0.168) and window 5 (+0.001) with much lower drawdowns (-6.1% and -5.7%), but reduced window 1 upside. Kirsten's research suggests testing Should-AI-Buy default exit rules adapted for convex single calls: rather than a hard cutoff at +50% or +150%, lock partial profits or trigger an aggressive trailing stop once gain reaches +75% of premium to protect winnings in decaying markets.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, takes profit at 100%, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.117940396546387,
-      "worst_dip": -0.2820913268548416,
-      "trades": 260,
-      "win_rate": 0.3769230769230769,
-      "score": -0.005984,
-      "dev_score": -0.001918,
-      "dev_return": 0.122377
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "profit_take_pct": 1.0,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.010421
-    }
-   ],
-   "cost_usd": 0.0588,
    "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
   }
  ],

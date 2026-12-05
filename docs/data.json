@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2026-12-05T02:09:56+00:00",
+ "generated_at": "2026-12-05T10:26:19+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -203121,6 +203121,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-12-05-915",
+   "started_at": "2026-12-05T10:24:43+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "skipped_budget",
+   "outcome_label": "Skipped: budget",
+   "tier": "strong",
+   "windows_won": null,
+   "windows": null,
+   "reason": "next planner call could cost up to $1.24, which would go over the loop's $52.13 share of the $25 monthly budget (spent $50.95; the rest is kept for the AI Judges)",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-12-05-914",
    "started_at": "2026-12-05T01:39:06+00:00",
    "title": null,
@@ -223314,7 +223336,7 @@
    "planner_failed": 116,
    "failed_gate": 93,
    "error": 115,
-   "skipped_budget": 7
+   "skipped_budget": 8
   }
  },
  "curves": {
@@ -236484,6 +236506,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-12-05T1024",
+   "started_at": "2026-12-05T10:24:43+00:00",
+   "tier": "strong",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-12-05-915",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "skipped_budget",
+     "why": "Skipped: the AI budget is used up.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "strong",
+     "cost_usd": 0
+    }
+   ],
+   "cost_usd": 0,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-12-05T0139",
    "started_at": "2026-12-05T01:39:06+00:00",
    "tier": "strong",
@@ -239297,122 +239343,6 @@
    ],
    "cost_usd": 0.0563,
    "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-12-01T1957",
-   "started_at": "2026-12-01T19:57:01+00:00",
-   "tier": "cheap",
-   "champion_key": "c806_dynamic_0_505_hurdle_durin",
-   "champion": {
-    "return": 1.0784782504568176,
-    "worst_dip": -0.18668006884505528,
-    "trades": 107,
-    "win_rate": 0.4485981308411215,
-    "score": 0.130785,
-    "dev_score": 0.118959,
-    "dev_return": 0.720435
-   },
-   "ideas": [
-    {
-     "id": "2026-12-01-837",
-     "title": "Calm market low risk SPY 50SMA companion",
-     "change_type": "strategy",
-     "hypothesis": "Kirsten emphasized capturing calm uptrends where champion stands aside or bleeds (e.g., Jul 2025-Mar 2026). Prior SPY overlays (attempts 813, 822, 831, 834) traded too aggressively (50+ trades, large drawdowns in window 3). Sizing SPY calls at minimal risk (0.75% equity) strictly when SPY is above its 50-day SMA and trailing 20-day realized volatility is below the 40th percentile allows participation in steady bull runs without taking large drawdown hits.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.3223754170125659,
-      "worst_dip": -0.2870192175574402,
-      "trades": 172,
-      "win_rate": 0.36046511627906974,
-      "score": 0.024151,
-      "dev_score": 0.04625,
-      "dev_return": 0.40331
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.03473
-    },
-    {
-     "id": "2026-12-01-838",
-     "title": "Deflow spread exit ladder on tech calls",
-     "change_type": "strategy",
-     "hypothesis": "Champion suffers from givebacks in windows 2, 3, and 5 due to holding losing calls up to 15 days or hitting max stops. The Deflow exit recommendation (suggested_ideas #3) suggests a dynamic time-decay profit exit: take profit at 80% gain when DTE >= 25, stepping down to 50% gain when DTE < 18, and exit when DTE <= 3 days. Attempt 814 and 829 proved profit-taking cuts drawdown substantially in windows 2 & 3.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, takes profit at 50%, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": -0.017495690565659028,
-      "worst_dip": -0.3021053902944806,
-      "trades": 342,
-      "win_rate": 0.4649122807017544,
-      "score": -0.031138,
-      "dev_score": -0.019947,
-      "dev_return": 0.045067
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "profit_take_pct": 0.5,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.009106
-    },
-    {
-     "id": "2026-12-01-839",
-     "title": "Deflow IV-realized premium discount entry filter",
-     "change_type": "trade_filter",
-     "hypothesis": "Directly implementing Kirsten's Deflow idea #1 for option buying: debit options suffer when implied volatility is rich relative to realized movement. By requiring that IV (VIX/VIX3M proxy) is at most 20-day realized vol + 1.5 points and 1-year IV rank <= 60% before buying single tech calls, we prevent buying overpriced premium right before volatility crunches.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "failed_gate",
-     "why": "Failed the final test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in the most recent six months; its worst dip was more than 5 points bigger than the champion's; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed); sharpe_not_much_worse; recovery_not_much_longer.",
-     "numbers": {
-      "return": 0.4228218035225899,
-      "worst_dip": -0.3127780325192505,
-      "trades": 211,
-      "win_rate": 0.3127962085308057,
-      "score": 0.037115,
-      "dev_score": 0.049126,
-      "dev_return": 0.406115
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.011882
-    }
-   ],
-   "cost_usd": 0.0557,
-   "headline": "No change of champion. 2 of 3 ideas made money over 3 years."
   }
  ],
  "promising": [

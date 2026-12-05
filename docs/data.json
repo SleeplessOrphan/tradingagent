@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2026-12-05T16:22:56+00:00",
+ "generated_at": "2026-12-05T19:11:55+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -203121,6 +203121,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-12-05-916",
+   "started_at": "2026-12-05T19:10:51+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "skipped_budget",
+   "outcome_label": "Skipped: budget",
+   "tier": "strong",
+   "windows_won": null,
+   "windows": null,
+   "reason": "next planner call could cost up to $1.23, which would go over the loop's $52.13 share of the $25 monthly budget (spent $50.95; the rest is kept for the AI Judges)",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-12-05-915",
    "started_at": "2026-12-05T10:24:43+00:00",
    "title": null,
@@ -223336,7 +223358,7 @@
    "planner_failed": 116,
    "failed_gate": 93,
    "error": 115,
-   "skipped_budget": 8
+   "skipped_budget": 9
   }
  },
  "curves": {
@@ -236506,6 +236528,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-12-05T1910",
+   "started_at": "2026-12-05T19:10:51+00:00",
+   "tier": "strong",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-12-05-916",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "skipped_budget",
+     "why": "Skipped: the AI budget is used up.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "strong",
+     "cost_usd": 0
+    }
+   ],
+   "cost_usd": 0,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-12-05T1024",
    "started_at": "2026-12-05T10:24:43+00:00",
    "tier": "strong",
@@ -239229,119 +239275,6 @@
     }
    ],
    "cost_usd": 0.0548,
-   "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-12-01T2112",
-   "started_at": "2026-12-01T21:12:15+00:00",
-   "tier": "cheap",
-   "champion_key": "c806_dynamic_0_505_hurdle_durin",
-   "champion": {
-    "return": 1.0617135513043832,
-    "worst_dip": -0.18634352158536516,
-    "trades": 109,
-    "win_rate": 0.44036697247706424,
-    "score": 0.128549,
-    "dev_score": 0.116673,
-    "dev_return": 0.710146
-   },
-   "ideas": [
-    {
-     "id": "2026-12-01-840",
-     "title": "Calm uptrend micro call on SPY overlay",
-     "change_type": "strategy",
-     "hypothesis": "Kirsten's explicit mandate is to capture calm rising markets where the champion stood aside or lost ground (e.g. Jul 2025-Mar 2026), without altering high-vol behavior. Earlier SPY calm attempts suffered from oversized risk (2.18% full risk on 40-50 trades caused heavy drawdowns in window 3). Layering a tiny 0.4% risk SPY call solely when SPY > 50-day SMA and VIX < 18 preserves the champion's core trades while plugging the quiet-market drag without triggering drawdown penalties.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.1987964032414229,
-      "worst_dip": -0.46123928839357187,
-      "trades": 278,
-      "win_rate": 0.31654676258992803,
-      "score": 0.012251,
-      "dev_score": 0.022435,
-      "dev_return": 0.196692
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.036431
-    },
-    {
-     "id": "2026-12-01-841",
-     "title": "Should-AI-Buy delta 60 strike with 21 DTE",
-     "change_type": "strategy",
-     "hypothesis": "Idea 4 from Kirsten's hackathon research (Should-AI-Buy / Deflow) recommends targeting single calls at delta 0.55-0.75 (ideally ~0.60-0.65) with 14-30 DTE (ideally 21-25 DTE) instead of 35-50 DTE 2% OTM. Slightly closer to money (delta 0.60, 0-1% OTM) and slightly shorter duration (25 DTE) significantly boosts delta sensitivity during directional moves and reduces theta bleed per unit delta, directly addressing the champion's lottery-ticket payoff problem where median trades bleed premium.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, holds up to 10 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: The date-indexed historical calculations appear causal, and no protected files were changed. Reject for the many additional hand-tuned forecast rules that materially expand the change beyond the proposed contract-selection adjustment. It would also have failed the score test: its average score across the six test periods was not higher than the champion's by enough; it did clearly worse than the champion in the most recent six months; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed); sharpe_not_much_worse; recovery_not_much_longer.",
-     "numbers": {
-      "return": 0.43027093069240485,
-      "worst_dip": -0.23525443944621682,
-      "trades": 224,
-      "win_rate": 0.35267857142857145,
-      "score": 0.041117,
-      "dev_score": 0.049295,
-      "dev_return": 0.397563
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "min_dte": 14,
-      "max_dte": 30,
-      "hold_days": 10,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.010857
-    },
-    {
-     "id": "2026-12-01-842",
-     "title": "Deflow IV-realized premium spread filter overlay",
-     "change_type": "trade_filter",
-     "hypothesis": "Idea 1 from Kirsten's Deflow research prescribes entering debit calls only when implied volatility is cheaper than realised volatility (IV <= RV - 1 vol point) or IV rank <= 50%, avoiding purchasing expensive option premium when IV is inflated. Attempt 839 tested IV discount but over-filtered. Applying this strictly as an entry hurdle dampener (requiring higher conviction threshold of 0.515 if IV > 20d RV + 2, but standard 0.50 hurdle when IV is discounted) protects Window 3 drawdowns without cutting profitable bull runs.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.5019816759897338,
-      "worst_dip": -0.36357160732532656,
-      "trades": 220,
-      "win_rate": 0.31363636363636366,
-      "score": 0.053216,
-      "dev_score": 0.042657,
-      "dev_return": 0.328248
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.009043
-    }
-   ],
-   "cost_usd": 0.0563,
    "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
   }
  ],

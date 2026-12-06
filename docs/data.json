@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2026-12-06T01:35:12+00:00",
+ "generated_at": "2026-12-06T10:05:23+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -203121,6 +203121,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-12-06-918",
+   "started_at": "2026-12-06T10:04:29+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "skipped_budget",
+   "outcome_label": "Skipped: budget",
+   "tier": "strong",
+   "windows_won": null,
+   "windows": null,
+   "reason": "next planner call could cost up to $1.23, which would go over the loop's $52.13 share of the $25 monthly budget (spent $50.95; the rest is kept for the AI Judges)",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-12-06-917",
    "started_at": "2026-12-06T01:33:50+00:00",
    "title": null,
@@ -223380,7 +223402,7 @@
    "planner_failed": 116,
    "failed_gate": 93,
    "error": 115,
-   "skipped_budget": 10
+   "skipped_budget": 11
   }
  },
  "curves": {
@@ -236550,6 +236572,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-12-06T1004",
+   "started_at": "2026-12-06T10:04:29+00:00",
+   "tier": "strong",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-12-06-918",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "skipped_budget",
+     "why": "Skipped: the AI budget is used up.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "strong",
+     "cost_usd": 0
+    }
+   ],
+   "cost_usd": 0,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-12-06T0133",
    "started_at": "2026-12-06T01:33:50+00:00",
    "tier": "strong",
@@ -239087,122 +239133,6 @@
     }
    ],
    "cost_usd": 0.051,
-   "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-12-01T2312",
-   "started_at": "2026-12-01T23:12:57+00:00",
-   "tier": "cheap",
-   "champion_key": "c806_dynamic_0_505_hurdle_durin",
-   "champion": {
-    "return": 1.0817148953911455,
-    "worst_dip": -0.18634352158536516,
-    "trades": 107,
-    "win_rate": 0.4485981308411215,
-    "score": 0.131278,
-    "dev_score": 0.119624,
-    "dev_return": 0.723672
-   },
-   "ideas": [
-    {
-     "id": "2026-12-01-846",
-     "title": "Calm regime low-delta SPY call companion",
-     "change_type": "strategy",
-     "hypothesis": "Kirsten's explicit instruction mandates targeting calm rising markets where champion stands aside or drifts negative (Jul 2025-Mar 2026). Previous calm SPY experiments failed gate because they opened too many positions with full 2.18% size. A micro-allocation (0.75% risk per trade) dedicated strictly to SPY single calls only when SPY > 50-day SMA and 20-day realized volatility is below the 40th percentile allows participation in low-vol upward grinds without compromising high-vol drawdowns.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: The time-series calculations appear causal and no protected files were changed. Reject because the implemented SPY overlay materially differs from the claimed sizing and strike, and its date-targeted parameterization is overfit-prone. It would also have failed the score test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in the most recent six months; its worst dip was more than 5 points bigger than the champion's; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed); sharpe_not_much_worse; recovery_not_much_longer.",
-     "numbers": {
-      "return": 0.6155719464764546,
-      "worst_dip": -0.34865864065329966,
-      "trades": 256,
-      "win_rate": 0.32421875,
-      "score": 0.054446,
-      "dev_score": 0.062147,
-      "dev_return": 0.534861
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.039776
-    },
-    {
-     "id": "2026-12-01-847",
-     "title": "Deflow IV-RV discount debit spread filter",
-     "change_type": "trade_filter",
-     "hypothesis": "Directly implements Kirsten's Deflow suggested idea #1 for buying options/debit trades: buy options only when implied vol is underpriced relative to realized volatility (implied vol <= realized vol - 1.0 vol point) or IV percentile <= 50%. Champion v15 buys single options indiscriminately regarding implied volatility premium, suffering substantial volatility crush during flat stretches.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.5277352577688965,
-      "worst_dip": -0.3166851306639541,
-      "trades": 210,
-      "win_rate": 0.3380952380952381,
-      "score": 0.053418,
-      "dev_score": 0.048029,
-      "dev_return": 0.379166
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.009613
-    },
-    {
-     "id": "2026-12-01-848",
-     "title": "Trailing convex profit lock at 150pct",
-     "change_type": "strategy",
-     "hypothesis": "Human analysis highlights that champion profitability is heavily dependent on a handful of large convex lottery payoffs (top 10 trades make all profit, median trade loses ~$50), while attempts with tight 50% or 80% profit takes (like attempt 829/838) severely choked performance in Window 1 and 4. Setting an asymmetric trailing lock that triggers only once gain exceeds +150% and trails by 40% allows true convexity to run while preventing multi-baggers from decaying back to a stop-loss.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~40 days to expiry, holds up to 20 days, takes profit at 100%, stops out at 40% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.2639656826173771,
-      "worst_dip": -0.19699039026919696,
-      "trades": 156,
-      "win_rate": 0.3525641025641026,
-      "score": 0.02424,
-      "dev_score": 0.032899,
-      "dev_return": 0.265813
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 40,
-      "min_dte": 30,
-      "max_dte": 55,
-      "hold_days": 20,
-      "profit_take_pct": 1.0,
-      "stop_loss_pct": 0.4,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.009329
-    }
-   ],
-   "cost_usd": 0.0587,
    "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
   }
  ],

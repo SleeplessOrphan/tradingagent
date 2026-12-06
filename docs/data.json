@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2026-12-06T15:30:25+00:00",
+ "generated_at": "2026-12-06T18:42:32+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -203121,6 +203121,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-12-06-919",
+   "started_at": "2026-12-06T18:41:18+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "skipped_budget",
+   "outcome_label": "Skipped: budget",
+   "tier": "strong",
+   "windows_won": null,
+   "windows": null,
+   "reason": "next planner call could cost up to $1.23, which would go over the loop's $52.13 share of the $25 monthly budget (spent $50.95; the rest is kept for the AI Judges)",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-12-06-918",
    "started_at": "2026-12-06T10:04:29+00:00",
    "title": null,
@@ -223402,7 +223424,7 @@
    "planner_failed": 116,
    "failed_gate": 93,
    "error": 115,
-   "skipped_budget": 11
+   "skipped_budget": 12
   }
  },
  "curves": {
@@ -236572,6 +236594,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-12-06T1841",
+   "started_at": "2026-12-06T18:41:18+00:00",
+   "tier": "strong",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-12-06-919",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "skipped_budget",
+     "why": "Skipped: the AI budget is used up.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "strong",
+     "cost_usd": 0
+    }
+   ],
+   "cost_usd": 0,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-12-06T1004",
    "started_at": "2026-12-06T10:04:29+00:00",
    "tier": "strong",
@@ -239017,123 +239063,6 @@
    ],
    "cost_usd": 0.6,
    "headline": "No change of champion. 2 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-12-02T0009",
-   "started_at": "2026-12-02T00:09:44+00:00",
-   "tier": "cheap",
-   "champion_key": "c806_dynamic_0_505_hurdle_durin",
-   "champion": {
-    "return": 1.0817148953911455,
-    "worst_dip": -0.18634352158536516,
-    "trades": 107,
-    "win_rate": 0.4485981308411215,
-    "score": 0.131278,
-    "dev_score": 0.119624,
-    "dev_return": 0.723672
-   },
-   "ideas": [
-    {
-     "id": "2026-12-02-849",
-     "title": "Calm SPY micro call alongside champion",
-     "change_type": "strategy",
-     "hypothesis": "Directly implements Kirsten's priority mandate: capture calm rising markets where the champion flatlines or loses small, without disturbing tech call convexity. Previous SPY overlay attempts used too much risk or lacked clean gating. By keeping the champion exactly as is and adding a single, low-risk SPY call (0.5% risk) strictly when SPY > 50-day SMA and VIX < 18, we pick up positive market drift without incurring drawdowns in volatile regimes.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, long only, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.1875276069245857,
-      "worst_dip": -0.47065482613595966,
-      "trades": 288,
-      "win_rate": 0.3159722222222222,
-      "score": -0.000767,
-      "dev_score": -0.000101,
-      "dev_return": 0.14468
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "direction": "long_only",
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.030603
-    },
-    {
-     "id": "2026-12-02-850",
-     "title": "Champion dynamic hurdle with 0.503 calm base",
-     "change_type": "trade_filter",
-     "hypothesis": "The champion dynamically raises its hurdle to 0.505 during high vol periods, but during calm regimes it defaults to 0.500, admitting marginal coin-flip trades (accuracy ~54%) that bleed theta and commissions. Promising rejected attempts (279, 284, 316) proved hurdles between 0.502 and 0.504 generate strong total returns (>1.11). Modestly shifting the base hurdle from 0.500 to 0.503 while preserving the 0.505 high-vol hurdle filters out low-conviction noise across all windows without stalling trade frequency.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.2975849689486161,
-      "worst_dip": -0.47325234730470045,
-      "trades": 319,
-      "win_rate": 0.30094043887147337,
-      "score": 0.014481,
-      "dev_score": 0.028352,
-      "dev_return": 0.301595
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.008443
-    },
-    {
-     "id": "2026-12-02-851",
-     "title": "Convexity profit-take at 250pct gain",
-     "change_type": "strategy",
-     "hypothesis": "Attempts 824, 827, and 829 with lower profit targets (+50% to +100%) cut off the lottery-ticket convexity that drives the champion's performance (as shown in human analysis weak spot #1). However, unmanaged 15-day holds frequently give back massive 3x-4x unrealized gains during swift reversals. Setting an extreme profit-take cap at +250% allows options to express their full convex right tail while banking outlier windfall gains before expiration crush.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~40 days to expiry, holds up to 20 days, takes profit at 100%, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: I found no concrete look-ahead or protected-file change: the historical volatility and VIX lookups are date-indexed, and the runtime check passes. I reject for material overfitting risk from the many bespoke, asset- and regime-specific thresholds and the apparent iterative selection process. It would also have failed the score test: its average score across the six test periods was not higher than the champion's by enough; it did clearly worse than the champion in the most recent six months; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed); sharpe_not_much_worse.",
-     "numbers": {
-      "return": 0.2547292018390448,
-      "worst_dip": -0.2050629480980415,
-      "trades": 216,
-      "win_rate": 0.37962962962962965,
-      "score": 0.016083,
-      "dev_score": 0.031215,
-      "dev_return": 0.301746
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 40,
-      "min_dte": 25,
-      "max_dte": 55,
-      "hold_days": 20,
-      "profit_take_pct": 1.0,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "cheap",
-     "cost_usd": 0.012001
-    }
-   ],
-   "cost_usd": 0.051,
-   "headline": "No change of champion. 3 of 3 ideas made money over 3 years."
   }
  ],
  "promising": [

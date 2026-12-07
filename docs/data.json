@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2026-12-07T01:05:52+00:00",
+ "generated_at": "2026-12-07T09:44:42+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -203121,6 +203121,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-12-07-921",
+   "started_at": "2026-12-07T09:43:41+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "skipped_budget",
+   "outcome_label": "Skipped: budget",
+   "tier": "strong",
+   "windows_won": null,
+   "windows": null,
+   "reason": "next planner call could cost up to $1.22, which would go over the loop's $52.13 share of the $25 monthly budget (spent $50.95; the rest is kept for the AI Judges)",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-12-07-920",
    "started_at": "2026-12-07T01:04:38+00:00",
    "title": null,
@@ -223446,7 +223468,7 @@
    "planner_failed": 116,
    "failed_gate": 93,
    "error": 115,
-   "skipped_budget": 13
+   "skipped_budget": 14
   }
  },
  "curves": {
@@ -236616,6 +236638,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-12-07T0943",
+   "started_at": "2026-12-07T09:43:41+00:00",
+   "tier": "strong",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-12-07-921",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "skipped_budget",
+     "why": "Skipped: the AI budget is used up.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "strong",
+     "cost_usd": 0
+    }
+   ],
+   "cost_usd": 0,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-12-07T0104",
    "started_at": "2026-12-07T01:04:38+00:00",
    "tier": "strong",
@@ -238869,124 +238915,6 @@
     }
    ],
    "cost_usd": 0.6428,
-   "headline": "No change of champion. 1 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-12-02T0152",
-   "started_at": "2026-12-02T01:52:20+00:00",
-   "tier": "mid",
-   "champion_key": "c806_dynamic_0_505_hurdle_durin",
-   "champion": {
-    "return": 1.0528722670447759,
-    "worst_dip": -0.1859277399159649,
-    "trades": 109,
-    "win_rate": 0.44036697247706424,
-    "score": 0.127399,
-    "dev_score": 0.115094,
-    "dev_return": 0.701305
-   },
-   "ideas": [
-    {
-     "id": "2026-12-02-855",
-     "title": "Calm contango SPY micro bull-call spread",
-     "change_type": "strategy",
-     "hypothesis": "Addresses Kirsten's main target of earning in calm uptrends (W2/W5) without hurting W1 or W3. Past calm-SPY single-call overlays (attempts 831, 834, 840, 843, 846, 849) blew up W3 drawdown to -25% to -31% because they added too many naked calls. Using a single capped-risk 0.5% bull-call debit spread only in strict calm contango (SPY > 50SMA, VIX < 16, VIX < VIX3M, 20d RV < 12%) caps downside in jumpy regimes while harvesting steady calm-market drift.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: No concrete look-ahead or protected-file change was found. Reject because the code tests a probability override on the existing single-option strategy, not the independently sized and capped spread overlay it claims to test. It would also have failed the score test: its average score across the six test periods was not higher than the champion's by enough; it did clearly worse than the champion in the most recent six months; its worst dip was more than 5 points bigger than the champion's; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed); sharpe_not_much_worse; recovery_not_much_longer.",
-     "numbers": {
-      "return": 0.4862701773460554,
-      "worst_dip": -0.34919167408256924,
-      "trades": 214,
-      "win_rate": 0.3364485981308411,
-      "score": 0.051145,
-      "dev_score": 0.062954,
-      "dev_return": 0.448917
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "mid",
-     "cost_usd": 0.303199
-    },
-    {
-     "id": "2026-12-02-856",
-     "title": "Add +0.004 hurdle below 20-day SMA",
-     "change_type": "trade_filter",
-     "hypothesis": "v15 proved that a dynamic +0.005 hurdle during high vol improves all-window robustness, and promising_but_rejected showed 0.505-0.510 hurdles can boost dev_score above 0.133. W2 (-0.120, 25 trades) and W5 (-0.072, 18 trades) suffer from buying single calls into short-term pullbacks. Raising the call entry hurdle by +0.004 only when the underlying is below its 20-day SMA filters low-conviction falling-knife entries in W2/W5 while leaving W1/W4 uptrend winners untouched.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": -0.029973902166543387,
-      "worst_dip": -0.13540805874013462,
-      "trades": 26,
-      "win_rate": 0.2692307692307692,
-      "score": -0.012365,
-      "dev_score": -0.006948,
-      "dev_return": 0.001263
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "mid",
-     "cost_usd": 0.16008
-    },
-    {
-     "id": "2026-12-02-857",
-     "title": "Gentle drawdown-throttled position sizing overlay",
-     "change_type": "sizing",
-     "hypothesis": "v15's score is penalized by max drawdowns of -16.8% in W2, -11.6% in W4, and -12.4% in W5, whereas W1 has only -6.5% max drawdown. A simple, non-overfit equity-curve throttle that trims risk_per_trade_pct by 25% when portfolio drawdown exceeds -5% directly reduces loss compounding and max drawdown in W2/W5 while leaving W1 nearly untouched and preserving v15's exact trade selection.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.0,
-      "worst_dip": 0.0,
-      "trades": 0,
-      "win_rate": null,
-      "score": 0.0,
-      "dev_score": 0.0,
-      "dev_return": 0.0
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "dd_brake_pct": 0.05,
-      "dd_brake_size": 0.75,
-      "dd_brake_release": 0.03,
-      "max_open_positions": 6
-     },
-     "tier": "mid",
-     "cost_usd": 0.142578
-    }
-   ],
-   "cost_usd": 0.6059,
    "headline": "No change of champion. 1 of 3 ideas made money over 3 years."
   }
  ],

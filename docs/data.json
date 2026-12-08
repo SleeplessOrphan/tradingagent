@@ -159292,8 +159292,8 @@
   },
   "live": {
    "from": "2026-11-28",
-   "to": "2026-12-07",
-   "days": 8,
+   "to": "2026-12-08",
+   "days": 9,
    "start": 100000.0,
    "end": 100000.0,
    "profit": 0.0,
@@ -159308,7 +159308,7 @@
    "lowest_on": "2026-11-28"
   },
   "live_dip_pct": 0.0,
-  "live_days": 8,
+  "live_days": 9,
   "live_first_equity": 100000.0
  },
  "magic8": {
@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2026-12-08T10:24:08+00:00",
+ "generated_at": "2026-12-08T15:06:54+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -235563,6 +235563,10 @@
    [
     "2026-12-07",
     100000.0
+   ],
+   [
+    "2026-12-08",
+    100000.0
    ]
   ],
   "trades": 0
@@ -235600,6 +235604,10 @@
     ],
     [
      "2026-12-07",
+     100000.0
+    ],
+    [
+     "2026-12-08",
      100000.0
     ]
    ],
@@ -235643,6 +235651,10 @@
     [
      "2026-12-07",
      100000.0
+    ],
+    [
+     "2026-12-08",
+     100000.0
     ]
    ],
    "profit": 0.0,
@@ -235684,6 +235696,10 @@
     ],
     [
      "2026-12-07",
+     100000.0
+    ],
+    [
+     "2026-12-08",
      100000.0
     ]
    ],
@@ -235727,13 +235743,27 @@
     [
      "2026-12-07",
      98908.49
+    ],
+    [
+     "2026-12-08",
+     99411.0
     ]
    ],
-   "profit": -1091.51,
-   "return": -0.01092,
+   "profit": -589.0,
+   "return": -0.00589,
    "worst_dip": -0.02625
   },
   "days": [
+   {
+    "date": "2026-12-08",
+    "a1": 100000.0,
+    "a2": 100000.0,
+    "a3": 100000.0,
+    "a1_day": 0.0,
+    "a2_day": 0.0,
+    "a3_day": 0.0,
+    "spy": 99411.0
+   },
    {
     "date": "2026-12-07",
     "a1": 100000.0,
@@ -235986,7 +236016,7 @@
   ]
  },
  "calibration": {
-  "generated_at": "2026-12-08T06:32:43+00:00",
+  "generated_at": "2026-12-08T15:00:33+00:00",
   "backtest": {
    "n": 3635,
    "claimed": 0.5448,
@@ -236023,12 +236053,18 @@
    "verdict": "On average it says it is 54% sure and is right 46% of the time: less often than it claims (overconfident by 8 points). (3635 forecasts)"
   },
   "live": {
-   "n": 2,
-   "claimed": 0.5565,
-   "actual": 0.0,
-   "gap": 0.5565,
-   "brier": 0.3097,
+   "n": 7,
+   "claimed": 0.5447,
+   "actual": 0.5714,
+   "gap": 0.3447,
+   "brier": 0.2511,
    "bands": [
+    {
+     "band": "50%-55%",
+     "n": 5,
+     "claimed": 0.54,
+     "actual": 0.8
+    },
     {
      "band": "55%-60%",
      "n": 2,
@@ -236038,7 +236074,7 @@
    ],
    "no_view": 13,
    "waiting": 20,
-   "verdict": "On average it says it is 56% sure and is right 0% of the time: less often than it claims (overconfident by 56 points). (2 forecasts)"
+   "verdict": "On average it says it is 54% sure and is right 57% of the time: more often than it claims (too cautious by 3 points). (7 forecasts)"
   },
   "live_account2": {
    "n": 1,
@@ -236061,6 +236097,106 @@
  },
  "skips": [
   {
+   "run_at": "2026-12-08T15:00:32+00:00",
+   "date": "2026-12-07",
+   "symbol": "SPY",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-12-08T15:00:31+00:00",
+   "date": "2026-12-07",
+   "symbol": "QQQ",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-12-08T15:00:31+00:00",
+   "date": "2026-12-07",
+   "symbol": "AAPL",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-12-08T15:00:31+00:00",
+   "date": "2026-12-07",
+   "symbol": "MSFT",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-12-08T15:00:31+00:00",
+   "date": "2026-12-07",
+   "symbol": "NVDA",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-12-08T14:57:35+00:00",
+   "date": "2026-12-07",
+   "symbol": "SPY",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-12-08T14:57:34+00:00",
+   "date": "2026-12-07",
+   "symbol": "AAPL",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-12-08T14:57:34+00:00",
+   "date": "2026-12-07",
+   "symbol": "MSFT",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-12-08T14:57:34+00:00",
+   "date": "2026-12-07",
+   "symbol": "NVDA",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-12-08T14:57:33+00:00",
+   "date": "2026-12-07",
+   "symbol": "QQQ",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "1"
+  },
+  {
    "run_at": "2026-12-07T14:59:25+00:00",
    "date": "2026-12-04",
    "symbol": "MSFT",
@@ -236556,106 +236692,6 @@
    "symbol": "SPY",
    "p_up": "0.5",
    "model_key": "c693_faster_vol_recovery_with_t",
-   "stage": "signal",
-   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
-   "account": "1"
-  },
-  {
-   "run_at": "2026-11-29T04:59:00+00:00",
-   "date": "2026-11-27",
-   "symbol": "AAPL",
-   "p_up": "0.5565",
-   "model_key": "c258_scale_risk_per_trade_to_2",
-   "stage": "signal",
-   "reason": "not sure enough: 56% chance of up, needs at least 58% or at most 42%",
-   "account": "3"
-  },
-  {
-   "run_at": "2026-11-29T04:59:00+00:00",
-   "date": "2026-11-27",
-   "symbol": "QQQ",
-   "p_up": "0.5",
-   "model_key": "c258_scale_risk_per_trade_to_2",
-   "stage": "signal",
-   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
-   "account": "3"
-  },
-  {
-   "run_at": "2026-11-29T04:59:00+00:00",
-   "date": "2026-11-27",
-   "symbol": "MSFT",
-   "p_up": "0.5",
-   "model_key": "c258_scale_risk_per_trade_to_2",
-   "stage": "signal",
-   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
-   "account": "3"
-  },
-  {
-   "run_at": "2026-11-29T04:59:00+00:00",
-   "date": "2026-11-27",
-   "symbol": "NVDA",
-   "p_up": "0.5",
-   "model_key": "c258_scale_risk_per_trade_to_2",
-   "stage": "signal",
-   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
-   "account": "3"
-  },
-  {
-   "run_at": "2026-11-29T04:59:00+00:00",
-   "date": "2026-11-27",
-   "symbol": "SPY",
-   "p_up": "0.5",
-   "model_key": "c258_scale_risk_per_trade_to_2",
-   "stage": "signal",
-   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
-   "account": "3"
-  },
-  {
-   "run_at": "2026-11-29T04:56:26+00:00",
-   "date": "2026-11-27",
-   "symbol": "AAPL",
-   "p_up": "0.5565",
-   "model_key": "c258_scale_risk_per_trade_to_2",
-   "stage": "signal",
-   "reason": "not sure enough: 56% chance of up, needs at least 58% or at most 42%",
-   "account": "1"
-  },
-  {
-   "run_at": "2026-11-29T04:56:26+00:00",
-   "date": "2026-11-27",
-   "symbol": "QQQ",
-   "p_up": "0.5",
-   "model_key": "c258_scale_risk_per_trade_to_2",
-   "stage": "signal",
-   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
-   "account": "1"
-  },
-  {
-   "run_at": "2026-11-29T04:56:26+00:00",
-   "date": "2026-11-27",
-   "symbol": "MSFT",
-   "p_up": "0.5",
-   "model_key": "c258_scale_risk_per_trade_to_2",
-   "stage": "signal",
-   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
-   "account": "1"
-  },
-  {
-   "run_at": "2026-11-29T04:56:26+00:00",
-   "date": "2026-11-27",
-   "symbol": "NVDA",
-   "p_up": "0.5",
-   "model_key": "c258_scale_risk_per_trade_to_2",
-   "stage": "signal",
-   "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
-   "account": "1"
-  },
-  {
-   "run_at": "2026-11-29T04:56:26+00:00",
-   "date": "2026-11-27",
-   "symbol": "SPY",
-   "p_up": "0.5",
-   "model_key": "c258_scale_risk_per_trade_to_2",
    "stage": "signal",
    "reason": "not sure enough: 50% chance of up, needs at least 58% or at most 42%",
    "account": "1"
@@ -236668,10 +236704,10 @@
    0.5
   ],
   "backtest_available": true,
-  "live_forecasts": 45,
+  "live_forecasts": 50,
   "live_trade_rows": 0,
-  "live_balance_rows": 45,
-  "live_forecasts_by_champion": 20,
+  "live_balance_rows": 46,
+  "live_forecasts_by_champion": 25,
   "forecasts": {
    "matched": 5,
    "mean_abs_diff": 0.0,
@@ -243809,10 +243845,10 @@
   ]
  },
  "shadow": {
-  "generated_at": "2026-12-08T06:33:01+00:00",
+  "generated_at": "2026-12-08T15:00:39+00:00",
   "start": "2026-11-30",
   "base": "v15",
-  "days": 6,
+  "days": 7,
   "tracks": [
    {
     "id": "v15",
@@ -243841,6 +243877,10 @@
      ],
      [
       "2026-12-07",
+      100000.0
+     ],
+     [
+      "2026-12-08",
       100000.0
      ]
     ],
@@ -243998,6 +244038,31 @@
       "date": "2026-12-07",
       "symbol": "SPY",
       "p_up": 0.46
+     },
+     {
+      "date": "2026-12-08",
+      "symbol": "AAPL",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-12-08",
+      "symbol": "MSFT",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-12-08",
+      "symbol": "NVDA",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-12-08",
+      "symbol": "QQQ",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-12-08",
+      "symbol": "SPY",
+      "p_up": 0.46
      }
     ]
    },
@@ -244029,9 +244094,13 @@
      [
       "2026-12-07",
       100020.26
+     ],
+     [
+      "2026-12-08",
+      100735.75
      ]
     ],
-    "return": 0.00020260141598948955,
+    "return": 0.007357487241784755,
     "worst_dip": -0.0038296396688405343,
     "trades": 1
    },
@@ -244062,6 +244131,10 @@
      ],
      [
       "2026-12-07",
+      100000.0
+     ],
+     [
+      "2026-12-08",
       100000.0
      ]
     ],
@@ -244097,6 +244170,10 @@
      [
       "2026-12-07",
       100000.0
+     ],
+     [
+      "2026-12-08",
+      100000.0
      ]
     ],
     "return": 0.0,
@@ -244130,6 +244207,10 @@
      ],
      [
       "2026-12-07",
+      100000.0
+     ],
+     [
+      "2026-12-08",
       100000.0
      ]
     ],
@@ -244165,6 +244246,10 @@
      [
       "2026-12-07",
       100000.0
+     ],
+     [
+      "2026-12-08",
+      100000.0
      ]
     ],
     "return": 0.0,
@@ -244198,6 +244283,10 @@
      ],
      [
       "2026-12-07",
+      100000.0
+     ],
+     [
+      "2026-12-08",
       100000.0
      ]
     ],
@@ -244233,6 +244322,10 @@
      [
       "2026-12-07",
       100000.0
+     ],
+     [
+      "2026-12-08",
+      100000.0
      ]
     ],
     "return": 0.0,
@@ -244267,9 +244360,13 @@
      [
       "2026-12-07",
       100015.74
+     ],
+     [
+      "2026-12-08",
+      100791.79
      ]
     ],
-    "return": 0.00015736075535932592,
+    "return": 0.007917874653607049,
     "worst_dip": -0.004264314908798528,
     "trades": 1
    },
@@ -244301,9 +244398,13 @@
      [
       "2026-12-07",
       100031.47
+     ],
+     [
+      "2026-12-08",
+      101583.57
      ]
     ],
-    "return": 0.0003147215107188739,
+    "return": 0.015835749307214098,
     "worst_dip": -0.008528629817597055,
     "trades": 1
    },
@@ -244335,9 +244436,13 @@
      [
       "2026-12-07",
       98761.58
+     ],
+     [
+      "2026-12-08",
+      99477.07
      ]
     ],
-    "return": -0.012384182444889924,
+    "return": -0.005229296619094548,
     "worst_dip": -0.016416423529719948,
     "trades": 2
    },
@@ -244369,9 +244474,13 @@
      [
       "2026-12-07",
       100030.47
+     ],
+     [
+      "2026-12-08",
+      100752.32
      ]
     ],
-    "return": 0.00030468646296122337,
+    "return": 0.007523235743787771,
     "worst_dip": -0.003933523741782463,
     "trades": 1
    },
@@ -244403,9 +244512,13 @@
      [
       "2026-12-07",
       98761.58
+     ],
+     [
+      "2026-12-08",
+      99477.07
      ]
     ],
-    "return": -0.012384182444889924,
+    "return": -0.005229296619094548,
     "worst_dip": -0.016416423529719948,
     "trades": 2
    },
@@ -244437,9 +244550,13 @@
      [
       "2026-12-07",
       100020.26
+     ],
+     [
+      "2026-12-08",
+      100735.75
      ]
     ],
-    "return": 0.00020260141598948955,
+    "return": 0.007357487241784755,
     "worst_dip": -0.0038296396688405343,
     "trades": 1
    },
@@ -244471,9 +244588,13 @@
      [
       "2026-12-07",
       98761.58
+     ],
+     [
+      "2026-12-08",
+      99477.07
      ]
     ],
-    "return": -0.012384182444889924,
+    "return": -0.005229296619094548,
     "worst_dip": -0.016416423529719948,
     "trades": 2
    },
@@ -244505,9 +244626,13 @@
      [
       "2026-12-07",
       98761.58
+     ],
+     [
+      "2026-12-08",
+      99477.07
      ]
     ],
-    "return": -0.012384182444889924,
+    "return": -0.005229296619094548,
     "worst_dip": -0.016416423529719948,
     "trades": 2
    },
@@ -244543,9 +244668,13 @@
      [
       "2026-12-07",
       100091.41
+     ],
+     [
+      "2026-12-08",
+      102256.97
      ]
     ],
-    "return": 0.0009140593888836701,
+    "return": 0.022569707231363312,
     "worst_dip": -0.011800571225347056,
     "trades": 1,
     "entries": [
@@ -244555,10 +244684,10 @@
       "kind": "call",
       "price": 16.357,
       "qty": 3,
-      "exit_date": "2026-12-07",
+      "exit_date": "2026-12-08",
       "reason": "end of backtest",
-      "exit_price": 16.662,
-      "pnl": 91.41
+      "exit_price": 23.88,
+      "pnl": 2256.97
      }
     ],
     "forecasts": [
@@ -244736,6 +244865,31 @@
       "date": "2026-12-07",
       "symbol": "SPY",
       "p_up": 0.5
+     },
+     {
+      "date": "2026-12-08",
+      "symbol": "AAPL",
+      "p_up": 0.5396
+     },
+     {
+      "date": "2026-12-08",
+      "symbol": "MSFT",
+      "p_up": 0.5556
+     },
+     {
+      "date": "2026-12-08",
+      "symbol": "NVDA",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-08",
+      "symbol": "QQQ",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-08",
+      "symbol": "SPY",
+      "p_up": 0.5
      }
     ]
    }
@@ -244793,9 +244947,13 @@
       [
        "2026-12-07",
        98338.01
+      ],
+      [
+       "2026-12-08",
+       99030.86
       ]
      ],
-     "return": -0.01661990000000002,
+     "return": -0.009691400000000017,
      "trades": 2,
      "closed": 1,
      "open": 1,
@@ -244826,8 +244984,8 @@
        "cost": 2268.79,
        "why": "moved least like the others",
        "pnl": null,
-       "last_price": 1.5742,
-       "open_pnl": -589.12
+       "last_price": 2.2041,
+       "open_pnl": 82.98
       }
      ]
     },
@@ -244860,6 +245018,10 @@
       ],
       [
        "2026-12-07",
+       100000.0
+      ],
+      [
+       "2026-12-08",
        100000.0
       ]
      ],
@@ -244900,9 +245062,13 @@
       [
        "2026-12-07",
        100035.48
+      ],
+      [
+       "2026-12-08",
+       100085.67
       ]
      ],
-     "return": 0.00035479999999998846,
+     "return": 0.0008566999999999325,
      "trades": 1,
      "closed": 0,
      "open": 1,
@@ -244918,8 +245084,8 @@
        "cost": 1770.29,
        "why": "calm and 0.9% under 350",
        "pnl": null,
-       "last_price": 9.0288,
-       "open_pnl": -18.7
+       "last_price": 9.2798,
+       "open_pnl": 29.99
       }
      ]
     },
@@ -244953,9 +245119,13 @@
       [
        "2026-12-07",
        99249.6
+      ],
+      [
+       "2026-12-08",
+       99271.63
       ]
      ],
-     "return": -0.007503999999999955,
+     "return": -0.007283700000000004,
      "trades": 2,
      "closed": 1,
      "open": 1,
@@ -244986,8 +245156,8 @@
        "cost": 2134.61,
        "why": "loner, above its 50-day average",
        "pnl": null,
-       "last_price": 7.1861,
-       "open_pnl": -43.45
+       "last_price": 7.2595,
+       "open_pnl": -22.1
       }
      ]
     },
@@ -245021,9 +245191,13 @@
       [
        "2026-12-07",
        99457.83
+      ],
+      [
+       "2026-12-08",
+       99705.51
       ]
      ],
-     "return": -0.005421699999999974,
+     "return": -0.002944900000000028,
      "trades": 3,
      "closed": 1,
      "open": 2,
@@ -245054,8 +245228,8 @@
        "cost": 2268.79,
        "why": "moved least like the others",
        "pnl": null,
-       "last_price": 1.5742,
-       "open_pnl": -589.12
+       "last_price": 2.2041,
+       "open_pnl": 82.98
       },
       {
        "date": "2026-12-03",
@@ -245067,8 +245241,8 @@
        "cost": 1770.29,
        "why": "calm and 0.9% under 350",
        "pnl": null,
-       "last_price": 9.0288,
-       "open_pnl": -18.7
+       "last_price": 9.2798,
+       "open_pnl": 29.99
       }
      ]
     },
@@ -245101,6 +245275,10 @@
       ],
       [
        "2026-12-07",
+       100000.0
+      ],
+      [
+       "2026-12-08",
        100000.0
       ]
      ],
@@ -245143,6 +245321,10 @@
       [
        "2026-12-07",
        100000.0
+      ],
+      [
+       "2026-12-08",
+       100000.0
       ]
      ],
      "return": 0.0,
@@ -245184,9 +245366,13 @@
       [
        "2026-12-07",
        99382.35
+      ],
+      [
+       "2026-12-08",
+       99604.7
       ]
      ],
-     "return": -0.006176499999999918,
+     "return": -0.003952999999999984,
      "trades": null,
      "closed": 0,
      "open": null,
@@ -245232,6 +245418,10 @@
       [
        "2026-12-07",
        100000.0
+      ],
+      [
+       "2026-12-08",
+       100000.0
       ]
      ],
      "return": 0.0,
@@ -245271,6 +245461,10 @@
       [
        "2026-12-07",
        100000.0
+      ],
+      [
+       "2026-12-08",
+       100000.0
       ]
      ],
      "return": 0.0,
@@ -245285,20 +245479,18 @@
   }
  },
  "scorecard": {
-  "generated_at": "2026-12-08T06:36:21+00:00",
+  "generated_at": "2026-12-08T15:05:42+00:00",
   "start": "2026-11-30",
   "accounts": [
    {
     "name": "Account 1 (champion)",
     "health": {
-     "status": "problem",
+     "status": "ok",
      "trading_days": 7,
-     "days_with_runs": 6,
-     "runs": 41,
+     "days_with_runs": 7,
+     "runs": 42,
      "expected_runs": 42,
-     "missing_days": [
-      "2026-12-08"
-     ],
+     "missing_days": [],
      "errors": 0,
      "warnings": 0,
      "positions_recovered": 0,
@@ -245316,7 +245508,7 @@
     },
     "signals": {
      "status": "ok",
-     "matched": 20,
+     "matched": 25,
      "same_direction": 1.0,
      "mean_abs_diff": 0.0
     },
@@ -245326,23 +245518,21 @@
      "simulated": 0
     },
     "forecasts": {
-     "status": "check",
-     "checked": 2,
-     "right": 0.0,
-     "verdict": "On average it says it is 56% sure and is right 0% of the time: less often than it claims (overconfident by 56 points). (2 forecasts)"
+     "status": "ok",
+     "checked": 7,
+     "right": 0.571,
+     "verdict": "On average it says it is 54% sure and is right 57% of the time: more often than it claims (too cautious by 3 points). (7 forecasts)"
     }
    },
    {
     "name": "Account 2 (champion + AI check)",
     "health": {
-     "status": "problem",
+     "status": "ok",
      "trading_days": 7,
-     "days_with_runs": 6,
-     "runs": 41,
+     "days_with_runs": 7,
+     "runs": 42,
      "expected_runs": 42,
-     "missing_days": [
-      "2026-12-08"
-     ],
+     "missing_days": [],
      "errors": 0,
      "warnings": 0,
      "positions_recovered": 0,
@@ -245377,14 +245567,12 @@
    {
     "name": "Account 3 (champion at 5%, no brakes)",
     "health": {
-     "status": "problem",
+     "status": "ok",
      "trading_days": 7,
-     "days_with_runs": 6,
-     "runs": 41,
+     "days_with_runs": 7,
+     "runs": 42,
      "expected_runs": 42,
-     "missing_days": [
-      "2026-12-08"
-     ],
+     "missing_days": [],
      "errors": 0,
      "warnings": 0,
      "positions_recovered": 0,
@@ -245402,7 +245590,7 @@
     },
     "signals": {
      "status": "ok",
-     "matched": 20,
+     "matched": 25,
      "same_direction": 1.0,
      "mean_abs_diff": 0.0
     },
@@ -245442,7 +245630,7 @@
    }
   },
   "fills": {
-   "generated_at": "2026-12-08T06:32:43+00:00",
+   "generated_at": "2026-12-08T15:00:33+00:00",
    "now": {
     "iv_multiplier": 1.15,
     "iv_floor": 0.12,
@@ -245460,7 +245648,7 @@
    "verdict": "Option prices: no real quotes logged yet. Fills: no real fills yet. Needs 20 more quotes and 10 more fills before suggesting new settings."
   },
   "drift": {
-   "generated_at": "2026-12-08T06:32:44+00:00",
+   "generated_at": "2026-12-08T15:00:34+00:00",
    "rules": {
     "window": 20,
     "min_n": 10,
@@ -245539,6 +245727,56 @@
      "longrun_right": 0.0,
      "since": "2026-11-27",
      "flag": null
+    },
+    {
+     "model": "c806_dynamic_0_505_hurdle_durin",
+     "symbol": "AAPL",
+     "recent_n": 1,
+     "recent_right": 0.0,
+     "longrun_n": 1,
+     "longrun_right": 0.0,
+     "since": "2026-12-01",
+     "flag": null
+    },
+    {
+     "model": "c806_dynamic_0_505_hurdle_durin",
+     "symbol": "MSFT",
+     "recent_n": 1,
+     "recent_right": 1.0,
+     "longrun_n": 1,
+     "longrun_right": 1.0,
+     "since": "2026-12-01",
+     "flag": null
+    },
+    {
+     "model": "c806_dynamic_0_505_hurdle_durin",
+     "symbol": "NVDA",
+     "recent_n": 1,
+     "recent_right": 1.0,
+     "longrun_n": 1,
+     "longrun_right": 1.0,
+     "since": "2026-12-01",
+     "flag": null
+    },
+    {
+     "model": "c806_dynamic_0_505_hurdle_durin",
+     "symbol": "QQQ",
+     "recent_n": 1,
+     "recent_right": 1.0,
+     "longrun_n": 1,
+     "longrun_right": 1.0,
+     "since": "2026-12-01",
+     "flag": null
+    },
+    {
+     "model": "c806_dynamic_0_505_hurdle_durin",
+     "symbol": "SPY",
+     "recent_n": 1,
+     "recent_right": 1.0,
+     "longrun_n": 1,
+     "longrun_right": 1.0,
+     "since": "2026-12-01",
+     "flag": null
     }
    ],
    "live_account2": [
@@ -245572,6 +245810,56 @@
      "longrun_n": 1,
      "longrun_right": 0.0,
      "since": "2026-11-27",
+     "flag": null
+    },
+    {
+     "model": "c806_dynamic_0_505_hurdle_durin",
+     "symbol": "AAPL",
+     "recent_n": 1,
+     "recent_right": 0.0,
+     "longrun_n": 1,
+     "longrun_right": 0.0,
+     "since": "2026-12-01",
+     "flag": null
+    },
+    {
+     "model": "c806_dynamic_0_505_hurdle_durin",
+     "symbol": "MSFT",
+     "recent_n": 1,
+     "recent_right": 1.0,
+     "longrun_n": 1,
+     "longrun_right": 1.0,
+     "since": "2026-12-01",
+     "flag": null
+    },
+    {
+     "model": "c806_dynamic_0_505_hurdle_durin",
+     "symbol": "NVDA",
+     "recent_n": 1,
+     "recent_right": 1.0,
+     "longrun_n": 1,
+     "longrun_right": 1.0,
+     "since": "2026-12-01",
+     "flag": null
+    },
+    {
+     "model": "c806_dynamic_0_505_hurdle_durin",
+     "symbol": "QQQ",
+     "recent_n": 1,
+     "recent_right": 1.0,
+     "longrun_n": 1,
+     "longrun_right": 1.0,
+     "since": "2026-12-01",
+     "flag": null
+    },
+    {
+     "model": "c806_dynamic_0_505_hurdle_durin",
+     "symbol": "SPY",
+     "recent_n": 1,
+     "recent_right": 1.0,
+     "longrun_n": 1,
+     "longrun_right": 1.0,
+     "since": "2026-12-01",
      "flag": null
     }
    ],
@@ -245813,7 +246101,7 @@
    }
   },
   "montecarlo": {
-   "generated_at": "2026-12-08T06:32:44+00:00",
+   "generated_at": "2026-12-08T15:00:34+00:00",
    "champion": "c806_dynamic_0_505_hurdle_durin",
    "period": [
     "2024-01-02",
@@ -245848,7 +246136,7 @@
   },
   "health": {
    "account1": {
-    "at": "2026-12-07T14:57:09+00:00",
+    "at": "2026-12-08T14:57:33+00:00",
     "mode": "trade",
     "status": "ok",
     "checks": {
@@ -245864,7 +246152,7 @@
     "reasons": []
    },
    "account3": {
-    "at": "2026-12-07T14:59:24+00:00",
+    "at": "2026-12-08T15:00:30+00:00",
     "mode": "trade",
     "status": "ok",
     "checks": {
@@ -422937,22 +423225,22 @@
   ]
  },
  "playbook": {
-  "generated_at": "2026-12-08T06:36:24+00:00",
+  "generated_at": "2026-12-08T15:05:45+00:00",
   "base": "v7",
-  "as_of": "2026-12-07",
+  "as_of": "2026-12-08",
   "months": 34,
   "beat_spy_months": 14,
   "caveat": "Fitted on 3 years (about 36 months) that the versions were also chosen on. Small samples and hindsight: treat as advice, never as a rule. Live results decide.",
   "today": {
-   "breadth": 0.2174,
-   "trend": -0.0157,
-   "vix": 23.26,
-   "vix_trend": -0.0928,
-   "vix_term": 0.9773,
-   "rv_iv": 1.185,
-   "rates": 0.145,
-   "dollar": 0.0275,
-   "leader": "industry",
+   "breadth": 0.3043,
+   "trend": -0.0138,
+   "vix": 21.83,
+   "vix_trend": 0.0959,
+   "vix_term": 0.957,
+   "rv_iv": 1.1937,
+   "rates": 0.142,
+   "dollar": 0.0354,
+   "leader": "energy",
    "events": 2.0
   },
   "today_entries": [
@@ -423006,18 +423294,18 @@
    },
    {
     "indicator": "vix_trend",
-    "band": "low",
+    "band": "high",
     "range": [
-     -0.4167,
-     -0.0593
+     0.0713,
+     0.3599
     ],
-    "months": 12,
-    "beat_spy_share": 0.5,
-    "avg_ours": 0.01,
-    "avg_spy": 0.02,
-    "most_often_best": "v6",
-    "most_often_best_name": "v6: v5 without SPY",
-    "best_count": 2,
+    "months": 11,
+    "beat_spy_share": 0.364,
+    "avg_ours": -0.0007,
+    "avg_spy": 0.0161,
+    "most_often_best": "v7",
+    "most_often_best_name": "v7: v6 + 15-day hold, -50% stop, 35-day options",
+    "best_count": 3,
     "about": "change in market fear over the last month"
    },
    {
@@ -423099,6 +423387,19 @@
     "most_often_best_name": "Current version + earnings lottery tickets (0.75% each)",
     "best_count": 3,
     "about": "Fed, inflation and jobs announcements in the coming month"
+   },
+   {
+    "indicator": "leader",
+    "band": "energy",
+    "range": null,
+    "months": 8,
+    "beat_spy_share": 0.75,
+    "avg_ours": 0.0029,
+    "avg_spy": -0.0013,
+    "most_often_best": "v6",
+    "most_often_best_name": "v6: v5 without SPY",
+    "best_count": 2,
+    "about": "sector fund that led the last month"
    }
   ],
   "entries": [
@@ -423573,35 +423874,35 @@
   ],
   "market_now": {
    "headline": "Jumpy",
-   "label": "Jumpy: over the last 3 months the S&P moved -5.6%, jumpiness 20% a year, biggest fall 11.3%.",
+   "label": "Jumpy: over the last 3 months the S&P moved -5.0%, jumpiness 20% a year, biggest fall 11.3%.",
    "lines": [
     {
      "lens": "Trend",
-     "text": "The S&P is 4.2% below its 50-day average, 1.7% below its 20-day average and 1.6% below its 200-day average. Last week -1.5%, last month -1.7%, 7.4% below its high of the past year."
+     "text": "The S&P is 3.9% below its 50-day average, 1.3% below its 20-day average and 1.4% below its 200-day average. Last week -2.2%, last month -1.7%, 7.2% below its high of the past year."
     },
     {
      "lens": "Calm or jumpy",
-     "text": "Jumpy: the average daily move over the last 4 weeks is 1.2% (normal for the past year 0.7%); 9 of the last 20 days moved more than 1%."
+     "text": "Jumpy: the average daily move over the last 4 weeks is 1.1% (normal for the past year 0.7%); 8 of the last 20 days moved more than 1%."
     },
     {
      "lens": "Fear",
-     "text": "The VIX (the market's fear gauge) is 23, up 17% in a month; Google searches for \"stock market crash\" are 1.1x usual."
+     "text": "The VIX (the market's fear gauge) is 22, up 12% in a month; Google searches for \"stock market crash\" are 1.1x usual."
     },
     {
      "lens": "Stocks together or apart",
-     "text": "Big stocks are moving together more than usual (how alike their daily moves are: 0.53, usual 0.24, where 1 = all the same). 22% are above their 50-day average."
+     "text": "Big stocks are moving together more than usual (how alike their daily moves are: 0.49, usual 0.24, where 1 = all the same). 30% are above their 50-day average."
     },
     {
      "lens": "Tech",
-     "text": "Tech (QQQ) is level with the S&P over the last month (+0.1% against it). The sector fund that led: industry."
+     "text": "Tech (QQQ) is lagging the S&P over the last month (-0.7% against it). The sector fund that led: energy."
     },
     {
      "lens": "Big or broad",
-     "text": "The equal-weight S&P (RSP, every company counted the same) is ahead of the normal S&P over the last month (+2.8%), so most stocks are joining in; small companies (Russell 2000, IWM) are ahead of it (+1.2%), a sign of confidence."
+     "text": "The equal-weight S&P (RSP, every company counted the same) is ahead of the normal S&P over the last month (+2.6%), so most stocks are joining in; small companies (Russell 2000, IWM) are behind it (-0.6%)."
     },
     {
      "lens": "World markets",
-     "text": "Last close: Japan (Nikkei 225) +0.6% on the day, +4.4% over a month; Hong Kong (Hang Seng) +1.1% on the day, -7.6% over a month; UK (FTSE 100) +0.0% on the day, +2.8% over a month; Europe (Euro Stoxx 50) -0.2% on the day, +0.3% over a month. Shown for context only: we can only trade US-listed funds and shares."
+     "text": "Last close: Japan (Nikkei 225) -0.5% on the day, -2.4% over a month; Hong Kong (Hang Seng) +0.9% on the day, -7.8% over a month; UK (FTSE 100) -0.2% on the day, +1.6% over a month; Europe (Euro Stoxx 50) +0.2% on the day, -1.4% over a month. Shown for context only: we can only trade US-listed funds and shares."
     }
    ],
    "suits": [
@@ -423610,66 +423911,66 @@
    ],
    "caveat": "Description only: nothing here changes what any version trades. 'What has done best' quotes past studies on real option prices (Jan 2024 to Oct 2026), judged with hindsight on few periods.",
    "readings": {
-    "as_of": "2026-12-07",
-    "vs_20": -0.0168,
-    "vs_50": -0.0423,
-    "vs_200": -0.0157,
-    "week": -0.0151,
-    "month": -0.0168,
-    "from_high": -0.0745,
+    "as_of": "2026-12-08",
+    "vs_20": -0.0126,
+    "vs_50": -0.039,
+    "vs_200": -0.0138,
+    "week": -0.0223,
+    "month": -0.0173,
+    "from_high": -0.0724,
     "high_date": "2026-10-06",
-    "vol20": 0.2756,
+    "vol20": 0.2606,
     "vol_norm": 0.1222,
-    "move20": 0.0123,
+    "move20": 0.0112,
     "move_norm": 0.0068,
-    "big_days": 9,
-    "corr20": 0.5275,
-    "corr_norm": 0.2382,
-    "breadth": 0.2174,
-    "qqq_vs_spy": 0.0009,
-    "rsp_vs_spy": 0.0281,
-    "iwm_vs_spy": 0.0119,
+    "big_days": 8,
+    "corr20": 0.4888,
+    "corr_norm": 0.2394,
+    "breadth": 0.3043,
+    "qqq_vs_spy": -0.0069,
+    "rsp_vs_spy": 0.0257,
+    "iwm_vs_spy": -0.0058,
     "world": [
      {
       "symbol": "^N225",
       "name": "Japan (Nikkei 225)",
-      "as_of": "2026-12-08",
-      "day": 0.006,
-      "month": 0.0444,
-      "from_high": -0.1711
+      "as_of": "2026-12-07",
+      "day": -0.0054,
+      "month": -0.0238,
+      "from_high": -0.1761
      },
      {
       "symbol": "^HSI",
       "name": "Hong Kong (Hang Seng)",
       "as_of": "2026-12-08",
-      "day": 0.0106,
-      "month": -0.0761,
-      "from_high": -0.1923
+      "day": 0.009,
+      "month": -0.0776,
+      "from_high": -0.1936
      },
      {
       "symbol": "^FTSE",
       "name": "UK (FTSE 100)",
-      "as_of": "2026-12-07",
-      "day": 0.0001,
-      "month": 0.0284,
-      "from_high": 0.0
+      "as_of": "2026-12-08",
+      "day": -0.0019,
+      "month": 0.016,
+      "from_high": -0.0019
      },
      {
       "symbol": "^STOXX50E",
       "name": "Europe (Euro Stoxx 50)",
-      "as_of": "2026-12-07",
-      "day": -0.0021,
-      "month": 0.0029,
-      "from_high": -0.0554
+      "as_of": "2026-12-08",
+      "day": 0.002,
+      "month": -0.0143,
+      "from_high": -0.0535
      }
     ],
-    "leader": "industry",
-    "vix": 23.26,
-    "vix_change": 0.1677,
+    "leader": "energy",
+    "vix": 21.83,
+    "vix_change": 0.1218,
     "crash_search": 1.08,
     "q_kind": "jumpy",
-    "q_move": -0.0564,
-    "q_vol": 0.1985,
+    "q_move": -0.0497,
+    "q_vol": 0.1984,
     "q_dip": -0.1135
    }
   },
@@ -428198,6 +428499,10 @@
     [
      "2026-12-07",
      644.13
+    ],
+    [
+     "2026-12-08",
+     647.19
     ]
    ]
   }

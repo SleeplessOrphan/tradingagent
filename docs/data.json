@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2026-12-08T06:37:18+00:00",
+ "generated_at": "2026-12-08T10:24:03+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -203121,6 +203121,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-12-08-923",
+   "started_at": "2026-12-08T10:22:54+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "skipped_budget",
+   "outcome_label": "Skipped: budget",
+   "tier": "strong",
+   "windows_won": null,
+   "windows": null,
+   "reason": "next planner call could cost up to $1.22, which would go over the loop's $52.13 share of the $25 monthly budget (spent $50.95; the rest is kept for the AI Judges)",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-12-07-922",
    "started_at": "2026-12-07T23:41:52+00:00",
    "title": null,
@@ -223490,7 +223512,7 @@
    "planner_failed": 116,
    "failed_gate": 93,
    "error": 115,
-   "skipped_budget": 15
+   "skipped_budget": 16
   }
  },
  "curves": {
@@ -236690,6 +236712,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-12-08T1022",
+   "started_at": "2026-12-08T10:22:54+00:00",
+   "tier": "strong",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-12-08-923",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "skipped_budget",
+     "why": "Skipped: the AI budget is used up.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "strong",
+     "cost_usd": 0
+    }
+   ],
+   "cost_usd": 0,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-12-07T2341",
    "started_at": "2026-12-07T23:41:52+00:00",
    "tier": "strong",
@@ -238760,121 +238806,6 @@
    ],
    "cost_usd": 0.6197,
    "headline": "No change of champion. 2 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-12-02T0247",
-   "started_at": "2026-12-02T02:47:51+00:00",
-   "tier": "mid",
-   "champion_key": "c806_dynamic_0_505_hurdle_durin",
-   "champion": {
-    "return": 1.0743686260653966,
-    "worst_dip": -0.1859277399159649,
-    "trades": 107,
-    "win_rate": 0.4485981308411215,
-    "score": 0.129784,
-    "dev_score": 0.117665,
-    "dev_return": 0.716325
-   },
-   "ideas": [
-    {
-     "id": "2026-12-02-861",
-     "title": "Calm-uptrend SPY bull-put spread companion",
-     "change_type": "strategy",
-     "hypothesis": "Kirsten's main target is earning in calm, rising markets where v15 stands aside or bleeds slightly (e.g. W2 -7.8%, W3 -4.6%, W5 -4.1%). Past calm-uptrend SPY single-call overlays (837, 840, 843, 846, 849, 860) bled theta and hurt W3, whereas v14 proved SPY credit spreads work. Adding a tiny, strictly gated SPY bull-put credit spread only in calm uptrends collects time decay without altering v15 in jumpy markets.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: Reject because the code does not implement the claimed companion trade or its position-state gate, independently of the backtest scores. No concrete look-ahead or protected-file change was identified. It would also have failed the score test: its average score across the six test periods was not higher than the champion's by enough; it did clearly worse than the champion in the most recent six months; it never traded; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed); challenger_real_prices.",
-     "numbers": {
-      "return": 0.0,
-      "worst_dip": 0.0,
-      "trades": 0,
-      "win_rate": null,
-      "score": 0.0,
-      "dev_score": 0.0,
-      "dev_return": 0.0
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "mid",
-     "cost_usd": 0.317873
-    },
-    {
-     "id": "2026-12-02-862",
-     "title": "Smooth vol-scaled conviction hurdle on v15",
-     "change_type": "trade_filter",
-     "hypothesis": "v15 won by adding a dynamic 0.505 hurdle during high vol, and promising_but_rejected (attempts 279, 284, 316, 334, 305) showed that slightly higher conviction hurdles (0.503-0.508) consistently lifted dev_score to 0.133-0.136. Replacing v15's single high-vol step with a smooth linear ramp from 0.500 to 0.508 as trailing realized vol rises from its 50th to 85th percentile should trim low-conviction whipsaw entries in W2, W3, and W5 while preserving W1's strong trend trades.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.0,
-      "worst_dip": 0.0,
-      "trades": 0,
-      "win_rate": null,
-      "score": 0.0,
-      "dev_score": 0.0,
-      "dev_return": 0.0
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "mid",
-     "cost_usd": 0.157964
-    },
-    {
-     "id": "2026-12-02-863",
-     "title": "Per-symbol open-risk cap at 3pct equity",
-     "change_type": "sizing",
-     "hypothesis": "v15 suffers 11.6% to 16.8% drawdowns in W2, W4, and W5 when multiple 2.18%-risk calls stack on the same high-beta name (e.g. NVDA or AAPL) before a pullback. Kirsten's suggested_ideas #5 specifically recommends a 3% per-symbol risk cap as a sizing overlay. Capping open risk per symbol at 3.0% of equity prevents concentrated single-name drawdowns while keeping v15's full 2.18% sizing and 6-position diversification across symbols.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.0,
-      "worst_dip": 0.0,
-      "trades": 0,
-      "win_rate": null,
-      "score": 0.0,
-      "dev_score": 0.0,
-      "dev_return": 0.0
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "mid",
-     "cost_usd": 0.194846
-    }
-   ],
-   "cost_usd": 0.6707,
-   "headline": "No change of champion. 0 of 3 ideas made money over 3 years."
   }
  ],
  "promising": [

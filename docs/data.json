@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2026-12-08T20:58:40+00:00",
+ "generated_at": "2026-12-08T22:17:52+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -203121,6 +203121,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-12-08-924",
+   "started_at": "2026-12-08T22:16:54+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "skipped_budget",
+   "outcome_label": "Skipped: budget",
+   "tier": "strong",
+   "windows_won": null,
+   "windows": null,
+   "reason": "next planner call could cost up to $1.22, which would go over the loop's $52.13 share of the $25 monthly budget (spent $50.95; the rest is kept for the AI Judges)",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-12-08-923",
    "started_at": "2026-12-08T10:22:54+00:00",
    "title": null,
@@ -223512,7 +223534,7 @@
    "planner_failed": 116,
    "failed_gate": 93,
    "error": 115,
-   "skipped_budget": 16
+   "skipped_budget": 17
   }
  },
  "curves": {
@@ -236748,6 +236770,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-12-08T2216",
+   "started_at": "2026-12-08T22:16:54+00:00",
+   "tier": "strong",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-12-08-924",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "skipped_budget",
+     "why": "Skipped: the AI budget is used up.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "strong",
+     "cost_usd": 0
+    }
+   ],
+   "cost_usd": 0,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-12-08T1022",
    "started_at": "2026-12-08T10:22:54+00:00",
    "tier": "strong",
@@ -238725,122 +238771,6 @@
     }
    ],
    "cost_usd": 0.63,
-   "headline": "No change of champion. 2 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-12-02T0301",
-   "started_at": "2026-12-02T03:01:59+00:00",
-   "tier": "mid",
-   "champion_key": "c806_dynamic_0_505_hurdle_durin",
-   "champion": {
-    "return": 1.0528722670447759,
-    "worst_dip": -0.1859277399159649,
-    "trades": 109,
-    "win_rate": 0.44036697247706424,
-    "score": 0.127399,
-    "dev_score": 0.115094,
-    "dev_return": 0.701305
-   },
-   "ideas": [
-    {
-     "id": "2026-12-02-864",
-     "title": "Calm-uptrend SPY signal overlay on v15",
-     "change_type": "strategy",
-     "hypothesis": "Kirsten's main target is earning in calm, rising markets where the champion stands aside or drifts slightly negative (e.g. W2 and W5). Past calm SPY overlays (840, 843, 846) failed because they doubled total trade count and blew up W3. Gating a gentle SPY long signal strictly on low VIX (<16) and confirmed uptrend (SPY > 50-day SMA and 20-day SMA > 50-day SMA) inside v15's existing position limits targets calm uptrends without altering jumpy-market behavior.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": -0.04065040276013532,
-      "worst_dip": -0.1690418901306734,
-      "trades": 33,
-      "win_rate": 0.36363636363636365,
-      "score": -0.016471,
-      "dev_score": -0.010534,
-      "dev_return": -0.007665
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "mid",
-     "cost_usd": 0.298022
-    },
-    {
-     "id": "2026-12-02-865",
-     "title": "Extend v15 target expiry to 40 DTE",
-     "change_type": "strategy",
-     "hypothesis": "v15 holds single 2% OTM options for up to 15 days using target_dte=35 (min 25, max 50). Extending target_dte to 40 (min 30, max 55)\u2014which previously proved beneficial in v10\u2014reduces daily theta bleed during slow or choppy stretches (W2, W3, W5) while preserving the 2% OTM convexity that drives W1 and W4 gains.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~40 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.047432808147449323,
-      "worst_dip": -0.1059212602812627,
-      "trades": 22,
-      "win_rate": 0.36363636363636365,
-      "score": 0.001994,
-      "dev_score": -0.00127,
-      "dev_return": 0.021995
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 40,
-      "min_dte": 30,
-      "max_dte": 55,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "mid",
-     "cost_usd": 0.14245
-    },
-    {
-     "id": "2026-12-02-866",
-     "title": "High-vol risk throttle overlay on v15",
-     "change_type": "sizing",
-     "hypothesis": "v15 already raises its entry hurdle to 0.505 in high volatility, yet still risks the full 2.18% of equity per trade when it does enter, leading to -16.8% drawdown in W2 and -12.9% in W5. Trimming position size only during elevated volatility preserves W1 and W4 upside while directly reducing drawdowns in turbulent windows.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, bets more when more confident, max 6 open.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: Reject because the implementation does not isolate position sizing from signal generation and potentially candidate selection. No concrete look-ahead or protected-file change was found. It would also have failed the score test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in the most recent six months; its worst dip was more than 5 points bigger than the champion's; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed); sharpe_not_much_worse; recovery_not_much_longer.",
-     "numbers": {
-      "return": 0.4437111044782045,
-      "worst_dip": -0.3070083311692928,
-      "trades": 214,
-      "win_rate": 0.32242990654205606,
-      "score": 0.045253,
-      "dev_score": 0.037906,
-      "dev_return": 0.298458
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "size_by_confidence": true,
-      "max_open_positions": 6
-     },
-     "tier": "mid",
-     "cost_usd": 0.179274
-    }
-   ],
-   "cost_usd": 0.6197,
    "headline": "No change of champion. 2 of 3 ideas made money over 3 years."
   }
  ],

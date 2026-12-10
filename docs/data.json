@@ -45,10 +45,6 @@
  "summary": {
   "upcoming": [
    {
-    "event": "Fed rate decision",
-    "date": "2026-12-09"
-   },
-   {
     "event": "CPI inflation report",
     "date": "2026-12-10"
    },
@@ -63,6 +59,10 @@
    {
     "event": "Jobs report",
     "date": "2027-01-08"
+   },
+   {
+    "event": "Fed rate decision",
+    "date": "2027-01-27"
    }
   ],
   "structures": [
@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2026-12-09T23:15:03+00:00",
+ "generated_at": "2026-12-10T05:21:54+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -235961,14 +235961,84 @@
  },
  "kronos": {
   "model": "NeoQuasar/Kronos-small",
-  "checked": 15,
-  "kronos_right": 0.2667,
-  "same_days": 10,
-  "kronos_right_same_days": 0.2,
-  "champion_right": 0.4,
-  "agree": 0.4,
-  "logged": 40,
+  "checked": 20,
+  "kronos_right": 0.2,
+  "same_days": 15,
+  "kronos_right_same_days": 0.1333,
+  "champion_right": 0.5333,
+  "agree": 0.3333,
+  "logged": 45,
   "latest": [
+   {
+    "run_at": "2026-12-10T05:20:54+00:00",
+    "date": "2026-12-09",
+    "symbol": "NVDA",
+    "horizon": "5",
+    "p_up": "1.0",
+    "exp_return": "0.21313",
+    "last_close": "132.89",
+    "samples": "30",
+    "model": "Kronos-small",
+    "recon_error": "0.01174",
+    "typical_move": "0.07065",
+    "sane": "False"
+   },
+   {
+    "run_at": "2026-12-10T05:20:54+00:00",
+    "date": "2026-12-09",
+    "symbol": "MSFT",
+    "horizon": "5",
+    "p_up": "0.8667",
+    "exp_return": "0.06129",
+    "last_close": "457.83",
+    "samples": "30",
+    "model": "Kronos-small",
+    "recon_error": "0.00086",
+    "typical_move": "0.04406",
+    "sane": "True"
+   },
+   {
+    "run_at": "2026-12-10T05:20:54+00:00",
+    "date": "2026-12-09",
+    "symbol": "AAPL",
+    "horizon": "5",
+    "p_up": "0.0",
+    "exp_return": "-0.07216",
+    "last_close": "352.37",
+    "samples": "30",
+    "model": "Kronos-small",
+    "recon_error": "-0.00012",
+    "typical_move": "0.03049",
+    "sane": "False"
+   },
+   {
+    "run_at": "2026-12-10T05:20:54+00:00",
+    "date": "2026-12-09",
+    "symbol": "QQQ",
+    "horizon": "5",
+    "p_up": "0.5333",
+    "exp_return": "0.00379",
+    "last_close": "653.61",
+    "samples": "30",
+    "model": "Kronos-small",
+    "recon_error": "-0.00652",
+    "typical_move": "0.03057",
+    "sane": "True"
+   },
+   {
+    "run_at": "2026-12-10T05:20:54+00:00",
+    "date": "2026-12-09",
+    "symbol": "SPY",
+    "horizon": "5",
+    "p_up": "0.7667",
+    "exp_return": "0.01458",
+    "last_close": "724.61",
+    "samples": "30",
+    "model": "Kronos-small",
+    "recon_error": "-3e-05",
+    "typical_move": "0.01711",
+    "sane": "True"
+   },
    {
     "run_at": "2026-12-09T01:02:16+00:00",
     "date": "2026-12-08",
@@ -236037,76 +236107,6 @@
     "model": "Kronos-small",
     "recon_error": "0.00732",
     "typical_move": "0.01716",
-    "sane": "True"
-   },
-   {
-    "run_at": "2026-12-08T03:52:21+00:00",
-    "date": "2026-12-07",
-    "symbol": "NVDA",
-    "horizon": "5",
-    "p_up": "1.0",
-    "exp_return": "0.27546",
-    "last_close": "130.77",
-    "samples": "30",
-    "model": "Kronos-small",
-    "recon_error": "-0.02237",
-    "typical_move": "0.07065",
-    "sane": "False"
-   },
-   {
-    "run_at": "2026-12-08T03:52:21+00:00",
-    "date": "2026-12-07",
-    "symbol": "MSFT",
-    "horizon": "5",
-    "p_up": "0.7667",
-    "exp_return": "0.03826",
-    "last_close": "458.79",
-    "samples": "30",
-    "model": "Kronos-small",
-    "recon_error": "-0.00396",
-    "typical_move": "0.04406",
-    "sane": "True"
-   },
-   {
-    "run_at": "2026-12-08T03:52:21+00:00",
-    "date": "2026-12-07",
-    "symbol": "AAPL",
-    "horizon": "5",
-    "p_up": "0.0",
-    "exp_return": "-0.06568",
-    "last_close": "349.41",
-    "samples": "30",
-    "model": "Kronos-small",
-    "recon_error": "0.00325",
-    "typical_move": "0.03004",
-    "sane": "False"
-   },
-   {
-    "run_at": "2026-12-08T03:52:21+00:00",
-    "date": "2026-12-07",
-    "symbol": "QQQ",
-    "horizon": "5",
-    "p_up": "0.4",
-    "exp_return": "-0.00628",
-    "last_close": "644.13",
-    "samples": "30",
-    "model": "Kronos-small",
-    "recon_error": "0.0041",
-    "typical_move": "0.03295",
-    "sane": "True"
-   },
-   {
-    "run_at": "2026-12-08T03:52:21+00:00",
-    "date": "2026-12-07",
-    "symbol": "SPY",
-    "horizon": "5",
-    "p_up": "0.8333",
-    "exp_return": "0.01091",
-    "last_close": "721.09",
-    "samples": "30",
-    "model": "Kronos-small",
-    "recon_error": "0.00113",
-    "typical_move": "0.01693",
     "sane": "True"
    }
   ]

@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2026-12-10T08:38:49+00:00",
+ "generated_at": "2026-12-10T13:46:49+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -203121,6 +203121,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-12-10-927",
+   "started_at": "2026-12-10T13:45:55+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "skipped_budget",
+   "outcome_label": "Skipped: budget",
+   "tier": "strong",
+   "windows_won": null,
+   "windows": null,
+   "reason": "next planner call could cost up to $1.21, which would go over the loop's $52.13 share of the $25 monthly budget (spent $50.95; the rest is kept for the AI Judges)",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-12-09-926",
    "started_at": "2026-12-09T23:14:04+00:00",
    "title": null,
@@ -223578,7 +223600,7 @@
    "planner_failed": 116,
    "failed_gate": 93,
    "error": 115,
-   "skipped_budget": 19
+   "skipped_budget": 20
   }
  },
  "curves": {
@@ -236844,6 +236866,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-12-10T1345",
+   "started_at": "2026-12-10T13:45:55+00:00",
+   "tier": "strong",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-12-10-927",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "skipped_budget",
+     "why": "Skipped: the AI budget is used up.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "strong",
+     "cost_usd": 0
+    }
+   ],
+   "cost_usd": 0,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-12-09T2314",
    "started_at": "2026-12-09T23:14:04+00:00",
    "tier": "strong",
@@ -238548,121 +238594,6 @@
     }
    ],
    "cost_usd": 0.663,
-   "headline": "No change of champion. 1 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-12-02T0511",
-   "started_at": "2026-12-02T05:11:10+00:00",
-   "tier": "mid",
-   "champion_key": "c806_dynamic_0_505_hurdle_durin",
-   "champion": {
-    "return": 0.8822724605933427,
-    "worst_dip": -0.18001529043201137,
-    "trades": 110,
-    "win_rate": 0.42727272727272725,
-    "score": 0.107518,
-    "dev_score": 0.099906,
-    "dev_return": 0.612666
-   },
-   "ideas": [
-    {
-     "id": "2026-12-02-873",
-     "title": "Calm-uptrend micro SPY call overlay on v15",
-     "change_type": "strategy",
-     "hypothesis": "Kirsten's main target is earning in calm uptrends where v15 stands aside or bleeds small (W2 score -0.120, W5 score -0.061). Attempt 867 showed strong W5 improvement (+0.185 vs -0.061) but altered v15's base trade count and hurt W1/W3. Layering a tiny, strictly isolated SPY call overlay only during calm contango uptrends leaves v15's jumpy-market behavior untouched.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": -0.03612804258398483,
-      "worst_dip": -0.16754359965792132,
-      "trades": 36,
-      "win_rate": 0.3611111111111111,
-      "score": -0.016098,
-      "dev_score": -0.01138,
-      "dev_return": -0.004891
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "mid",
-     "cost_usd": 0.302161
-    },
-    {
-     "id": "2026-12-02-874",
-     "title": "Per-symbol 3pct open-risk cap on v15",
-     "change_type": "sizing",
-     "hypothesis": "Kirsten's suggested idea #5 recommends a 3% per-symbol open-risk cap to prevent concentrated losses. Attempt 863 tried this but produced 0 trades due to an implementation bug, so it remains untested. Because v15 risks 2.18% per trade, capping per-symbol open risk at 3% stops v15 from stacking multiple overlapping single calls on the same losing ticker during choppy windows (W2 dd -16.8%, W5 dd -10.0%) while preserving W1's single-entry winners.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: No concrete look-ahead or protected-file change was found. Reject because the challenger filters signal history instead of enforcing the claimed exposure cap; retest the unchanged champion with an order-entry check that compares existing same-symbol open risk plus proposed trade risk against 3% of current equity. It would also have failed the score test: its average score across the six test periods was not higher than the champion's by enough; it beat the champion in too few of the six test periods (one good stretch is not enough); it did clearly worse than the champion in the most recent six months; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed); sharpe_not_much_worse; recovery_not_much_longer.",
-     "numbers": {
-      "return": 0.5391946714056586,
-      "worst_dip": -0.17966225673440284,
-      "trades": 106,
-      "win_rate": 0.42452830188679247,
-      "score": 0.07155,
-      "dev_score": 0.112301,
-      "dev_return": 0.719282
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "mid",
-     "cost_usd": 0.188162
-    },
-    {
-     "id": "2026-12-02-875",
-     "title": "VIX backwardation +0.005 call hurdle on v15",
-     "change_type": "trade_filter",
-     "hypothesis": "v15's biggest win came from raising the call hurdle to 0.505 during high realized volatility. Adding VIX term-structure (VIX / VIX3M) in attempt 868 produced the highest dev_score (0.0745) among recent challengers despite a trade-count mismatch. Raising the call hurdle by +0.005 only when VIX is in backwardation (VIX > VIX3M) avoids buying overpriced single calls during acute vol spikes in W2/W3/W5 while keeping normal contango markets 100% identical to v15.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.0,
-      "worst_dip": 0.0,
-      "trades": 0,
-      "win_rate": null,
-      "score": 0.0,
-      "dev_score": 0.0,
-      "dev_return": 0.0
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "mid",
-     "cost_usd": 0.149922
-    }
-   ],
-   "cost_usd": 0.6402,
    "headline": "No change of champion. 1 of 3 ideas made money over 3 years."
   }
  ],

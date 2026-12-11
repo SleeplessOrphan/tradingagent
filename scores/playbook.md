@@ -1,4 +1,4 @@
-# Market playbook (as of 2026-12-10)
+# Market playbook (as of 2026-12-11)
 
 Fitted on 3 years (about 36 months) that the versions were also chosen on. Small samples and hindsight: treat as advice, never as a rule. Live results decide.
 
@@ -15,7 +15,6 @@ Over 34 months the current version beat simply holding the S&P 500 in 14.
 - **change in the 10-year interest rate over the last month** is low: in the 12 months like this we beat the S&P 58% of the time (us +0.4% a month vs S&P -0.4%); best version most often: Breadth rule: short holds only when over 60% of stocks are above their 50-day average (3 of 12).
 - **change in the US dollar over the last month** is high: in the 11 months like this we beat the S&P 36% of the time (us +1.8% a month vs S&P +2.0%); best version most often: Current version + earnings lottery tickets (0.75% each) (3 of 11).
 - **Fed, inflation and jobs announcements in the coming month** is low: in the 14 months like this we beat the S&P 29% of the time (us -0.6% a month vs S&P +0.7%); best version most often: Current version + earnings lottery tickets (0.75% each) (3 of 14).
-- **sector fund that led the last month** is energy: in the 8 months like this we beat the S&P 75% of the time (us +0.3% a month vs S&P -0.1%); best version most often: v6: v5 without SPY (2 of 8).
 
 ## All entries
 

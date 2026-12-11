@@ -159292,8 +159292,8 @@
   },
   "live": {
    "from": "2026-11-28",
-   "to": "2026-12-10",
-   "days": 11,
+   "to": "2026-12-11",
+   "days": 12,
    "start": 100000.0,
    "end": 100000.0,
    "profit": 0.0,
@@ -159308,7 +159308,7 @@
    "lowest_on": "2026-11-28"
   },
   "live_dip_pct": 0.0,
-  "live_days": 11,
+  "live_days": 12,
   "live_first_equity": 100000.0
  },
  "magic8": {
@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2026-12-11T09:58:16+00:00",
+ "generated_at": "2026-12-11T15:06:29+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -235685,6 +235685,10 @@
    [
     "2026-12-10",
     100000.0
+   ],
+   [
+    "2026-12-11",
+    100000.0
    ]
   ],
   "trades": 0
@@ -235734,6 +235738,10 @@
     ],
     [
      "2026-12-10",
+     100000.0
+    ],
+    [
+     "2026-12-11",
      100000.0
     ]
    ],
@@ -235789,6 +235797,10 @@
     [
      "2026-12-10",
      100000.0
+    ],
+    [
+     "2026-12-11",
+     100000.0
     ]
    ],
    "profit": 0.0,
@@ -235842,6 +235854,10 @@
     ],
     [
      "2026-12-10",
+     100000.0
+    ],
+    [
+     "2026-12-11",
      100000.0
     ]
    ],
@@ -235897,13 +235913,27 @@
     [
      "2026-12-10",
      96751.56
+    ],
+    [
+     "2026-12-11",
+     96677.42
     ]
    ],
-   "profit": -3248.44,
-   "return": -0.03248,
-   "worst_dip": -0.04748
+   "profit": -3322.58,
+   "return": -0.03323,
+   "worst_dip": -0.04821
   },
   "days": [
+   {
+    "date": "2026-12-11",
+    "a1": 100000.0,
+    "a2": 100000.0,
+    "a3": 100000.0,
+    "a1_day": 0.0,
+    "a2_day": 0.0,
+    "a3_day": 0.0,
+    "spy": 96677.42
+   },
    {
     "date": "2026-12-10",
     "a1": 100000.0,
@@ -236186,7 +236216,7 @@
   ]
  },
  "calibration": {
-  "generated_at": "2026-12-11T09:51:44+00:00",
+  "generated_at": "2026-12-11T15:00:31+00:00",
   "backtest": {
    "n": 3635,
    "claimed": 0.5448,
@@ -236223,17 +236253,17 @@
    "verdict": "On average it says it is 54% sure and is right 46% of the time: less often than it claims (overconfident by 8 points). (3635 forecasts)"
   },
   "live": {
-   "n": 17,
-   "claimed": 0.5419,
-   "actual": 0.7059,
-   "gap": 0.2949,
-   "brier": 0.2373,
+   "n": 22,
+   "claimed": 0.5415,
+   "actual": 0.7727,
+   "gap": 0.3324,
+   "brier": 0.2314,
    "bands": [
     {
      "band": "50%-55%",
-     "n": 15,
+     "n": 20,
      "claimed": 0.54,
-     "actual": 0.8
+     "actual": 0.85
     },
     {
      "band": "55%-60%",
@@ -236244,7 +236274,7 @@
    ],
    "no_view": 13,
    "waiting": 20,
-   "verdict": "On average it says it is 54% sure and is right 71% of the time: more often than it claims (too cautious by 16 points). (17 forecasts)"
+   "verdict": "On average it says it is 54% sure and is right 77% of the time: more often than it claims (too cautious by 23 points). (22 forecasts)"
   },
   "live_account2": {
    "n": 1,
@@ -236266,6 +236296,106 @@
   }
  },
  "skips": [
+  {
+   "run_at": "2026-12-11T15:00:30+00:00",
+   "date": "2026-12-10",
+   "symbol": "NVDA",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-12-11T15:00:30+00:00",
+   "date": "2026-12-10",
+   "symbol": "QQQ",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-12-11T15:00:30+00:00",
+   "date": "2026-12-10",
+   "symbol": "AAPL",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-12-11T15:00:30+00:00",
+   "date": "2026-12-10",
+   "symbol": "MSFT",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-12-11T15:00:30+00:00",
+   "date": "2026-12-10",
+   "symbol": "SPY",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-12-11T14:57:42+00:00",
+   "date": "2026-12-10",
+   "symbol": "NVDA",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-12-11T14:57:42+00:00",
+   "date": "2026-12-10",
+   "symbol": "QQQ",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-12-11T14:57:42+00:00",
+   "date": "2026-12-10",
+   "symbol": "AAPL",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-12-11T14:57:42+00:00",
+   "date": "2026-12-10",
+   "symbol": "MSFT",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-12-11T14:57:42+00:00",
+   "date": "2026-12-10",
+   "symbol": "SPY",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "1"
+  },
   {
    "run_at": "2026-12-10T14:59:01+00:00",
    "date": "2026-12-09",
@@ -236765,106 +236895,6 @@
    "stage": "signal",
    "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
    "account": "1"
-  },
-  {
-   "run_at": "2026-12-03T15:01:47+00:00",
-   "date": "2026-12-02",
-   "symbol": "NVDA",
-   "p_up": "0.46",
-   "model_key": "c806_dynamic_0_505_hurdle_durin",
-   "stage": "signal",
-   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
-   "account": "3"
-  },
-  {
-   "run_at": "2026-12-03T15:01:47+00:00",
-   "date": "2026-12-02",
-   "symbol": "QQQ",
-   "p_up": "0.46",
-   "model_key": "c806_dynamic_0_505_hurdle_durin",
-   "stage": "signal",
-   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
-   "account": "3"
-  },
-  {
-   "run_at": "2026-12-03T15:01:47+00:00",
-   "date": "2026-12-02",
-   "symbol": "AAPL",
-   "p_up": "0.46",
-   "model_key": "c806_dynamic_0_505_hurdle_durin",
-   "stage": "signal",
-   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
-   "account": "3"
-  },
-  {
-   "run_at": "2026-12-03T15:01:47+00:00",
-   "date": "2026-12-02",
-   "symbol": "MSFT",
-   "p_up": "0.46",
-   "model_key": "c806_dynamic_0_505_hurdle_durin",
-   "stage": "signal",
-   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
-   "account": "3"
-  },
-  {
-   "run_at": "2026-12-03T15:01:47+00:00",
-   "date": "2026-12-02",
-   "symbol": "SPY",
-   "p_up": "0.46",
-   "model_key": "c806_dynamic_0_505_hurdle_durin",
-   "stage": "signal",
-   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
-   "account": "3"
-  },
-  {
-   "run_at": "2026-12-03T14:58:57+00:00",
-   "date": "2026-12-02",
-   "symbol": "NVDA",
-   "p_up": "0.46",
-   "model_key": "c806_dynamic_0_505_hurdle_durin",
-   "stage": "signal",
-   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
-   "account": "1"
-  },
-  {
-   "run_at": "2026-12-03T14:58:57+00:00",
-   "date": "2026-12-02",
-   "symbol": "QQQ",
-   "p_up": "0.46",
-   "model_key": "c806_dynamic_0_505_hurdle_durin",
-   "stage": "signal",
-   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
-   "account": "1"
-  },
-  {
-   "run_at": "2026-12-03T14:58:57+00:00",
-   "date": "2026-12-02",
-   "symbol": "AAPL",
-   "p_up": "0.46",
-   "model_key": "c806_dynamic_0_505_hurdle_durin",
-   "stage": "signal",
-   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
-   "account": "1"
-  },
-  {
-   "run_at": "2026-12-03T14:58:57+00:00",
-   "date": "2026-12-02",
-   "symbol": "MSFT",
-   "p_up": "0.46",
-   "model_key": "c806_dynamic_0_505_hurdle_durin",
-   "stage": "signal",
-   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
-   "account": "1"
-  },
-  {
-   "run_at": "2026-12-03T14:58:57+00:00",
-   "date": "2026-12-02",
-   "symbol": "SPY",
-   "p_up": "0.46",
-   "model_key": "c806_dynamic_0_505_hurdle_durin",
-   "stage": "signal",
-   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
-   "account": "1"
   }
  ],
  "live_check": {
@@ -236874,10 +236904,10 @@
    0.5
   ],
   "backtest_available": true,
-  "live_forecasts": 60,
+  "live_forecasts": 65,
   "live_trade_rows": 0,
-  "live_balance_rows": 66,
-  "live_forecasts_by_champion": 35,
+  "live_balance_rows": 67,
+  "live_forecasts_by_champion": 40,
   "forecasts": {
    "matched": 5,
    "mean_abs_diff": 0.0,
@@ -243559,10 +243589,10 @@
   ]
  },
  "shadow": {
-  "generated_at": "2026-12-11T09:52:02+00:00",
+  "generated_at": "2026-12-11T15:00:36+00:00",
   "start": "2026-11-30",
   "base": "v15",
-  "days": 9,
+  "days": 10,
   "tracks": [
    {
     "id": "v15",
@@ -243603,6 +243633,10 @@
      ],
      [
       "2026-12-10",
+      100000.0
+     ],
+     [
+      "2026-12-11",
       100000.0
      ]
     ],
@@ -243835,6 +243869,31 @@
       "date": "2026-12-10",
       "symbol": "SPY",
       "p_up": 0.46
+     },
+     {
+      "date": "2026-12-11",
+      "symbol": "AAPL",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-12-11",
+      "symbol": "MSFT",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-12-11",
+      "symbol": "NVDA",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-12-11",
+      "symbol": "QQQ",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-12-11",
+      "symbol": "SPY",
+      "p_up": 0.46
      }
     ]
    },
@@ -243878,10 +243937,14 @@
      [
       "2026-12-10",
       99525.56
+     ],
+     [
+      "2026-12-11",
+      99345.72
      ]
     ],
-    "return": -0.004744404202843722,
-    "worst_dip": -0.015907758216588075,
+    "return": -0.0065427868615216545,
+    "worst_dip": -0.017685969190368356,
     "trades": 1
    },
    {
@@ -243923,6 +243986,10 @@
      ],
      [
       "2026-12-10",
+      100000.0
+     ],
+     [
+      "2026-12-11",
       100000.0
      ]
     ],
@@ -243970,6 +244037,10 @@
      [
       "2026-12-10",
       100000.0
+     ],
+     [
+      "2026-12-11",
+      100000.0
      ]
     ],
     "return": 0.0,
@@ -244015,6 +244086,10 @@
      ],
      [
       "2026-12-10",
+      100000.0
+     ],
+     [
+      "2026-12-11",
       100000.0
      ]
     ],
@@ -244062,6 +244137,10 @@
      [
       "2026-12-10",
       100000.0
+     ],
+     [
+      "2026-12-11",
+      100000.0
      ]
     ],
     "return": 0.0,
@@ -244107,6 +244186,10 @@
      ],
      [
       "2026-12-10",
+      100000.0
+     ],
+     [
+      "2026-12-11",
       100000.0
      ]
     ],
@@ -244154,6 +244237,10 @@
      [
       "2026-12-10",
       100000.0
+     ],
+     [
+      "2026-12-11",
+      100000.0
      ]
     ],
     "return": 0.0,
@@ -244200,10 +244287,14 @@
      [
       "2026-12-10",
       99452.24
+     ],
+     [
+      "2026-12-11",
+      99255.09
      ]
     ],
-    "return": -0.005477580757013212,
-    "worst_dip": -0.01732514913942118,
+    "return": -0.007449064850114762,
+    "worst_dip": -0.019273147293788817,
     "trades": 1
    },
    {
@@ -244246,10 +244337,14 @@
      [
       "2026-12-10",
       98904.48
+     ],
+     [
+      "2026-12-11",
+      98510.19
      ]
     ],
-    "return": -0.010955161514026424,
-    "worst_dip": -0.0342423749669617,
+    "return": -0.014898129700229634,
+    "worst_dip": -0.03809250535833775,
     "trades": 1
    },
    {
@@ -244292,10 +244387,14 @@
      [
       "2026-12-10",
       98266.88
+     ],
+     [
+      "2026-12-11",
+      98087.04
      ]
     ],
-    "return": -0.017331188063723135,
-    "worst_dip": -0.017331188063723135,
+    "return": -0.019129570722400957,
+    "worst_dip": -0.019129570722400957,
     "trades": 2
    },
    {
@@ -244338,10 +244437,14 @@
      [
       "2026-12-10",
       99547.52
+     ],
+     [
+      "2026-12-11",
+      99360.36
      ]
     ],
-    "return": -0.004524789689440256,
-    "worst_dip": -0.015923881968716525,
+    "return": -0.00639637759081646,
+    "worst_dip": -0.01777403849442849,
     "trades": 1
    },
    {
@@ -244384,10 +244487,14 @@
      [
       "2026-12-10",
       98266.88
+     ],
+     [
+      "2026-12-11",
+      98087.04
      ]
     ],
-    "return": -0.017331188063723135,
-    "worst_dip": -0.017331188063723135,
+    "return": -0.019129570722400957,
+    "worst_dip": -0.019129570722400957,
     "trades": 2
    },
    {
@@ -244430,10 +244537,14 @@
      [
       "2026-12-10",
       99525.56
+     ],
+     [
+      "2026-12-11",
+      99345.72
      ]
     ],
-    "return": -0.004744404202843722,
-    "worst_dip": -0.015907758216588075,
+    "return": -0.0065427868615216545,
+    "worst_dip": -0.017685969190368356,
     "trades": 1
    },
    {
@@ -244476,10 +244587,14 @@
      [
       "2026-12-10",
       98266.88
+     ],
+     [
+      "2026-12-11",
+      98087.04
      ]
     ],
-    "return": -0.017331188063723135,
-    "worst_dip": -0.017331188063723135,
+    "return": -0.019129570722400957,
+    "worst_dip": -0.019129570722400957,
     "trades": 2
    },
    {
@@ -244522,10 +244637,14 @@
      [
       "2026-12-10",
       98266.88
+     ],
+     [
+      "2026-12-11",
+      98087.04
      ]
     ],
-    "return": -0.017331188063723135,
-    "worst_dip": -0.017331188063723135,
+    "return": -0.019129570722400957,
+    "worst_dip": -0.019129570722400957,
     "trades": 2
    },
    {
@@ -244572,10 +244691,14 @@
      [
       "2026-12-10",
       98642.56
+     ],
+     [
+      "2026-12-11",
+      98081.09
      ]
     ],
-    "return": -0.013574369068320546,
-    "worst_dip": -0.04670208363974637,
+    "return": -0.01918913277244927,
+    "worst_dip": -0.05212828341817832,
     "trades": 1,
     "entries": [
      {
@@ -244584,10 +244707,10 @@
       "kind": "call",
       "price": 16.357,
       "qty": 3,
-      "exit_date": "2026-12-10",
+      "exit_date": "2026-12-11",
       "reason": "end of backtest",
-      "exit_price": 11.832,
-      "pnl": -1357.44
+      "exit_price": 9.961,
+      "pnl": -1918.91
      }
     ],
     "forecasts": [
@@ -244840,6 +244963,31 @@
       "date": "2026-12-10",
       "symbol": "SPY",
       "p_up": 0.5
+     },
+     {
+      "date": "2026-12-11",
+      "symbol": "AAPL",
+      "p_up": 0.5436
+     },
+     {
+      "date": "2026-12-11",
+      "symbol": "MSFT",
+      "p_up": 0.5989
+     },
+     {
+      "date": "2026-12-11",
+      "symbol": "NVDA",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-11",
+      "symbol": "QQQ",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-11",
+      "symbol": "SPY",
+      "p_up": 0.5
      }
     ]
    }
@@ -244909,9 +245057,13 @@
       [
        "2026-12-10",
        98579.63
+      ],
+      [
+       "2026-12-11",
+       98301.9
       ]
      ],
-     "return": -0.01420369999999993,
+     "return": -0.016981000000000024,
      "trades": 2,
      "closed": 1,
      "open": 1,
@@ -244942,8 +245094,8 @@
        "cost": 2268.79,
        "why": "moved least like the others",
        "pnl": null,
-       "last_price": 1.7939,
-       "open_pnl": -354.7
+       "last_price": 1.5414,
+       "open_pnl": -624.12
       }
      ]
     },
@@ -244988,6 +245140,10 @@
       ],
       [
        "2026-12-10",
+       100000.0
+      ],
+      [
+       "2026-12-11",
        100000.0
       ]
      ],
@@ -245040,9 +245196,13 @@
       [
        "2026-12-10",
        99249.46
+      ],
+      [
+       "2026-12-11",
+       99197.92
       ]
      ],
-     "return": -0.007505399999999884,
+     "return": -0.00802080000000005,
      "trades": 1,
      "closed": 0,
      "open": 1,
@@ -245058,8 +245218,8 @@
        "cost": 1770.29,
        "why": "calm and 0.9% under 350",
        "pnl": null,
-       "last_price": 5.0987,
-       "open_pnl": -781.14
+       "last_price": 4.841,
+       "open_pnl": -831.14
       }
      ]
     },
@@ -245105,9 +245265,13 @@
       [
        "2026-12-10",
        98248.35
+      ],
+      [
+       "2026-12-11",
+       98181.02
       ]
      ],
-     "return": -0.017516499999999935,
+     "return": -0.018189799999999923,
      "trades": 2,
      "closed": 1,
      "open": 1,
@@ -245138,8 +245302,8 @@
        "cost": 2134.61,
        "why": "loner, above its 50-day average",
        "pnl": null,
-       "last_price": 3.8486,
-       "open_pnl": -1014.67
+       "last_price": 3.6241,
+       "open_pnl": -1080.0
       }
      ]
     },
@@ -245185,9 +245349,13 @@
       [
        "2026-12-10",
        99276.36
+      ],
+      [
+       "2026-12-11",
+       99166.61
       ]
      ],
-     "return": -0.007236400000000032,
+     "return": -0.008333900000000005,
      "trades": 3,
      "closed": 1,
      "open": 2,
@@ -245218,8 +245386,8 @@
        "cost": 2268.79,
        "why": "moved least like the others",
        "pnl": null,
-       "last_price": 1.7939,
-       "open_pnl": -354.7
+       "last_price": 1.5414,
+       "open_pnl": -624.12
       },
       {
        "date": "2026-12-03",
@@ -245231,8 +245399,8 @@
        "cost": 1770.29,
        "why": "calm and 0.9% under 350",
        "pnl": null,
-       "last_price": 5.0987,
-       "open_pnl": -781.14
+       "last_price": 4.841,
+       "open_pnl": -831.14
       }
      ]
     },
@@ -245277,6 +245445,10 @@
       ],
       [
        "2026-12-10",
+       100000.0
+      ],
+      [
+       "2026-12-11",
        100000.0
       ]
      ],
@@ -245331,6 +245503,10 @@
       [
        "2026-12-10",
        100000.0
+      ],
+      [
+       "2026-12-11",
+       100000.0
       ]
      ],
      "return": 0.0,
@@ -245384,9 +245560,13 @@
       [
        "2026-12-10",
        99198.59
+      ],
+      [
+       "2026-12-11",
+       99104.78
       ]
      ],
-     "return": -0.008014100000000024,
+     "return": -0.008952199999999966,
      "trades": null,
      "closed": 0,
      "open": null,
@@ -245444,6 +245624,10 @@
       [
        "2026-12-10",
        100000.0
+      ],
+      [
+       "2026-12-11",
+       100000.0
       ]
      ],
      "return": 0.0,
@@ -245495,6 +245679,10 @@
       [
        "2026-12-10",
        100000.0
+      ],
+      [
+       "2026-12-11",
+       100000.0
       ]
      ],
      "return": 0.0,
@@ -245509,20 +245697,18 @@
   }
  },
  "scorecard": {
-  "generated_at": "2026-12-11T09:56:56+00:00",
+  "generated_at": "2026-12-11T15:05:29+00:00",
   "start": "2026-11-30",
   "accounts": [
    {
     "name": "Account 1 (champion)",
     "health": {
-     "status": "problem",
+     "status": "ok",
      "trading_days": 10,
-     "days_with_runs": 9,
-     "runs": 62,
+     "days_with_runs": 10,
+     "runs": 63,
      "expected_runs": 60,
-     "missing_days": [
-      "2026-12-11"
-     ],
+     "missing_days": [],
      "errors": 0,
      "warnings": 0,
      "positions_recovered": 0,
@@ -245540,7 +245726,7 @@
     },
     "signals": {
      "status": "ok",
-     "matched": 35,
+     "matched": 40,
      "same_direction": 1.0,
      "mean_abs_diff": 0.0
     },
@@ -245551,22 +245737,20 @@
     },
     "forecasts": {
      "status": "ok",
-     "checked": 17,
-     "right": 0.706,
-     "verdict": "On average it says it is 54% sure and is right 71% of the time: more often than it claims (too cautious by 16 points). (17 forecasts)"
+     "checked": 22,
+     "right": 0.773,
+     "verdict": "On average it says it is 54% sure and is right 77% of the time: more often than it claims (too cautious by 23 points). (22 forecasts)"
     }
    },
    {
     "name": "Account 2 (champion + AI check)",
     "health": {
-     "status": "problem",
+     "status": "ok",
      "trading_days": 10,
-     "days_with_runs": 9,
-     "runs": 62,
+     "days_with_runs": 10,
+     "runs": 63,
      "expected_runs": 60,
-     "missing_days": [
-      "2026-12-11"
-     ],
+     "missing_days": [],
      "errors": 0,
      "warnings": 0,
      "positions_recovered": 0,
@@ -245601,14 +245785,12 @@
    {
     "name": "Account 3 (champion at 5%, no brakes)",
     "health": {
-     "status": "problem",
+     "status": "ok",
      "trading_days": 10,
-     "days_with_runs": 9,
-     "runs": 62,
+     "days_with_runs": 10,
+     "runs": 63,
      "expected_runs": 60,
-     "missing_days": [
-      "2026-12-11"
-     ],
+     "missing_days": [],
      "errors": 0,
      "warnings": 0,
      "positions_recovered": 0,
@@ -245626,7 +245808,7 @@
     },
     "signals": {
      "status": "ok",
-     "matched": 35,
+     "matched": 40,
      "same_direction": 1.0,
      "mean_abs_diff": 0.0
     },
@@ -245666,7 +245848,7 @@
    }
   },
   "fills": {
-   "generated_at": "2026-12-11T09:51:45+00:00",
+   "generated_at": "2026-12-11T15:00:31+00:00",
    "now": {
     "iv_multiplier": 1.15,
     "iv_floor": 0.12,
@@ -245684,7 +245866,7 @@
    "verdict": "Option prices: no real quotes logged yet. Fills: no real fills yet. Needs 20 more quotes and 10 more fills before suggesting new settings."
   },
   "drift": {
-   "generated_at": "2026-12-11T09:51:46+00:00",
+   "generated_at": "2026-12-11T15:00:32+00:00",
    "rules": {
     "window": 20,
     "min_n": 10,
@@ -245767,29 +245949,29 @@
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "AAPL",
-     "recent_n": 3,
-     "recent_right": 0.333,
-     "longrun_n": 3,
-     "longrun_right": 0.333,
+     "recent_n": 4,
+     "recent_right": 0.5,
+     "longrun_n": 4,
+     "longrun_right": 0.5,
      "since": "2026-12-01",
      "flag": null
     },
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "MSFT",
-     "recent_n": 3,
-     "recent_right": 0.667,
-     "longrun_n": 3,
-     "longrun_right": 0.667,
+     "recent_n": 4,
+     "recent_right": 0.75,
+     "longrun_n": 4,
+     "longrun_right": 0.75,
      "since": "2026-12-01",
      "flag": null
     },
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "NVDA",
-     "recent_n": 3,
+     "recent_n": 4,
      "recent_right": 1.0,
-     "longrun_n": 3,
+     "longrun_n": 4,
      "longrun_right": 1.0,
      "since": "2026-12-01",
      "flag": null
@@ -245797,9 +245979,9 @@
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "QQQ",
-     "recent_n": 3,
+     "recent_n": 4,
      "recent_right": 1.0,
-     "longrun_n": 3,
+     "longrun_n": 4,
      "longrun_right": 1.0,
      "since": "2026-12-01",
      "flag": null
@@ -245807,9 +245989,9 @@
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "SPY",
-     "recent_n": 3,
+     "recent_n": 4,
      "recent_right": 1.0,
-     "longrun_n": 3,
+     "longrun_n": 4,
      "longrun_right": 1.0,
      "since": "2026-12-01",
      "flag": null
@@ -245851,29 +246033,29 @@
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "AAPL",
-     "recent_n": 3,
-     "recent_right": 0.333,
-     "longrun_n": 3,
-     "longrun_right": 0.333,
+     "recent_n": 4,
+     "recent_right": 0.5,
+     "longrun_n": 4,
+     "longrun_right": 0.5,
      "since": "2026-12-01",
      "flag": null
     },
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "MSFT",
-     "recent_n": 3,
-     "recent_right": 0.667,
-     "longrun_n": 3,
-     "longrun_right": 0.667,
+     "recent_n": 4,
+     "recent_right": 0.75,
+     "longrun_n": 4,
+     "longrun_right": 0.75,
      "since": "2026-12-01",
      "flag": null
     },
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "NVDA",
-     "recent_n": 3,
+     "recent_n": 4,
      "recent_right": 1.0,
-     "longrun_n": 3,
+     "longrun_n": 4,
      "longrun_right": 1.0,
      "since": "2026-12-01",
      "flag": null
@@ -245881,9 +246063,9 @@
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "QQQ",
-     "recent_n": 3,
+     "recent_n": 4,
      "recent_right": 1.0,
-     "longrun_n": 3,
+     "longrun_n": 4,
      "longrun_right": 1.0,
      "since": "2026-12-01",
      "flag": null
@@ -245891,9 +246073,9 @@
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "SPY",
-     "recent_n": 3,
+     "recent_n": 4,
      "recent_right": 1.0,
-     "longrun_n": 3,
+     "longrun_n": 4,
      "longrun_right": 1.0,
      "since": "2026-12-01",
      "flag": null
@@ -246137,7 +246319,7 @@
    }
   },
   "montecarlo": {
-   "generated_at": "2026-12-11T09:51:46+00:00",
+   "generated_at": "2026-12-11T15:00:32+00:00",
    "champion": "c806_dynamic_0_505_hurdle_durin",
    "period": [
     "2024-01-02",
@@ -246172,7 +246354,7 @@
   },
   "health": {
    "account1": {
-    "at": "2026-12-10T14:57:16+00:00",
+    "at": "2026-12-11T14:57:42+00:00",
     "mode": "trade",
     "status": "ok",
     "checks": {
@@ -246188,7 +246370,7 @@
     "reasons": []
    },
    "account3": {
-    "at": "2026-12-10T14:59:00+00:00",
+    "at": "2026-12-11T15:00:29+00:00",
     "mode": "trade",
     "status": "ok",
     "checks": {
@@ -423261,22 +423443,22 @@
   ]
  },
  "playbook": {
-  "generated_at": "2026-12-11T09:56:59+00:00",
+  "generated_at": "2026-12-11T15:05:31+00:00",
   "base": "v7",
-  "as_of": "2026-12-10",
+  "as_of": "2026-12-11",
   "months": 34,
   "beat_spy_months": 14,
   "caveat": "Fitted on 3 years (about 36 months) that the versions were also chosen on. Small samples and hindsight: treat as advice, never as a rule. Live results decide.",
   "today": {
-   "breadth": 0.0435,
-   "trend": -0.0404,
-   "vix": 26.23,
-   "vix_trend": 0.4997,
-   "vix_term": 1.0155,
-   "rv_iv": 1.039,
-   "rates": -0.069,
-   "dollar": 0.0313,
-   "leader": "energy",
+   "breadth": 0.1304,
+   "trend": -0.0406,
+   "vix": 25.61,
+   "vix_trend": 0.3695,
+   "vix_term": 1.0039,
+   "rv_iv": 1.0654,
+   "rates": -0.224,
+   "dollar": 0.025,
+   "leader": "industry",
    "events": 1.0
   },
   "today_entries": [
@@ -423423,19 +423605,6 @@
     "most_often_best_name": "Current version + earnings lottery tickets (0.75% each)",
     "best_count": 3,
     "about": "Fed, inflation and jobs announcements in the coming month"
-   },
-   {
-    "indicator": "leader",
-    "band": "energy",
-    "range": null,
-    "months": 8,
-    "beat_spy_share": 0.75,
-    "avg_ours": 0.0029,
-    "avg_spy": -0.0013,
-    "most_often_best": "v6",
-    "most_often_best_name": "v6: v5 without SPY",
-    "best_count": 2,
-    "about": "sector fund that led the last month"
    }
   ],
   "entries": [
@@ -423910,11 +424079,11 @@
   ],
   "market_now": {
    "headline": "Jumpy",
-   "label": "Jumpy: over the last 3 months the S&P moved -7.7%, jumpiness 21% a year, biggest fall 11.3%.",
+   "label": "Jumpy: over the last 3 months the S&P moved -7.3%, jumpiness 21% a year, biggest fall 11.3%.",
    "lines": [
     {
      "lens": "Trend",
-     "text": "The S&P is 6.2% below its 50-day average, 3.4% below its 20-day average and 4.0% below its 200-day average. Last week -4.8%, last month -6.2%, 9.7% below its high of the past year."
+     "text": "The S&P is 6.1% below its 50-day average, 3.0% below its 20-day average and 4.1% below its 200-day average. Last week -3.4%, last month -7.4%, 9.7% below its high of the past year."
     },
     {
      "lens": "Calm or jumpy",
@@ -423922,23 +424091,23 @@
     },
     {
      "lens": "Fear",
-     "text": "The VIX (the market's fear gauge) is 26, up 40% in a month; Google searches for \"stock market crash\" are 1.1x usual."
+     "text": "The VIX (the market's fear gauge) is 26, up 33% in a month; Google searches for \"stock market crash\" are 1.1x usual."
     },
     {
      "lens": "Stocks together or apart",
-     "text": "Big stocks are moving together more than usual (how alike their daily moves are: 0.50, usual 0.23, where 1 = all the same). 4% are above their 50-day average."
+     "text": "Big stocks are moving together more than usual (how alike their daily moves are: 0.50, usual 0.23, where 1 = all the same). 13% are above their 50-day average."
     },
     {
      "lens": "Tech",
-     "text": "Tech (QQQ) is lagging the S&P over the last month (-1.1% against it). The sector fund that led: energy."
+     "text": "Tech (QQQ) is lagging the S&P over the last month (-0.8% against it). The sector fund that led: industry."
     },
     {
      "lens": "Big or broad",
-     "text": "The equal-weight S&P (RSP, every company counted the same) is ahead of the normal S&P over the last month (+3.0%), so most stocks are joining in; small companies (Russell 2000, IWM) are ahead of it (+0.8%)."
+     "text": "The equal-weight S&P (RSP, every company counted the same) is ahead of the normal S&P over the last month (+3.8%), so most stocks are joining in; small companies (Russell 2000, IWM) are ahead of it (+1.8%), a sign of confidence."
     },
     {
      "lens": "World markets",
-     "text": "Last close: Japan (Nikkei 225) -3.8% on the day, -6.0% over a month; Hong Kong (Hang Seng) -0.9% on the day, -7.4% over a month; UK (FTSE 100) -1.6% on the day, -1.5% over a month; Europe (Euro Stoxx 50) -2.6% on the day, -6.8% over a month. Shown for context only: we can only trade US-listed funds and shares."
+     "text": "Last close: Japan (Nikkei 225) +0.8% on the day, -1.1% over a month; Hong Kong (Hang Seng) -0.9% on the day, -7.4% over a month; UK (FTSE 100) -1.2% on the day, -1.1% over a month; Europe (Euro Stoxx 50) -1.5% on the day, -5.8% over a month. Shown for context only: we can only trade US-listed funds and shares."
     }
    ],
    "suits": [
@@ -423947,33 +424116,33 @@
    ],
    "caveat": "Description only: nothing here changes what any version trades. 'What has done best' quotes past studies on real option prices (Jan 2024 to Oct 2026), judged with hindsight on few periods.",
    "readings": {
-    "as_of": "2026-12-10",
-    "vs_20": -0.0336,
-    "vs_50": -0.0622,
-    "vs_200": -0.0404,
-    "week": -0.0481,
-    "month": -0.062,
+    "as_of": "2026-12-11",
+    "vs_20": -0.0301,
+    "vs_50": -0.0608,
+    "vs_200": -0.0406,
+    "week": -0.034,
+    "month": -0.0742,
     "from_high": -0.0971,
     "high_date": "2026-10-06",
-    "vol20": 0.2725,
+    "vol20": 0.2728,
     "vol_norm": 0.1222,
-    "move20": 0.0119,
-    "move_norm": 0.0069,
+    "move20": 0.0118,
+    "move_norm": 0.0068,
     "big_days": 8,
-    "corr20": 0.4966,
-    "corr_norm": 0.2326,
-    "breadth": 0.0435,
-    "qqq_vs_spy": -0.011,
-    "rsp_vs_spy": 0.0299,
-    "iwm_vs_spy": 0.0079,
+    "corr20": 0.4961,
+    "corr_norm": 0.2314,
+    "breadth": 0.1304,
+    "qqq_vs_spy": -0.0078,
+    "rsp_vs_spy": 0.0376,
+    "iwm_vs_spy": 0.0179,
     "world": [
      {
       "symbol": "^N225",
       "name": "Japan (Nikkei 225)",
-      "as_of": "2026-12-11",
-      "day": -0.0376,
-      "month": -0.0601,
-      "from_high": -0.2045
+      "as_of": "2026-12-10",
+      "day": 0.0077,
+      "month": -0.0107,
+      "from_high": -0.1735
      },
      {
       "symbol": "^HSI",
@@ -423987,26 +424156,26 @@
       "symbol": "^FTSE",
       "name": "UK (FTSE 100)",
       "as_of": "2026-12-11",
-      "day": -0.0164,
-      "month": -0.0151,
-      "from_high": -0.0254
+      "day": -0.0123,
+      "month": -0.011,
+      "from_high": -0.0214
      },
      {
       "symbol": "^STOXX50E",
       "name": "Europe (Euro Stoxx 50)",
       "as_of": "2026-12-11",
-      "day": -0.0256,
-      "month": -0.0679,
-      "from_high": -0.0896
+      "day": -0.0154,
+      "month": -0.0582,
+      "from_high": -0.0801
      }
     ],
-    "leader": "energy",
-    "vix": 26.23,
-    "vix_change": 0.4027,
+    "leader": "industry",
+    "vix": 25.61,
+    "vix_change": 0.3269,
     "crash_search": 1.08,
     "q_kind": "jumpy",
-    "q_move": -0.0771,
-    "q_vol": 0.2055,
+    "q_move": -0.0731,
+    "q_vol": 0.2054,
     "q_dip": -0.1135
    }
   },
@@ -428539,6 +428708,10 @@
     [
      "2026-12-10",
      632.21
+    ],
+    [
+     "2026-12-11",
+     634.355
     ]
    ]
   }

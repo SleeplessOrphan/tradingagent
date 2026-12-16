@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2026-12-15T20:59:21+00:00",
+ "generated_at": "2026-12-16T04:14:35+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -203121,6 +203121,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-12-16-935",
+   "started_at": "2026-12-16T04:13:37+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "skipped_budget",
+   "outcome_label": "Skipped: budget",
+   "tier": "strong",
+   "windows_won": null,
+   "windows": null,
+   "reason": "next planner call could cost up to $1.20, which would go over the loop's $52.13 share of the $25 monthly budget (spent $50.95; the rest is kept for the AI Judges)",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-12-15-934",
    "started_at": "2026-12-15T08:24:24+00:00",
    "title": null,
@@ -223754,7 +223776,7 @@
    "planner_failed": 116,
    "failed_gate": 93,
    "error": 115,
-   "skipped_budget": 27
+   "skipped_budget": 28
   }
  },
  "curves": {
@@ -237140,6 +237162,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-12-16T0413",
+   "started_at": "2026-12-16T04:13:37+00:00",
+   "tier": "strong",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-12-16-935",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "skipped_budget",
+     "why": "Skipped: the AI budget is used up.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "strong",
+     "cost_usd": 0
+    }
+   ],
+   "cost_usd": 0,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-12-15T0824",
    "started_at": "2026-12-15T08:24:24+00:00",
    "tier": "strong",
@@ -238108,122 +238154,6 @@
     }
    ],
    "cost_usd": 1.4124,
-   "headline": "No change of champion. 2 of 3 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-12-02T1048",
-   "started_at": "2026-12-02T10:48:20+00:00",
-   "tier": "strong",
-   "champion_key": "c806_dynamic_0_505_hurdle_durin",
-   "champion": {
-    "return": 0.8822724605933427,
-    "worst_dip": -0.18001529043201137,
-    "trades": 110,
-    "win_rate": 0.42727272727272725,
-    "score": 0.107518,
-    "dev_score": 0.099906,
-    "dev_return": 0.612666
-   },
-   "ideas": [
-    {
-     "id": "2026-12-02-897",
-     "title": "Relax SPY credit spread IV rank in calm uptrends",
-     "change_type": "strategy",
-     "hypothesis": "Kirsten's main target is earning during calm, rising markets (like Jul 2025-Mar 2026) without crowding out or altering the champion's single-call trades in jumpy markets. Recent attempts to add SPY call overlays (n=873, 876, 888, 894) suffered from theta decay in slow grinds or crowded out tech call slots. Since v14/v15 already trades SPY via Deflow bull-put credit spreads (requiring IV - RV >= 2% and IV rank >= 40%), relaxing the IV rank floor to 20% and IV-RV spread to 1.0% specifically when SPY is in a calm uptrend (Close > SMA50 and 20-day realized vol < 14%) lets the strategy collect steady theta decay in slow bull grinds.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.0,
-      "worst_dip": 0.0,
-      "trades": 0,
-      "win_rate": null,
-      "score": 0.0,
-      "dev_score": 0.0,
-      "dev_return": 0.0
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "strong",
-     "cost_usd": 0.560536
-    },
-    {
-     "id": "2026-12-02-898",
-     "title": "Cap duplicate symbol entries at 1.1pct risk",
-     "change_type": "sizing",
-     "hypothesis": "In n=874, a hard 3% per-symbol open-risk cap (Kirsten's suggested idea #5) raised the mean dev score from 0.0996 to 0.1123 and cut Window 2 drawdown from 15.7% to 6.3%, but failed the gate because blocking the second entry on big winners reduced Window 4 return (from 0.181 to 0.068). In n=886, a soft scaling attempt failed to trade due to an implementation bug (`size_by_confidence: true` zeroed out trades). By keeping the champion's exact sizing engine and simply capping the `risk_per_trade_pct` of a second concurrent position in the same symbol at 1.10% (making total symbol risk 2.18% + 1.10% = 3.28%), we preserve the 3% per-symbol risk discipline in losing windows while still participating in follow-on winning signals in Windows 1 and 4.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, bets more when more confident, max 6 open.",
-     "outcome": "rejected_by_adversary",
-     "why": "The checking AI rejected it: The challenger implements a signal-spacing rule, not a cap on concurrent positions. Enforce the cap in the sizing step using actual open positions and risk; the rejection does not depend on the backtest scores. It would also have failed the score test: its average score across the six test periods was not higher than the champion's by enough; it did clearly worse than the champion in the most recent six months; it did clearly worse than the champion in at least one of the six test periods (no backsliding allowed).",
-     "numbers": {
-      "return": 0.7056054203675772,
-      "worst_dip": -0.10474137644719561,
-      "trades": 77,
-      "win_rate": 0.4805194805194805,
-      "score": 0.090167,
-      "dev_score": 0.088186,
-      "dev_return": 0.533903
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "size_by_confidence": true,
-      "max_open_positions": 6
-     },
-     "tier": "strong",
-     "cost_usd": 0.494484
-    },
-    {
-     "id": "2026-12-02-899",
-     "title": "Dynamic 0.503 QQQ call hurdle below SMA50",
-     "change_type": "trade_filter",
-     "hypothesis": "Symbol-group research shows index funds (SPY, QQQ) have only a 25.4% win rate on single bought calls (-0.129 return) compared to 37.9% on mega-tech (+0.182 return), because index options rarely deliver the explosive moves needed for 2% OTM calls to overcome theta decay during choppy or corrective phases. While v6/v14 addressed SPY, QQQ still trades as a single 2% OTM call even during market pullbacks (Windows 2, 3, and 5). Adding a mild 0.503 probability hurdle specifically on QQQ single calls when QQQ is below its 50-day SMA filters out low-conviction index call losses in Windows 2, 3, and 5 while leaving Window 1 and 4 uptrends and all single-stock (AAPL, MSFT, NVDA) trades completely untouched.",
-     "built": "3 working version(s); the best one trades single options, enters at 50% up / 58% down confidence, first strike 2% from the price, options ~35 days to expiry, holds up to 15 days, stops out at 50% of max loss, risks 2.18% per trade, max 6 open.",
-     "outcome": "not_selected",
-     "why": "Not sent to the final test: another idea in the same cycle scored higher on the test periods (only the best one of each cycle goes forward).",
-     "numbers": {
-      "return": 0.41909548014846343,
-      "worst_dip": -0.3643764588043442,
-      "trades": 213,
-      "win_rate": 0.3333333333333333,
-      "score": 0.043059,
-      "dev_score": 0.047029,
-      "dev_return": 0.339719
-     },
-     "strategy_changes": {
-      "up_threshold": 0.5,
-      "structure": "single",
-      "strike_offset_pct": 0.02,
-      "target_dte": 35,
-      "min_dte": 25,
-      "max_dte": 50,
-      "hold_days": 15,
-      "stop_loss_pct": 0.5,
-      "risk_per_trade_pct": 0.0218,
-      "max_open_positions": 6
-     },
-     "tier": "strong",
-     "cost_usd": 0.334752
-    }
-   ],
-   "cost_usd": 1.3898,
    "headline": "No change of champion. 2 of 3 ideas made money over 3 years."
   }
  ],

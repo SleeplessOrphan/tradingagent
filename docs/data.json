@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2026-12-17T16:59:40+00:00",
+ "generated_at": "2026-12-17T17:10:11+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -203121,6 +203121,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-12-17-940",
+   "started_at": "2026-12-17T17:09:17+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "skipped_budget",
+   "outcome_label": "Skipped: budget",
+   "tier": "strong",
+   "windows_won": null,
+   "windows": null,
+   "reason": "next planner call could cost up to $1.20, which would go over the loop's $52.13 share of the $25 monthly budget (spent $50.95; the rest is kept for the AI Judges)",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-12-17-939",
    "started_at": "2026-12-17T10:51:53+00:00",
    "title": null,
@@ -223864,7 +223886,7 @@
    "planner_failed": 116,
    "failed_gate": 93,
    "error": 115,
-   "skipped_budget": 32
+   "skipped_budget": 33
   }
  },
  "curves": {
@@ -237310,6 +237332,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-12-17T1709",
+   "started_at": "2026-12-17T17:09:17+00:00",
+   "tier": "strong",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-12-17-940",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "skipped_budget",
+     "why": "Skipped: the AI budget is used up.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "strong",
+     "cost_usd": 0
+    }
+   ],
+   "cost_usd": 0,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-12-17T1051",
    "started_at": "2026-12-17T10:51:53+00:00",
    "tier": "strong",
@@ -238003,30 +238049,6 @@
     }
    ],
    "cost_usd": 0.1373,
-   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-12-02T1533",
-   "started_at": "2026-12-02T15:33:18+00:00",
-   "tier": "strong",
-   "champion_key": "c806_dynamic_0_505_hurdle_durin",
-   "champion": null,
-   "ideas": [
-    {
-     "id": "2026-12-02-910",
-     "title": "Choppy-regime 4.3pct per-symbol cap with 2.25pct base risk",
-     "change_type": "sizing",
-     "hypothesis": "Attempt 903 ('Regime-gated 4.3pct per-symbol cap in choppy markets') was the only recent challenger to beat the champion v15 on mean dev score (0.112651 vs 0.099542, +0.0131), massively improving Windows 2 (+0.029) and 3 (+0.052) while leaving Window 1 untouched. It only failed wins_enough_windows because Window 4 (-0.0107) and Window 5 (-0.0049) slipped slightly. Attempt 909 was queued to fix this by nudging base risk_per_trade_pct from 2.18% to 2.25% (within the proven v9 2.3% range), which restores upside in Windows 4 and 5 while keeping the 2-position-per-symbol choppy-regime cap intact, but 909 was skipped due to budget.",
-     "built": null,
-     "outcome": "skipped_budget",
-     "why": "Skipped: the AI budget is used up.",
-     "numbers": null,
-     "strategy_changes": {},
-     "tier": "strong",
-     "cost_usd": 0.132052
-    }
-   ],
-   "cost_usd": 0.1321,
    "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
   }
  ],

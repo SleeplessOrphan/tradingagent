@@ -1,4 +1,4 @@
-# Market playbook (as of 2026-12-17)
+# Market playbook (as of 2026-12-18)
 
 Fitted on 3 years (about 36 months) that the versions were also chosen on. Small samples and hindsight: treat as advice, never as a rule. Live results decide.
 
@@ -34,9 +34,9 @@ Over 34 months the current version beat simply holding the S&P 500 in 14.
 - change in the 10-year interest rate over the last month, high (0.077 to 0.497): 11 months, beat S&P 18%, us +0.9% vs S&P +3.4%, best most often: v6: v5 without SPY.
 - change in the 10-year interest rate over the last month, low (-0.348 to -0.057): 12 months, beat S&P 58%, us +0.4% vs S&P -0.4%, best most often: Breadth rule: short holds only when over 60% of stocks are above their 50-day average.
 - change in the 10-year interest rate over the last month, middle (-0.046 to 0.072): 11 months, beat S&P 46%, us +0.1% vs S&P +1.4%, best most often: v5: single options, 5-day hold.
-- how much the S&P actually moved versus what options expected, high (0.872 to 2.0196): 11 months, beat S&P 36%, us +0.9% vs S&P +2.2%, best most often: v5: single options, 5-day hold.
-- how much the S&P actually moved versus what options expected, low (0.3968 to 0.661): 12 months, beat S&P 42%, us -0.6% vs S&P +0.3%, best most often: Rule: longer holds with a stop when fear (VIX) is above its 1-year median.
-- how much the S&P actually moved versus what options expected, middle (0.6616 to 0.8377): 11 months, beat S&P 46%, us +1.2% vs S&P +1.8%, best most often: v6: v5 without SPY.
+- how much the S&P actually moved versus what options expected, high (0.872 to 2.0197): 11 months, beat S&P 36%, us +0.9% vs S&P +2.2%, best most often: v5: single options, 5-day hold.
+- how much the S&P actually moved versus what options expected, low (0.397 to 0.6607): 12 months, beat S&P 42%, us -0.6% vs S&P +0.3%, best most often: Rule: longer holds with a stop when fear (VIX) is above its 1-year median.
+- how much the S&P actually moved versus what options expected, middle (0.6618 to 0.8373): 11 months, beat S&P 46%, us +1.2% vs S&P +1.8%, best most often: v6: v5 without SPY.
 - S&P 500 versus its 200-day average, high (0.1098 to 0.1431): 10 months, beat S&P 40%, us +0.5% vs S&P +0.6%, best most often: v6: v5 without SPY.
 - S&P 500 versus its 200-day average, low (-0.0281 to 0.0709): 12 months, beat S&P 50%, us +0.5% vs S&P +1.7%, best most often: v7: v6 + 15-day hold, -50% stop, 35-day options.
 - S&P 500 versus its 200-day average, middle (0.0765 to 0.1062): 12 months, beat S&P 33%, us +0.4% vs S&P +1.8%, best most often: Current version + earnings lottery tickets (0.75% each).

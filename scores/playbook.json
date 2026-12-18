@@ -1,19 +1,19 @@
 {
- "generated_at": "2026-12-18T16:58:55+00:00",
+ "generated_at": "2026-12-18T17:58:13+00:00",
  "base": "v7",
  "as_of": "2026-12-18",
  "months": 34,
  "beat_spy_months": 14,
  "caveat": "Fitted on 3 years (about 36 months) that the versions were also chosen on. Small samples and hindsight: treat as advice, never as a rule. Live results decide.",
  "today": {
-  "breadth": 0.3913,
-  "trend": -0.0054,
-  "vix": 18.01,
-  "vix_trend": -0.3667,
-  "vix_term": 0.8654,
-  "rv_iv": 1.6541,
-  "rates": -0.073,
-  "dollar": 0.0265,
+  "breadth": 0.3478,
+  "trend": -0.0082,
+  "vix": 18.27,
+  "vix_trend": -0.3576,
+  "vix_term": 0.8758,
+  "rv_iv": 1.6217,
+  "rates": -0.075,
+  "dollar": 0.0268,
   "leader": "tech",
   "events": 2.0
  },
@@ -81,6 +81,22 @@
    "most_often_best_name": "v6: v5 without SPY",
    "best_count": 2,
    "about": "change in market fear over the last month"
+  },
+  {
+   "indicator": "vix_term",
+   "band": "middle",
+   "range": [
+    0.8658,
+    0.8975
+   ],
+   "months": 10,
+   "beat_spy_share": 0.3,
+   "avg_ours": 0.0009,
+   "avg_spy": 0.0125,
+   "most_often_best": "v7",
+   "most_often_best_name": "v7: v6 + 15-day hold, -50% stop, 35-day options",
+   "best_count": 3,
+   "about": "short-term fear versus 3-month fear (above 1 = stress)"
   },
   {
    "indicator": "rv_iv",
@@ -1246,11 +1262,11 @@
  ],
  "market_now": {
   "headline": "Jumpy",
-  "label": "Jumpy: over the last 3 months the S&P moved -5.6%, jumpiness 22% a year, biggest fall 11.6%.",
+  "label": "Jumpy: over the last 3 months the S&P moved -5.9%, jumpiness 22% a year, biggest fall 11.6%.",
   "lines": [
    {
     "lens": "Trend",
-    "text": "The S&P is 1.6% below its 50-day average, 1.6% above its 20-day average and 0.5% below its 200-day average. Last week +3.5%, last month -0.1%, 6.3% below its high of the past year."
+    "text": "The S&P is 1.9% below its 50-day average, 1.4% above its 20-day average and 0.8% below its 200-day average. Last week +3.2%, last month -0.3%, 6.6% below its high of the past year."
    },
    {
     "lens": "Calm or jumpy",
@@ -1258,19 +1274,19 @@
    },
    {
     "lens": "Fear",
-    "text": "The VIX (the market's fear gauge) is 18, down 50% in a month; Google searches for \"stock market crash\" are 1.4x usual."
+    "text": "The VIX (the market's fear gauge) is 18, down 49% in a month; Google searches for \"stock market crash\" are 1.4x usual."
    },
    {
     "lens": "Stocks together or apart",
-    "text": "Big stocks are moving together more than usual (how alike their daily moves are: 0.54, usual 0.23, where 1 = all the same). 39% are above their 50-day average."
+    "text": "Big stocks are moving together more than usual (how alike their daily moves are: 0.53, usual 0.23, where 1 = all the same). 35% are above their 50-day average."
    },
    {
     "lens": "Tech",
-    "text": "Tech (QQQ) is leading the S&P over the last month (+2.7% against it). The sector fund that led: tech."
+    "text": "Tech (QQQ) is leading the S&P over the last month (+2.8% against it). The sector fund that led: tech."
    },
    {
     "lens": "Big or broad",
-    "text": "The equal-weight S&P (RSP, every company counted the same) is level with the normal S&P over the last month (+0.2%); small companies (Russell 2000, IWM) are level with it (-0.1%)."
+    "text": "The equal-weight S&P (RSP, every company counted the same) is level with the normal S&P over the last month (+0.0%); small companies (Russell 2000, IWM) are level with it (-0.3%)."
    },
    {
     "lens": "World markets",
@@ -1284,24 +1300,24 @@
   "caveat": "Description only: nothing here changes what any version trades. 'What has done best' quotes past studies on real option prices (Jan 2024 to Oct 2026), judged with hindsight on few periods.",
   "readings": {
    "as_of": "2026-12-18",
-   "vs_20": 0.0163,
-   "vs_50": -0.0164,
-   "vs_200": -0.0054,
-   "week": 0.0349,
-   "month": -0.0005,
-   "from_high": -0.0631,
+   "vs_20": 0.0135,
+   "vs_50": -0.0191,
+   "vs_200": -0.0082,
+   "week": 0.0319,
+   "month": -0.0034,
+   "from_high": -0.0658,
    "high_date": "2026-10-06",
-   "vol20": 0.2979,
+   "vol20": 0.2963,
    "vol_norm": 0.123,
-   "move20": 0.0133,
+   "move20": 0.0131,
    "move_norm": 0.0071,
    "big_days": 10,
-   "corr20": 0.5382,
+   "corr20": 0.5347,
    "corr_norm": 0.2314,
-   "breadth": 0.3913,
-   "qqq_vs_spy": 0.0272,
-   "rsp_vs_spy": 0.0022,
-   "iwm_vs_spy": -0.001,
+   "breadth": 0.3478,
+   "qqq_vs_spy": 0.0277,
+   "rsp_vs_spy": 0.0002,
+   "iwm_vs_spy": -0.003,
    "world": [
     {
      "symbol": "^N225",
@@ -1337,12 +1353,12 @@
     }
    ],
    "leader": "tech",
-   "vix": 18.01,
-   "vix_change": -0.4982,
+   "vix": 18.27,
+   "vix_change": -0.4909,
    "crash_search": 1.38,
    "q_kind": "jumpy",
-   "q_move": -0.0563,
-   "q_vol": 0.2184,
+   "q_move": -0.059,
+   "q_vol": 0.2177,
    "q_dip": -0.1163
   }
  },
@@ -5878,7 +5894,7 @@
    ],
    [
     "2026-12-18",
-    675.68
+    674.09
    ]
   ]
  }

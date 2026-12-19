@@ -45,10 +45,6 @@
  "summary": {
   "upcoming": [
    {
-    "event": "Monthly options expiry",
-    "date": "2026-12-18"
-   },
-   {
     "event": "Market holiday",
     "date": "2026-12-25"
    },
@@ -59,6 +55,10 @@
    {
     "event": "CPI inflation report",
     "date": "2027-01-13"
+   },
+   {
+    "event": "Monthly options expiry",
+    "date": "2027-01-15"
    },
    {
     "event": "Fed rate decision",
@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2026-12-18T23:28:39+00:00",
+ "generated_at": "2026-12-19T04:30:40+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -203121,6 +203121,28 @@
  ],
  "attempts": [
   {
+   "id": "2026-12-19-947",
+   "started_at": "2026-12-19T04:30:04+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "skipped_budget",
+   "outcome_label": "Skipped: budget",
+   "tier": "strong",
+   "windows_won": null,
+   "windows": null,
+   "reason": "next planner call could cost up to $1.20, which would go over the loop's $52.13 share of the $25 monthly budget (spent $50.95; the rest is kept for the AI Judges)",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0,
+   "coder_rounds": 0
+  },
+  {
    "id": "2026-12-18-946",
    "started_at": "2026-12-18T23:27:41+00:00",
    "title": null,
@@ -224018,7 +224040,7 @@
    "planner_failed": 116,
    "failed_gate": 93,
    "error": 115,
-   "skipped_budget": 39
+   "skipped_budget": 40
   }
  },
  "curves": {
@@ -237494,6 +237516,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2026-12-19T0430",
+   "started_at": "2026-12-19T04:30:04+00:00",
+   "tier": "strong",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2026-12-19-947",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "skipped_budget",
+     "why": "Skipped: the AI budget is used up.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "strong",
+     "cost_usd": 0
+    }
+   ],
+   "cost_usd": 0,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2026-12-18T2327",
    "started_at": "2026-12-18T23:27:41+00:00",
    "tier": "strong",
@@ -238174,30 +238220,6 @@
    "ideas": [
     {
      "id": "2026-12-06-918",
-     "title": null,
-     "change_type": null,
-     "hypothesis": null,
-     "built": null,
-     "outcome": "skipped_budget",
-     "why": "Skipped: the AI budget is used up.",
-     "numbers": null,
-     "strategy_changes": {},
-     "tier": "strong",
-     "cost_usd": 0
-    }
-   ],
-   "cost_usd": 0,
-   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-12-06T0133",
-   "started_at": "2026-12-06T01:33:50+00:00",
-   "tier": "strong",
-   "champion_key": null,
-   "champion": null,
-   "ideas": [
-    {
-     "id": "2026-12-06-917",
      "title": null,
      "change_type": null,
      "hypothesis": null,

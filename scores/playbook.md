@@ -12,7 +12,7 @@ Over 34 months the current version beat simply holding the S&P 500 in 14.
 - **short-term fear versus 3-month fear (above 1 = stress)** is low: in the 13 months like this we beat the S&P 46% of the time (us +0.4% a month vs S&P +0.9%); best version most often: v6: v5 without SPY (3 of 13).
 - **how much the S&P actually moved versus what options expected** is high: in the 11 months like this we beat the S&P 36% of the time (us +0.9% a month vs S&P +2.2%); best version most often: v5: single options, 5-day hold (3 of 11).
 - **change in the 10-year interest rate over the last month** is high: in the 11 months like this we beat the S&P 18% of the time (us +0.9% a month vs S&P +3.4%); best version most often: v6: v5 without SPY (3 of 11).
-- **change in the US dollar over the last month** is middle: in the 11 months like this we beat the S&P 64% of the time (us -0.4% a month vs S&P -0.6%); best version most often: v6: v5 without SPY (2 of 11).
+- **change in the US dollar over the last month** is high: in the 11 months like this we beat the S&P 36% of the time (us +1.8% a month vs S&P +2.0%); best version most often: Current version + earnings lottery tickets (0.75% each) (3 of 11).
 - **Fed, inflation and jobs announcements in the coming month** is low: in the 14 months like this we beat the S&P 29% of the time (us -0.6% a month vs S&P +0.7%); best version most often: Current version + earnings lottery tickets (0.75% each) (3 of 14).
 - **sector fund that led the last month** is tech: in the 12 months like this we beat the S&P 25% of the time (us +0.8% a month vs S&P +2.6%); best version most often: Rule: longer holds with a stop when fear (VIX) is above its 1-year median (2 of 12).
 

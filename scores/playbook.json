@@ -1,20 +1,20 @@
 {
- "generated_at": "2026-12-23T00:06:19+00:00",
+ "generated_at": "2026-12-23T15:06:27+00:00",
  "base": "v7",
- "as_of": "2026-12-22",
+ "as_of": "2026-12-23",
  "months": 34,
  "beat_spy_months": 14,
  "caveat": "Fitted on 3 years (about 36 months) that the versions were also chosen on. Small samples and hindsight: treat as advice, never as a rule. Live results decide.",
  "today": {
   "breadth": 0.3913,
-  "trend": -0.0048,
-  "vix": 17.35,
-  "vix_trend": -0.3482,
-  "vix_term": 0.8619,
-  "rv_iv": 1.221,
-  "rates": 0.093,
-  "dollar": -0.0034,
-  "leader": "energy",
+  "trend": -0.0032,
+  "vix": 16.7,
+  "vix_trend": -0.3665,
+  "vix_term": 0.8456,
+  "rv_iv": 1.2623,
+  "rates": 0.124,
+  "dollar": 0.0052,
+  "leader": "tech",
   "events": 2.0
  },
  "today_entries": [
@@ -52,17 +52,17 @@
   },
   {
    "indicator": "vix",
-   "band": "high",
+   "band": "middle",
    "range": [
-    17.35,
-    25.25
+    15.99,
+    16.89
    ],
    "months": 11,
-   "beat_spy_share": 0.455,
+   "beat_spy_share": 0.273,
    "avg_ours": 0.0019,
-   "avg_spy": 0.0141,
-   "most_often_best": "v7",
-   "most_often_best_name": "v7: v6 + 15-day hold, -50% stop, 35-day options",
+   "avg_spy": 0.0128,
+   "most_often_best": "v5",
+   "most_often_best_name": "v5: single options, 5-day hold",
    "best_count": 3,
    "about": "market fear (VIX)"
   },
@@ -81,6 +81,22 @@
    "most_often_best_name": "v6: v5 without SPY",
    "best_count": 2,
    "about": "change in market fear over the last month"
+  },
+  {
+   "indicator": "vix_term",
+   "band": "low",
+   "range": [
+    0.821,
+    0.8606
+   ],
+   "months": 13,
+   "beat_spy_share": 0.462,
+   "avg_ours": 0.0041,
+   "avg_spy": 0.0085,
+   "most_often_best": "v6",
+   "most_often_best_name": "v6: v5 without SPY",
+   "best_count": 3,
+   "about": "short-term fear versus 3-month fear (above 1 = stress)"
   },
   {
    "indicator": "rv_iv",
@@ -115,6 +131,22 @@
    "about": "change in the 10-year interest rate over the last month"
   },
   {
+   "indicator": "dollar",
+   "band": "middle",
+   "range": [
+    -0.0032,
+    0.011
+   ],
+   "months": 11,
+   "beat_spy_share": 0.636,
+   "avg_ours": -0.0035,
+   "avg_spy": -0.0064,
+   "most_often_best": "v6",
+   "most_often_best_name": "v6: v5 without SPY",
+   "best_count": 2,
+   "about": "change in the US dollar over the last month"
+  },
+  {
    "indicator": "events",
    "band": "low",
    "range": [
@@ -132,14 +164,14 @@
   },
   {
    "indicator": "leader",
-   "band": "energy",
+   "band": "tech",
    "range": null,
-   "months": 8,
-   "beat_spy_share": 0.75,
-   "avg_ours": 0.0029,
-   "avg_spy": -0.0013,
-   "most_often_best": "v6",
-   "most_often_best_name": "v6: v5 without SPY",
+   "months": 12,
+   "beat_spy_share": 0.25,
+   "avg_ours": 0.0075,
+   "avg_spy": 0.0264,
+   "most_often_best": "rule_vix",
+   "most_often_best_name": "Rule: longer holds with a stop when fear (VIX) is above its 1-year median",
    "best_count": 2,
    "about": "sector fund that led the last month"
   }
@@ -1230,35 +1262,35 @@
  ],
  "market_now": {
   "headline": "Jumpy",
-  "label": "Jumpy: over the last 3 months the S&P moved -4.8%, jumpiness 22% a year, biggest fall 11.6%.",
+  "label": "Jumpy: over the last 3 months the S&P moved -4.5%, jumpiness 22% a year, biggest fall 11.6%.",
   "lines": [
    {
     "lens": "Trend",
-    "text": "The S&P is 1.2% below its 50-day average, 1.4% above its 20-day average and 0.5% below its 200-day average. Last week +6.2%, last month +5.8%, 6.2% below its high of the past year."
+    "text": "The S&P is 0.9% below its 50-day average, 1.5% above its 20-day average and 0.3% below its 200-day average. Last week +5.2%, last month +1.4%, 6.0% below its high of the past year."
    },
    {
     "lens": "Calm or jumpy",
-    "text": "Jumpy: the average daily move over the last 4 weeks is 1.0% (normal for the past year 0.7%); 8 of the last 20 days moved more than 1%."
+    "text": "Jumpy: the average daily move over the last 4 weeks is 0.9% (normal for the past year 0.7%); 8 of the last 20 days moved more than 1%."
    },
    {
     "lens": "Fear",
-    "text": "The VIX (the market's fear gauge) is 17, down 34% in a month; Google searches for \"stock market crash\" are 1.6x usual."
+    "text": "The VIX (the market's fear gauge) is 17, down 37% in a month; Google searches for \"stock market crash\" are 1.7x usual."
    },
    {
     "lens": "Stocks together or apart",
-    "text": "Big stocks are moving together more than usual (how alike their daily moves are: 0.46, usual 0.24, where 1 = all the same). 39% are above their 50-day average."
+    "text": "Big stocks are moving together more than usual (how alike their daily moves are: 0.48, usual 0.25, where 1 = all the same). 39% are above their 50-day average."
    },
    {
     "lens": "Tech",
-    "text": "Tech (QQQ) is leading the S&P over the last month (+1.8% against it). The sector fund that led: energy."
+    "text": "Tech (QQQ) is leading the S&P over the last month (+3.6% against it). The sector fund that led: tech."
    },
    {
     "lens": "Big or broad",
-    "text": "The equal-weight S&P (RSP, every company counted the same) is level with the normal S&P over the last month (+0.0%); small companies (Russell 2000, IWM) are behind it (-0.8%)."
+    "text": "The equal-weight S&P (RSP, every company counted the same) is behind the normal S&P over the last month (-1.0%); small companies (Russell 2000, IWM) are behind it (-2.1%), a sign of caution."
    },
    {
     "lens": "World markets",
-    "text": "Last close: Japan (Nikkei 225) +1.6% on the day, +3.4% over a month; Hong Kong (Hang Seng) +0.9% on the day, -0.9% over a month; UK (FTSE 100) +0.6% on the day, +3.9% over a month; Europe (Euro Stoxx 50) +0.7% on the day, +3.7% over a month. Shown for context only: we can only trade US-listed funds and shares."
+    "text": "Last close: Japan (Nikkei 225) +1.6% on the day, +3.4% over a month; Hong Kong (Hang Seng) +1.7% on the day, +0.9% over a month; UK (FTSE 100) +1.7% on the day, +4.3% over a month; Europe (Euro Stoxx 50) +1.5% on the day, +3.0% over a month. Shown for context only: we can only trade US-listed funds and shares."
    }
   ],
   "suits": [
@@ -1267,25 +1299,25 @@
   ],
   "caveat": "Description only: nothing here changes what any version trades. 'What has done best' quotes past studies on real option prices (Jan 2024 to Oct 2026), judged with hindsight on few periods.",
   "readings": {
-   "as_of": "2026-12-22",
-   "vs_20": 0.0141,
-   "vs_50": -0.0125,
-   "vs_200": -0.0048,
-   "week": 0.0617,
-   "month": 0.0584,
-   "from_high": -0.0617,
+   "as_of": "2026-12-23",
+   "vs_20": 0.0153,
+   "vs_50": -0.0092,
+   "vs_200": -0.0032,
+   "week": 0.0523,
+   "month": 0.0138,
+   "from_high": -0.0598,
    "high_date": "2026-10-06",
-   "vol20": 0.2118,
-   "vol_norm": 0.124,
-   "move20": 0.0097,
+   "vol20": 0.2108,
+   "vol_norm": 0.1246,
+   "move20": 0.0095,
    "move_norm": 0.007,
    "big_days": 8,
-   "corr20": 0.4555,
-   "corr_norm": 0.2393,
+   "corr20": 0.4804,
+   "corr_norm": 0.2453,
    "breadth": 0.3913,
-   "qqq_vs_spy": 0.0175,
-   "rsp_vs_spy": 0.0002,
-   "iwm_vs_spy": -0.0081,
+   "qqq_vs_spy": 0.0358,
+   "rsp_vs_spy": -0.0099,
+   "iwm_vs_spy": -0.0213,
    "world": [
     {
      "symbol": "^N225",
@@ -1298,34 +1330,34 @@
     {
      "symbol": "^HSI",
      "name": "Hong Kong (Hang Seng)",
-     "as_of": "2026-12-21",
-     "day": 0.0095,
-     "month": -0.0087,
-     "from_high": -0.2057
+     "as_of": "2026-12-23",
+     "day": 0.017,
+     "month": 0.0094,
+     "from_high": -0.1922
     },
     {
      "symbol": "^FTSE",
      "name": "UK (FTSE 100)",
-     "as_of": "2026-12-21",
-     "day": 0.0064,
-     "month": 0.0394,
-     "from_high": -0.0205
+     "as_of": "2026-12-23",
+     "day": 0.017,
+     "month": 0.0434,
+     "from_high": -0.0038
     },
     {
      "symbol": "^STOXX50E",
      "name": "Europe (Euro Stoxx 50)",
-     "as_of": "2026-12-21",
-     "day": 0.0065,
-     "month": 0.0367,
-     "from_high": -0.0597
+     "as_of": "2026-12-23",
+     "day": 0.0153,
+     "month": 0.0297,
+     "from_high": -0.0453
     }
    ],
-   "leader": "energy",
-   "vix": 17.35,
-   "vix_change": -0.3418,
-   "crash_search": 1.57,
+   "leader": "tech",
+   "vix": 16.7,
+   "vix_change": -0.3665,
+   "crash_search": 1.69,
    "q_kind": "jumpy",
-   "q_move": -0.0481,
+   "q_move": -0.0453,
    "q_vol": 0.2185,
    "q_dip": -0.1163
   }
@@ -5859,6 +5891,10 @@
    [
     "2026-12-22",
     669.155
+   ],
+   [
+    "2026-12-23",
+    672.32
    ]
   ]
  }

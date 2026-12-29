@@ -159292,8 +159292,8 @@
   },
   "live": {
    "from": "2026-11-28",
-   "to": "2026-12-28",
-   "days": 22,
+   "to": "2026-12-29",
+   "days": 23,
    "start": 100000.0,
    "end": 100000.0,
    "profit": 0.0,
@@ -159308,7 +159308,7 @@
    "lowest_on": "2026-11-28"
   },
   "live_dip_pct": 0.0,
-  "live_days": 22,
+  "live_days": 23,
   "live_first_equity": 100000.0
  },
  "magic8": {
@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2026-12-29T10:38:12+00:00",
+ "generated_at": "2026-12-29T15:06:37+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -237049,9 +237049,13 @@
    [
     "2026-12-28",
     100000.0
+   ],
+   [
+    "2026-12-29",
+    100000.0
    ]
   ],
-  "trades": 0
+  "trades": 2
  },
  "account2": {
   "account1": {
@@ -237143,6 +237147,10 @@
     [
      "2026-12-28",
      100000.0
+    ],
+    [
+     "2026-12-29",
+     100000.0
     ]
    ],
    "profit": 0.0,
@@ -237150,7 +237158,7 @@
    "worst_dip": 0.0,
    "closed": 0,
    "win_rate": null,
-   "opened": 0
+   "opened": 2
   },
   "account2": {
    "equity": [
@@ -237241,6 +237249,10 @@
     [
      "2026-12-28",
      100000.0
+    ],
+    [
+     "2026-12-29",
+     100000.0
     ]
    ],
    "profit": 0.0,
@@ -237248,7 +237260,7 @@
    "worst_dip": 0.0,
    "closed": 0,
    "win_rate": null,
-   "opened": 0
+   "opened": 2
   },
   "account3": {
    "equity": [
@@ -237339,6 +237351,10 @@
     [
      "2026-12-28",
      100000.0
+    ],
+    [
+     "2026-12-29",
+     100000.0
     ]
    ],
    "profit": 0.0,
@@ -237346,7 +237362,7 @@
    "worst_dip": 0.0,
    "closed": 0,
    "win_rate": null,
-   "opened": 0
+   "opened": 2
   },
   "spy": {
    "equity": [
@@ -237437,13 +237453,27 @@
     [
      "2026-12-28",
      101302.95
+    ],
+    [
+     "2026-12-29",
+     101342.76
     ]
    ],
-   "profit": 1302.95,
-   "return": 0.01303,
+   "profit": 1342.76,
+   "return": 0.01343,
    "worst_dip": -0.06573
   },
   "days": [
+   {
+    "date": "2026-12-29",
+    "a1": 100000.0,
+    "a2": 100000.0,
+    "a3": 100000.0,
+    "a1_day": 0.0,
+    "a2_day": 0.0,
+    "a3_day": 0.0,
+    "spy": 101342.76
+   },
    {
     "date": "2026-12-28",
     "a1": 100000.0,
@@ -237662,9 +237692,154 @@
     "spy": 100000.0
    }
   ],
-  "judgements": [],
-  "judge_calls": 0,
-  "judge_cost": 0,
+  "judgements": [
+   {
+    "run_at": "2026-12-29T14:57:47+00:00",
+    "symbol": "MSFT",
+    "p_up": "0.5126",
+    "structure": "single",
+    "bullish": "True",
+    "decision": "trade",
+    "confidence": "",
+    "size": "1.0",
+    "multiplier": "1.0",
+    "reason": "chair failed (RuntimeError), so the smaller advisor size",
+    "vendor": "",
+    "model": "",
+    "input_tokens": "",
+    "output_tokens": "",
+    "cost_usd": "0.0",
+    "persona": "final"
+   },
+   {
+    "run_at": "2026-12-29T14:57:47+00:00",
+    "symbol": "MSFT",
+    "p_up": "0.5126",
+    "structure": "single",
+    "bullish": "True",
+    "decision": "",
+    "confidence": "",
+    "size": "",
+    "multiplier": "",
+    "reason": "",
+    "vendor": "anthropic",
+    "model": "claude-sonnet-5-5",
+    "input_tokens": "",
+    "output_tokens": "",
+    "cost_usd": "0.0",
+    "persona": "chair"
+   },
+   {
+    "run_at": "2026-12-29T14:57:47+00:00",
+    "symbol": "MSFT",
+    "p_up": "0.5126",
+    "structure": "single",
+    "bullish": "True",
+    "decision": "",
+    "confidence": "",
+    "size": "",
+    "multiplier": "",
+    "reason": "",
+    "vendor": "google",
+    "model": "gemini-4-argon",
+    "input_tokens": "1041",
+    "output_tokens": "518",
+    "cost_usd": "0.014524",
+    "persona": "advisor B"
+   },
+   {
+    "run_at": "2026-12-29T14:57:40+00:00",
+    "symbol": "MSFT",
+    "p_up": "0.5126",
+    "structure": "single",
+    "bullish": "True",
+    "decision": "",
+    "confidence": "",
+    "size": "",
+    "multiplier": "",
+    "reason": "",
+    "vendor": "openai",
+    "model": "gpt-6.2-sol",
+    "input_tokens": "842",
+    "output_tokens": "361",
+    "cost_usd": "0.005294",
+    "persona": "advisor A"
+   },
+   {
+    "run_at": "2026-12-29T14:57:35+00:00",
+    "symbol": "AAPL",
+    "p_up": "0.5376",
+    "structure": "single",
+    "bullish": "True",
+    "decision": "trade",
+    "confidence": "",
+    "size": "1.0",
+    "multiplier": "1.0",
+    "reason": "chair failed (RuntimeError), so the smaller advisor size",
+    "vendor": "",
+    "model": "",
+    "input_tokens": "",
+    "output_tokens": "",
+    "cost_usd": "0.0",
+    "persona": "final"
+   },
+   {
+    "run_at": "2026-12-29T14:57:35+00:00",
+    "symbol": "AAPL",
+    "p_up": "0.5376",
+    "structure": "single",
+    "bullish": "True",
+    "decision": "",
+    "confidence": "",
+    "size": "",
+    "multiplier": "",
+    "reason": "",
+    "vendor": "anthropic",
+    "model": "claude-sonnet-5-5",
+    "input_tokens": "",
+    "output_tokens": "",
+    "cost_usd": "0.0",
+    "persona": "chair"
+   },
+   {
+    "run_at": "2026-12-29T14:57:34+00:00",
+    "symbol": "AAPL",
+    "p_up": "0.5376",
+    "structure": "single",
+    "bullish": "True",
+    "decision": "",
+    "confidence": "",
+    "size": "",
+    "multiplier": "",
+    "reason": "",
+    "vendor": "openai",
+    "model": "gpt-6.2-sol",
+    "input_tokens": "842",
+    "output_tokens": "348",
+    "cost_usd": "0.005164",
+    "persona": "advisor B"
+   },
+   {
+    "run_at": "2026-12-29T14:57:27+00:00",
+    "symbol": "AAPL",
+    "p_up": "0.5376",
+    "structure": "single",
+    "bullish": "True",
+    "decision": "",
+    "confidence": "",
+    "size": "",
+    "multiplier": "",
+    "reason": "",
+    "vendor": "google",
+    "model": "gemini-4-argon",
+    "input_tokens": "1044",
+    "output_tokens": "993",
+    "cost_usd": "0.024036",
+    "persona": "advisor A"
+   }
+  ],
+  "judge_calls": 6,
+  "judge_cost": 0.049,
   "judge_skipped": 0,
   "debate": [],
   "debate_calls": 0,
@@ -237672,8 +237847,8 @@
   "judge_report": {
    "ledger": {
     "ok": true,
-    "lines": 0,
-    "head": "0000000000000000000000000000000000000000000000000000000000000000",
+    "lines": 2,
+    "head": "e2de1cff628b9214c3dd14ba39a1adb01236523a20794feea8d075165eb9419a",
     "problem": null
    },
    "new_outcomes": 0,
@@ -237836,7 +238011,7 @@
   ]
  },
  "calibration": {
-  "generated_at": "2026-12-29T02:36:09+00:00",
+  "generated_at": "2026-12-29T15:00:03+00:00",
   "backtest": {
    "n": 3635,
    "claimed": 0.5448,
@@ -237873,17 +238048,17 @@
    "verdict": "On average it says it is 54% sure and is right 46% of the time: less often than it claims (overconfident by 8 points). (3635 forecasts)"
   },
   "live": {
-   "n": 72,
-   "claimed": 0.5405,
-   "actual": 0.4861,
-   "gap": 0.0543,
-   "brier": 0.2532,
+   "n": 77,
+   "claimed": 0.5404,
+   "actual": 0.4545,
+   "gap": 0.0859,
+   "brier": 0.2557,
    "bands": [
     {
      "band": "50%-55%",
-     "n": 70,
+     "n": 75,
      "claimed": 0.54,
-     "actual": 0.5
+     "actual": 0.4667
     },
     {
      "band": "55%-60%",
@@ -237894,7 +238069,7 @@
    ],
    "no_view": 13,
    "waiting": 20,
-   "verdict": "On average it says it is 54% sure and is right 49% of the time: less often than it claims (overconfident by 5 points). (72 forecasts)"
+   "verdict": "On average it says it is 54% sure and is right 45% of the time: less often than it claims (overconfident by 9 points). (77 forecasts)"
   },
   "live_account2": {
    "n": 1,
@@ -237916,6 +238091,66 @@
   }
  },
  "skips": [
+  {
+   "run_at": "2026-12-29T15:00:01+00:00",
+   "date": "2026-12-28",
+   "symbol": "QQQ",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-12-29T15:00:01+00:00",
+   "date": "2026-12-28",
+   "symbol": "NVDA",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-12-29T15:00:01+00:00",
+   "date": "2026-12-28",
+   "symbol": "SPY",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "3"
+  },
+  {
+   "run_at": "2026-12-29T14:57:11+00:00",
+   "date": "2026-12-28",
+   "symbol": "QQQ",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-12-29T14:57:11+00:00",
+   "date": "2026-12-28",
+   "symbol": "NVDA",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "1"
+  },
+  {
+   "run_at": "2026-12-29T14:57:11+00:00",
+   "date": "2026-12-28",
+   "symbol": "SPY",
+   "p_up": "0.46",
+   "model_key": "c806_dynamic_0_505_hurdle_durin",
+   "stage": "signal",
+   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
+   "account": "1"
+  },
   {
    "run_at": "2026-12-28T15:00:20+00:00",
    "date": "2026-12-24",
@@ -238455,66 +238690,6 @@
    "stage": "signal",
    "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
    "account": "3"
-  },
-  {
-   "run_at": "2026-12-18T15:00:09+00:00",
-   "date": "2026-12-17",
-   "symbol": "AAPL",
-   "p_up": "0.46",
-   "model_key": "c806_dynamic_0_505_hurdle_durin",
-   "stage": "signal",
-   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
-   "account": "3"
-  },
-  {
-   "run_at": "2026-12-18T14:57:32+00:00",
-   "date": "2026-12-17",
-   "symbol": "MSFT",
-   "p_up": "0.46",
-   "model_key": "c806_dynamic_0_505_hurdle_durin",
-   "stage": "signal",
-   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
-   "account": "1"
-  },
-  {
-   "run_at": "2026-12-18T14:57:32+00:00",
-   "date": "2026-12-17",
-   "symbol": "NVDA",
-   "p_up": "0.46",
-   "model_key": "c806_dynamic_0_505_hurdle_durin",
-   "stage": "signal",
-   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
-   "account": "1"
-  },
-  {
-   "run_at": "2026-12-18T14:57:32+00:00",
-   "date": "2026-12-17",
-   "symbol": "SPY",
-   "p_up": "0.46",
-   "model_key": "c806_dynamic_0_505_hurdle_durin",
-   "stage": "signal",
-   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
-   "account": "1"
-  },
-  {
-   "run_at": "2026-12-18T14:57:31+00:00",
-   "date": "2026-12-17",
-   "symbol": "QQQ",
-   "p_up": "0.46",
-   "model_key": "c806_dynamic_0_505_hurdle_durin",
-   "stage": "signal",
-   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
-   "account": "1"
-  },
-  {
-   "run_at": "2026-12-18T14:57:31+00:00",
-   "date": "2026-12-17",
-   "symbol": "AAPL",
-   "p_up": "0.46",
-   "model_key": "c806_dynamic_0_505_hurdle_durin",
-   "stage": "signal",
-   "reason": "not sure enough: 46% chance of up, needs at least 50% or at most 42%",
-   "account": "1"
   }
  ],
  "live_check": {
@@ -238524,10 +238699,10 @@
    0.5
   ],
   "backtest_available": true,
-  "live_forecasts": 115,
-  "live_trade_rows": 0,
-  "live_balance_rows": 143,
-  "live_forecasts_by_champion": 90,
+  "live_forecasts": 120,
+  "live_trade_rows": 2,
+  "live_balance_rows": 144,
+  "live_forecasts_by_champion": 95,
   "forecasts": {
    "matched": 5,
    "mean_abs_diff": 0.0,
@@ -238535,6 +238710,14 @@
    "same_signal": 1.0,
    "live_signals": 0,
    "backtest_signals": 0
+  },
+  "live_opens": 2,
+  "live_fills": 0,
+  "entries": {
+   "live": 0,
+   "backtest": 0,
+   "matched": 0,
+   "same_kind": null
   },
   "returns": {
    "from": "2026-11-30",
@@ -238554,7 +238737,12 @@
     "live_signals": 0,
     "backtest_signals": 0
    },
-   "entries": null,
+   "entries": {
+    "live": 0,
+    "backtest": 0,
+    "matched": 0,
+    "same_kind": null
+   },
    "returns": {
     "from": "2026-11-30",
     "to": "2026-12-01",
@@ -244289,10 +244477,10 @@
   ]
  },
  "shadow": {
-  "generated_at": "2026-12-29T02:36:28+00:00",
+  "generated_at": "2026-12-29T15:00:09+00:00",
   "start": "2026-11-30",
   "base": "v15",
-  "days": 20,
+  "days": 21,
   "tracks": [
    {
     "id": "v15",
@@ -244378,12 +244566,28 @@
      [
       "2026-12-28",
       100000.0
+     ],
+     [
+      "2026-12-29",
+      99870.21
      ]
     ],
-    "return": 0.0,
-    "worst_dip": 0.0,
-    "trades": 0,
-    "entries": [],
+    "return": -0.001297935154705332,
+    "worst_dip": -0.001297935154705332,
+    "trades": 1,
+    "entries": [
+     {
+      "date": "2026-12-29",
+      "symbol": "AAPL",
+      "kind": "call",
+      "price": 8.659,
+      "qty": 2,
+      "exit_date": "2026-12-29",
+      "reason": "end of backtest",
+      "exit_price": 8.01,
+      "pnl": -129.79
+     }
+    ],
     "forecasts": [
      {
       "date": "2026-11-30",
@@ -244863,12 +245067,12 @@
      {
       "date": "2026-12-28",
       "symbol": "AAPL",
-      "p_up": 0.5416
+      "p_up": 0.549
      },
      {
       "date": "2026-12-28",
       "symbol": "MSFT",
-      "p_up": 0.5216
+      "p_up": 0.5205
      },
      {
       "date": "2026-12-28",
@@ -244882,6 +245086,31 @@
      },
      {
       "date": "2026-12-28",
+      "symbol": "SPY",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-12-29",
+      "symbol": "AAPL",
+      "p_up": 0.5435
+     },
+     {
+      "date": "2026-12-29",
+      "symbol": "MSFT",
+      "p_up": 0.5156
+     },
+     {
+      "date": "2026-12-29",
+      "symbol": "NVDA",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-12-29",
+      "symbol": "QQQ",
+      "p_up": 0.46
+     },
+     {
+      "date": "2026-12-29",
       "symbol": "SPY",
       "p_up": 0.46
      }
@@ -244946,34 +245175,38 @@
      ],
      [
       "2026-12-17",
-      99507.88
+      99806.87
      ],
      [
       "2026-12-18",
-      101055.64
+      102327.47
      ],
      [
       "2026-12-21",
-      101609.94
+      103115.32
      ],
      [
       "2026-12-22",
-      101366.94
+      102795.99
      ],
      [
       "2026-12-23",
-      101381.44
+      102822.34
      ],
      [
       "2026-12-24",
-      102226.75
+      103962.7
      ],
      [
       "2026-12-28",
-      101426.95
+      102916.87
+     ],
+     [
+      "2026-12-29",
+      102687.28
      ]
     ],
-    "return": 0.014269511074463948,
+    "return": 0.026872763586459625,
     "worst_dip": -0.025800004204096783,
     "trades": 3
    },
@@ -245061,11 +245294,15 @@
      [
       "2026-12-28",
       100000.0
+     ],
+     [
+      "2026-12-29",
+      99870.21
      ]
     ],
-    "return": 0.0,
-    "worst_dip": 0.0,
-    "trades": 0
+    "return": -0.001297935154705332,
+    "worst_dip": -0.001297935154705332,
+    "trades": 1
    },
    {
     "id": "fix_streak_qqq70",
@@ -245151,11 +245388,15 @@
      [
       "2026-12-28",
       100000.0
+     ],
+     [
+      "2026-12-29",
+      99870.21
      ]
     ],
-    "return": 0.0,
-    "worst_dip": 0.0,
-    "trades": 0
+    "return": -0.001297935154705332,
+    "worst_dip": -0.001297935154705332,
+    "trades": 1
    },
    {
     "id": "earn_075",
@@ -245241,11 +245482,15 @@
      [
       "2026-12-28",
       100000.0
+     ],
+     [
+      "2026-12-29",
+      99870.21
      ]
     ],
-    "return": 0.0,
-    "worst_dip": 0.0,
-    "trades": 0
+    "return": -0.001297935154705332,
+    "worst_dip": -0.001297935154705332,
+    "trades": 1
    },
    {
     "id": "risk3",
@@ -245331,11 +245576,15 @@
      [
       "2026-12-28",
       100000.0
+     ],
+     [
+      "2026-12-29",
+      99594.77
      ]
     ],
-    "return": 0.0,
-    "worst_dip": 0.0,
-    "trades": 0
+    "return": -0.004052278335335169,
+    "worst_dip": -0.004052278335335169,
+    "trades": 2
    },
    {
     "id": "risk5",
@@ -245421,11 +245670,15 @@
      [
       "2026-12-28",
       100000.0
+     ],
+     [
+      "2026-12-29",
+      99254.44
      ]
     ],
-    "return": 0.0,
-    "worst_dip": 0.0,
-    "trades": 0
+    "return": -0.007455589093317672,
+    "worst_dip": -0.007455589093317672,
+    "trades": 2
    },
    {
     "id": "trend_cut60",
@@ -245511,11 +245764,15 @@
      [
       "2026-12-28",
       100000.0
+     ],
+     [
+      "2026-12-29",
+      99870.21
      ]
     ],
-    "return": 0.0,
-    "worst_dip": 0.0,
-    "trades": 0
+    "return": -0.001297935154705332,
+    "worst_dip": -0.001297935154705332,
+    "trades": 1
    },
    {
     "id": "v7",
@@ -245576,34 +245833,38 @@
      ],
      [
       "2026-12-17",
-      99020.91
+      99150.51
      ],
      [
       "2026-12-18",
-      99482.13
+      99864.37
      ],
      [
       "2026-12-21",
-      99687.67
+      100101.09
      ],
      [
       "2026-12-22",
-      99611.82
+      100030.06
      ],
      [
       "2026-12-23",
-      99616.61
+      100045.02
      ],
      [
       "2026-12-24",
-      99880.97
+      100332.82
      ],
      [
       "2026-12-28",
-      99654.11
+      100102.27
+     ],
+     [
+      "2026-12-29",
+      100098.22
      ]
     ],
-    "return": -0.003458878979877067,
+    "return": 0.0009821685407107594,
     "worst_dip": -0.022765345794124814,
     "trades": 2
    },
@@ -245666,34 +245927,38 @@
      ],
      [
       "2026-12-17",
-      98835.89
+      99354.28
      ],
      [
       "2026-12-18",
-      102402.26
+      103931.24
      ],
      [
       "2026-12-21",
-      103854.46
+      105508.14
      ],
      [
       "2026-12-22",
-      103387.3
+      105060.24
      ],
      [
       "2026-12-23",
-      103505.15
+      105218.78
      ],
      [
       "2026-12-24",
-      105502.75
+      107310.14
      ],
      [
       "2026-12-28",
-      103823.02
+      105615.65
+     ],
+     [
+      "2026-12-29",
+      105252.76
      ]
     ],
-    "return": 0.03823019491033097,
+    "return": 0.05252762494923435,
     "worst_dip": -0.0567346120936959,
     "trades": 3
    },
@@ -245756,34 +246021,38 @@
      ],
      [
       "2026-12-17",
-      98249.2
+      98548.19
      ],
      [
       "2026-12-18",
-      100182.81
+      101068.8
      ],
      [
       "2026-12-21",
-      100882.05
+      101856.64
      ],
      [
       "2026-12-22",
-      100560.37
+      101537.31
      ],
      [
       "2026-12-23",
-      100563.53
+      101563.66
      ],
      [
       "2026-12-24",
-      101619.48
+      102704.02
      ],
      [
       "2026-12-28",
-      100610.69
+      101658.19
+     ],
+     [
+      "2026-12-29",
+      101428.6
      ]
     ],
-    "return": 0.0061068988771326715,
+    "return": 0.014285979725580322,
     "worst_dip": -0.027335649796119244,
     "trades": 4
    },
@@ -245846,34 +246115,38 @@
      ],
      [
       "2026-12-17",
-      99540.38
+      99844.03
      ],
      [
       "2026-12-18",
-      101522.26
+      102419.74
      ],
      [
       "2026-12-21",
-      102236.74
+      103216.77
      ],
      [
       "2026-12-22",
-      101908.47
+      102890.89
      ],
      [
       "2026-12-23",
-      101909.71
+      102913.72
      ],
      [
       "2026-12-24",
-      102970.24
+      104052.0
      ],
      [
       "2026-12-28",
-      101991.8
+      103038.05
+     ],
+     [
+      "2026-12-29",
+      102806.55
      ]
     ],
-    "return": 0.019917977225575978,
+    "return": 0.028065496241766796,
     "worst_dip": -0.02609286276528111,
     "trades": 3
    },
@@ -245936,34 +246209,38 @@
      ],
      [
       "2026-12-17",
-      98249.2
+      98548.19
      ],
      [
       "2026-12-18",
-      100182.81
+      101068.8
      ],
      [
       "2026-12-21",
-      100882.05
+      101856.64
      ],
      [
       "2026-12-22",
-      100560.37
+      101537.31
      ],
      [
       "2026-12-23",
-      100563.53
+      101563.66
      ],
      [
       "2026-12-24",
-      101619.48
+      102704.02
      ],
      [
       "2026-12-28",
-      100610.69
+      101658.19
+     ],
+     [
+      "2026-12-29",
+      101428.6
      ]
     ],
-    "return": 0.0061068988771326715,
+    "return": 0.014285979725580322,
     "worst_dip": -0.027335649796119244,
     "trades": 4
    },
@@ -246026,34 +246303,38 @@
      ],
      [
       "2026-12-17",
-      99507.88
+      99806.87
      ],
      [
       "2026-12-18",
-      101441.49
+      102327.47
      ],
      [
       "2026-12-21",
-      102140.73
+      103115.32
      ],
      [
       "2026-12-22",
-      101819.05
+      102795.99
      ],
      [
       "2026-12-23",
-      101822.21
+      102822.34
      ],
      [
       "2026-12-24",
-      102878.16
+      103962.7
      ],
      [
       "2026-12-28",
-      101869.37
+      102916.87
+     ],
+     [
+      "2026-12-29",
+      102687.28
      ]
     ],
-    "return": 0.018693682738011974,
+    "return": 0.026872763586459625,
     "worst_dip": -0.025800004204096783,
     "trades": 3
    },
@@ -246141,9 +246422,13 @@
      [
       "2026-12-28",
       101658.19
+     ],
+     [
+      "2026-12-29",
+      101428.6
      ]
     ],
-    "return": 0.016581897233440834,
+    "return": 0.014285979725580322,
     "worst_dip": -0.027335649796119244,
     "trades": 4
    },
@@ -246231,9 +246516,13 @@
      [
       "2026-12-28",
       101658.19
+     ],
+     [
+      "2026-12-29",
+      101428.6
      ]
     ],
-    "return": 0.016581897233440834,
+    "return": 0.014285979725580322,
     "worst_dip": -0.027335649796119244,
     "trades": 4
    },
@@ -246300,34 +246589,38 @@
      ],
      [
       "2026-12-17",
-      98225.57
+      98832.87
      ],
      [
       "2026-12-18",
-      102189.33
+      103984.3
      ],
      [
       "2026-12-21",
-      103618.29
+      105578.36
      ],
      [
       "2026-12-22",
-      102961.75
+      104926.6
      ],
      [
       "2026-12-23",
-      102964.24
+      104972.24
      ],
      [
       "2026-12-24",
-      105085.3
+      107248.81
      ],
      [
       "2026-12-28",
-      103128.41
+      105220.9
+     ],
+     [
+      "2026-12-29",
+      104757.91
      ]
     ],
-    "return": 0.0312840792705773,
+    "return": 0.04757911730295916,
     "worst_dip": -0.07047653888259942,
     "trades": 3,
     "entries": [
@@ -246348,21 +246641,21 @@
       "kind": "call",
       "price": 18.514,
       "qty": 2,
-      "exit_date": "2026-12-28",
+      "exit_date": "2026-12-29",
       "reason": "end of backtest",
-      "exit_price": 33.167,
-      "pnl": 2930.51
+      "exit_price": 31.547,
+      "pnl": 2606.47
      },
      {
-      "date": "2026-12-18",
+      "date": "2026-12-17",
       "symbol": "AAPL",
       "kind": "call",
-      "price": 7.607,
+      "price": 6.982,
       "qty": 6,
-      "exit_date": "2026-12-28",
+      "exit_date": "2026-12-29",
       "reason": "end of backtest",
-      "exit_price": 12.212,
-      "pnl": 2763.46
+      "exit_price": 14.844,
+      "pnl": 4717.01
      }
     ],
     "forecasts": [
@@ -246394,314 +246687,314 @@
      {
       "date": "2026-11-30",
       "symbol": "AAPL",
-      "p_up": 0.5405
-     },
-     {
-      "date": "2026-11-30",
-      "symbol": "MSFT",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-11-30",
-      "symbol": "NVDA",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-11-30",
-      "symbol": "QQQ",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-11-30",
-      "symbol": "SPY",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-01",
-      "symbol": "AAPL",
-      "p_up": 0.5484
-     },
-     {
-      "date": "2026-12-01",
-      "symbol": "MSFT",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-01",
-      "symbol": "NVDA",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-01",
-      "symbol": "QQQ",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-01",
-      "symbol": "SPY",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-02",
-      "symbol": "AAPL",
-      "p_up": 0.5377
-     },
-     {
-      "date": "2026-12-02",
-      "symbol": "MSFT",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-02",
-      "symbol": "NVDA",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-02",
-      "symbol": "QQQ",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-02",
-      "symbol": "SPY",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-03",
-      "symbol": "AAPL",
-      "p_up": 0.5376
-     },
-     {
-      "date": "2026-12-03",
-      "symbol": "MSFT",
-      "p_up": 0.6227
-     },
-     {
-      "date": "2026-12-03",
-      "symbol": "NVDA",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-03",
-      "symbol": "QQQ",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-03",
-      "symbol": "SPY",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-04",
-      "symbol": "AAPL",
-      "p_up": 0.5393
-     },
-     {
-      "date": "2026-12-04",
-      "symbol": "MSFT",
-      "p_up": 0.6282
-     },
-     {
-      "date": "2026-12-04",
-      "symbol": "NVDA",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-04",
-      "symbol": "QQQ",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-04",
-      "symbol": "SPY",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-07",
-      "symbol": "AAPL",
-      "p_up": 0.5365
-     },
-     {
-      "date": "2026-12-07",
-      "symbol": "MSFT",
-      "p_up": 0.6083
-     },
-     {
-      "date": "2026-12-07",
-      "symbol": "NVDA",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-07",
-      "symbol": "QQQ",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-07",
-      "symbol": "SPY",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-08",
-      "symbol": "AAPL",
-      "p_up": 0.5546
-     },
-     {
-      "date": "2026-12-08",
-      "symbol": "MSFT",
-      "p_up": 0.5244
-     },
-     {
-      "date": "2026-12-08",
-      "symbol": "NVDA",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-08",
-      "symbol": "QQQ",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-08",
-      "symbol": "SPY",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-09",
-      "symbol": "AAPL",
-      "p_up": 0.54
-     },
-     {
-      "date": "2026-12-09",
-      "symbol": "MSFT",
-      "p_up": 0.5746
-     },
-     {
-      "date": "2026-12-09",
-      "symbol": "NVDA",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-09",
-      "symbol": "QQQ",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-09",
-      "symbol": "SPY",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-10",
-      "symbol": "AAPL",
-      "p_up": 0.5368
-     },
-     {
-      "date": "2026-12-10",
-      "symbol": "MSFT",
-      "p_up": 0.5898
-     },
-     {
-      "date": "2026-12-10",
-      "symbol": "NVDA",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-10",
-      "symbol": "QQQ",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-10",
-      "symbol": "SPY",
-      "p_up": 0.5
-     },
-     {
-      "date": "2026-12-11",
-      "symbol": "AAPL",
       "p_up": 0.5387
      },
      {
-      "date": "2026-12-11",
+      "date": "2026-11-30",
       "symbol": "MSFT",
-      "p_up": 0.5891
+      "p_up": 0.5
      },
      {
-      "date": "2026-12-11",
+      "date": "2026-11-30",
       "symbol": "NVDA",
       "p_up": 0.5
      },
      {
-      "date": "2026-12-11",
+      "date": "2026-11-30",
       "symbol": "QQQ",
       "p_up": 0.5
      },
      {
-      "date": "2026-12-11",
+      "date": "2026-11-30",
       "symbol": "SPY",
       "p_up": 0.5
      },
      {
-      "date": "2026-12-14",
+      "date": "2026-12-01",
       "symbol": "AAPL",
-      "p_up": 0.5427
+      "p_up": 0.5515
      },
      {
-      "date": "2026-12-14",
+      "date": "2026-12-01",
       "symbol": "MSFT",
-      "p_up": 0.6062
+      "p_up": 0.5
      },
      {
-      "date": "2026-12-14",
+      "date": "2026-12-01",
       "symbol": "NVDA",
       "p_up": 0.5
      },
      {
-      "date": "2026-12-14",
+      "date": "2026-12-01",
       "symbol": "QQQ",
       "p_up": 0.5
      },
      {
-      "date": "2026-12-14",
+      "date": "2026-12-01",
       "symbol": "SPY",
       "p_up": 0.5
      },
      {
-      "date": "2026-12-15",
+      "date": "2026-12-02",
       "symbol": "AAPL",
-      "p_up": 0.5607
+      "p_up": 0.5316
      },
      {
-      "date": "2026-12-15",
+      "date": "2026-12-02",
       "symbol": "MSFT",
-      "p_up": 0.617
+      "p_up": 0.5
      },
      {
-      "date": "2026-12-15",
+      "date": "2026-12-02",
       "symbol": "NVDA",
       "p_up": 0.5
      },
      {
-      "date": "2026-12-15",
+      "date": "2026-12-02",
       "symbol": "QQQ",
       "p_up": 0.5
      },
      {
-      "date": "2026-12-15",
+      "date": "2026-12-02",
       "symbol": "SPY",
       "p_up": 0.5
      },
      {
-      "date": "2026-12-16",
+      "date": "2026-12-03",
       "symbol": "AAPL",
-      "p_up": 0.5773
+      "p_up": 0.538
      },
      {
-      "date": "2026-12-16",
+      "date": "2026-12-03",
       "symbol": "MSFT",
       "p_up": 0.6099
      },
      {
+      "date": "2026-12-03",
+      "symbol": "NVDA",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-03",
+      "symbol": "QQQ",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-03",
+      "symbol": "SPY",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-04",
+      "symbol": "AAPL",
+      "p_up": 0.5411
+     },
+     {
+      "date": "2026-12-04",
+      "symbol": "MSFT",
+      "p_up": 0.6099
+     },
+     {
+      "date": "2026-12-04",
+      "symbol": "NVDA",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-04",
+      "symbol": "QQQ",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-04",
+      "symbol": "SPY",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-07",
+      "symbol": "AAPL",
+      "p_up": 0.5337
+     },
+     {
+      "date": "2026-12-07",
+      "symbol": "MSFT",
+      "p_up": 0.5936
+     },
+     {
+      "date": "2026-12-07",
+      "symbol": "NVDA",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-07",
+      "symbol": "QQQ",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-07",
+      "symbol": "SPY",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-08",
+      "symbol": "AAPL",
+      "p_up": 0.5544
+     },
+     {
+      "date": "2026-12-08",
+      "symbol": "MSFT",
+      "p_up": 0.5225
+     },
+     {
+      "date": "2026-12-08",
+      "symbol": "NVDA",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-08",
+      "symbol": "QQQ",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-08",
+      "symbol": "SPY",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-09",
+      "symbol": "AAPL",
+      "p_up": 0.5409
+     },
+     {
+      "date": "2026-12-09",
+      "symbol": "MSFT",
+      "p_up": 0.5721
+     },
+     {
+      "date": "2026-12-09",
+      "symbol": "NVDA",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-09",
+      "symbol": "QQQ",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-09",
+      "symbol": "SPY",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-10",
+      "symbol": "AAPL",
+      "p_up": 0.5326
+     },
+     {
+      "date": "2026-12-10",
+      "symbol": "MSFT",
+      "p_up": 0.5909
+     },
+     {
+      "date": "2026-12-10",
+      "symbol": "NVDA",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-10",
+      "symbol": "QQQ",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-10",
+      "symbol": "SPY",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-11",
+      "symbol": "AAPL",
+      "p_up": 0.5382
+     },
+     {
+      "date": "2026-12-11",
+      "symbol": "MSFT",
+      "p_up": 0.5905
+     },
+     {
+      "date": "2026-12-11",
+      "symbol": "NVDA",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-11",
+      "symbol": "QQQ",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-11",
+      "symbol": "SPY",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-14",
+      "symbol": "AAPL",
+      "p_up": 0.549
+     },
+     {
+      "date": "2026-12-14",
+      "symbol": "MSFT",
+      "p_up": 0.606
+     },
+     {
+      "date": "2026-12-14",
+      "symbol": "NVDA",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-14",
+      "symbol": "QQQ",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-14",
+      "symbol": "SPY",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-15",
+      "symbol": "AAPL",
+      "p_up": 0.5637
+     },
+     {
+      "date": "2026-12-15",
+      "symbol": "MSFT",
+      "p_up": 0.6202
+     },
+     {
+      "date": "2026-12-15",
+      "symbol": "NVDA",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-15",
+      "symbol": "QQQ",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-15",
+      "symbol": "SPY",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-16",
+      "symbol": "AAPL",
+      "p_up": 0.5802
+     },
+     {
+      "date": "2026-12-16",
+      "symbol": "MSFT",
+      "p_up": 0.6141
+     },
+     {
       "date": "2026-12-16",
       "symbol": "NVDA",
       "p_up": 0.5
@@ -246719,12 +247012,12 @@
      {
       "date": "2026-12-17",
       "symbol": "AAPL",
-      "p_up": 0.5838
+      "p_up": 0.5733
      },
      {
       "date": "2026-12-17",
       "symbol": "MSFT",
-      "p_up": 0.5929
+      "p_up": 0.5961
      },
      {
       "date": "2026-12-17",
@@ -246744,12 +247037,12 @@
      {
       "date": "2026-12-18",
       "symbol": "AAPL",
-      "p_up": 0.5325
+      "p_up": 0.5279
      },
      {
       "date": "2026-12-18",
       "symbol": "MSFT",
-      "p_up": 0.5689
+      "p_up": 0.5625
      },
      {
       "date": "2026-12-18",
@@ -246769,7 +247062,7 @@
      {
       "date": "2026-12-21",
       "symbol": "AAPL",
-      "p_up": 0.5551
+      "p_up": 0.5571
      },
      {
       "date": "2026-12-21",
@@ -246819,7 +247112,7 @@
      {
       "date": "2026-12-23",
       "symbol": "AAPL",
-      "p_up": 0.5617
+      "p_up": 0.5661
      },
      {
       "date": "2026-12-23",
@@ -246834,7 +247127,7 @@
      {
       "date": "2026-12-23",
       "symbol": "QQQ",
-      "p_up": 0.5582
+      "p_up": 0.5516
      },
      {
       "date": "2026-12-23",
@@ -246844,7 +247137,7 @@
      {
       "date": "2026-12-24",
       "symbol": "AAPL",
-      "p_up": 0.5656
+      "p_up": 0.5677
      },
      {
       "date": "2026-12-24",
@@ -246859,7 +247152,7 @@
      {
       "date": "2026-12-24",
       "symbol": "QQQ",
-      "p_up": 0.5613
+      "p_up": 0.5619
      },
      {
       "date": "2026-12-24",
@@ -246869,7 +247162,7 @@
      {
       "date": "2026-12-28",
       "symbol": "AAPL",
-      "p_up": 0.5605
+      "p_up": 0.5681
      },
      {
       "date": "2026-12-28",
@@ -246884,10 +247177,35 @@
      {
       "date": "2026-12-28",
       "symbol": "QQQ",
-      "p_up": 0.565
+      "p_up": 0.5745
      },
      {
       "date": "2026-12-28",
+      "symbol": "SPY",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-29",
+      "symbol": "AAPL",
+      "p_up": 0.5572
+     },
+     {
+      "date": "2026-12-29",
+      "symbol": "MSFT",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-29",
+      "symbol": "NVDA",
+      "p_up": 0.5
+     },
+     {
+      "date": "2026-12-29",
+      "symbol": "QQQ",
+      "p_up": 0.5595
+     },
+     {
+      "date": "2026-12-29",
       "symbol": "SPY",
       "p_up": 0.5
      }
@@ -247003,9 +247321,13 @@
       [
        "2026-12-28",
        101313.73
+      ],
+      [
+       "2026-12-29",
+       101248.33
       ]
      ],
-     "return": 0.013137299999999907,
+     "return": 0.012483299999999975,
      "trades": 3,
      "closed": 2,
      "open": 1,
@@ -247051,8 +247373,8 @@
        "cost": 2144.96,
        "why": "moved least like the others",
        "pnl": null,
-       "last_price": 1.6891,
-       "open_pnl": -670.38
+       "last_price": 1.6164,
+       "open_pnl": -733.84
       }
      ]
     },
@@ -247141,6 +247463,10 @@
       ],
       [
        "2026-12-28",
+       100000.0
+      ],
+      [
+       "2026-12-29",
        100000.0
       ]
      ],
@@ -247236,6 +247562,10 @@
       ],
       [
        "2026-12-28",
+       99011.09
+      ],
+      [
+       "2026-12-29",
        99011.09
       ]
      ],
@@ -247348,9 +247678,13 @@
       [
        "2026-12-28",
        98319.01
+      ],
+      [
+       "2026-12-29",
+       98239.08
       ]
      ],
-     "return": -0.016809900000000044,
+     "return": -0.01760919999999999,
      "trades": 3,
      "closed": 2,
      "open": 1,
@@ -247396,8 +247730,8 @@
        "cost": 2218.11,
        "why": "loner, above its 50-day average",
        "pnl": null,
-       "last_price": 2.8638,
-       "open_pnl": 281.99
+       "last_price": 2.775,
+       "open_pnl": 204.47
       }
      ]
     },
@@ -247487,9 +247821,13 @@
       [
        "2026-12-28",
        100108.27
+      ],
+      [
+       "2026-12-29",
+       100086.47
       ]
      ],
-     "return": 0.001082699999999992,
+     "return": 0.0008646999999999405,
      "trades": 4,
      "closed": 3,
      "open": 1,
@@ -247550,8 +247888,8 @@
        "cost": 2144.96,
        "why": "moved least like the others",
        "pnl": null,
-       "last_price": 1.6891,
-       "open_pnl": -670.38
+       "last_price": 1.6164,
+       "open_pnl": -733.84
       }
      ]
     },
@@ -247641,16 +247979,20 @@
       [
        "2026-12-28",
        100000.0
+      ],
+      [
+       "2026-12-29",
+       99870.21
       ]
      ],
-     "return": 0.0,
+     "return": -0.001297899999999963,
      "trades": null,
      "closed": 0,
      "open": null,
      "wins": 0,
      "entries": [],
-     "switches": 0,
-     "holding": "v15"
+     "switches": 1,
+     "holding": "#62 round-number magnet"
     },
     {
      "id": "race_split138",
@@ -247738,9 +248080,13 @@
       [
        "2026-12-28",
        100675.73
+      ],
+      [
+       "2026-12-29",
+       100653.81
       ]
      ],
-     "return": 0.006757299999999855,
+     "return": 0.006538099999999991,
      "trades": null,
      "closed": 0,
      "open": null,
@@ -247835,9 +248181,13 @@
       [
        "2026-12-28",
        99921.45
+      ],
+      [
+       "2026-12-29",
+       99890.05
       ]
      ],
-     "return": -0.0007854999999999945,
+     "return": -0.00109949999999992,
      "trades": null,
      "closed": 0,
      "open": null,
@@ -247922,42 +248272,47 @@
       ],
       [
        "2026-12-21",
-       100000.0
+       99946.5
       ],
       [
        "2026-12-22",
-       100000.0
+       99987.82
       ],
       [
        "2026-12-23",
-       100000.0
+       100094.26
       ],
       [
        "2026-12-24",
-       100000.0
+       100222.18
       ],
       [
        "2026-12-28",
-       99945.23
+       100140.61
+      ],
+      [
+       "2026-12-29",
+       100306.35
       ]
      ],
-     "return": -0.0005477000000000398,
+     "return": 0.003063500000000108,
      "trades": 1,
      "closed": 0,
      "open": 1,
      "wins": 0,
      "entries": [
       {
-       "date": "2026-12-28",
+       "date": "2026-12-21",
        "symbol": "FTNT",
-       "strike": 207.0,
-       "expiry": "2027-02-01",
+       "strike": 199.0,
+       "expiry": "2027-01-25",
        "qty": 1,
-       "entry_price": 18.8057,
-       "cost": 1880.57,
+       "entry_price": 18.3692,
+       "cost": 1836.92,
        "why": "hacking news jumped",
        "pnl": null,
-       "open_pnl": -56.42
+       "last_price": 21.4328,
+       "open_pnl": 242.06
       }
      ]
     },
@@ -248047,6 +248402,10 @@
       [
        "2026-12-28",
        100000.0
+      ],
+      [
+       "2026-12-29",
+       100000.0
       ]
      ],
      "return": 0.0,
@@ -248061,28 +248420,26 @@
   }
  },
  "scorecard": {
-  "generated_at": "2026-12-29T02:40:41+00:00",
+  "generated_at": "2026-12-29T15:05:53+00:00",
   "start": "2026-11-30",
   "accounts": [
    {
     "name": "Account 1 (champion)",
     "health": {
-     "status": "problem",
+     "status": "ok",
      "trading_days": 21,
-     "days_with_runs": 20,
-     "runs": 139,
+     "days_with_runs": 21,
+     "runs": 140,
      "expected_runs": 126,
-     "missing_days": [
-      "2026-12-29"
-     ],
+     "missing_days": [],
      "errors": 0,
      "warnings": 0,
      "positions_recovered": 0,
      "last_errors": []
     },
     "orders": {
-     "status": "waiting",
-     "entries_sent": 0,
+     "status": "ok",
+     "entries_sent": 2,
      "filled": 0,
      "partly_filled": 0,
      "not_filled": 0,
@@ -248092,41 +248449,45 @@
     },
     "signals": {
      "status": "ok",
-     "matched": 90,
+     "matched": 95,
      "same_direction": 1.0,
-     "mean_abs_diff": 0.0
+     "mean_abs_diff": 0.0002
     },
     "entries": {
-     "status": "waiting",
-     "live": 0,
-     "simulated": 0
+     "status": "check",
+     "live": 2,
+     "simulated": 1,
+     "same_day_and_stock": 1,
+     "only_live": [
+      "2026-12-29 MSFT"
+     ],
+     "only_simulated": [],
+     "live_price_vs_simulated": 1.111
     },
     "forecasts": {
      "status": "check",
-     "checked": 72,
-     "right": 0.486,
-     "verdict": "On average it says it is 54% sure and is right 49% of the time: less often than it claims (overconfident by 5 points). (72 forecasts)"
+     "checked": 77,
+     "right": 0.455,
+     "verdict": "On average it says it is 54% sure and is right 45% of the time: less often than it claims (overconfident by 9 points). (77 forecasts)"
     }
    },
    {
     "name": "Account 2 (champion + AI check)",
     "health": {
-     "status": "problem",
+     "status": "ok",
      "trading_days": 21,
-     "days_with_runs": 20,
-     "runs": 139,
+     "days_with_runs": 21,
+     "runs": 140,
      "expected_runs": 126,
-     "missing_days": [
-      "2026-12-29"
-     ],
+     "missing_days": [],
      "errors": 0,
      "warnings": 0,
      "positions_recovered": 0,
      "last_errors": []
     },
     "orders": {
-     "status": "waiting",
-     "entries_sent": 0,
+     "status": "ok",
+     "entries_sent": 2,
      "filled": 0,
      "partly_filled": 0,
      "not_filled": 0,
@@ -248139,9 +248500,15 @@
      "matched": 0
     },
     "entries": {
-     "status": "waiting",
-     "live": 0,
-     "simulated": 0
+     "status": "check",
+     "live": 2,
+     "simulated": 1,
+     "same_day_and_stock": 1,
+     "only_live": [
+      "2026-12-29 MSFT"
+     ],
+     "only_simulated": [],
+     "live_price_vs_simulated": 1.111
     },
     "forecasts": {
      "status": "check",
@@ -248153,22 +248520,20 @@
    {
     "name": "Account 3 (champion at 5%, no brakes)",
     "health": {
-     "status": "problem",
+     "status": "ok",
      "trading_days": 21,
-     "days_with_runs": 20,
-     "runs": 139,
+     "days_with_runs": 21,
+     "runs": 140,
      "expected_runs": 126,
-     "missing_days": [
-      "2026-12-29"
-     ],
+     "missing_days": [],
      "errors": 0,
      "warnings": 0,
      "positions_recovered": 0,
      "last_errors": []
     },
     "orders": {
-     "status": "waiting",
-     "entries_sent": 0,
+     "status": "ok",
+     "entries_sent": 2,
      "filled": 0,
      "partly_filled": 0,
      "not_filled": 0,
@@ -248178,14 +248543,20 @@
     },
     "signals": {
      "status": "ok",
-     "matched": 90,
+     "matched": 95,
      "same_direction": 1.0,
-     "mean_abs_diff": 0.0
+     "mean_abs_diff": 0.0002
     },
     "entries": {
-     "status": "waiting",
-     "live": 0,
-     "simulated": 0
+     "status": "check",
+     "live": 2,
+     "simulated": 1,
+     "same_day_and_stock": 1,
+     "only_live": [
+      "2026-12-29 MSFT"
+     ],
+     "only_simulated": [],
+     "live_price_vs_simulated": 1.119
     },
     "forecasts": {
      "status": "waiting",
@@ -248218,25 +248589,30 @@
    }
   },
   "fills": {
-   "generated_at": "2026-12-29T02:36:10+00:00",
+   "generated_at": "2026-12-29T15:00:03+00:00",
    "now": {
     "iv_multiplier": 1.15,
     "iv_floor": 0.12,
     "slippage_pct": 0.03
    },
-   "quotes": 0,
+   "quotes": 4,
    "entries_filled": 0,
    "exits_filled": 0,
-   "implied_multiplier": null,
+   "implied_multiplier": {
+    "median": 1.103,
+    "n": 4,
+    "p25": 0.974,
+    "p75": 1.228
+   },
    "real_slippage": null,
    "entry_fill_vs_backtest": null,
    "suggested": {},
    "recent_entries": [],
    "recent_exits": [],
-   "verdict": "Option prices: no real quotes logged yet. Fills: no real fills yet. Needs 20 more quotes and 10 more fills before suggesting new settings."
+   "verdict": "Option prices: from 4 real quotes, real implied vol is 1.10x recent movement; the backtest assumes 1.15x, so its option prices are about right. Fills: no real fills yet. Needs 16 more quotes and 10 more fills before suggesting new settings."
   },
   "drift": {
-   "generated_at": "2026-12-29T02:36:10+00:00",
+   "generated_at": "2026-12-29T15:00:04+00:00",
    "rules": {
     "window": 20,
     "min_n": 10,
@@ -248319,50 +248695,50 @@
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "AAPL",
-     "recent_n": 14,
-     "recent_right": 0.5,
-     "longrun_n": 14,
-     "longrun_right": 0.5,
+     "recent_n": 15,
+     "recent_right": 0.467,
+     "longrun_n": 15,
+     "longrun_right": 0.467,
      "since": "2026-12-01",
      "flag": null
     },
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "MSFT",
-     "recent_n": 14,
-     "recent_right": 0.5,
-     "longrun_n": 14,
-     "longrun_right": 0.5,
+     "recent_n": 15,
+     "recent_right": 0.467,
+     "longrun_n": 15,
+     "longrun_right": 0.467,
      "since": "2026-12-01",
      "flag": null
     },
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "NVDA",
-     "recent_n": 14,
-     "recent_right": 0.5,
-     "longrun_n": 14,
-     "longrun_right": 0.5,
+     "recent_n": 15,
+     "recent_right": 0.467,
+     "longrun_n": 15,
+     "longrun_right": 0.467,
      "since": "2026-12-01",
      "flag": null
     },
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "QQQ",
-     "recent_n": 14,
-     "recent_right": 0.5,
-     "longrun_n": 14,
-     "longrun_right": 0.5,
+     "recent_n": 15,
+     "recent_right": 0.467,
+     "longrun_n": 15,
+     "longrun_right": 0.467,
      "since": "2026-12-01",
      "flag": null
     },
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "SPY",
-     "recent_n": 14,
-     "recent_right": 0.5,
-     "longrun_n": 14,
-     "longrun_right": 0.5,
+     "recent_n": 15,
+     "recent_right": 0.467,
+     "longrun_n": 15,
+     "longrun_right": 0.467,
      "since": "2026-12-01",
      "flag": null
     }
@@ -248403,50 +248779,50 @@
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "AAPL",
-     "recent_n": 14,
-     "recent_right": 0.5,
-     "longrun_n": 14,
-     "longrun_right": 0.5,
+     "recent_n": 15,
+     "recent_right": 0.467,
+     "longrun_n": 15,
+     "longrun_right": 0.467,
      "since": "2026-12-01",
      "flag": null
     },
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "MSFT",
-     "recent_n": 14,
-     "recent_right": 0.5,
-     "longrun_n": 14,
-     "longrun_right": 0.5,
+     "recent_n": 15,
+     "recent_right": 0.467,
+     "longrun_n": 15,
+     "longrun_right": 0.467,
      "since": "2026-12-01",
      "flag": null
     },
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "NVDA",
-     "recent_n": 14,
-     "recent_right": 0.5,
-     "longrun_n": 14,
-     "longrun_right": 0.5,
+     "recent_n": 15,
+     "recent_right": 0.467,
+     "longrun_n": 15,
+     "longrun_right": 0.467,
      "since": "2026-12-01",
      "flag": null
     },
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "QQQ",
-     "recent_n": 14,
-     "recent_right": 0.5,
-     "longrun_n": 14,
-     "longrun_right": 0.5,
+     "recent_n": 15,
+     "recent_right": 0.467,
+     "longrun_n": 15,
+     "longrun_right": 0.467,
      "since": "2026-12-01",
      "flag": null
     },
     {
      "model": "c806_dynamic_0_505_hurdle_durin",
      "symbol": "SPY",
-     "recent_n": 14,
-     "recent_right": 0.5,
-     "longrun_n": 14,
-     "longrun_right": 0.5,
+     "recent_n": 15,
+     "recent_right": 0.467,
+     "longrun_n": 15,
+     "longrun_right": 0.467,
      "since": "2026-12-01",
      "flag": null
     }
@@ -248689,7 +249065,7 @@
    }
   },
   "montecarlo": {
-   "generated_at": "2026-12-29T02:36:11+00:00",
+   "generated_at": "2026-12-29T15:00:05+00:00",
    "champion": "c806_dynamic_0_505_hurdle_durin",
    "period": [
     "2024-01-02",
@@ -248724,7 +249100,7 @@
   },
   "health": {
    "account1": {
-    "at": "2026-12-28T14:57:42+00:00",
+    "at": "2026-12-29T14:57:11+00:00",
     "mode": "trade",
     "status": "ok",
     "checks": {
@@ -248740,7 +249116,7 @@
     "reasons": []
    },
    "account3": {
-    "at": "2026-12-28T15:00:19+00:00",
+    "at": "2026-12-29T15:00:00+00:00",
     "mode": "trade",
     "status": "ok",
     "checks": {
@@ -248752,6 +249128,20 @@
      "orders_settled": true,
      "fresh_data": true,
      "forecasts": true
+    },
+    "reasons": []
+   },
+   "account2": {
+    "at": "2026-12-29T14:57:13+00:00",
+    "mode": "trade",
+    "status": "ok",
+    "checks": {
+     "pause": true,
+     "recent_runs": true,
+     "daily_loss_guard": true,
+     "positions_match": true,
+     "account": true,
+     "orders_settled": true
     },
     "reasons": []
    }
@@ -425813,21 +426203,21 @@
   ]
  },
  "playbook": {
-  "generated_at": "2026-12-29T02:40:44+00:00",
+  "generated_at": "2026-12-29T15:05:55+00:00",
   "base": "v7",
-  "as_of": "2026-12-28",
+  "as_of": "2026-12-29",
   "months": 34,
   "beat_spy_months": 14,
   "caveat": "Fitted on 3 years (about 36 months) that the versions were also chosen on. Small samples and hindsight: treat as advice, never as a rule. Live results decide.",
   "today": {
-   "breadth": 0.5217,
-   "trend": 0.0074,
-   "vix": 15.43,
-   "vix_trend": -0.352,
-   "vix_term": 0.8455,
-   "rv_iv": 1.3314,
-   "rates": 0.1,
-   "dollar": 0.002,
+   "breadth": 0.5652,
+   "trend": 0.0063,
+   "vix": 15.54,
+   "vix_trend": -0.2923,
+   "vix_term": 0.8473,
+   "rv_iv": 1.3195,
+   "rates": 0.143,
+   "dollar": -0.0007,
    "leader": "tech",
    "events": 3.0
   },
@@ -426462,35 +426852,35 @@
   ],
   "market_now": {
    "headline": "Jumpy",
-   "label": "Jumpy: over the last 3 months the S&P moved -3.2%, jumpiness 22% a year, biggest fall 11.6%.",
+   "label": "Jumpy: over the last 3 months the S&P moved -3.1%, jumpiness 22% a year, biggest fall 11.6%.",
    "lines": [
     {
      "lens": "Trend",
-     "text": "The S&P is 0.4% above its 50-day average, 2.4% above its 20-day average and 0.7% above its 200-day average. Last week +1.6%, last month +3.4%, 4.9% below its high of the past year."
+     "text": "The S&P is 0.4% above its 50-day average, 2.3% above its 20-day average and 0.6% above its 200-day average. Last week +0.9%, last month +1.6%, 4.9% below its high of the past year."
     },
     {
      "lens": "Calm or jumpy",
-     "text": "Jumpy: the average daily move over the last 4 weeks is 0.9% (normal for the past year 0.7%); 7 of the last 20 days moved more than 1%."
+     "text": "Normal: the average daily move over the last 4 weeks is 0.9% (normal for the past year 0.7%); 7 of the last 20 days moved more than 1%."
     },
     {
      "lens": "Fear",
-     "text": "The VIX (the market's fear gauge) is 15, down 35% in a month; Google searches for \"stock market crash\" are 0.8x usual."
+     "text": "The VIX (the market's fear gauge) is 16, down 29% in a month; Google searches for \"stock market crash\" are 0.8x usual."
     },
     {
      "lens": "Stocks together or apart",
-     "text": "Big stocks are moving together more than usual (how alike their daily moves are: 0.47, usual 0.23, where 1 = all the same). 52% are above their 50-day average."
+     "text": "Big stocks are moving together more than usual (how alike their daily moves are: 0.49, usual 0.24, where 1 = all the same). 57% are above their 50-day average."
     },
     {
      "lens": "Tech",
-     "text": "Tech (QQQ) is leading the S&P over the last month (+2.8% against it). The sector fund that led: tech."
+     "text": "Tech (QQQ) is leading the S&P over the last month (+2.1% against it). The sector fund that led: tech."
     },
     {
      "lens": "Big or broad",
-     "text": "The equal-weight S&P (RSP, every company counted the same) is behind the normal S&P over the last month (-1.5%), so a few giants are doing the lifting; small companies (Russell 2000, IWM) are behind it (-3.6%), a sign of caution."
+     "text": "The equal-weight S&P (RSP, every company counted the same) is behind the normal S&P over the last month (-0.8%); small companies (Russell 2000, IWM) are behind it (-3.0%), a sign of caution."
     },
     {
      "lens": "World markets",
-     "text": "Last close: Japan (Nikkei 225) +1.0% on the day, +0.8% over a month; Hong Kong (Hang Seng) +1.0% on the day, -0.4% over a month; UK (FTSE 100) +0.3% on the day, +4.9% over a month; Europe (Euro Stoxx 50) +0.8% on the day, +6.7% over a month. Shown for context only: we can only trade US-listed funds and shares."
+     "text": "Last close: Japan (Nikkei 225) -0.5% on the day, +2.1% over a month; Hong Kong (Hang Seng) +0.5% on the day, -0.9% over a month; UK (FTSE 100) +0.0% on the day, +3.1% over a month; Europe (Euro Stoxx 50) +0.1% on the day, +4.7% over a month. Shown for context only: we can only trade US-listed funds and shares."
     }
    ],
    "suits": [
@@ -426499,65 +426889,65 @@
    ],
    "caveat": "Description only: nothing here changes what any version trades. 'What has done best' quotes past studies on real option prices (Jan 2024 to Oct 2026), judged with hindsight on few periods.",
    "readings": {
-    "as_of": "2026-12-28",
-    "vs_20": 0.0241,
+    "as_of": "2026-12-29",
+    "vs_20": 0.0229,
     "vs_50": 0.0038,
-    "vs_200": 0.0074,
-    "week": 0.0156,
-    "month": 0.0339,
-    "from_high": -0.0489,
+    "vs_200": 0.0063,
+    "week": 0.0091,
+    "month": 0.0162,
+    "from_high": -0.0494,
     "high_date": "2026-10-06",
-    "vol20": 0.2054,
-    "vol_norm": 0.1256,
-    "move20": 0.0093,
+    "vol20": 0.205,
+    "vol_norm": 0.1263,
+    "move20": 0.0091,
     "move_norm": 0.0071,
     "big_days": 7,
-    "corr20": 0.473,
-    "corr_norm": 0.2315,
-    "breadth": 0.5217,
-    "qqq_vs_spy": 0.0275,
-    "rsp_vs_spy": -0.0152,
-    "iwm_vs_spy": -0.0364,
+    "corr20": 0.4886,
+    "corr_norm": 0.2381,
+    "breadth": 0.5652,
+    "qqq_vs_spy": 0.0207,
+    "rsp_vs_spy": -0.0081,
+    "iwm_vs_spy": -0.0301,
     "world": [
      {
       "symbol": "^N225",
       "name": "Japan (Nikkei 225)",
-      "as_of": "2026-12-29",
-      "day": 0.0096,
-      "month": 0.0076,
-      "from_high": -0.1636
+      "as_of": "2026-12-28",
+      "day": -0.0049,
+      "month": 0.0211,
+      "from_high": -0.1716
      },
      {
       "symbol": "^HSI",
       "name": "Hong Kong (Hang Seng)",
       "as_of": "2026-12-29",
-      "day": 0.0096,
-      "month": -0.0042,
-      "from_high": -0.192
+      "day": 0.005,
+      "month": -0.0088,
+      "from_high": -0.1957
      },
      {
       "symbol": "^FTSE",
       "name": "UK (FTSE 100)",
-      "as_of": "2026-12-24",
-      "day": 0.0028,
-      "month": 0.049,
-      "from_high": -0.0037
+      "as_of": "2026-12-29",
+      "day": 0.0003,
+      "month": 0.0313,
+      "from_high": -0.0033
      },
      {
       "symbol": "^STOXX50E",
       "name": "Europe (Euro Stoxx 50)",
-      "as_of": "2026-12-28",
-      "day": 0.0079,
-      "month": 0.0672,
-      "from_high": -0.0398
+      "as_of": "2026-12-29",
+      "day": 0.0008,
+      "month": 0.0467,
+      "from_high": -0.039
      }
     ],
     "leader": "tech",
-    "vix": 15.43,
-    "vix_change": -0.352,
+    "vix": 15.54,
+    "vix_change": -0.2923,
     "crash_search": 0.77,
     "q_kind": "jumpy",
-    "q_move": -0.0319,
+    "q_move": -0.0311,
     "q_vol": 0.219,
     "q_dip": -0.1163
    }
@@ -431087,6 +431477,10 @@
     [
      "2026-12-28",
      678.66
+    ],
+    [
+     "2026-12-29",
+     678.29
     ]
    ]
   }
@@ -431293,7 +431687,7 @@
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 50.949013,
+  "total_usd": 50.998031,
   "total_cap_usd": 57.125819,
   "history": {
    "2026-11": {

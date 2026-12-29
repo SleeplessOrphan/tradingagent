@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-29T15:00:03+00:00",
+ "generated_at": "2026-12-29T15:54:41+00:00",
  "backtest": {
   "years": 3.0,
   "warmup_years": 4.0,
@@ -18,7 +18,7 @@
   "slippage_pct": 0.03
  },
  "quotes": 4,
- "entries_filled": 0,
+ "entries_filled": 3,
  "exits_filled": 0,
  "implied_multiplier": {
   "median": 1.103,
@@ -26,10 +26,45 @@
   "p25": 0.974,
   "p75": 1.228
  },
- "real_slippage": null,
- "entry_fill_vs_backtest": null,
+ "real_slippage": {
+  "median": -0.029,
+  "mean": -0.024,
+  "n": 3
+ },
+ "entry_fill_vs_backtest": {
+  "median": 1.009,
+  "n": 3
+ },
  "suggested": {},
- "recent_entries": [],
+ "recent_entries": [
+  {
+   "symbol": "AAPL",
+   "date": "2026-12-29",
+   "fill": 9.2,
+   "mid": 9.475,
+   "model_price": 9.0043,
+   "slippage": -0.029023746701847004,
+   "fill_vs_model": 1.0217340603933676
+  },
+  {
+   "symbol": "AAPL",
+   "date": "2026-12-29",
+   "fill": 9.2,
+   "mid": 9.575,
+   "model_price": 9.1155,
+   "slippage": -0.0391644908616188,
+   "fill_vs_model": 1.0092699248532717
+  },
+  {
+   "symbol": "MSFT",
+   "date": "2026-12-29",
+   "fill": 19.5,
+   "mid": 19.575,
+   "model_price": 24.1826,
+   "slippage": -0.0038314176245210366,
+   "fill_vs_model": 0.8063649069992473
+  }
+ ],
  "recent_exits": [],
- "verdict": "Option prices: from 4 real quotes, real implied vol is 1.10x recent movement; the backtest assumes 1.15x, so its option prices are about right. Fills: no real fills yet. Needs 16 more quotes and 10 more fills before suggesting new settings."
+ "verdict": "Option prices: from 4 real quotes, real implied vol is 1.10x recent movement; the backtest assumes 1.15x, so its option prices are about right. Fills: from 3 real fills, we lose -2.9% of the mid price per fill; the backtest assumes 3.0%, which is cautious: real fills are better than the backtest assumes. Needs 16 more quotes and 7 more fills before suggesting new settings."
 }

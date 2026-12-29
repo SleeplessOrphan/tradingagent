@@ -2,6 +2,34 @@
 
 Saved three times a US trading day (open, mid-day, close) by research/chain_snapshot.py. The spread is (ask - bid) / middle price: what a round trip costs at the quotes. Prices themselves are kept encrypted in data/vendor/option_chains/.
 
+## 2026-12-29 mid
+
+| Name | Contracts | With bid and ask | Median spread (% of price) |
+| --- | --- | --- | --- |
+| AAPL | 212 | 211 | 7.0% |
+| AMD | 262 | 262 | 8.3% |
+| AMZN | 172 | 172 | 4.2% |
+| AVGO | 220 | 220 | 4.8% |
+| COST | 482 | 473 | 11.1% |
+| DIA | 886 | 857 | 10.8% |
+| GOOGL | 176 | 176 | 6.0% |
+| IWM | 644 | 644 | 2.3% |
+| JPM | 188 | 185 | 6.7% |
+| META | 390 | 390 | 3.9% |
+| MSFT | 276 | 276 | 3.9% |
+| NFLX | 130 | 130 | 5.8% |
+| NVDA | 144 | 144 | 3.2% |
+| ORCL | 238 | 238 | 6.7% |
+| QQQ | 1458 | 1458 | 1.3% |
+| SPY | 1736 | 1736 | 2.2% |
+| TSLA | 224 | 224 | 3.5% |
+| XLE | 268 | 261 | 11.8% |
+| XLF | 240 | 219 | 15.4% |
+| XLI | 444 | 424 | 18.8% |
+| XLK | 442 | 436 | 12.9% |
+| XLV | 462 | 430 | 15.2% |
+| XLY | 384 | 327 | 21.3% |
+
 ## 2026-12-29 open
 
 | Name | Contracts | With bid and ask | Median spread (% of price) |

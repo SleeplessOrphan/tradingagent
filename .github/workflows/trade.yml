@@ -19,6 +19,10 @@ on:
         description: "run even when the market is closed (dry runs only, for a weekend test of the option-chain and quote lookups)"
         type: boolean
         default: false
+      reports:
+        description: "also build the nightly reports now (otherwise only from 20:00 UTC, about 6 minutes)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -36,22 +40,35 @@ jobs:
       - name: Note the start time (health alerts only report problems from this run)
         run: echo "RUN_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%S+00:00)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
+      # Stops a late GitHub-timer run that has nothing to do, before the slow install (.github/scripts/run_gate.py)
+      - name: Is there anything to do?
+        id: gate
+        env:
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+          REPORTS: ${{ github.event.inputs.reports }}
+        run: python3 .github/scripts/run_gate.py trade >> "$GITHUB_OUTPUT" || printf 'go=true\nnightly=true\n' >> "$GITHUB_OUTPUT"
       - name: Unpack the private option prices
+        if: steps.gate.outputs.go != 'false'
         env:
           VENDOR_DATA_KEY: ${{ secrets.DATABENTO_API_KEY }}
         run: .github/scripts/vendor_data.sh unpack
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.go != 'false'
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+        if: steps.gate.outputs.go != 'false'
       # v11 stands aside from calls while Google "stock market crash" searches are 2x usual (agent/search_signal.py).
       # Best-effort: if Google refuses, the saved series is kept; once it is 10+ days stale v11 trades exactly as v9.
       - name: Refresh Google crash searches
+        if: steps.gate.outputs.go != 'false'
         timeout-minutes: 3
         continue-on-error: true
         run: python -m agent.search_signal --refresh
       - name: Run agent
+        if: steps.gate.outputs.go != 'false'
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
@@ -69,7 +86,7 @@ jobs:
       # resizing each trade (agent/judge.py; its cost counts against the AI budget). Runs straight after
       # account 1 so prices have barely moved. Skipped until the ALPACA_*_2 secrets exist.
       - name: Run account 2 (champion + AI check)
-        if: always()
+        if: always() && steps.gate.outputs.go != 'false'
         env:
           ALPACA_API_KEY_2: ${{ secrets.ALPACA_API_KEY_2 }}
           ALPACA_SECRET_KEY_2: ${{ secrets.ALPACA_SECRET_KEY_2 }}
@@ -93,13 +110,13 @@ jobs:
       # Kronos (open-source price-pattern model, MIT): logged for its live record only. Unreliable, NOT used by any decision.
       # Morning trade run only; its failure never blocks trading. Model files are cached between runs.
       - name: Cache Kronos model
-        if: always() && (github.event.schedule == '45 14 * * 1-5' || github.event.inputs.mode == 'trade')
+        if: always() && steps.gate.outputs.go != 'false' && (github.event.schedule == '45 14 * * 1-5' || github.event.inputs.mode == 'trade')
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
           key: kronos-small-v1
       - name: Kronos log (not used for trading)
-        if: always() && (github.event.schedule == '45 14 * * 1-5' || github.event.inputs.mode == 'trade')
+        if: always() && steps.gate.outputs.go != 'false' && (github.event.schedule == '45 14 * * 1-5' || github.event.inputs.mode == 'trade')
         continue-on-error: true
         timeout-minutes: 15
         env:
@@ -109,7 +126,7 @@ jobs:
       # Third free paper account: since 1 Dec 2026 the champion at 5% per trade with NO brakes (no -4% close-all,
       # no drawdown brake; agent/run_daily.py NO_BRAKES). Before that it ran the AI debate club (agent/debate.py).
       - name: Run account 3 (champion at 5%, no brakes)
-        if: always()
+        if: always() && steps.gate.outputs.go != 'false'
         env:
           ALPACA_API_KEY_3: ${{ secrets.ALPACA_API_KEY_3 }}
           ALPACA_SECRET_KEY_3: ${{ secrets.ALPACA_SECRET_KEY_3 }}
@@ -128,21 +145,21 @@ jobs:
       # Kill switch and health checks run inside each account's run (agent/health.py). This step emails Kirsten
       # (through a GitHub issue) if any account was blocked from new trades or a run failed.
       - name: Health alert
-        if: always()
+        if: always() && steps.gate.outputs.go != 'false'
         continue-on-error: true
         timeout-minutes: 3
         env:
           GH_TOKEN: ${{ github.token }}
         run: python -m agent.health --alert
       - name: Nightly calibration check
-        if: always() && (github.event.schedule == '30 19 * * 1-5' || github.event_name == 'workflow_dispatch')
+        if: always() && steps.gate.outputs.go != 'false' && steps.gate.outputs.nightly == 'true'
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
         run: python -m agent.calibration --source auto
       # Robustness: real option prices vs the backtest's price model, per-model drift, luck check. No AI calls.
       - name: Robustness checks
-        if: always() && (github.event.schedule == '30 19 * * 1-5' || github.event_name == 'workflow_dispatch')
+        if: always() && steps.gate.outputs.go != 'false' && steps.gate.outputs.nightly == 'true'
         continue-on-error: true
         timeout-minutes: 10
         env:
@@ -154,7 +171,7 @@ jobs:
           python -m agent.montecarlo || true
       # Shadow tracks: candidate versions forward-tested nightly on real prices with simulated fills (agent/shadow.py)
       - name: Shadow tracks
-        if: always() && (github.event.schedule == '30 19 * * 1-5' || github.event_name == 'workflow_dispatch')
+        if: always() && steps.gate.outputs.go != 'false' && steps.gate.outputs.nightly == 'true'
         continue-on-error: true
         timeout-minutes: 20
         env:
@@ -163,19 +180,19 @@ jobs:
         run: python -m agent.shadow --source auto
       # Practice-week scorecard: health, orders, live vs simulation, forecasts (agent/scorecard.py); no AI calls
       - name: Scorecard
-        if: always() && (github.event.schedule == '30 19 * * 1-5' || github.event_name == 'workflow_dispatch')
+        if: always() && steps.gate.outputs.go != 'false' && steps.gate.outputs.nightly == 'true'
         continue-on-error: true
         timeout-minutes: 5
         run: python -m agent.scorecard
       # AI Judge scoring: outcomes at normal size, value added per AI, clone check, ledger check ($0, no AI)
       - name: Judge score and clone check
-        if: always() && (github.event.schedule == '30 19 * * 1-5' || github.event_name == 'workflow_dispatch')
+        if: always() && steps.gate.outputs.go != 'false' && steps.gate.outputs.nightly == 'true'
         continue-on-error: true
         timeout-minutes: 5
         run: python -m agent.judge_score
       # Fridays only: the Judge's weekly self-review (one call to the chair model, about 5 cents)
       - name: Judge weekly review
-        if: always() && github.event.schedule == '30 19 * * 1-5'
+        if: always() && steps.gate.outputs.go != 'false' && github.event.schedule == '30 19 * * 1-5'
         continue-on-error: true
         timeout-minutes: 10
         env:
@@ -184,7 +201,7 @@ jobs:
         run: python -m agent.judge_review
       # Market playbook: when we beat or lag the S&P and which style won, plus today's readings (agent/playbook.py)
       - name: Market playbook
-        if: always() && (github.event.schedule == '30 19 * * 1-5' || github.event_name == 'workflow_dispatch')
+        if: always() && steps.gate.outputs.go != 'false' && steps.gate.outputs.nightly == 'true'
         continue-on-error: true
         timeout-minutes: 10
         env:
@@ -192,5 +209,5 @@ jobs:
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
         run: python -m agent.playbook --source auto
       - name: Commit logs, state and dashboard
-        if: always()
+        if: always() && steps.gate.outputs.go != 'false'
         run: .github/scripts/commit_and_push.sh "Agent run $(date -u +'%F %H:%M') UTC" logs state scores/calibration.json scores/kronos.json scores/shadow.json scores/scorecard.json scores/playbook.json scores/playbook.md scores/fills.json scores/drift.json scores/montecarlo.json scores/judge_report.json data/signals/google_trends.csv

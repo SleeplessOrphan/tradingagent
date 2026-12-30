@@ -30,16 +30,27 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+      # Stops a late GitHub-timer run that has nothing to do, before the slow install (.github/scripts/run_gate.py)
+      - name: Is there anything to do?
+        id: gate
+        env:
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: python3 .github/scripts/run_gate.py improve >> "$GITHUB_OUTPUT" || printf 'go=true\n' >> "$GITHUB_OUTPUT"
       - name: Unpack the private option prices
+        if: steps.gate.outputs.go != 'false'
         env:
           VENDOR_DATA_KEY: ${{ secrets.DATABENTO_API_KEY }}
         run: .github/scripts/vendor_data.sh unpack
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.go != 'false'
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+        if: steps.gate.outputs.go != 'false'
       - name: Run one cycle
+        if: steps.gate.outputs.go != 'false'
         id: cycle
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
@@ -57,6 +68,7 @@ jobs:
           if [ -n "$YEARS" ]; then python -m agent.improve.loop --source auto --years "$YEARS"
           else python -m agent.improve.loop --source auto; fi
       - name: Refuse changes to protected files
+        if: steps.gate.outputs.go != 'false'
         run: |
           CHANGED=$(git status --porcelain --untracked-files=all | cut -c4-)
           echo "$CHANGED"
@@ -65,12 +77,14 @@ jobs:
             exit 1
           fi
       - name: Commit attempt, challenger and dashboard
+        if: steps.gate.outputs.go != 'false'
         env:
           VENDOR_DATA_KEY: ${{ secrets.DATABENTO_API_KEY }}
         run: |
           .github/scripts/vendor_data.sh pack
           .github/scripts/commit_and_push.sh "Improve attempt $(date -u +'%F %H:%M') UTC" scores agent/models/challengers data/vendor
       - name: Build the version pack for a new champion
+        if: steps.gate.outputs.go != 'false'
         # every promoted version gets the same lines and numbers (agent/version_pack.py); each run starts once.
         # After the commit above, so the pack runs check out a main that already has the new champion's files
         # (before, v10's pack runs started too early and failed with KeyError 'v10').
@@ -80,7 +94,7 @@ jobs:
           python -m agent.version_pack queue || echo "::warning::could not start the version pack runs"
           .github/scripts/commit_and_push.sh "Version pack queue $(date -u +'%F %H:%M') UTC" scores/pack_queue.json || true
       - name: Start the next cycle
-        if: steps.cycle.outputs.continue == 'true' && vars.IMPROVE_PAUSED != 'true'
+        if: steps.cycle.outputs.continue == 'true' && vars.IMPROVE_PAUSED != 'true' && steps.gate.outputs.go != 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         # GitHub sometimes answers a dispatch with a temporary HTTP 500 (on 30 Nov 02:54 that stopped the chain for 8 hours,

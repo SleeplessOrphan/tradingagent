@@ -18,6 +18,7 @@ Assumed interface (see .pipeline/questions.md):
 import json
 import re
 import tempfile
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -232,7 +233,9 @@ def test_empty_and_short_input():
 
 def test_main_runs_offline_on_synthetic_prices():
     md, js = _tmp("h.md"), _tmp("h.json")
-    rc = jw.main(["--source", "synthetic", "--years", "8", "--out-md", str(md), "--out-json", str(js)])
+    # synthetic prices end today, so count the years back from today or 2019Q1 drops out as time passes
+    years = str(date.today().year - 2016)
+    rc = jw.main(["--source", "synthetic", "--years", years, "--out-md", str(md), "--out-json", str(js)])
     assert rc == 0
     labels = [q["quarter"] for q in json.loads(js.read_text())["quarters"]]
     assert "2024Q1" in labels and "2019Q1" in labels

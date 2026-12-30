@@ -29,16 +29,27 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      # Stops a late GitHub-timer run that has nothing to do, before the slow install (.github/scripts/run_gate.py)
+      - name: Is there anything to do?
+        id: gate
+        env:
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: python3 .github/scripts/run_gate.py guard >> "$GITHUB_OUTPUT" || printf 'go=true\n' >> "$GITHUB_OUTPUT"
       - name: Unpack the private option prices
+        if: steps.gate.outputs.go != 'false'
         env:
           VENDOR_DATA_KEY: ${{ secrets.DATABENTO_API_KEY }}
         run: .github/scripts/vendor_data.sh unpack
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.go != 'false'
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+        if: steps.gate.outputs.go != 'false'
       - name: Check every account's loss on the day
+        if: steps.gate.outputs.go != 'false'
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
@@ -53,7 +64,7 @@ jobs:
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then FLAGS="--dry-run"; fi
           python -m agent.guard $FLAGS
       - name: Commit (only when the guard acted)
-        if: always()
+        if: always() && steps.gate.outputs.go != 'false'
         run: |
           if [ -n "$(git status --porcelain -- state/guard logs/guard)" ]; then
             .github/scripts/commit_and_push.sh "Daily loss guard $(date -u +'%F %H:%M') UTC" state/guard logs/guard

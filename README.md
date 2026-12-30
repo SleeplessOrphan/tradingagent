@@ -128,6 +128,8 @@ of 6 walk-forward windows, and for the last window (the **holdout**, which the l
 - 14:45 UTC weekdays: reconcile orders, close due spreads, open new ones (9:45 ET in winter, 10:45 ET in summer).
 - 19:30 UTC weekdays: reconcile and close due spreads only.
 - Market holidays are skipped via Alpaca's market clock, and entries run at most once per day.
+- GitHub's timer often fires hours late. `.github/scripts/run_gate.py` stops those runs in seconds once the market has closed (also for the loss guard, option snapshots, and Improve once the month's AI budget is used). Runs started by hand always go ahead.
+- The nightly reports (shadow tracks, scorecard, playbook) are built by the 19:30 UTC run and by hand-started runs from 20:00 UTC, or earlier with *reports* ticked.
 
 ## Run locally
 

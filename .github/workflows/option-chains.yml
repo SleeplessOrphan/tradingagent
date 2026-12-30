@@ -31,12 +31,22 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      # Stops a late GitHub-timer run that has nothing to do, before the slow install (.github/scripts/run_gate.py)
+      - name: Is there anything to do?
+        id: gate
+        env:
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: python3 .github/scripts/run_gate.py chains >> "$GITHUB_OUTPUT" || printf 'go=true\n' >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.go != 'false'
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -q -r requirements.txt
+        if: steps.gate.outputs.go != 'false'
       - name: Save the snapshot
+        if: steps.gate.outputs.go != 'false'
         env:
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
@@ -48,6 +58,7 @@ jobs:
           [[ "${FORCE:-}" == true ]] && args+=(--force)
           python -m research.chain_snapshot "${args[@]}"
       - name: Encrypt and save
+        if: steps.gate.outputs.go != 'false'
         env:
           VENDOR_DATA_KEY: ${{ secrets.DATABENTO_API_KEY }}
         run: |

@@ -1,20 +1,20 @@
 {
- "generated_at": "2026-12-30T15:04:48+00:00",
+ "generated_at": "2026-12-30T16:00:02+00:00",
  "base": "v7",
  "as_of": "2026-12-30",
  "months": 34,
  "beat_spy_months": 14,
  "caveat": "Fitted on 3 years (about 36 months) that the versions were also chosen on. Small samples and hindsight: treat as advice, never as a rule. Live results decide.",
  "today": {
-  "breadth": 0.5652,
-  "trend": 0.0025,
-  "vix": 15.48,
-  "vix_trend": -0.1963,
-  "vix_term": 0.8395,
-  "rv_iv": 1.3093,
-  "rates": 0.012,
-  "dollar": 0.0002,
-  "leader": "tech",
+  "breadth": 0.4348,
+  "trend": -0.0008,
+  "vix": 16.22,
+  "vix_trend": -0.1578,
+  "vix_term": 0.8596,
+  "rv_iv": 1.2524,
+  "rates": 0.014,
+  "dollar": 0.0,
+  "leader": "health care",
   "events": 3.0
  },
  "today_entries": [
@@ -52,17 +52,17 @@
   },
   {
    "indicator": "vix",
-   "band": "low",
+   "band": "middle",
    "range": [
-    12.44,
-    15.65
+    15.99,
+    16.89
    ],
-   "months": 12,
-   "beat_spy_share": 0.5,
-   "avg_ours": 0.0096,
-   "avg_spy": 0.0146,
-   "most_often_best": "v6",
-   "most_often_best_name": "v6: v5 without SPY",
+   "months": 11,
+   "beat_spy_share": 0.273,
+   "avg_ours": 0.0019,
+   "avg_spy": 0.0128,
+   "most_often_best": "v5",
+   "most_often_best_name": "v5: single options, 5-day hold",
    "best_count": 3,
    "about": "market fear (VIX)"
   },
@@ -164,15 +164,15 @@
   },
   {
    "indicator": "leader",
-   "band": "tech",
+   "band": "health care",
    "range": null,
-   "months": 12,
-   "beat_spy_share": 0.25,
-   "avg_ours": 0.0075,
-   "avg_spy": 0.0264,
-   "most_often_best": "rule_vix",
-   "most_often_best_name": "Rule: longer holds with a stop when fear (VIX) is above its 1-year median",
-   "best_count": 2,
+   "months": 4,
+   "beat_spy_share": 0.75,
+   "avg_ours": -0.0006,
+   "avg_spy": -0.0169,
+   "most_often_best": "v7",
+   "most_often_best_name": "v7: v6 + 15-day hold, -50% stop, 35-day options",
+   "best_count": 1,
    "about": "sector fund that led the last month"
   }
  ],
@@ -1262,11 +1262,11 @@
  ],
  "market_now": {
   "headline": "Jumpy",
-  "label": "Jumpy: over the last 3 months the S&P moved -3.2%, jumpiness 22% a year, biggest fall 11.6%.",
+  "label": "Jumpy: over the last 3 months the S&P moved -3.5%, jumpiness 22% a year, biggest fall 11.6%.",
   "lines": [
    {
     "lens": "Trend",
-    "text": "The S&P is 0.1% above its 50-day average, 2.0% above its 20-day average and 0.2% above its 200-day average. Last week +1.0%, last month +0.8%, 5.2% below its high of the past year."
+    "text": "The S&P is 0.2% below its 50-day average, 1.7% above its 20-day average and 0.1% below its 200-day average. Last week +0.7%, last month +0.5%, 5.6% below its high of the past year."
    },
    {
     "lens": "Calm or jumpy",
@@ -1274,23 +1274,23 @@
    },
    {
     "lens": "Fear",
-    "text": "The VIX (the market's fear gauge) is 15, down 20% in a month; Google searches for \"stock market crash\" are 0.8x usual."
+    "text": "The VIX (the market's fear gauge) is 16, down 16% in a month; Google searches for \"stock market crash\" are 0.8x usual."
    },
    {
     "lens": "Stocks together or apart",
-    "text": "Big stocks are moving together more than usual (how alike their daily moves are: 0.49, usual 0.24, where 1 = all the same). 57% are above their 50-day average."
+    "text": "Big stocks are moving together more than usual (how alike their daily moves are: 0.50, usual 0.24, where 1 = all the same). 43% are above their 50-day average."
    },
    {
     "lens": "Tech",
-    "text": "Tech (QQQ) is leading the S&P over the last month (+1.3% against it). The sector fund that led: tech."
+    "text": "Tech (QQQ) is leading the S&P over the last month (+1.0% against it). The sector fund that led: health care."
    },
    {
     "lens": "Big or broad",
-    "text": "The equal-weight S&P (RSP, every company counted the same) is level with the normal S&P over the last month (-0.2%); small companies (Russell 2000, IWM) are behind it (-3.2%), a sign of caution."
+    "text": "The equal-weight S&P (RSP, every company counted the same) is level with the normal S&P over the last month (-0.1%); small companies (Russell 2000, IWM) are behind it (-3.4%), a sign of caution."
    },
    {
     "lens": "World markets",
-    "text": "Last close: Japan (Nikkei 225) +1.4% on the day, +1.1% over a month; Hong Kong (Hang Seng) +1.0% on the day, -0.8% over a month; UK (FTSE 100) +0.2% on the day, +2.5% over a month; Europe (Euro Stoxx 50) +0.3% on the day, +3.7% over a month. Shown for context only: we can only trade US-listed funds and shares."
+    "text": "Last close: Japan (Nikkei 225) +1.4% on the day, +1.1% over a month; Hong Kong (Hang Seng) +0.5% on the day, -0.9% over a month; UK (FTSE 100) +0.1% on the day, +2.4% over a month; Europe (Euro Stoxx 50) +0.2% on the day, +3.6% over a month. Shown for context only: we can only trade US-listed funds and shares."
    }
   ],
   "suits": [
@@ -1300,24 +1300,24 @@
   "caveat": "Description only: nothing here changes what any version trades. 'What has done best' quotes past studies on real option prices (Jan 2024 to Oct 2026), judged with hindsight on few periods.",
   "readings": {
    "as_of": "2026-12-30",
-   "vs_20": 0.0198,
-   "vs_50": 0.0014,
-   "vs_200": 0.0025,
-   "week": 0.0099,
-   "month": 0.0083,
-   "from_high": -0.0525,
+   "vs_20": 0.0166,
+   "vs_50": -0.0019,
+   "vs_200": -0.0008,
+   "week": 0.0065,
+   "month": 0.005,
+   "from_high": -0.0556,
    "high_date": "2026-10-06",
-   "vol20": 0.2027,
+   "vol20": 0.2031,
    "vol_norm": 0.127,
-   "move20": 0.0088,
+   "move20": 0.009,
    "move_norm": 0.0071,
    "big_days": 7,
-   "corr20": 0.4947,
+   "corr20": 0.4966,
    "corr_norm": 0.2393,
-   "breadth": 0.5652,
-   "qqq_vs_spy": 0.0126,
-   "rsp_vs_spy": -0.0024,
-   "iwm_vs_spy": -0.0325,
+   "breadth": 0.4348,
+   "qqq_vs_spy": 0.0099,
+   "rsp_vs_spy": -0.0009,
+   "iwm_vs_spy": -0.034,
    "world": [
     {
      "symbol": "^N225",
@@ -1330,35 +1330,35 @@
     {
      "symbol": "^HSI",
      "name": "Hong Kong (Hang Seng)",
-     "as_of": "2026-12-30",
-     "day": 0.0101,
-     "month": -0.0078,
-     "from_high": -0.1875
+     "as_of": "2026-12-29",
+     "day": 0.005,
+     "month": -0.0088,
+     "from_high": -0.1957
     },
     {
      "symbol": "^FTSE",
      "name": "UK (FTSE 100)",
      "as_of": "2026-12-30",
-     "day": 0.0018,
-     "month": 0.0248,
-     "from_high": -0.0012
+     "day": 0.0006,
+     "month": 0.0237,
+     "from_high": -0.0024
     },
     {
      "symbol": "^STOXX50E",
      "name": "Europe (Euro Stoxx 50)",
      "as_of": "2026-12-30",
-     "day": 0.0027,
-     "month": 0.0368,
-     "from_high": -0.0363
+     "day": 0.0017,
+     "month": 0.0358,
+     "from_high": -0.0372
     }
    ],
-   "leader": "tech",
-   "vix": 15.48,
-   "vix_change": -0.1963,
+   "leader": "health care",
+   "vix": 16.22,
+   "vix_change": -0.1578,
    "crash_search": 0.77,
    "q_kind": "jumpy",
-   "q_move": -0.0316,
-   "q_vol": 0.219,
+   "q_move": -0.0348,
+   "q_vol": 0.2191,
    "q_dip": -0.1163
   }
  },
@@ -5894,7 +5894,7 @@
    ],
    [
     "2026-12-30",
-    676.53
+    672.54
    ]
   ]
  }

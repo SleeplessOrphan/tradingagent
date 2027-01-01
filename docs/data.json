@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2027-01-01T00:48:15+00:00",
+ "generated_at": "2027-01-01T00:50:11+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -203121,6 +203121,28 @@
  ],
  "attempts": [
   {
+   "id": "2027-01-01-1009",
+   "started_at": "2027-01-01T00:49:35+00:00",
+   "title": null,
+   "change_type": null,
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "error",
+   "outcome_label": "Error",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "google 503: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0,
+   "coder_rounds": 0
+  },
+  {
    "id": "2027-01-01-1008",
    "started_at": "2027-01-01T00:46:20+00:00",
    "title": "Calm SPY 50SMA trend call overlay",
@@ -225308,7 +225330,7 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 900,
+     "attempts": 901,
      "calls": 351,
      "cost_usd": 16.5767,
      "tokens": 8766520,
@@ -225328,7 +225350,7 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 900,
+     "attempts": 901,
      "calls": 680,
      "cost_usd": 32.0468,
      "tokens": 10121639,
@@ -225354,7 +225376,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 900,
+     "attempts": 901,
      "calls": 220,
      "cost_usd": 2.1891,
      "tokens": 1276104,
@@ -225381,7 +225403,7 @@
    "promoted": 12,
    "planner_failed": 116,
    "failed_gate": 93,
-   "error": 130,
+   "error": 131,
    "skipped_budget": 86
   }
  },
@@ -239256,6 +239278,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2027-01-01T0049",
+   "started_at": "2027-01-01T00:49:35+00:00",
+   "tier": "cheap",
+   "champion_key": null,
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2027-01-01-1009",
+     "title": null,
+     "change_type": null,
+     "hypothesis": null,
+     "built": null,
+     "outcome": "error",
+     "why": "Stopped: google 503: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "cheap",
+     "cost_usd": 0
+    }
+   ],
+   "cost_usd": 0,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2027-01-01T0046",
    "started_at": "2027-01-01T00:46:20+00:00",
    "tier": "cheap",
@@ -239936,30 +239982,6 @@
    "ideas": [
     {
      "id": "2026-12-27-980",
-     "title": null,
-     "change_type": null,
-     "hypothesis": null,
-     "built": null,
-     "outcome": "skipped_budget",
-     "why": "Skipped: the AI budget is used up.",
-     "numbers": null,
-     "strategy_changes": {},
-     "tier": "strong",
-     "cost_usd": 0
-    }
-   ],
-   "cost_usd": 0,
-   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2026-12-26T2133",
-   "started_at": "2026-12-26T21:33:25+00:00",
-   "tier": "strong",
-   "champion_key": null,
-   "champion": null,
-   "ideas": [
-    {
-     "id": "2026-12-26-979",
      "title": null,
      "change_type": null,
      "hypothesis": null,

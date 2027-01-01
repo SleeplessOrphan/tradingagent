@@ -36,7 +36,7 @@
     "It sits out 43% of days. When the market rises steadily without it, it falls behind."
    ],
    "What is being tried next": [
-    "The improvement loop's latest ideas: Calm trend SPY bull call debit overlay (error); Calm SPY 50SMA debit call overlay (error); Calm SPY 50SMA low-risk call overlay (error); Calm trend SPY 50SMA debit call overlay (error); Calm SPY 50SMA low-risk call overlay (error).",
+    "The improvement loop's latest ideas: Calm SPY 50SMA debit call overlay (error); Calm SPY 50SMA low-risk call overlay (error); Calm trend SPY 50SMA debit call overlay (error); Calm SPY 50SMA low-risk call overlay (error); Calm trend SPY 50SMA debit call overlay (error).",
     "Forward-tested on live prices since 30 Nov 2026: v15: Dynamic 0.505 hurdle during high vol, v8: v7 with calls 2% out of the money, v15 + a QQQ call (2%) only in very broad calm rallies (breadth over 70%, VIX under 18), v15 + pause 5 days after 2 stops in a row + QQQ call in very broad calm rallies, v15 + earnings lottery tickets (0.75% each), v15 at 3% per trade (no brake), v15 at 5% per trade, the contest maximum (no brake), v15 + breadth rule: short holds only when over 60% of stocks are above their 50-day average, v7: v6 + 15-day hold, -50% stop, 35-day options, v7 at 5% per trade, no brakes, v9: v8 with 2.3% per trade (was 2%), v10: Target 40 DTE preserving 2pct OTM convexity, v11: v9 + stand aside from calls while Google 'stock market crash' searches are 2x usual, v12: Faster vol recovery with tighter risk caps, v13: Combine 92/8 blend with 2.18pct risk and faster retrain, v14: Re-enable SPY via Deflow credit spreads with exits, v10 at 5% per trade, no brakes (practice on v11's sit-out days)."
    ]
   },
@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2027-01-01T22:47:43+00:00",
+ "generated_at": "2027-01-01T22:50:17+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -203120,6 +203120,28 @@
   }
  ],
  "attempts": [
+  {
+   "id": "2027-01-01-1493",
+   "started_at": "2027-01-01T22:49:09+00:00",
+   "title": "Calm trend SPY 50SMA debit call overlay",
+   "change_type": "strategy",
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "error",
+   "outcome_label": "Error",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "anthropic 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CicWjZfFApuXM4xRHJhud'}",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.023037,
+   "coder_rounds": 1
+  },
   {
    "id": "2027-01-01-1492",
    "started_at": "2027-01-01T22:46:35+00:00",
@@ -235947,7 +235969,7 @@
  ],
  "stats": {
   "funnel": {
-   "proposed": 1174,
+   "proposed": 1175,
    "built": 676,
    "approved": 84,
    "passed_gate": 34,
@@ -235956,11 +235978,11 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 1384,
-     "calls": 834,
-     "cost_usd": 28.3902,
-     "tokens": 15238195,
-     "ideas": 1152,
+     "attempts": 1385,
+     "calls": 835,
+     "cost_usd": 28.4132,
+     "tokens": 15251401,
+     "ideas": 1153,
      "passed_gate": 29,
      "promoted": 8
     },
@@ -235976,11 +235998,11 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 1384,
+     "attempts": 1385,
      "calls": 680,
      "cost_usd": 32.0468,
      "tokens": 10121639,
-     "builds": 1152,
+     "builds": 1153,
      "built_ok": 654,
      "first_try": 628,
      "static_fail": 0,
@@ -236002,7 +236024,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 1384,
+     "attempts": 1385,
      "calls": 220,
      "cost_usd": 2.1891,
      "tokens": 1276104,
@@ -236029,7 +236051,7 @@
    "promoted": 12,
    "planner_failed": 116,
    "failed_gate": 93,
-   "error": 614,
+   "error": 615,
    "skipped_budget": 86
   }
  },
@@ -249904,6 +249926,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2027-01-01T2249",
+   "started_at": "2027-01-01T22:49:09+00:00",
+   "tier": "cheap",
+   "champion_key": "c806_dynamic_0_505_hurdle_durin",
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2027-01-01-1493",
+     "title": "Calm trend SPY 50SMA debit call overlay",
+     "change_type": "strategy",
+     "hypothesis": "Directly implements Kirsten's priority research target: capture upside during calm, climbing markets (like Jul 2025-Mar 2026 where champion lost ground) without hurting jumpy market performance.",
+     "built": null,
+     "outcome": "error",
+     "why": "Stopped: anthropic 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CicWjZfFApuXM4xRHJhud'}.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "cheap",
+     "cost_usd": 0.023037
+    }
+   ],
+   "cost_usd": 0.023,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2027-01-01T2246",
    "started_at": "2027-01-01T22:46:35+00:00",
    "tier": "cheap",
@@ -250597,30 +250643,6 @@
     }
    ],
    "cost_usd": 0.0242,
-   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2027-01-01T2129",
-   "started_at": "2027-01-01T21:29:57+00:00",
-   "tier": "cheap",
-   "champion_key": "c806_dynamic_0_505_hurdle_durin",
-   "champion": null,
-   "ideas": [
-    {
-     "id": "2027-01-01-1463",
-     "title": "Calm SPY 50SMA low-risk call overlay",
-     "change_type": "strategy",
-     "hypothesis": "Kirsten highlighted that the champion underperforms in calm uptrends where it stands aside or bleeds premium while S&P rises steadily. Suggested ideas explicitly request an 'always in' or calm-uptrend index call overlay: when VIX is below its 20-day average (calm) and SPY is above its 50-day SMA, enter a low-risk (1.0% equity) 35 DTE call on SPY if no SPY position exists.",
-     "built": null,
-     "outcome": "error",
-     "why": "Stopped: anthropic 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CicQhGLCqfbsQFRtnQh8M'}.",
-     "numbers": null,
-     "strategy_changes": {},
-     "tier": "cheap",
-     "cost_usd": 0.025049
-    }
-   ],
-   "cost_usd": 0.025,
    "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
   }
  ],
@@ -443188,29 +443210,29 @@
  "spend": {
   "month": "2027-01",
   "this_month": {
-   "total_usd": 12.146969,
+   "total_usd": 12.170006,
    "by_vendor": {
     "google": {
-     "usd": 12.146969,
-     "calls": 498,
-     "input_tokens": 6287078,
-     "output_tokens": 362178
+     "usd": 12.170006,
+     "calls": 499,
+     "input_tokens": 6299746,
+     "output_tokens": 362716
     }
    },
    "by_role": {
     "planner": {
-     "usd": 12.146969,
-     "calls": 498,
-     "input_tokens": 6287078,
-     "output_tokens": 362178
+     "usd": 12.170006,
+     "calls": 499,
+     "input_tokens": 6299746,
+     "output_tokens": 362716
     }
    },
    "by_day": {
-    "2027-01-01": 12.146969
+    "2027-01-01": 12.170006
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 63.145,
+  "total_usd": 63.168037,
   "total_cap_usd": 75.998031,
   "history": {
    "2026-11": {
@@ -443310,25 +443332,25 @@
     }
    },
    "2027-01": {
-    "total_usd": 12.146969,
+    "total_usd": 12.170006,
     "by_vendor": {
      "google": {
-      "usd": 12.146969,
-      "calls": 498,
-      "input_tokens": 6287078,
-      "output_tokens": 362178
+      "usd": 12.170006,
+      "calls": 499,
+      "input_tokens": 6299746,
+      "output_tokens": 362716
      }
     },
     "by_role": {
      "planner": {
-      "usd": 12.146969,
-      "calls": 498,
-      "input_tokens": 6287078,
-      "output_tokens": 362178
+      "usd": 12.170006,
+      "calls": 499,
+      "input_tokens": 6299746,
+      "output_tokens": 362716
      }
     },
     "by_day": {
-     "2027-01-01": 12.146969
+     "2027-01-01": 12.170006
     }
    }
   }

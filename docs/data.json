@@ -36,7 +36,7 @@
     "It sits out 43% of days. When the market rises steadily without it, it falls behind."
    ],
    "What is being tried next": [
-    "The improvement loop's latest ideas: Calm SPY 50SMA call overlay add-on (error); Calm regime SPY 50SMA call overlay (error); Calm SPY 50SMA call overlay add-on (error); Calm regime SPY 50SMA trend call overlay (error); Calm regime SPY 50SMA trend call overlay (error).",
+    "The improvement loop's latest ideas: Calm regime SPY 50SMA call overlay (error); Calm SPY 50SMA call overlay add-on (error); Calm regime SPY 50SMA trend call overlay (error); Calm regime SPY 50SMA trend call overlay (error); Calm regime SPY baseline trend call overlay (error).",
     "Forward-tested on live prices since 30 Nov 2026: v15: Dynamic 0.505 hurdle during high vol, v8: v7 with calls 2% out of the money, v15 + a QQQ call (2%) only in very broad calm rallies (breadth over 70%, VIX under 18), v15 + pause 5 days after 2 stops in a row + QQQ call in very broad calm rallies, v15 + earnings lottery tickets (0.75% each), v15 at 3% per trade (no brake), v15 at 5% per trade, the contest maximum (no brake), v15 + breadth rule: short holds only when over 60% of stocks are above their 50-day average, v7: v6 + 15-day hold, -50% stop, 35-day options, v7 at 5% per trade, no brakes, v9: v8 with 2.3% per trade (was 2%), v10: Target 40 DTE preserving 2pct OTM convexity, v11: v9 + stand aside from calls while Google 'stock market crash' searches are 2x usual, v12: Faster vol recovery with tighter risk caps, v13: Combine 92/8 blend with 2.18pct risk and faster retrain, v14: Re-enable SPY via Deflow credit spreads with exits, v10 at 5% per trade, no brakes (practice on v11's sit-out days)."
    ]
   },
@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2027-01-01T03:18:05+00:00",
+ "generated_at": "2027-01-01T03:20:48+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -203121,6 +203121,28 @@
  ],
  "attempts": [
   {
+   "id": "2027-01-01-1063",
+   "started_at": "2027-01-01T03:19:38+00:00",
+   "title": "Calm regime SPY baseline trend call overlay",
+   "change_type": "strategy",
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "error",
+   "outcome_label": "Error",
+   "tier": "cheap",
+   "windows_won": null,
+   "windows": null,
+   "reason": "anthropic 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiayZ6yywVFr7ND8WK98Q'}",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.023574,
+   "coder_rounds": 1
+  },
+  {
    "id": "2027-01-01-1062",
    "started_at": "2027-01-01T03:16:55+00:00",
    "title": "Calm regime SPY 50SMA trend call overlay",
@@ -226487,7 +226509,7 @@
  ],
  "stats": {
   "funnel": {
-   "proposed": 744,
+   "proposed": 745,
    "built": 676,
    "approved": 84,
    "passed_gate": 34,
@@ -226496,11 +226518,11 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 954,
-     "calls": 404,
-     "cost_usd": 17.8654,
-     "tokens": 9471615,
-     "ideas": 722,
+     "attempts": 955,
+     "calls": 405,
+     "cost_usd": 17.8889,
+     "tokens": 9484895,
+     "ideas": 723,
      "passed_gate": 29,
      "promoted": 8
     },
@@ -226516,11 +226538,11 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 954,
+     "attempts": 955,
      "calls": 680,
      "cost_usd": 32.0468,
      "tokens": 10121639,
-     "builds": 722,
+     "builds": 723,
      "built_ok": 654,
      "first_try": 628,
      "static_fail": 0,
@@ -226542,7 +226564,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 954,
+     "attempts": 955,
      "calls": 220,
      "cost_usd": 2.1891,
      "tokens": 1276104,
@@ -226569,7 +226591,7 @@
    "promoted": 12,
    "planner_failed": 116,
    "failed_gate": 93,
-   "error": 184,
+   "error": 185,
    "skipped_budget": 86
   }
  },
@@ -240444,6 +240466,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2027-01-01T0319",
+   "started_at": "2027-01-01T03:19:38+00:00",
+   "tier": "cheap",
+   "champion_key": "c806_dynamic_0_505_hurdle_durin",
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2027-01-01-1063",
+     "title": "Calm regime SPY baseline trend call overlay",
+     "change_type": "strategy",
+     "hypothesis": "Kirsten's explicit request notes the champion's main weak spot: calm rising markets where S&P climbs while champion stands aside or loses small. Adding a calm-market SPY call overlay when SPY is above its 50-day SMA and trailing 20-day volatility is low captures steady bull runs without disrupting the champion's core stock picking.",
+     "built": null,
+     "outcome": "error",
+     "why": "Stopped: anthropic 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CiayZ6yywVFr7ND8WK98Q'}.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "cheap",
+     "cost_usd": 0.023574
+    }
+   ],
+   "cost_usd": 0.0236,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2027-01-01T0316",
    "started_at": "2027-01-01T03:16:55+00:00",
    "tier": "cheap",
@@ -241134,30 +241180,6 @@
      "strategy_changes": {},
      "tier": "cheap",
      "cost_usd": 0.023963
-    }
-   ],
-   "cost_usd": 0.024,
-   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2027-01-01T0155",
-   "started_at": "2027-01-01T01:55:32+00:00",
-   "tier": "cheap",
-   "champion_key": "c806_dynamic_0_505_hurdle_durin",
-   "champion": null,
-   "ideas": [
-    {
-     "id": "2027-01-01-1033",
-     "title": "Calm SPY 50SMA trend call baseline overlay",
-     "change_type": "strategy",
-     "hypothesis": "Directly addresses Kirsten's core request: champion underperforms in calm uptrends (Jul 2025-Mar 2026). When SPY is above its 50-day SMA and realized vol is low, maintain a steady 1% risk baseline call position on SPY, leaving the champion's stock call logic intact.",
-     "built": null,
-     "outcome": "error",
-     "why": "Stopped: anthropic 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011Cias8xKy2cYfpRkdiCER4'}.",
-     "numbers": null,
-     "strategy_changes": {},
-     "tier": "cheap",
-     "cost_usd": 0.023985
     }
    ],
    "cost_usd": 0.024,
@@ -433728,29 +433750,29 @@
  "spend": {
   "month": "2027-01",
   "this_month": {
-   "total_usd": 1.622132,
+   "total_usd": 1.645706,
    "by_vendor": {
     "google": {
-     "usd": 1.622132,
-     "calls": 68,
-     "input_tokens": 832990,
-     "output_tokens": 49686
+     "usd": 1.645706,
+     "calls": 69,
+     "input_tokens": 845661,
+     "output_tokens": 50295
     }
    },
    "by_role": {
     "planner": {
-     "usd": 1.622132,
-     "calls": 68,
-     "input_tokens": 832990,
-     "output_tokens": 49686
+     "usd": 1.645706,
+     "calls": 69,
+     "input_tokens": 845661,
+     "output_tokens": 50295
     }
    },
    "by_day": {
-    "2027-01-01": 1.622132
+    "2027-01-01": 1.645706
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 52.620163,
+  "total_usd": 52.643737,
   "total_cap_usd": 75.998031,
   "history": {
    "2026-11": {
@@ -433850,25 +433872,25 @@
     }
    },
    "2027-01": {
-    "total_usd": 1.622132,
+    "total_usd": 1.645706,
     "by_vendor": {
      "google": {
-      "usd": 1.622132,
-      "calls": 68,
-      "input_tokens": 832990,
-      "output_tokens": 49686
+      "usd": 1.645706,
+      "calls": 69,
+      "input_tokens": 845661,
+      "output_tokens": 50295
      }
     },
     "by_role": {
      "planner": {
-      "usd": 1.622132,
-      "calls": 68,
-      "input_tokens": 832990,
-      "output_tokens": 49686
+      "usd": 1.645706,
+      "calls": 69,
+      "input_tokens": 845661,
+      "output_tokens": 50295
      }
     },
     "by_day": {
-     "2027-01-01": 1.622132
+     "2027-01-01": 1.645706
     }
    }
   }

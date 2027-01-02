@@ -178558,7 +178558,7 @@
   "to": "2026-12-01",
   "champion": "v15"
  },
- "generated_at": "2027-01-02T03:10:01+00:00",
+ "generated_at": "2027-01-02T03:12:45+00:00",
  "live_model": "c806_dynamic_0_505_hurdle_durin",
  "champion": {
   "key": "c806_dynamic_0_505_hurdle_durin",
@@ -203120,6 +203120,28 @@
   }
  ],
  "attempts": [
+  {
+   "id": "2027-01-02-1584",
+   "started_at": "2027-01-02T03:11:30+00:00",
+   "title": "Calm uptrend SPY 50SMA ITM call overlay",
+   "change_type": "strategy",
+   "roles": {
+    "planner": "google",
+    "coder": "anthropic",
+    "adversary": "openai"
+   },
+   "outcome": "error",
+   "outcome_label": "Error",
+   "tier": "strong",
+   "windows_won": null,
+   "windows": null,
+   "reason": "anthropic 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CicrkhjXsdTvcUZbFuQjm'}",
+   "delta": null,
+   "margin": null,
+   "adversary": null,
+   "cost_usd": 0.074504,
+   "coder_rounds": 1
+  },
   {
    "id": "2027-01-02-1583",
    "started_at": "2027-01-02T03:08:39+00:00",
@@ -237949,7 +237971,7 @@
  ],
  "stats": {
   "funnel": {
-   "proposed": 1265,
+   "proposed": 1266,
    "built": 676,
    "approved": 84,
    "passed_gate": 34,
@@ -237958,11 +237980,11 @@
   "roles": {
    "planner": {
     "google": {
-     "attempts": 1475,
-     "calls": 925,
-     "cost_usd": 34.1002,
-     "tokens": 16565338,
-     "ideas": 1243,
+     "attempts": 1476,
+     "calls": 926,
+     "cost_usd": 34.1747,
+     "tokens": 16579224,
+     "ideas": 1244,
      "passed_gate": 29,
      "promoted": 8
     },
@@ -237978,11 +238000,11 @@
    },
    "coder": {
     "anthropic": {
-     "attempts": 1475,
+     "attempts": 1476,
      "calls": 680,
      "cost_usd": 32.0468,
      "tokens": 10121639,
-     "builds": 1243,
+     "builds": 1244,
      "built_ok": 654,
      "first_try": 628,
      "static_fail": 0,
@@ -238004,7 +238026,7 @@
    },
    "adversary": {
     "openai": {
-     "attempts": 1475,
+     "attempts": 1476,
      "calls": 220,
      "cost_usd": 2.1891,
      "tokens": 1276104,
@@ -238031,7 +238053,7 @@
    "promoted": 12,
    "planner_failed": 116,
    "failed_gate": 93,
-   "error": 705,
+   "error": 706,
    "skipped_budget": 86
   }
  },
@@ -251906,6 +251928,30 @@
  },
  "cycle_reports": [
   {
+   "cycle": "2027-01-02T0311",
+   "started_at": "2027-01-02T03:11:30+00:00",
+   "tier": "strong",
+   "champion_key": "c806_dynamic_0_505_hurdle_durin",
+   "champion": null,
+   "ideas": [
+    {
+     "id": "2027-01-02-1584",
+     "title": "Calm uptrend SPY 50SMA ITM call overlay",
+     "change_type": "strategy",
+     "hypothesis": "Kirsten's main target highlights that the champion loses ground or stands aside during calm, rising markets (e.g. Jul 2025-Mar 2026) and earlier attempts at this idea failed only due to temporary API 401 errors. Adding an always-in ITM call on SPY when SPY is above its 50-day SMA and realised vol is low captures steady index drift without altering the champion's trades in volatile stretches.",
+     "built": null,
+     "outcome": "error",
+     "why": "Stopped: anthropic 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011CicrkhjXsdTvcUZbFuQjm'}.",
+     "numbers": null,
+     "strategy_changes": {},
+     "tier": "strong",
+     "cost_usd": 0.074504
+    }
+   ],
+   "cost_usd": 0.0745,
+   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
+  },
+  {
    "cycle": "2027-01-02T0308",
    "started_at": "2027-01-02T03:08:39+00:00",
    "tier": "strong",
@@ -252599,30 +252645,6 @@
     }
    ],
    "cost_usd": 0.0865,
-   "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
-  },
-  {
-   "cycle": "2027-01-02T0142",
-   "started_at": "2027-01-02T01:42:59+00:00",
-   "tier": "mid",
-   "champion_key": "c806_dynamic_0_505_hurdle_durin",
-   "champion": null,
-   "ideas": [
-    {
-     "id": "2027-01-02-1554",
-     "title": "Calm uptrend SPY ITM call overlay",
-     "change_type": "strategy",
-     "hypothesis": "Directly targets Kirsten's main gap (earning in calm, grinding uptrends like windows 3 and 5 where the champion stands aside or bleeds) without changing champion behavior in jumpy markets. Previous attempts to test this errored due to an API key issue, so it has not been evaluated yet.",
-     "built": null,
-     "outcome": "error",
-     "why": "Stopped: anthropic 401: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011Cick1pd7hSv3Apydwah9x'}.",
-     "numbers": null,
-     "strategy_changes": {},
-     "tier": "mid",
-     "cost_usd": 0.079671
-    }
-   ],
-   "cost_usd": 0.0797,
    "headline": "No change of champion. 0 of 1 ideas made money over 3 years."
   }
  ],
@@ -445200,30 +445222,30 @@
  "spend": {
   "month": "2027-01",
   "this_month": {
-   "total_usd": 17.857016,
+   "total_usd": 17.93152,
    "by_vendor": {
     "google": {
-     "usd": 17.857016,
-     "calls": 589,
-     "input_tokens": 7438518,
-     "output_tokens": 537881
+     "usd": 17.93152,
+     "calls": 590,
+     "input_tokens": 7451219,
+     "output_tokens": 539066
     }
    },
    "by_role": {
     "planner": {
-     "usd": 17.857016,
-     "calls": 589,
-     "input_tokens": 7438518,
-     "output_tokens": 537881
+     "usd": 17.93152,
+     "calls": 590,
+     "input_tokens": 7451219,
+     "output_tokens": 539066
     }
    },
    "by_day": {
     "2027-01-01": 12.781767,
-    "2027-01-02": 5.075249
+    "2027-01-02": 5.149753
    }
   },
   "cap_usd": 25.0,
-  "total_usd": 68.855047,
+  "total_usd": 68.929551,
   "total_cap_usd": 75.998031,
   "history": {
    "2026-11": {
@@ -445323,26 +445345,26 @@
     }
    },
    "2027-01": {
-    "total_usd": 17.857016,
+    "total_usd": 17.93152,
     "by_vendor": {
      "google": {
-      "usd": 17.857016,
-      "calls": 589,
-      "input_tokens": 7438518,
-      "output_tokens": 537881
+      "usd": 17.93152,
+      "calls": 590,
+      "input_tokens": 7451219,
+      "output_tokens": 539066
      }
     },
     "by_role": {
      "planner": {
-      "usd": 17.857016,
-      "calls": 589,
-      "input_tokens": 7438518,
-      "output_tokens": 537881
+      "usd": 17.93152,
+      "calls": 590,
+      "input_tokens": 7451219,
+      "output_tokens": 539066
      }
     },
     "by_day": {
      "2027-01-01": 12.781767,
-     "2027-01-02": 5.075249
+     "2027-01-02": 5.149753
     }
    }
   }
